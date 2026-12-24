@@ -49,11 +49,23 @@ class Tuval:
     def nokta(s, x, y, m, t=3, z=99, w=1, h=1):
         c, r = int(math.floor(x + s.kx)), int(math.floor(s.h - s.ky - y)); s.z[r:r + h, c:c + w] = z; s.m[r:r + h, c:c + w] = AD.index(m); s.t[r:r + h, c:c + w] = t; s.g[r:r + h, c:c + w] = 9999
     def bitir(s, cizgi=CIZGI, taban=-5):   # taban altı kesilir: ağız toprağa gömülür
-        s.m[s.Y < taban] = -1; d = s.m >= 0; P = np.array([[hx(c) for c in MAL[a]] for a in AD], np.uint8); t = s.t.copy()
+        s.m[s.Y < taban] = -1; d = s.m >= 0; P = np.array([[hx(c) for c in MAL[a]] for a in AD], np.uint8); t = s.t.copy(); el = s.g == 9999
+        kay = lambda a, dy, dx, b: np.pad(a, 3, constant_values=b)[3 + dy:3 + dy + s.h, 3 + dx:3 + dx + s.w]      # (dy,dx) ötesindeki değer; y aşağı
+        for dy, dx, e in ((-1, 0, 4.), (-2, 1, 5.), (-3, 1, 7.)):   # öndeki parçanın gölgesi arkadakine düşer (ışık sağ üstten)
+            t[d & ~el & (kay(s.g, dy, dx, -1) != s.g) & (kay(s.z, dy, dx, -1e9) - s.z > e) & (t > 0)] -= 1
+        t = np.maximum(t, 0); t[el] = s.t[el]
         for ax, k in ((0, 1), (0, -1), (1, 1), (1, -1)):   # iç çizgi: başka parça belirgin öndeyse arkadaki kararır
-            z2, g2 = np.roll(s.z, k, ax), np.roll(s.g, k, ax); t[d & (g2 != s.g) & (z2 - s.z > 2.6) & (s.g != 9999)] = 0
+            z2, g2 = np.roll(s.z, k, ax), np.roll(s.g, k, ax); t[d & (g2 != s.g) & (z2 - s.z > 2.6) & ~el] = 0
+        bos = ~d; ust = kay(bos, -1, 0, True); sag = kay(bos, 0, 1, True); sagust = kay(bos, -1, 1, True)
+        t[d & ~el & (ust | (sag & sagust)) & (t < 3)] += 1   # kenar ışığı: üst ve sağ sınır bir ton açık
+        gece = s.m == AD.index('gece'); t[gece] = s.t[gece]
+        t[d & ~el & (s.Y < 5) & (t > 1) & ~(ust | sag)] -= 1   # ayak dibi koyulaşır: yere basar
         r = np.zeros((s.h, s.w, 4), np.uint8); r[d, :3] = P[s.m[d], t[d]]; r[d, 3] = 255
-        p = np.pad(d, 1); o = (p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]) & ~d; r[o] = (*cizgi, 255); return r
+        p = np.pad(d, 1); o = (p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]) & ~d; r[o] = (*cizgi, 255)
+        # ışık yönündeki dış çizgi malzemenin kendi koyusundan: siyah tel çerçeve gibi durmaz
+        for dy, dx in ((1, 0), (0, -1)):
+            m2 = kay(s.m, dy, dx, -1); k = o & (m2 >= 0); c = P[m2[k], 0].astype(int); r[k, :3] = (c * 45 + np.array(cizgi) * 55) // 100
+        return r
 def ik(a, b, l1, l2, yon):   # iki kemik: a'dan b'ye, dirsek/diz yönü ±1
     dx, dy = b[0] - a[0], b[1] - a[1]; d = max(math.hypot(dx, dy), 1e-3); e = min(d, (l1 + l2) * .999); ux, uy = dx / d, dy / d
     x = (l1 * l1 - l2 * l2 + e * e) / (2 * e); y = math.sqrt(max(l1 * l1 - x * x, 0)) * yon

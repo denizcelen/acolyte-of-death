@@ -15,6 +15,25 @@ func dovus(_ t: BotTur, _ tohum: UInt64, sahne: Int = 1, dusman: [(DusmanTur, In
 }
 func yuzde(_ a: Int, _ b: Int) -> Int { b == 0 ? 0 : a * 100 / b }
 
+if sec == "gerekli" {      // çizim araçları için: istenen her görselin adı ve vuruş kutusu
+    for s in SilahAd.allCases {
+        for (a, n) in [("bekle", 6), ("kos", 8), ("zipla", 3), ("kon", 2), ("kacin", 4), ("karsila", 3), ("siper", 2), ("vuruldu", 2), ("sersem", 2), ("olum", 6), ("iksir", 2), ("duvar", 2), ("dinlen", 2)] { for i in 0..<n { print("\(s.on)_\(a)_\(i)") } }
+        var g = Set<String>()
+        for a in HareketAd.allCases {
+            let h = SilahVeri.tablo[s.rawValue][a.rawValue]; guard g.insert(h.gorsel).inserted else { continue }
+            let t = Dunya.sira(h.tut, h.hazirlik), tem = h.sira?[t] ?? t, var_ = h.kutu.x1 > h.kutu.x0, iz = "iz_" + (s == .tirpan ? "" : s.on + "_") + h.gorsel
+            for i in Set(h.sira ?? Array(h.tut.indices)).union(h.dalis ? [2, 3] : []).sorted() { print("\(s.on)_\(h.gorsel)_\(i)" + (i == tem ? "  # TEMAS kutu \(h.kutu.x0),\(h.kutu.y0),\(h.kutu.x1),\(h.kutu.y1) \(h.yon) \(h.sinif) hasar \(h.hasar) sure \(h.hazirlik)+\(h.etkin)+\(h.toparlanma)" : "")) }
+            if var_ { for i in 0..<(h.dalis ? 2 : 5) { print("\(iz)_\(i)") } }
+        }
+    }
+    for t in DusmanTur.allCases where t != .kukla {
+        let v = DusmanVeri.dizi[t.rawValue]
+        for (a, n) in [("bekle", 4), ("yuru", 6), ("vyukari", 1), ("vorta", 1), ("vasagi", 1), ("havada", 2), ("sersem", 2), ("yerde", 1), ("olum", 4), ("cokus", 4), ("acik", 2)] + (v.boss ? [("kukre", 3)] : []) { for i in 0..<n { print("\(v.gorsel)_\(a)_\(i)" + (i == 0 && a == "bekle" ? "  # gövde \(v.govde.x0),\(v.govde.y0),\(v.govde.x1),\(v.govde.y1) uçan \(v.ucan) \(v.sinif)" : "")) } }
+        for s in v.saldirilar { for i in Set(s.sira ?? Array(s.tut.indices)).sorted() { print("\(v.gorsel)_\(s.gorsel)_\(i)" + (i == 3 ? "  # TEMAS kutu \(s.kutu.x0),\(s.kutu.y0),\(s.kutu.x1),\(s.kutu.y1) \(s.isaret) ek \(s.ek) ilerle \(s.ilerle) \(s.sicra != nil ? "sıçrar " : "")\(s.isinla != nil ? "ışınlanır " : "")\(s.dalis != nil ? "dalar " : "")\(s.mermiler.isEmpty ? "" : "mermi \(s.mermiler[0].tur) y=\(s.mermiler[0].dy)")" : "")) } }
+    }
+    for v in MermiSatir.dizi { for i in 0..<v.kareSay { print("\(v.gorsel)_\(i)  # mermi kutu \(v.kutu.x0),\(v.kutu.y0),\(v.kutu.x1),\(v.kutu.y1)") } }
+    exit(0)
+}
 if isle("veri") {
     print("VERİ")
     var gor: [String: (g: Int, h: Int, px: Int, py: Int)] = [:]
