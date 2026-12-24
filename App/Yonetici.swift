@@ -35,7 +35,7 @@ final class Yonetici {
             if !o.ses.isEmpty { ses.cal(o, ana: h.ses) }
             if o.titresim != .yok { titresim.cal(o.titresim, yuzde: h.titresim) }
         }
-        ses.kare()
+        ses.kare(muzik: h.muzik, dovus: oyun.dovusSuruyor, kisik: oyun.menu)
         if oyun.ayarDegisti, !oyun.duzenle { oyun.ayarDegisti = false; Depo.yaz(oyun.ayar) }
     }
     func evreDegisti(_ a: Bool) {

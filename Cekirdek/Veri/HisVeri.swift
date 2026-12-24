@@ -34,9 +34,9 @@ struct HisAyar: Equatable, Codable {
     var duraksama = 100     // yüzde, hazır ayarın üstüne
     var sarsinti = 100
     var titresim = 100
-    var ses = 100
+    var ses = 100, muzik = 75
     init() {}
-    init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self); hazir = c.al(.hazir, .agir); duraksama = c.al(.duraksama, 100); sarsinti = c.al(.sarsinti, 100); titresim = c.al(.titresim, 100); ses = c.al(.ses, 100) }
+    init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self); hazir = c.al(.hazir, .agir); duraksama = c.al(.duraksama, 100); sarsinti = c.al(.sarsinti, 100); titresim = c.al(.titresim, 100); ses = c.al(.ses, 100); muzik = c.al(.muzik, 75) }
     var duraksamaYuzde: Int { [70, 100, 130][hazir.rawValue] * duraksama / 100 }
     var sarsintiYuzde: Int { [70, 100, 145][hazir.rawValue] * sarsinti / 100 }
     static let adlar = ["KESKİN", "AĞIR", "VAHŞİ"]

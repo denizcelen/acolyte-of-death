@@ -13,8 +13,8 @@ Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci
 - Vuruş kutusu ve durum açıkken çizen deneme kipi ilk günden bulunur.
 - Yön: yalnız yatay (sol ve sağ). Başka telefonda oran bozulmaz, kenarda manzara genişler.
 
-## Görsel üretim: 3D iskelet → piksel (denendi)
-`arac/piksel.py` çalışan örnektir: parça gövde, eklem açılarıyla poz, kenar yumuşatmasız küçük basım, 3 ton, dış çizgi. Bu makinede **36 kare 0,7 sn**. Aynı pozlar tırpan, mızrak ve baltayla çalıştı (`docs/yontem-denemesi.png`). Dead Cells de 3D modeli küçük boyutta, kenar yumuşatmadan basar (K).
+## Görsel üretim: 2,5B iskelet → piksel (oyunda kullanılan)
+`python3 arac/uret/uret.py` bütün kareleri ~7 sn'de basar (Blender yok; numpy). `cizer.py` parça gövde + eklem açısı + 3 ton + dış çizgi · `oyuncu.py`, `dusmanlar.py` poz satırları · `efekt.py` silah izi ve kıvılcım · `dunya.py` arka plan · `yazi.py` Türkçe piksel yazı · `ses.py` vuruş sesleri · `muzik.py` iki katmanlı müzik. Çıktı `Kaynak/`. İlk yöntem örneği `arac/piksel.py` (Blender) yalnız kaynak olarak durur.
 - Zırh ve düşman = aynı iskelete başka parça. Yeni hareket = yeni poz satırı.
 - Eklem pozları ana kareler; ara kareler vuruşun hızına göre eklenir. Hazırlık ve bitiş uzun tutulur, etkin an 1–2 kare + çizilmiş silah izi.
 - Bilinen sorunlar: ara karelerde **titreyen piksel** (kök ve başı tam piksele kilitle, kareleri 2–5 benzetim karesi tut, elle düzeltme haritası) · uzun silah yere bakan pozda kareden taşar: silaha kendi pozu gerekir · yüz çizilmezse boş durur.

@@ -20,6 +20,8 @@ final class Oyun {
     var kutular = false, kapanis = 0, sayac = 0
     var kayit: Kayit
     var ekOlay: [Olay] = []
+    /// Dövüş katmanı açık mı: odada canlı düşman varken müzik kalınlaşır.
+    var dovusSuruyor: Bool { !menu && w.o.hal != .olu && w.d.contains { $0.canli && $0.tur != .kukla } }
     struct Bolge { var k: Kutu; var is_: () -> Void }
 
     init(ayar: Ayarlar = Ayarlar(), tohum: UInt64 = 1, sahne: Int = 0) {
@@ -78,10 +80,10 @@ final class Oyun {
         if menu {
             yazi?("VURUŞ HİSSİ", 20, 34, "r")
             for h in HisAyar.Hazir.allCases { dg(HisAyar.adlar[h.rawValue], 20 + h.rawValue * 64, 50, 60, sec: ayar.oyun.his.hazir == h) { [self] in degis { $0.oyun.his.hazir = h } } }
-            for (i, (ad, yol)) in [("DURAKSAMA", \HisAyar.duraksama), ("SARSINTI", \HisAyar.sarsinti), ("TİTREŞİM", \HisAyar.titresim), ("SES", \HisAyar.ses)].enumerated() {
-                let y = 84 + i * 31; yazi?(ad, 20, y + 6, "a"); yazi?("%\(ayar.oyun.his[keyPath: yol])", 122, y + 6, "k")
-                dg("-", 88, y, 28) { [self] in degis { $0.oyun.his[keyPath: yol] = max(0, $0.oyun.his[keyPath: yol] - 25) } }
-                dg("+", 156, y, 28) { [self] in degis { $0.oyun.his[keyPath: yol] = min(150, $0.oyun.his[keyPath: yol] + 25) } }
+            for (i, (ad, yol)) in [("DURAKSAMA", \HisAyar.duraksama), ("SARSINTI", \HisAyar.sarsinti), ("TİTREŞİM", \HisAyar.titresim), ("SES", \HisAyar.ses), ("MÜZİK", \HisAyar.muzik)].enumerated() {
+                let y = 81 + i * 26; yazi?(ad, 20, y + 6, "a"); yazi?("%\(ayar.oyun.his[keyPath: yol])", 122, y + 6, "k")
+                dg("-", 88, y, 28, 24) { [self] in degis { $0.oyun.his[keyPath: yol] = max(0, $0.oyun.his[keyPath: yol] - 25) } }
+                dg("+", 156, y, 28, 24) { [self] in degis { $0.oyun.his[keyPath: yol] = min(150, $0.oyun.his[keyPath: yol] + 25) } }
             }
             yazi?("ZORLUK", 232, 34, "r")
             for z in Zorluk.allCases { dg(Zorluk.adlar[z.rawValue], 232 + z.rawValue * 64, 50, 60, sec: ayar.oyun.zorluk == z) { [self] in degis { $0.oyun.zorluk = z } } }
