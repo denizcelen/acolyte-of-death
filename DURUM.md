@@ -24,6 +24,7 @@
 - 24 Ara · Usta bot süresi, düşman 80 piksel içindeyken geçen karelerle ölçülür (yürüme ve dalga bekleme sayılmaz). Ölçütün tanımını ben seçtim.
 - 24 Ara · Müzik erken yapıldı (Aşama 2'deydi): beklerken izin verilen ses işi.
 - 24 Ara · Dövüş ekranın biraz solunda; altında biri olan düğme solar: sağdaki düşman düğme altında kalıyordu.
+- 24 Ara · Kaçınmadan çıkan vuruş, çubuk ileri basılı olsa da yakındaki düşmana döner: içinden geçtiğin düşmana karşı saldırı boşa gitmesin.
 
 ## Hiç denenmedi
 - Gerçek telefon: dokunma hissi, titreşim, ısınma, pil, gerçek fps. Sesler ve müzik **kulakla dinlenmedi**, yalnız sayıyla bakıldı.
