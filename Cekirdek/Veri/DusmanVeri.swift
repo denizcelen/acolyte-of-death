@@ -80,9 +80,10 @@ enum Sahneler {
         [[(.ayaklanan, 430)], [(.ayaklanan, 480), (.ayaklanan, 90)]],
         [[(.kalkanli, 440)], [(.kalkanli, 480), (.ayaklanan, 90)]],
         [[(.okcu, 540), (.ayaklanan, 420)], [(.okcu, 560), (.ayaklanan, 430), (.ayaklanan, 90)]],
-        [[(.kalkanli, 440), (.ayaklanan, 520)], [(.ayaklanan, 90), (.ayaklanan, 500), (.kalkanli, 560)], [(.kalkanli, 90), (.ayaklanan, 540), (.ayaklanan, 60)]],
-        [[(.kalkanli, 430), (.okcu, 560)], [(.okcu, 60), (.kalkanli, 480), (.ayaklanan, 540)], [(.okcu, 560), (.okcu, 60), (.kalkanli, 430)]],
+        [[(.kalkanli, 440), (.ayaklanan, 520)], [(.ayaklanan, 90), (.ayaklanan, 500), (.kalkanli, 560)], [(.kalkanli, 90), (.ayaklanan, 540), (.kalkanli, 500)]],
+        [[(.kalkanli, 430), (.okcu, 560)], [(.okcu, 60), (.kalkanli, 480), (.ayaklanan, 540)], [(.okcu, 560), (.okcu, 60), (.kalkanli, 430), (.ayaklanan, 520)]],
         [[(.kalkanli, 420), (.okcu, 560), (.ayaklanan, 90)], [(.kalkanli, 90), (.kalkanli, 520), (.okcu, 570)], [(.okcu, 60), (.kalkanli, 520), (.ayaklanan, 90), (.ayaklanan, 480)]],
     ]
+    static let kamKayma = 24, kamSol = 34, kamSag = 96
     static let odaGenislik = 640, oyuncuX = 250, kuklaX = 340
 }

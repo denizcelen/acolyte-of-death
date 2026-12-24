@@ -45,6 +45,12 @@ extension Dunya {
         }
     }
 
+    /// Verilen ekran çemberinin altında canlı biri var mı (düğmeler buna göre solar).
+    func ekranda(_ x: Int, _ y: Int, _ r: Int) -> Bool {
+        func var_(_ ax: Int, _ ay: Int) -> Bool { let e = piksel(ax - kamX), t = Dunya.zeminY - piksel(ay); return abs(e - x) < r + 16 && t + r - 8 > y && t - 62 - r < y }
+        return var_(o.x, o.y) || d.contains { $0.canli && var_($0.x, $0.y) }
+    }
+
     func ciz(_ l: inout [Cizim], kutular: Bool = false) {
         let (sx, sy) = sarsKayma, kx = piksel(kamX) - sx, ky = sy, zy = Dunya.zeminY + ky
         func ex(_ x: Int) -> Int { piksel(x) - kx }

@@ -136,6 +136,8 @@ final class Oyun {
             let y = z.al(a), bas = b.contains { $0.dugme == a }
             var s = bas ? 100 : z.saydamlik
             if (a == .ruh && w.o.ruh < 100) || (a == .iksir && w.o.iksir == 0) || (a == .kacin && w.o.hak == 0) { s = s * 45 / 100 }
+            // altında dövüşen varsa düğme solar: işaret ve vuruş görünür kalır
+            if !bas && !duzenle && !menu && w.ekranda(y.x, y.y, y.r) { s = s * 45 / 100 }
             var c = Cizim.gorsel("dugme_\(a.rawValue)_\(bas ? 1 : 0)", y.x, y.y, saydam: s); c.g = y.r; l.append(c)       // g: istenen yarıçap (0 = görselin boyu)
             if a == .iksir { Yazi.yaz("\(w.o.iksir)", y.x + 9, y.y + 2, ton: "k", &l) }
             if a == .ruh && w.o.ruh >= 500 { l.append(.gorsel("parilti_\(sayac / 8 % 3)", y.x + 11, y.y - 11)) }

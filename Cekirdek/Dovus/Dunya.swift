@@ -97,7 +97,7 @@ final class Dunya {
         }
         defer { for i in d.indices { d[i].x = sinirla(d[i].x, px(14), px(genislik - 14)) } }
         guard o.hal != .kacin, o.hal != .olu, o.y < px(26) else { return }
-        for i in d.indices where d[i].canli && d[i].y < px(26) && abs(d[i].x - o.x) < px(27) && d[i].hal != .yerde && !(o.hal == .hareket && o.ad == .kosuv) {
+        for i in d.indices where d[i].canli && d[i].y < px(26) && abs(d[i].x - o.x) < px(27) && d[i].hal != .yerde && !(o.hal == .hareket && o.ad == .kosuv && o.kare < 6) {
             let y = d[i].x >= o.x ? 1 : -1
             if d[i].tur == .kukla { o.x -= y * 260 } else { d[i].x += y * 200; if !d[i].saldiriyor && o.hal == .yer { o.x -= y * 60 } }
         }
@@ -116,7 +116,8 @@ final class Dunya {
         var h = o.x + o.yon * px(18)
         let canli = d.filter { $0.canli && abs($0.x - o.x) < px(330) }
         if !canli.isEmpty { let en = canli.map(\.x); h = (o.x * 2 + (en.min()! + en.max()!) / 2) / 3 }
-        return sinirla(h - px(EKRAN_G / 2), 0, px(genislik - EKRAN_G))
+        // sağ altta düğmeler var: dövüş ekranın biraz soluna oturur, oda kenarında da düğmelerin altına girmez
+        return sinirla(h - px(EKRAN_G / 2 - Sahneler.kamKayma), -px(Sahneler.kamSol), px(genislik - EKRAN_G + Sahneler.kamSag))
     }
 
     // MARK: oyuncunun vuruşu

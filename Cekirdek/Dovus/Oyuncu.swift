@@ -146,19 +146,20 @@ extension Dunya {
         default: break
         }
         if ad == .infaz, let i = d.firstIndex(where: { $0.no == o.infazHedef }) { o.yon = d[i].x >= o.x ? 1 : -1; o.nisanKalan = max(0, abs(d[i].x - o.x) - px(o.h.ara)) }
-        else if ayar.yumusakNisan && !hucum { nisanAl() } else if o.gx != 0 { o.yon = o.gx }
+        else if ayar.yumusakNisan { nisanAl(hucum: hucum) } else if o.gx != 0 { o.yon = o.gx }
         if ad == .cakma && o.yerde { o.vy = 980; o.y = 1 }
         if ad == .hasat { ses("hasat"); efekt("halka", o.x, o.y + px(24), 3, 5) }
         if ad == .kosuv { efekt("toz", o.x - o.yon * px(8), 0, o.yon, 3) }
     }
     /// En yakın uygun düşmana dön, en çok 14 piksel yaklaş. Çubuk bir yön gösteriyorsa o yön kazanır.
-    func nisanAl() {
+    /// Kaçınmadan çıkan vuruş arkada kalan düşmana döner: karşı saldırı boşa gitmez.
+    func nisanAl(hucum: Bool = false) {
         var en: Int? = nil, puan = Int.max
         for q in d where q.canli && abs(q.y - o.y) < px(70) {
             let f = piksel(q.x - o.x), u = abs(f)
-            guard u <= OyuncuVeri.nisanMenzil else { continue }
-            if o.gx != 0 && f * o.gx < -6 { continue }
-            let p = u + (f * o.yon < 0 ? 22 : 0)
+            guard u <= OyuncuVeri.nisanMenzil + (hucum ? 34 : 0) else { continue }
+            if o.gx != 0 && f * o.gx < -6 && !hucum { continue }
+            let p = u + (f * o.yon < 0 && !hucum ? 22 : 0)
             if p < puan { puan = p; en = f }
         }
         guard let f = en else { if o.gx != 0 { o.yon = o.gx }; return }
@@ -278,7 +279,7 @@ extension Dunya {
         if o.nisanKalan != 0 && o.kare < h.hazirlik { let k = max(1, h.hazirlik - o.kare), e = o.nisanKalan / k; v += e * o.yon; o.nisanKalan -= e }
         if h.havada { o.vx = o.vx * 90 / 100 } else if o.ad != .cakma || o.yerde { o.vx = v } else { o.vx = o.vx * 92 / 100 + (o.kare == 0 ? o.yon * 160 : 0) }
         // düşmanın içinden geçme: önünde duran varsa ilerleme kesilir
-        if v * o.yon > 0, o.ad != .kosuv, d.contains(where: { $0.canli && ($0.x - o.x) * o.yon > 0 && abs($0.x - o.x) < px(h.ara) + abs(v) && $0.y < px(30) }) { o.vx = 0 }
+        if v * o.yon > 0, d.contains(where: { $0.canli && ($0.x - o.x) * o.yon > 0 && abs($0.x - o.x) < px(h.ara) + abs(v) && $0.y < px(30) }) { o.vx = 0 }
         // basılı tutma: hafif -> ağır
         if o.agirTut {
             if o.basili & Girdi.saldir == 0 { o.agirTut = false }
@@ -293,7 +294,7 @@ extension Dunya {
             }
         }
         if o.ad == .cakma && o.y > 0 {
-            if o.kare >= h.hazirlik { o.cakmaDus = true; o.vy = -OyuncuVeri.enHizliDusus; o.vx = 0; if o.kare == h.hazirlik { ses("savur_agir", cesit: 2) }; o.kare = h.hazirlik + 1; cakmaHavada(); return }
+            if o.kare >= h.hazirlik { o.cakmaDus = true; o.vy = -OyuncuVeri.enHizliDusus; o.vx = 0; if o.kare == h.hazirlik { ses("savur_agir", cesit: 2); iz = Iz(ad: "hava3", no: o.hareketNo) }; o.kare = h.hazirlik + 1; cakmaHavada(); return }
             o.vy = max(o.vy, -100)
         }
         let savur = max(0, h.hazirlik - 2)
@@ -316,7 +317,7 @@ extension Dunya {
     }
     /// Çakarken havadaki düşmanı da yere indirir.
     func cakmaHavada() {
-        let k = Kutu(-14, -12, 26, 30).tasi(piksel(o.x), piksel(o.y), o.yon)
+        let k = Kutu(-14, -18, 58, 58).tasi(piksel(o.x), piksel(o.y), o.yon)
         for i in d.indices where d[i].canli && d[i].y > px(6) && !o.vurulanlar.contains(d[i].no) && k.kesisir(d[i].govdeK) { o.vurulanlar.append(d[i].no); vur(i, asagi: true) }
     }
     var karsilaAcik: Bool { o.hal == .karsila && o.karsilaAni == 0 && o.kare < ayar.zorluk.karsilaPencere }

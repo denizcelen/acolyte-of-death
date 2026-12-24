@@ -20,7 +20,7 @@ final class Ressam {
         var b = [UInt8](repeating: 0, count: EKRAN_G * EKRAN_Y * 3)
         func nokta(_ x: Int, _ y: Int, _ r: Int, _ g: Int, _ m: Int, _ s: Int) { guard x >= 0, y >= 0, x < EKRAN_G, y < EKRAN_Y else { return }; let i = (y * EKRAN_G + x) * 3; b[i] = UInt8((Int(b[i]) * (100 - s) + r * s) / 100); b[i + 1] = UInt8((Int(b[i + 1]) * (100 - s) + g * s) / 100); b[i + 2] = UInt8((Int(b[i + 2]) * (100 - s) + m * s) / 100) }
         for c in l {
-            if c.tur == .kutu { guard c.g > 0, c.h > 0 else { continue }; for y in max(0, c.y)..<max(0, min(EKRAN_Y, c.y + c.h)) { for x in max(0, c.x)..<max(0, min(EKRAN_G, c.x + c.g)) { nokta(x, y, Int(c.renk >> 16) & 255, Int(c.renk >> 8) & 255, Int(c.renk) & 255, c.saydam) } }; continue }
+            if c.tur == .kutu { guard c.g > 0, c.h > 0 else { continue }; for y in stride(from: max(0, c.y), to: min(EKRAN_Y, c.y + c.h), by: 1) { for x in stride(from: max(0, c.x), to: min(EKRAN_G, c.x + c.g), by: 1) { nokta(x, y, Int(c.renk >> 16) & 255, Int(c.renk >> 8) & 255, Int(c.renk) & 255, c.saydam) } }; continue }
             guard let q = yer[c.ad] else { eksik.insert(c.ad); continue }
             let a = atlas[q.a]
             for y in 0..<q.h { for x in 0..<q.g { let i = ((q.y + y) * a.g + q.x + x) * 4; if a.p[i + 3] == 0 { continue }

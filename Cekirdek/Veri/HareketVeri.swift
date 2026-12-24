@@ -31,7 +31,7 @@ enum HareketVeri {
         .hava3: Hareket(gorsel: "hava3", hazirlik: 7, etkin: 4, toparlanma: 15, tut: [4, 3, 4, 8, 7], kutu: Kutu(-10, -14, 57, 66), hasar: 14, denge: 16, sinif: .ucuncu, yon: .asagi, firlat: -1500, havada: true),
         // çakma: etkin süre yere değince başlar (Oyuncu.cakmaDus)
         .cakma: Hareket(gorsel: "cakma", hazirlik: 7, etkin: 4, toparlanma: 20, tut: [3, 4, 4, 0, 4, 8, 8], kutu: Kutu(-34, -6, 50, 34), hasar: 20, denge: 26, sinif: .ucuncu, yon: .asagi, firlat: 520),
-        .kosuv: Hareket(gorsel: "kosuv", hazirlik: 5, etkin: 5, toparlanma: 16, tut: [2, 3, 5, 5, 5, 6], kutu: Kutu(-8, 0, 58, 42), hasar: 13, denge: 14, sinif: .ucuncu, yon: .orta, ilerle: [(0, 5, 1000), (6, 12, 620)]),
+        .kosuv: Hareket(gorsel: "kosuv", hazirlik: 5, etkin: 5, toparlanma: 16, tut: [2, 3, 5, 5, 5, 6], kutu: Kutu(-8, 0, 58, 42), hasar: 13, denge: 14, sinif: .ucuncu, yon: .orta, ilerle: [(0, 5, 1000), (6, 12, 620)], ara: 44),
         .infaz: Hareket(gorsel: "infaz", hazirlik: 12, etkin: 4, toparlanma: 20, tut: [3, 6, 3, 4, 8, 6, 6], kutu: Kutu(-20, 0, 89, 56), hasar: 60, denge: 0, sinif: .sonVurus, yon: .orta, ilerle: [(9, 13, 1100)], ara: 54),
         .hasat: Hareket(gorsel: "hasat", hazirlik: 24, etkin: 5, toparlanma: 28, tut: [6, 6, 6, 6, 5, 9, 10, 9], kutu: Kutu(-100, 0, 112, 76), hasar: 55, denge: 60, sinif: .sonVurus, yon: .orta, firlat: 900, ilerle: [(22, 27, 700)]),
     ]
