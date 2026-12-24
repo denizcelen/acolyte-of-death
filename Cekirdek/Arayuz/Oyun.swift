@@ -4,7 +4,11 @@ struct Ayarlar: Codable, Equatable {
     var oyun = OyunAyar()
     var duzen = Duzen()
     var enIyiTur = 0
+    init() {}
+    init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self); surum = c.al(.surum, 1); oyun = c.al(.oyun, OyunAyar()); duzen = c.al(.duzen, Duzen()); enIyiTur = c.al(.enIyiTur, 0) }
 }
+/// Eksik ya da bozuk alan varsayılana düşer: yeni sürüm eski kaydı hep açar.
+extension KeyedDecodingContainer { func al<T: Decodable>(_ k: Key, _ v: T) -> T { ((try? decodeIfPresent(T.self, forKey: k)) ?? nil) ?? v } }
 
 final class Oyun {
     var w: Dunya

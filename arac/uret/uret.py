@@ -45,3 +45,6 @@ for ton, c in (('a', (0xf7, 0xf0, 0xdc)), ('r', (0x9a, 0xf6, 0xee)), ('k', (0xff
 paketle('yazi', G, satir, 512)
 for k, f in dunya.KATMAN.items(): a = f(); Image.fromarray(a).save(f'{KOK}/bolge1_{k}.png'); satir.append(f'bolge1_{k} bolge1_{k} 0 0 {a.shape[1]} {a.shape[0]} 0 0')
 open(f'{KOK}/gorsel.txt', 'w').write('\n'.join(satir) + '\n'); print(len(satir), 'görsel')
+# Uygulama simgesi: 64×64 piksel, 16 kat
+g = Image.fromarray(dunya.gok()).crop((274, 24, 338, 88)); p = oyuncu.ciz(oyuncu.P(k=(0, 21), eg=8, el=(12, 28), sil=84, bas=-2, pel=-122, atki=172)).bitir(); g.paste(im := Image.fromarray(p).crop((50, 42, 114, 106)), (0, 0), im)
+g.convert('RGB').resize((1024, 1024), 0).save(os.path.join(KOK, '..', 'App', 'Assets.xcassets', 'AppIcon.appiconset', 'simge.png'))

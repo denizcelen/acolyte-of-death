@@ -42,3 +42,14 @@ struct Kayit {
         }
     }
 }
+
+/// Senaryo dili: "20 S:1 30 r:12" → 20 kare boş, Saldır 1 kare, 30 boş, sağa 12 kare. Harfler: S saldır K kaçın C karşıla Z zıpla R ruh X iksir ^ kaldır v çak; r l u d yön. Birlikte: rS:3
+func senaryo(_ s: String) -> [Girdi] {
+    var r: [Girdi] = []
+    for p in s.split(separator: " ") {
+        let q = p.split(separator: ":"); if q.count == 1, let n = Int(q[0]) { r += Array(repeating: Girdi(), count: n); continue }
+        var g = Girdi(); for c in q[0] { switch c { case "S": g.basili |= Girdi.saldir; case "K": g.basili |= Girdi.kacin; case "C": g.basili |= Girdi.karsila; case "Z": g.basili |= Girdi.zipla; case "R": g.basili |= Girdi.ruh; case "X": g.basili |= Girdi.iksir; case "^": g.basili |= Girdi.kaldir; case "v": g.basili |= Girdi.cak; case "r": g.x = 1; case "l": g.x = -1; case "u": g.y = 1; case "d": g.y = -1; default: break } }
+        r += Array(repeating: g, count: Int(q[1]) ?? 1)
+    }
+    return r
+}

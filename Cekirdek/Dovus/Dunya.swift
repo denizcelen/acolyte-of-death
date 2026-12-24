@@ -16,6 +16,8 @@ struct OyunAyar: Equatable, Codable {
     var zorluk = Zorluk.cirak
     var yumusakNisan = true
     var otoVurus = false
+    init() {}
+    init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self); his = c.al(.his, HisAyar()); zorluk = c.al(.zorluk, .cirak); yumusakNisan = c.al(.yumusakNisan, true); otoVurus = c.al(.otoVurus, false) }
 }
 
 final class Dunya {

@@ -7,6 +7,8 @@ struct Duzen: Codable, Equatable {
     var yer: [String: DugmeYeri] = Duzen.varsayilan
     var saydamlik = 62            // yüzde görünürlük
     var sabitCubuk = false
+    init() {}
+    init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self); yer = c.al(.yer, Duzen.varsayilan); saydamlik = c.al(.saydamlik, 62); sabitCubuk = c.al(.sabitCubuk, false) }
     /// Saldır ≥72 nokta (r 24+), çevresi ≥58 (r 19,5+), üst yay ≥48 (r 16+); araları ≥10 nokta
     static let varsayilan: [String: DugmeYeri] = ["saldir": .init(x: 396, y: 201, r: 25), "kacin": .init(x: 341, y: 215, r: 20), "karsila": .init(x: 352, y: 162, r: 20), "zipla": .init(x: 405, y: 147, r: 20), "ruh": .init(x: 361, y: 111, r: 17), "iksir": .init(x: 393, y: 18, r: 14), "dur": .init(x: 426, y: 16, r: 12)]
     static let cubukX = 62, cubukY = 196

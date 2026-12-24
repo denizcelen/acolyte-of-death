@@ -113,6 +113,7 @@ if isle("iskence") {
     d.basla(3, z.al(.kacin).x, z.al(.kacin).y, z); _ = d.al(); d.sur(3, z.al(.saldir).x, z.al(.saldir).y, z); ol(d.al().var_(Girdi.saldir), "parmak kalkmadan kaçından saldıra kayma")
     d.basla(4, 80, 200, z); d.sur(4, 110, 200, z); ol(d.al().x == 1, "yüzen çubuk + düğme birlikte")
     let j = try! JSONEncoder().encode(Ayarlar()); ol((try? JSONDecoder().decode(Ayarlar.self, from: j)) == Ayarlar(), "ayar kaydı geri açılır")
+    let e = try? JSONDecoder().decode(Ayarlar.self, from: Data(#"{"surum":1,"oyun":{"his":{"hazir":2},"zorluk":9},"yeniAlan":[1]}"#.utf8)); ol(e?.oyun.his.hazir == .vahsi && e?.oyun.zorluk == .cirak && e?.duzen == Duzen(), "eksik ve bozuk alanlı eski kayıt açılır")
 }
 if isle("hiz") {
     let w = Dunya(tohum: 3, sahne: 6); var b = Bot(.usta, 3); let t0 = DispatchTime.now().uptimeNanoseconds; var n = 0; for _ in 0..<20000 { w.adim(b.oyna(w)); var l: [Cizim] = []; w.ciz(&l); n += l.count }
