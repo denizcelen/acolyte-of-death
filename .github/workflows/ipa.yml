@@ -1,0 +1,23 @@
+name: IPA
+# Açık repoda standart Mac ücretsiz. Yalnız commit iletisinde [ipa] varsa derlenir; pull_request tetiği EKLEME.
+on:
+  push:
+    branches: [main]
+concurrency: { group: ipa, cancel-in-progress: true }
+permissions: { contents: write }
+jobs:
+  ipa:
+    if: contains(github.event.head_commit.message, '[ipa]')
+    runs-on: macos-26
+    timeout-minutes: 20
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v5
+      - name: Derle
+        run: bash derle.sh
+      - name: Sonucu bırak
+        if: always()
+        run: |
+          find cikti -type f -empty -delete
+          gh release view acolyte-son >/dev/null 2>&1 || gh release create acolyte-son --prerelease --title "Acolyte of Death (son derleme)" --notes "Otomatik derleme"
+          gh release upload acolyte-son cikti/* --clobber
