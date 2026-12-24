@@ -22,10 +22,14 @@ final class Ressam {
         for c in l {
             if c.tur == .kutu { guard c.g > 0, c.h > 0 else { continue }; for y in stride(from: max(0, c.y), to: min(EKRAN_Y, c.y + c.h), by: 1) { for x in stride(from: max(0, c.x), to: min(EKRAN_G, c.x + c.g), by: 1) { nokta(x, y, Int(c.renk >> 16) & 255, Int(c.renk >> 8) & 255, Int(c.renk) & 255, c.saydam) } }; continue }
             guard let q = yer[c.ad] else { eksik.insert(c.ad); continue }
-            let a = atlas[q.a]
-            for y in 0..<q.h { for x in 0..<q.g { let i = ((q.y + y) * a.g + q.x + x) * 4; if a.p[i + 3] == 0 { continue }
+            let a = atlas[q.a], sol = c.ters ? c.x + q.px - q.g : c.x - q.px, ust = c.y - q.py
+            let tr = Int(c.ton >> 16 & 255), tg = Int(c.ton >> 8 & 255), tb = Int(c.ton & 255), tk = c.tonGuc
+            for y in max(0, -ust)..<max(max(0, -ust), min(q.h, EKRAN_Y - ust)) { for X in max(0, sol)..<max(max(0, sol), min(EKRAN_G, sol + q.g)) {
+                let x = c.ters ? c.x + q.px - 1 - X : X - sol, i = ((q.y + y) * a.g + q.x + x) * 4, al = Int(a.p[i + 3]); if al == 0 { continue }
                 var r = Int(a.p[i]), g = Int(a.p[i + 1]), m = Int(a.p[i + 2]); if c.parla { r = r * 45 / 100 + 137; g = g * 45 / 100 + 137; m = m * 45 / 100 + 132 }
-                nokta(c.ters ? c.x + q.px - 1 - x : c.x - q.px + x, c.y - q.py + y, r, g, m, c.saydam) } }
+                if tk > 0 { r = r * (255 * (100 - tk) + tr * tk) / 25500; g = g * (255 * (100 - tk) + tg * tk) / 25500; m = m * (255 * (100 - tk) + tb * tk) / 25500 }
+                if c.ekle { let j = ((ust + y) * EKRAN_G + X) * 3, s = c.saydam * al / 255; b[j] = UInt8(min(255, Int(b[j]) + r * s / 100)); b[j + 1] = UInt8(min(255, Int(b[j + 1]) + g * s / 100)); b[j + 2] = UInt8(min(255, Int(b[j + 2]) + m * s / 100)) }
+                else { nokta(X, ust + y, r, g, m, al == 255 ? c.saydam : c.saydam * al / 255) } } }
         }
         return b
     }
@@ -37,7 +41,7 @@ final class Ressam {
         var ay = Ayarlar(); if op.contains("vahsi") { ay.oyun.his.hazir = .vahsi }; if op.contains("keskin") { ay.oyun.his.hazir = .keskin }
         let O = Oyun(ayar: ay, tohum: 7, sahne: Int(a[3])!)
         O.kutular = op.contains("kutu"); O.menu = op.contains("menu"); O.duzenle = op.contains("duzen"); if op.contains("duzen") { O.menu = true }
-        for s in op where s.hasPrefix("d=") { O.w = Dunya(tohum: 7, sahne: Int(a[3])!, ayar: ay.oyun, bos: true); O.w.disaridan = !op.contains("sakin"); for q in s.dropFirst(2).split(separator: "/") { let z = q.split(separator: "@"); let t: DusmanTur = ["a": .ayaklanan, "k": .kalkanli, "o": .okcu, "m": .kukla][String(z[0])]!; let i = O.w.dusmanEkle(t, Int(z[1])!); O.w.d[i].bekleme = 12; if z.count > 2 { _ = 0 } } }
+        for s in op where s.hasPrefix("d=") { O.w = Dunya(tohum: 7, sahne: Int(a[3])!, ayar: ay.oyun, bos: true); O.w.disaridan = !op.contains("sakin"); for q in s.dropFirst(2).split(separator: "/") { let z = q.split(separator: "@"); let t: DusmanTur = ["a": .ayaklanan, "k": .kalkanli, "o": .okcu, "m": .kukla][String(z[0])] ?? BolumVeri.turAd[String(z[0])]!; let i = O.w.dusmanEkle(t, Int(z[1])!); O.w.d[i].bekleme = 12; if z.count > 2 { _ = 0 } } }
         if op.contains("ruh") { O.w.o.ruh = 500 }
         var g = senaryo(a[7]); while g.count < son { g.append(Girdi()) }
         var c = Data(), ses: [String] = []

@@ -47,6 +47,6 @@ enum Zorluk: Int, Codable, CaseIterable {
     case sakin, cirak, usta
     static let adlar = ["SAKİN", "ÇIRAK", "USTA"]
     var karsilaPencere: Int { [18, 15, 11][rawValue] }     // dokunma payı içinde
-    var hasarYuzde: Int { [65, 100, 100][rawValue] }
+    var hasarYuzde: Int { [65, 100, 115][rawValue] }
     var yakinJeton: Int { self == .usta ? 2 : 1 }
 }

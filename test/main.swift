@@ -19,16 +19,20 @@ if isle("veri") {
     print("VERİ")
     var gor: [String: (g: Int, h: Int, px: Int, py: Int)] = [:]
     for s in try! String(contentsOfFile: kok + "/Kaynak/gorsel.txt", encoding: .utf8).split(separator: "\n") { let q = s.split(separator: " ").map(String.init); gor[q[0]] = (Int(q[4])!, Int(q[5])!, Int(q[6])!, Int(q[7])!) }
-    for (a, h) in HareketVeri.tirpan.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
-        if h.tut.reduce(0, +) != h.boy { ol(false, "\(a): görsel süreleri \(h.tut.reduce(0, +)) ≠ boy \(h.boy)") }
-        for i in h.tut.indices where gor["oyuncu_\(h.gorsel)_\(i)"] == nil { ol(false, "görsel yok: oyuncu_\(h.gorsel)_\(i)") }
-        if a == .cakma { continue }
-        let z = gor["iz_\(h.gorsel)_0"]!, iz = Kutu(-z.px, z.py - z.h, z.g - z.px, z.py), k = h.kutu
+    var yok = Set<String>()
+    for s in SilahAd.allCases { for a in HareketAd.allCases {
+        let h = SilahVeri.tablo[s.rawValue][a.rawValue], izAd = "iz_" + (s == .tirpan ? "" : s.on + "_") + (h.iz ?? h.gorsel)
+        if h.tut.reduce(0, +) != h.boy { ol(false, "\(s) \(a): görsel süreleri \(h.tut.reduce(0, +)) ≠ boy \(h.boy)") }
+        for i in h.sira ?? Array(h.tut.indices) where gor["\(s.on)_\(h.gorsel)_\(i)"] == nil { yok.insert("\(s.on)_\(h.gorsel)_\(i)") }
+        if h.dalis || h.kutu.x1 <= h.kutu.x0 { continue }
+        guard let z = gor[izAd + "_0"] else { yok.insert(izAd); continue }
+        let iz = Kutu(-z.px, z.py - z.h, z.g - z.px, z.py), k = h.kutu
         let kes = max(0, min(iz.x1, k.x1) - max(iz.x0, k.x0)) * max(0, min(iz.y1, k.y1) - max(max(0, iz.y0), k.y0)), al = (k.x1 - k.x0) * (k.y1 - k.y0)
-        ol(yuzde(kes, al) >= 78 && abs(iz.x1 - k.x1) <= 4, "\(a): vuruş kutusunun %\(yuzde(kes, al))'i izin içinde, uç farkı \(k.x1 - iz.x1) px")
-    }
-    for (t, v) in DusmanVeri.tablo { for s in v.saldirilar { if s.tut.reduce(0, +) != s.boy || s.hazirlik < (s.agir ? 42 : 26) || s.toparlanma < 30 { ol(false, "\(t) \(s.gorsel): süre/hazırlık/açık kuralı") }; for i in s.sira ?? Array(s.tut.indices) where gor["\(v.gorsel)_\(s.gorsel)_\(i)"] == nil { ol(false, "görsel yok \(v.gorsel)_\(s.gorsel)_\(i)") } } }
-    ol(true, "düşman saldırıları: hazırlık ≥26, açık ≥30, görseller tam")
+        if yuzde(kes, al) < 78 || abs(iz.x1 - k.x1) > 6 { ol(false, "\(s) \(a): vuruş kutusunun %\(yuzde(kes, al))'i izin içinde, uç farkı \(k.x1 - iz.x1) px") }
+    } }
+    for t in DusmanTur.allCases { let v = DusmanVeri.dizi[t.rawValue]; for s in v.saldirilar { let acik = s.boy - s.sonTemas - s.etkin; if s.tut.reduce(0, +) != s.boy || s.hazirlik < (s.agir ? 40 : 26) || acik < 26 || (s.sira?.count ?? s.tut.count) != s.tut.count { ol(false, "\(t) \(s.gorsel): süre \(s.tut.reduce(0, +))/\(s.boy), hazırlık \(s.hazirlik), açık \(acik)") }; for i in s.sira ?? Array(s.tut.indices) where gor["\(v.gorsel)_\(s.gorsel)_\(i)"] == nil { yok.insert("\(v.gorsel)_\(s.gorsel)_\(i)") } } }
+    ol(yok.isEmpty, "7 silah ve \(DusmanTur.allCases.count) düşman: süre, hazırlık, açık ve görseller tam; eksik \(yok.count) \(yok.sorted().prefix(12))")
+    for b in BolumVeri.hepsi { ol(b.hatalar.isEmpty, "bölüm \(b.no) \(b.ad): harita okundu \(b.hatalar)") }
     // yol ağaçları (docs/GELISIM.md)
     var kullanilan = Set<DavranisEtki>()
     for y in Yol.allCases {

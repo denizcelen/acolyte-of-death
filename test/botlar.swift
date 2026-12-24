@@ -19,8 +19,8 @@ struct Bot {
         let f = piksel(hedef.x - o.x), u = abs(f), yone = f >= 0 ? 1 : -1
         // savunma
         if tur == .usta || tur == .orta {
-            for q in w.d where q.saldiriyor && q.s.mermi == nil {
-                let anahtar = q.no &* 100000 &+ (w.kare - q.kare) / 4 &* 2 &+ (q.kare >= q.s.hazirlik + q.s.etkin ? 1 : 0)
+            for q in w.d where q.saldiriyor && q.s.mermi == nil && q.s.kutu.x1 > 0 {
+                let anahtar = q.no &* 100000 &+ (w.kare - q.kare) / 4 &* 4 &+ q.s.temaslar.filter { q.kare >= $0 + q.s.etkin }.count
                 guard q.kare >= gecikme else { continue }
                 let uz = abs(piksel(q.x - o.x)), yol = max(0, uz - 34) * 256 / max(1, q.s.ilerle.first?.2 ?? 1)
                 let kalan = q.temasaKalan + (q.s.gorsel == "atilma" ? yol : 0)
@@ -33,7 +33,7 @@ struct Bot {
                 }
                 if kalan <= 6 + r.arasi(-sapma, sapma) && kalan > -2 {
                     if o.hal == .karsila && o.karsilaAni == 0 { return g }
-                    if q.s.isaret == .karsila && w.olur(.karsila) { if o.hal != .karsila { bas(Girdi.karsila); if g.basili & Girdi.karsila != 0 { karsilaBasti += 1 } }; return g }
+                    if q.s.isaretAl(q.kare) == .karsila && w.olur(.karsila) { if o.hal != .karsila { bas(Girdi.karsila); if g.basili & Girdi.karsila != 0 { karsilaBasti += 1 } }; return g }
                     if o.hak > 0 { bas(Girdi.kacin); return g }
                 }
                 if kalan < (tur == .usta ? 11 : 14) { return g }     // vuruşa girme, bekle

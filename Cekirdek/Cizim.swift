@@ -10,9 +10,15 @@ struct Cizim {
     var renk: UInt32 = 0      // kutuda RGB
     var parla = false         // vurulan tonu
     var saydam = 100          // yüzde
+    var ekle = false          // ışık: altındakine eklenir
+    var ton: UInt32 = 0xffffff, tonGuc = 0      // görselin rengini bu tonla çarpar (yüzde)
     static func gorsel(_ ad: String, _ x: Int, _ y: Int, ters: Bool = false, parla: Bool = false, saydam: Int = 100) -> Cizim {
         Cizim(tur: .gorsel, ad: ad, x: x, y: y, ters: ters, parla: parla, saydam: saydam)
     }
+    static func isik(_ ad: String, _ x: Int, _ y: Int, saydam: Int = 100, ton: UInt32 = 0xffffff) -> Cizim {
+        var c = Cizim(tur: .gorsel, ad: ad, x: x, y: y, saydam: saydam); c.ekle = true; c.ton = ton; c.tonGuc = ton == 0xffffff ? 0 : 100; return c
+    }
+    func tonla(_ r: UInt32, _ g: Int) -> Cizim { var c = self; c.ton = r; c.tonGuc = g; return c }
     static func kutu(_ x: Int, _ y: Int, _ g: Int, _ h: Int, _ renk: UInt32, saydam: Int = 100) -> Cizim {
         Cizim(tur: .kutu, x: x, y: y, g: g, h: h, renk: renk, saydam: saydam)
     }
