@@ -36,12 +36,13 @@ final class Ressam {
 }
 @main struct Kare {
     static func main() {
-        // kare <görsel kökü> <çıktı.raw> <sahne> <bas> <son> <seçenekler> <senaryo>;  seçenek: kutu,ruh,menu,duzen,sakin, d=tür@x/tür@x
+        // kare <görsel kökü> <çıktı.raw> <sahne> <bas> <son> <seçenekler> <senaryo>;  seçenek: kutu,ruh,menu,duzen,sakin, d=tür@x/tür@x, s=silah/silah
         let a = CommandLine.arguments, R = Ressam(a[1]), op = a[6].split(separator: ","), bas = Int(a[4])!, son = Int(a[5])!
         var ay = Ayarlar(); if op.contains("vahsi") { ay.oyun.his.hazir = .vahsi }; if op.contains("keskin") { ay.oyun.his.hazir = .keskin }
         let O = Oyun(ayar: ay, tohum: 7, sahne: Int(a[3])!)
         O.kutular = op.contains("kutu"); O.menu = op.contains("menu"); O.duzenle = op.contains("duzen"); if op.contains("duzen") { O.menu = true }
         for s in op where s.hasPrefix("d=") { O.w = Dunya(tohum: 7, sahne: Int(a[3])!, ayar: ay.oyun, bos: true); O.w.disaridan = !op.contains("sakin"); for q in s.dropFirst(2).split(separator: "/") { let z = q.split(separator: "@"); let t: DusmanTur = ["a": .ayaklanan, "k": .kalkanli, "o": .okcu, "m": .kukla][String(z[0])] ?? BolumVeri.turAd[String(z[0])]!; let i = O.w.dusmanEkle(t, Int(z[1])!); O.w.d[i].bekleme = 12; if z.count > 2 { _ = 0 } } }
+        for s in op where s.hasPrefix("s=") { let l = s.dropFirst(2).split(separator: "/").compactMap { a in SilahAd.allCases.first { "\($0)" == a } }; if !l.isEmpty { O.w.o.silahlar = l; O.w.o.elde = 0 } }      // s=tokmak/yay
         if op.contains("ruh") { O.w.o.ruh = 500 }
         var g = senaryo(a[7]); while g.count < son { g.append(Girdi()) }
         var c = Data(), ses: [String] = []
