@@ -55,7 +55,7 @@ final class Sahne: SKScene {
         let t0 = CACurrentMediaTime()
         for _ in 0..<n { yonetici.adim() }
         if n > 0 || son == 0 { bas(yonetici.oyun.ciz()) }
-        if yonetici.olc { olcer.ekle(dt, CACurrentMediaTime() - t0, dugum: spritelar.count + kutular.count) }
+        if yonetici.olc { olcer.ekle(dt, CACurrentMediaTime() - t0, dugum: spritelar.count + kutular.count, benzetim: yonetici.adimNo) }
     }
     private func bas(_ l: [Cizim]) {
         var s = 0, k = 0
@@ -109,9 +109,9 @@ final class Gorseller {
 /// Mac çekiminde kare hızı ve iş süresi ölçümü (Documents/olcum.txt)
 struct Olcer {
     private var n = 0, uzun = 0, top = 0.0, is_ = 0.0, enIs = 0.0
-    mutating func ekle(_ dt: Double, _ i: Double, dugum: Int) {
+    mutating func ekle(_ dt: Double, _ i: Double, dugum: Int, benzetim: Int) {
         n += 1; if n <= 30 { return }
         top += dt; is_ += i; enIs = max(enIs, i); if dt > 0.025 { uzun += 1 }
-        if n % 60 == 0 { let k = Double(n - 30); try? String(format: "fps %.1f · uzun kare %d/%d · is ort %.2f ms en cok %.2f ms · dugum %d\n", k / top, uzun, n - 30, is_ / k * 1000, enIs * 1000, dugum).write(to: URL.documentsDirectory.appending(path: "olcum.txt"), atomically: true, encoding: .utf8) }
+        if n % 60 == 0 { let k = Double(n - 30); try? String(format: "fps %.1f · uzun kare %d/%d · is ort %.2f ms en cok %.2f ms · dugum %d · benzetim %d\n", k / top, uzun, n - 30, is_ / k * 1000, enIs * 1000, dugum, benzetim).write(to: URL.documentsDirectory.appending(path: "olcum.txt"), atomically: true, encoding: .utf8) }
     }
 }

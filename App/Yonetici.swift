@@ -8,7 +8,8 @@ final class Yonetici {
     let titresim = Titrestirici()
     var etkin = true
     // Mac çekimi: -sahne N -senaryo "…" -dur K -menu -duzen -dusman a@320/k@400 -bot
-    private var girdiler: [Girdi] = [], adimNo = 0, dur = Int.max
+    private var girdiler: [Girdi] = [], dur = Int.max
+    private(set) var adimNo = 0
     let olc: Bool
 
     init() {
