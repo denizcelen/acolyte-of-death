@@ -13,7 +13,7 @@
 - Burada: 30 kayıt × 3000 kare birebir aynı. Bot ölçütleri (§9) tırpanla geçti: usta karşılama %85, hasarı basanın %11'i, süresi %56'sı; tepkisiz vuruş 0, görülmeden hasar 0, sonsuz kombo 0/60. Orta bot tur 4/5/6 ölme %11/%9/%15; kipler Sakin %1 < Çırak %8 < Usta %13 (tur 4–6, dolu canla). Rastgele düğmeyle 216.000 karede sınır dışı durum 0; eski ve eksik kayıt açıldı.
 - Tırpanın her vuruşuna ve üç düşmanın saldırılarına kare kare bakıldı; hafif ile ağır gri tonda ayrılıyor.
 - Mac (2. derleme, yayımlanan IPA): SONUC PASS, çökme yok, benzetimde 60 fps, 870 karede uzun kare 0, kare başına 0,20 ms; 6 ekrana bakıldı, beyaz açılış ekranı düzeldi. IPA indirilip açıldı: kimlik, yatay yön ve 88 ses dosyası yerinde.
-- ❔ Tur 6 çekiminde dövüş beklenenden erken bir karede göründü (yavaş Mac mi, geç başlayan benzetim mi belli değil); `olcum.txt`'ye benzetim karesi eklendi, sonraki derlemede bakılacak.
+- Açılışta donma yok: 3. derlemede 960 ekran karesine 964 benzetim karesi düştü (tur 6, benzetim).
 
 ## Kararlar
 - 24 Ara · Ad (Deniz): Acolyte of Death. Odak: dövüş, vuruş hissi, düşman, bölüm, hafif zorluk; hikâye sonra.
