@@ -6,7 +6,7 @@
 
 ## Ne var
 - Dövüş: tırpanın 12 hareketi, saklama ve iptal, karşılama, kaçınma, Son Vuruş, Büyük Hasat, Ruh, iksir, 3 zorluk. Düşman: Ayaklanan, Kalkanlı, Kemik Okçu, kukla. His odası + 6 tur, ölünce tur başı.
-- Hazır bekleyen veri (oyuna bağlı değil): 3 yol ağacı (`Veri/AgacVeri`), 1. bölgenin 14 oda taslağı (`Veri/BolgeVeri`).
+- Hazır bekleyen veri (oyuna bağlı değil): 3 yol ağacı (`Veri/AgacVeri`), 5 bölgenin 74 oda taslağı (`Veri/BolgeVeri`; yalnız kuralları denetlendi, hiçbiri oynanmadı; 2–5. bölge tehdit puanları benim önerim).
 - `test/calistir.sh` (tekrar, 5 bot, zorluk, işkence, hız) · `arac/kare.sh` (PNG/GIF) · `arac/uret/` (görsel, ses, müzik).
 
 ## Denenen ve görülen (24 Ara)

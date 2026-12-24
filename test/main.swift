@@ -44,22 +44,33 @@ if isle("veri") {
         ol(hata == 0 && dav >= 12 && buyuk == 3 && acik.count == 16, "\(Yol.adlar[y.rawValue]) ağacı: 18 düğüm, \(dav) davranış, \(buyuk) büyük; sırayla en çok \(acik.count) açılır")
     }
     ol(kullanilan.count == DavranisEtki.allCases.count, "her davranış tam bir düğümde: \(kullanilan.count)/\(DavranisEtki.allCases.count)")
-    // bölge taslağı (docs/BOLUMLER.md oda ve karşılaşma kuralları)
-    var bozuk: [String] = [], gorulen = Set<Tehdit>(), ardArda = 0
-    for q in BolgeVeri.mezarlik {
-        if q.tur == .dovus {
-            ardArda += 1
-            if q.puan != q.butce { bozuk.append("oda \(q.no): puan \(q.puan) ≠ bütçe \(q.butce)") }
-            if q.en * 10 < EKRAN_G * 12 { bozuk.append("oda \(q.no): dar") }
-            if q.dalgalar.count > 3 || q.dalgalar.contains(where: { $0.count > 5 }) { bozuk.append("oda \(q.no): kalabalık") }
-            let yeni = Set(q.dalgalar.joined().map(\.tur)).subtracting(gorulen); if yeni.count > 1 { bozuk.append("oda \(q.no): iki yeni tür birden") }
-            gorulen.formUnion(yeni)
-        } else if q.tur != .hareket { ardArda = 0 }
-        if ardArda > 3 { bozuk.append("oda \(q.no): 3 dövüşten sonra nefes yok") }
-        for y in q.dalgalar.joined() where y.x < 14 || y.x > q.en - 14 { bozuk.append("oda \(q.no): düşman dışarıda") }
-        for z in q.zemin { if case .sahanlik(_, _, let y) = z, y > BolgeVeri.zipla { bozuk.append("oda \(q.no): sahanlığa çıkılamaz") } }
+    // bölge taslakları (docs/BOLUMLER.md oda ve karşılaşma kuralları)
+    var gorulen = Set<Tehdit>()
+    for (b, odalar) in BolgeVeri.bolgeler.enumerated() {
+        var bozuk: [String] = [], ardArda = 0, sonPuan = 0, enCokPuan = 0, birlikte = Set<Tehdit>()
+        let once = gorulen, taban = 3 + b * 2
+        for q in odalar {
+            if q.tur == .dovus {
+                ardArda += 1; let ad = "oda \(q.no)"
+                if q.puan != q.butce || q.puan < (b == 0 ? 2 : taban) || q.puan > taban + 6 { bozuk.append("\(ad): puan \(q.puan), aralık \(taban)–\(taban + 6)") }
+                if q.en * 10 < EKRAN_G * 12 { bozuk.append("\(ad): dar") }
+                if q.dalgalar.count > 3 || q.dalgalar.contains(where: { $0.count > 5 }) { bozuk.append("\(ad): kalabalık") }
+                let yeni = Set(q.dalgalar.joined().map(\.tur)).subtracting(gorulen); if yeni.count > 1 { bozuk.append("\(ad): iki yeni tür birden") }
+                if b > 0, let y = yeni.first, Set(q.dalgalar[0].map(\.tur)) != [y] { bozuk.append("\(ad): \(y) tek başına tanıtılmıyor") }
+                for d in q.dalgalar where Set(d.map(\.tur)).count > 1 { birlikte.formUnion(d.map(\.tur)) }
+                gorulen.formUnion(yeni); sonPuan = q.puan; enCokPuan = max(enCokPuan, q.puan)
+            } else if q.tur != .hareket { ardArda = 0 }
+            if ardArda > 3 { bozuk.append("oda \(q.no): 3 dövüşten sonra nefes yok") }
+            for y in q.dalgalar.joined() where y.x < 14 || y.x > q.en - 14 { bozuk.append("oda \(q.no): düşman dışarıda") }
+            for z in q.zemin { if case .sahanlik(_, _, let y) = z, y > BolgeVeri.zipla { bozuk.append("oda \(q.no): sahanlığa çıkılamaz") }; if case .ip(_, let y) = z, y > BolgeVeri.zipla { bozuk.append("oda \(q.no): ipe yetişilmez") } }
+        }
+        let yeniler = gorulen.subtracting(once)
+        if yeniler.count != 6 { bozuk.append("yeni tür \(yeniler.count)") }
+        for t in yeniler.subtracting(birlikte) where t != .tazi && t != .kazmaci { bozuk.append("\(t) başka türle hiç birleşmiyor") }
+        if sonPuan != enCokPuan { bozuk.append("en zor oda sonda değil") }
+        ol(bozuk.isEmpty && odalar.map(\.no) == Array(1...odalar.count) && (12...16).contains(odalar.count) && odalar.last!.tur == .boss, "bölge \(b + 1) taslağı: \(odalar.count) oda, bütçe, tanıtım, birleşim, nefes \(bozuk)")
     }
-    ol(bozuk.isEmpty && BolgeVeri.mezarlik.map(\.no) == Array(1...14) && gorulen.count == Tehdit.allCases.count, "1. bölge taslağı: 14 oda, bütçe, dalga, tanıtım ve nefes kuralları \(bozuk)")
+    ol(gorulen.count == 30, "30 düşman türünün hepsi bir odada")
     // düğmeler: nokta = birim × 1,5
     let z = Duzen(); for a in DugmeAd.allCases { for b in DugmeAd.allCases where a.rawValue < b.rawValue { let p = z.al(a), q = z.al(b), u = Double((p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y)).squareRoot() - Double(p.r + q.r); if u * 1.5 < 9.9 { ol(false, "düğme arası \(a)-\(b): \(u * 1.5) nokta") } } }
     ol(z.al(.saldir).r * 3 >= 72 && z.al(.kacin).r * 3 >= 58 && z.al(.karsila).r * 3 >= 58 && z.al(.zipla).r * 3 >= 58 && z.al(.ruh).r * 3 >= 48, "düğme boyları: saldır \(z.al(.saldir).r * 3), çevre \(z.al(.kacin).r * 3), üst \(z.al(.ruh).r * 3) nokta")
