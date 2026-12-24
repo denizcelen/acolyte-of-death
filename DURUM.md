@@ -6,10 +6,11 @@
 
 ## Ne var
 - Dövüş: tırpanın 12 hareketi, saklama ve iptal, karşılama, kaçınma, Son Vuruş, Büyük Hasat, Ruh, iksir, 3 zorluk. Düşman: Ayaklanan, Kalkanlı, Kemik Okçu, kukla. His odası + 6 tur, ölünce tur başı.
+- Hazır bekleyen veri (oyuna bağlı değil): 3 yol ağacı (`Veri/AgacVeri`), 1. bölgenin 14 oda taslağı (`Veri/BolgeVeri`).
 - `test/calistir.sh` (tekrar, 5 bot, zorluk, işkence, hız) · `arac/kare.sh` (PNG/GIF) · `arac/uret/` (görsel, ses, müzik).
 
 ## Denenen ve görülen (24 Ara)
-- Burada: 30 kayıt × 3000 kare birebir aynı. Bot ölçütleri (§9) tırpanla geçti: usta karşılama %85, hasarı basanın %11'i, süresi %56'sı; tepkisiz vuruş 0, görülmeden hasar 0, sonsuz kombo 0/60. Orta bot tur 4/5/6 ölme %11/%9/%15. Rastgele düğmeyle 216.000 karede sınır dışı durum 0; eski ve eksik kayıt açıldı.
+- Burada: 30 kayıt × 3000 kare birebir aynı. Bot ölçütleri (§9) tırpanla geçti: usta karşılama %85, hasarı basanın %11'i, süresi %56'sı; tepkisiz vuruş 0, görülmeden hasar 0, sonsuz kombo 0/60. Orta bot tur 4/5/6 ölme %11/%9/%15; kipler Sakin %1 < Çırak %8 < Usta %13 (tur 4–6, dolu canla). Rastgele düğmeyle 216.000 karede sınır dışı durum 0; eski ve eksik kayıt açıldı.
 - Tırpanın her vuruşuna ve üç düşmanın saldırılarına kare kare bakıldı; hafif ile ağır gri tonda ayrılıyor.
 - Mac (ilk derleme): SONUC PASS, çökme yok, benzetimde 58,6 fps, kare başına 0,18 ms. Çekimlerin 3'ü beyaz açılış ekranına denk geldi: açılış rengi koyulaştırıldı, sesler arka planda yükleniyor.
 

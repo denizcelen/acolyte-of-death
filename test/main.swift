@@ -126,6 +126,14 @@ if isle("zorluk") {
     var once: Int? = nil
     for s in 1...6 { let y = yuzde(ol_[s], den[s]); ol(y <= 25 && (once == nil || y - once! <= 12) && (s < 4 || y >= 5), "tur \(s): ölme %\(y), tur başına \(Double(yenen[s] * 10 / den[s]) / 10) vuruş, \(sure[s] / den[s] / 60) sn"); once = y }
     ol(enCok <= 8, "aynı turda en çok \(enCok) deneme (≤8)")
+    // üç kip sırasını korur: aynı tur, aynı bot, dolu can
+    var kip: [Int] = []
+    for z in Zorluk.allCases {
+        var olen = 0
+        for s in 4...6 { for n in 1...120 { let (w, _, _) = dovus(.orta, UInt64(n * 17 + s), sahne: s, zorluk: z); if w.o.hal == .olu { olen += 1 } } }
+        kip.append(olen * 100 / 360)
+    }
+    ol(kip[0] < kip[1] && kip[1] < kip[2] && kip[2] <= 45, "tur 4–6 ölme: Sakin %\(kip[0]) < Çırak %\(kip[1]) < Usta %\(kip[2])")
 }
 if isle("iskence") {
     print("İŞKENCE (rastgele bütün düğmeler)")
