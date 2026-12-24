@@ -29,6 +29,21 @@ if isle("veri") {
     }
     for (t, v) in DusmanVeri.tablo { for s in v.saldirilar { if s.tut.reduce(0, +) != s.boy || s.hazirlik < (s.agir ? 42 : 26) || s.toparlanma < 30 { ol(false, "\(t) \(s.gorsel): süre/hazırlık/açık kuralı") }; for i in s.sira ?? Array(s.tut.indices) where gor["\(v.gorsel)_\(s.gorsel)_\(i)"] == nil { ol(false, "görsel yok \(v.gorsel)_\(s.gorsel)_\(i)") } } }
     ol(true, "düşman saldırıları: hazırlık ≥26, açık ≥30, görseller tam")
+    // yol ağaçları (docs/GELISIM.md)
+    var kullanilan = Set<DavranisEtki>()
+    for y in Yol.allCases {
+        let g = AgacVeri.agac[y]!, kod = Set(g.map(\.kod)); var dav = 0, buyuk = 0, hata = g.count == 18 && kod.count == 18 ? 0 : 1
+        for q in g {
+            switch q.etki {
+            case .sayi(_, let v): let ust = (q.sira + 1..<AgacVeri.siraSayisi).contains { r in g.contains { $0.sutun == q.sutun && $0.sira == r && { if case .sayi = $0.etki { return false }; return true }($0) } }; if v > AgacVeri.enCokSayi || !ust { hata += 1 }
+            case .davranis(let e): dav += 1; if !kullanilan.insert(e).inserted { hata += 1 }
+            case .buyuk(let e): dav += 1; buyuk += 1; if !kullanilan.insert(e).inserted { hata += 1 }
+            }
+        }
+        var acik = Set<String>(); while let q = g.first(where: { AgacVeri.acilir(y, $0, acik) }) { acik.insert(q.kod) }
+        ol(hata == 0 && dav >= 12 && buyuk == 3 && acik.count == 16, "\(Yol.adlar[y.rawValue]) ağacı: 18 düğüm, \(dav) davranış, \(buyuk) büyük; sırayla en çok \(acik.count) açılır")
+    }
+    ol(kullanilan.count == DavranisEtki.allCases.count, "her davranış tam bir düğümde: \(kullanilan.count)/\(DavranisEtki.allCases.count)")
     // düğmeler: nokta = birim × 1,5
     let z = Duzen(); for a in DugmeAd.allCases { for b in DugmeAd.allCases where a.rawValue < b.rawValue { let p = z.al(a), q = z.al(b), u = Double((p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y)).squareRoot() - Double(p.r + q.r); if u * 1.5 < 9.9 { ol(false, "düğme arası \(a)-\(b): \(u * 1.5) nokta") } } }
     ol(z.al(.saldir).r * 3 >= 72 && z.al(.kacin).r * 3 >= 58 && z.al(.karsila).r * 3 >= 58 && z.al(.zipla).r * 3 >= 58 && z.al(.ruh).r * 3 >= 48, "düğme boyları: saldır \(z.al(.saldir).r * 3), çevre \(z.al(.kacin).r * 3), üst \(z.al(.ruh).r * 3) nokta")
