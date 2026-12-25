@@ -1,5 +1,5 @@
 /// Çekirdeğin çıktısı. Uygulama SpriteKit'e, araç PNG'ye basar; ikisi de aynı listeyi görür.
-/// Ekran koordinatı: sol üst (0,0), y aşağı, 445×250 birim.
+/// Ekran koordinatı: sol üst (0,0), y aşağı, EKRAN_G×250 birim.
 struct Cizim {
     enum Tur { case gorsel, kutu }
     var tur: Tur
@@ -24,7 +24,20 @@ struct Cizim {
         Cizim(tur: .kutu, x: x, y: y, g: g, h: h, renk: renk, saydam: saydam)
     }
 }
-let EKRAN_G = 445, EKRAN_Y = 250
+let EKRAN_Y = 250
+/// Görünen genişlik: 16:9 telefonda 445, uzun ekranlarda 541–544. Uygulama açılırken yazar (App/OyunView); araçlar ve denetim GENIS ile dener.
+nonisolated(unsafe) var EKRAN_G = 445
+/// Çentik, ada ve yuvarlak köşe payı (birim): kenara yaslı göstergeler ve düğmeler bu kadar içeride durur
+nonisolated(unsafe) var KENAR = 0
+/// Göstergeler ve menüler 445 birimlik tasarımda yazılır, gerçek ekrana buradan taşınır. Dünya hep bütün genişliği doldurur.
+enum Yerlesim {
+    static let tasarim = 445, enCok = 560
+    static var orta: Int { (EKRAN_G - tasarim) / 2 }
+    static var sol: Int { min(KENAR, orta) }
+    static var sag: Int { EKRAN_G - tasarim - min(KENAR, orta) }
+    /// f'nin eklediklerini kaydırır
+    static func kaydir(_ kay: Int, _ l: inout [Cizim], _ f: (inout [Cizim]) -> Void) { let n = l.count; f(&l); if kay != 0 { for i in n..<l.count { l[i].x += kay } } }
+}
 
 /// Ses ve titreşim olayı; o karede çalınır.
 struct Olay: Equatable {

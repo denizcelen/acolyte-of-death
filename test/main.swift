@@ -3,6 +3,7 @@ import Foundation
 var hata = 0
 func ol(_ iyi: Bool, _ s: String) { print(iyi ? "  ✓" : "  ✗ BAŞARISIZ:", s); if !iyi { hata += 1 } }
 let sec = CommandLine.arguments.count > 2 ? CommandLine.arguments[2] : "hepsi", kok = CommandLine.arguments[1]
+if let e = Optional(ProcessInfo.processInfo.environment) { EKRAN_G = e["GENIS"].flatMap(Int.init) ?? EKRAN_G; KENAR = e["KENAR"].flatMap(Int.init) ?? KENAR }      // GENIS=542 KENAR=32: uzun ekranda dene
 func isle(_ a: String) -> Bool { sec == "hepsi" || sec == a }
 /// Bir dövüşü bitirene, ölene ya da süre dolana kadar oynatır.
 func dovus(_ t: BotTur, _ tohum: UInt64, sahne: Int = 1, dusman: [(DusmanTur, Int)]? = nil, sure: Int = 60 * 90, zorluk: Zorluk = .cirak, bak: ((Dunya) -> Void)? = nil) -> (Dunya, Bot, Bool) {

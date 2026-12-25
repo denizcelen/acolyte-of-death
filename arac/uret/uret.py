@@ -45,7 +45,8 @@ DUZ = {f'bolge1_{k}': (lambda k=k: bolge1_(k)) for k in ('gok', 'uzak', 'orta', 
 # Ek modüller: ATLAS = {atlas adı: () -> {görsel adı: (rgba dizi, pivotX, pivotY üstten)}}; DUZ = aynısı ama atlasta tek görsel, kırpılmaz
 for m in ('silahlar', 'yenidusman', 'bosslar', 'nesneler', 'temalar', 'ikonlar'):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), m + '.py')): _m = importlib.import_module(m); ATLAS.update(getattr(_m, 'ATLAS', {})); DUZ.update(getattr(_m, 'DUZ', {}))
-def duz(ad, G): (k, (a, px, py)), = G.items(); Image.fromarray(a).save(f'{KOK}/{ad}.png'); return [f'{k} {ad} 0 0 {a.shape[1]} {a.shape[0]} {px} {py}']
+def genis(a, W=560): p = (W - a.shape[1]) // 2; q = W - a.shape[1] - p; return np.concatenate([a[:, :p][:, ::-1], a, a[:, -q:][:, ::-1]], 1)   # gök uzun ekranlar için iki yana ayna ile uzar (Yerlesim.enCok); ortadaki 445 aynı kalır
+def duz(ad, G): (k, (a, px, py)), = G.items(); a = genis(a) if ad.endswith('_gok') else a; Image.fromarray(a).save(f'{KOK}/{ad}.png'); return [f'{k} {ad} 0 0 {a.shape[1]} {a.shape[0]} {px} {py}']
 def yaz(ad, satir):   # dizinde yalnız bu atlasın satırları değişir (iki üretim yan yana koşabilir)
     with open(f'{KOK}/../yapi/gorsel.kilit' if os.path.isdir(f'{KOK}/../yapi') else '/tmp/gorsel.kilit', 'w') as f:
         fcntl.flock(f, fcntl.LOCK_EX); y = f'{KOK}/gorsel.txt'; eski = open(y).read().splitlines() if os.path.exists(y) else []

@@ -154,7 +154,7 @@ extension Dunya {
     }
     /// Gök ve kayan katmanlar
     func arkaPlan(_ l: inout [Cizim], _ tm: Tema, _ sx: Int, _ sy: Int) {
-        l.append(.gorsel("\(tm.on)_gok", 0, 0))
+        l.append(.gorsel("\(tm.on)_gok", (EKRAN_G - Yerlesim.enCok) / 2, 0))
         let dikey = bolum == nil ? 0 : sinirla(piksel(kamY) - 100, -160, 420)
         let ilkel = tm.on == "bolge1"      // eski mezarlık katmanları 190 px; yeniler yukarı ve aşağı taşar
         for (ad, bol, en, y) in ilkel ? [("uzak", 6, 640, -8), ("orta", 3, 640, -4), ("yakin", 2, 800, -1)] : [("uzak", 6, 640, -50), ("orta", 3, 640, -80), ("yakin", 2, 800, -110)] {
@@ -164,12 +164,16 @@ extension Dunya {
             // katmanların arasında ağır ağır kayan sis: yakın ile uzağı ayırır
             if bolum != nil, bol < 6 { let e = 640; var x = -(piksel(kamX) / bol + kare / (bol == 2 ? 7 : -11)) % e; if x > 0 { x -= e }; while x < EKRAN_G { l.append(.gorsel("sis_0", x, (bol == 2 ? 196 : 166) + kay, saydam: tm.sisGuc).tonla(tm.sis, 100)); x += e } }
         }
-        if bolum != nil { l.append(.gorsel("pus_0", 0, 50, saydam: tm.pusGuc).tonla(tm.pus, 100)) }
+        if bolum != nil { l.append(.gorsel("pus_0", (EKRAN_G - Yerlesim.enCok) / 2, 50, saydam: tm.pusGuc).tonla(tm.pus, 100)) }
     }
     /// Karanlık: oyuncunun çevresi açık, uzaklar koyu
     func karanlikCiz(_ l: inout [Cizim], _ ex: (Int) -> Int, _ oy: Int, _ tm: Tema) {
-        let k = min(100, tm.karanlik + (sahneKare > 0 ? 30 : 0)); l.append(.gorsel("karanlik_0", ex(o.x), oy - 26, saydam: k))
-        if karartma > 0 { l.append(.gorsel("karanlik_1", ex(o.x), oy - 26, saydam: karartma * 95 / KuyuVeri.karanlik)) }      // karanlık dalga: fenerden ötesi görünmez
+        func ort(_ ad: String, _ s: Int) {      // örtü 940 birim: oyuncu uzun ekranın ucundayken öbür uç açık kalmasın
+            let x = ex(o.x); l.append(.gorsel(ad, x, oy - 26, saydam: s))
+            if x > 470 { l.append(.kutu(0, 0, x - 470, EKRAN_Y, 0x07060f, saydam: s)) }; if x + 470 < EKRAN_G { l.append(.kutu(x + 470, 0, EKRAN_G - x - 470, EKRAN_Y, 0x07060f, saydam: s)) }
+        }
+        ort("karanlik_0", min(100, tm.karanlik + (sahneKare > 0 ? 30 : 0)))
+        if karartma > 0 { ort("karanlik_1", karartma * 95 / KuyuVeri.karanlik) }      // karanlık dalga: fenerden ötesi görünmez
     }
     /// Işıklar: meşale, sunak, mermi, vuruş. Altındakine eklenir; kişilerin kenar ışığını ve gölge yönünü de bunlar belirler.
     func isikTopla(_ ex: (Int) -> Int, _ ey: (Int) -> Int, _ tm: Tema) -> [IsikYeri] {
@@ -226,7 +230,7 @@ extension Dunya {
         for i in I { let R = IsikYeri.yaricap[i.boy] * 2, u = abs(i.x - x) + abs(i.y - y) / 2; if u < R { let g = i.guc * (R - u) / R; if g > en { en = g; s = i } } }
         func yap(_ X: Int, _ Y: Int, _ g: Int, _ r: UInt32) -> (Int, Int, Int, Int, UInt32) { let dx = X - x, dy = Y - y; return (abs(dx) > 9 ? isaretli(dx) : 0, abs(dy) > abs(dx) / 3 || abs(dx) <= 9 ? isaretli(dy) : 0, sinirla(-dx / 9, -8, 8), g, r) }
         if let i = s, en > 5 { return yap(i.x, i.y, min(90, 28 + en * 2), i.renk) }
-        if let a = tm.ay { return yap(a.x, a.y, 46, a.renk) }
+        if let a = tm.ay { return yap(a.x + Yerlesim.orta, a.y, 46, a.renk) }
         return nil
     }
     /// Kapı, sunak, sandık, tuzak…

@@ -11,7 +11,13 @@ extension Oyun {
         l.append(.kutu(x, y, g, h, 0x0d0b18, saydam: saydam)); l.append(.kutu(x, y, g, 1, 0x5a5284, saydam: saydam)); l.append(.kutu(x, y + h - 1, g, 1, 0x5a5284, saydam: saydam)); l.append(.kutu(x, y, 1, h, 0x5a5284, saydam: saydam)); l.append(.kutu(x + g - 1, y, 1, h, 0x5a5284, saydam: saydam))
         if kose { l.append(.gorsel("kose_0", x - 2, y - 2)); l.append(.gorsel("kose_0", x + g + 2, y - 2, ters: true)) }
     }
+    /// Sol üst can ve Ruh, sağ üst kül ve ahenk kendi kenarına yaslanır; yazılar ve boss canı ortada durur
     func hud(_ l: inout [Cizim]) {
+        Yerlesim.kaydir(Yerlesim.sol, &l) { canHud(&$0) }
+        if let b = w.bolum { Yerlesim.kaydir(Yerlesim.sag, &l) { kulHud(&$0) }; Yerlesim.kaydir(Yerlesim.orta, &l) { bolumHud(b, &$0) } } else { Yerlesim.kaydir(Yerlesim.orta, &l) { turHud(&$0) } }
+        if w.ahenkSeviye > 0 { Yerlesim.kaydir(Yerlesim.sag, &l) { ahenkHud(&$0) } }
+    }
+    private func canHud(_ l: inout [Cizim]) {
         let o = w.o, g = min(160, 104 * w.nit.can / 100), en = max(1, w.nit.can)
         l.append(.kutu(9, 9, g + 4, 11, 0x0d0b18)); l.append(.kutu(10, 10, g + 2, 9, 0x5a5284)); l.append(.kutu(11, 11, g, 7, 0x1b1636))
         l.append(.kutu(11, 11, g * min(en, o.gecikenCan) / en, 7, 0xf7f0dc)); if o.can > 0 { let k = max(1, g * min(en, o.can) / en), az = o.can * 100 / en <= 28 && sayac / 10 % 2 == 0; l.append(.kutu(11, 11, k, 7, az ? 0xb06a9c : 0x8a78c8)); l.append(.kutu(11, 11, k, 2, 0xc494f0)) }
@@ -19,11 +25,11 @@ extension Oyun {
         for i in 0..<5 { let dolu = o.ruh >= (i + 1) * 100; l.append(.gorsel("ruh_\(dolu ? 1 : 0)", 17 + i * 14, 31 + (o.ruh >= 500 && (sayac / 6 + i) % 5 == 0 ? -1 : 0))); if !dolu && o.ruh > i * 100 { let k = (o.ruh - i * 100) / 14; l.append(.kutu(14 + i * 14, 36 - k, 7, k, 0x2aa6b4)) } }
         for i in 0..<w.nit.kacinHak { l.append(.kutu(90 + i * 9, 27, 7, 3, 0x0d0b18)); l.append(.kutu(90 + i * 9, 27, i < o.hak ? 7 : (i == o.hak ? 7 * (w.nit.kacinDolum - o.hakDolum) / max(1, w.nit.kacinDolum) : 0), 3, i < o.hak ? 0xf7f0dc : 0x7e8cb0)) }
         if kolda { kolGosterge(&l) }
-        if let b = w.bolum { bolumHud(b, &l) } else { turHud(&l) }
-        if w.ahenkSeviye > 0 {
-            let s = w.ahenkSeviye, e = EtkiVeri.ahenkEsik, alt = e[s], ust = s + 1 < e.count ? e[s + 1] : EtkiVeri.ahenkEnCok, ad = EtkiVeri.ahenkAd[s], x = 374 - Yazi.en(ad), y = 26 - (w.ahenkParla > 16 ? 2 : 0)
-            Yazi.yaz(ad, x, y, ton: w.ahenkParla > 0 && w.ahenkParla / 3 % 2 == 0 ? "a" : (s >= 4 ? "k" : "r"), &l); l.append(.kutu(334, 40, 40, 2, 0x1b1636)); l.append(.kutu(334, 40, 40 * min(ust - alt, w.ahenk - alt) / max(1, ust - alt), 2, s >= 4 ? 0xffc850 : 0x58e0e0))
-        }
+    }
+    private func kulHud(_ l: inout [Cizim]) { let k = "\(w.kah.kul)", X = 374 - Yazi.en(k); l.append(.gorsel("kul_ikon", X - 12, 12 - (w.kulParla > 20 ? 1 : 0))); Yazi.yaz(k, X, 9, ton: w.kulParla > 0 ? "r" : "a", &l) }
+    private func ahenkHud(_ l: inout [Cizim]) {
+        let s = w.ahenkSeviye, e = EtkiVeri.ahenkEsik, alt = e[s], ust = s + 1 < e.count ? e[s + 1] : EtkiVeri.ahenkEnCok, ad = EtkiVeri.ahenkAd[s], x = 374 - Yazi.en(ad), y = 26 - (w.ahenkParla > 16 ? 2 : 0)
+        Yazi.yaz(ad, x, y, ton: w.ahenkParla > 0 && w.ahenkParla / 3 % 2 == 0 ? "a" : (s >= 4 ? "k" : "r"), &l); l.append(.kutu(334, 40, 40, 2, 0x1b1636)); l.append(.kutu(334, 40, 40 * min(ust - alt, w.ahenk - alt) / max(1, ust - alt), 2, s >= 4 ? 0xffc850 : 0x58e0e0))
     }
     /// Kolla oynarken düğmelerin yerine: takılı silahlar, yetenekler, iksir
     private func kolGosterge(_ l: inout [Cizim]) {
@@ -33,8 +39,6 @@ extension Oyun {
         l.append(.gorsel("iksir", 96, 42, saydam: o.iksir > 0 ? 100 : 35)); Yazi.yaz("\(o.iksir)", 112, 50, ton: "k", &l); l.append(.gorsel(KolVeri.ikon(.iksir, ayar.kolDuzen), 100, 63, saydam: 70))
     }
     private func bolumHud(_ b: Bolum, _ l: inout [Cizim]) {
-        // kül
-        let k = "\(w.kah.kul)", X = 374 - Yazi.en(k); l.append(.gorsel("kul_ikon", X - 12, 12 - (w.kulParla > 20 ? 1 : 0))); Yazi.yaz(k, X, 9, ton: w.kulParla > 0 ? "r" : "a", &l)
         // boss canı: ayak çizgisinin altında, ortada
         let boss = w.d.filter { $0.v.boss && !$0.uyku }
         if !boss.isEmpty, b.arenalar.contains(where: { $0.boss && $0.durum == 1 }) {
@@ -57,9 +61,9 @@ extension Oyun {
             let s = Yazi.sar(b.yazi, 236, sozIkon), h = s.count * 14 + 8, en = (s.map { Yazi.satirEn($0) }.max() ?? 0) + 18, a = b.yaziKare * 100 / 12
             panelCiz(&l, 215 - en / 2, 46, en, h, saydam: a * 78 / 100); for (i, r) in s.enumerated() { Yazi.yazSatir(r, 215, 50 + i * 14, orta: true, saydam: a, &l) }
         }
-        if b.kararma > 0 { l.append(.kutu(0, 0, EKRAN_G, EKRAN_Y, 0x0d0b18, saydam: min(100, b.kararma * 9))) }
+        if b.kararma > 0 { l.append(.kutu(-Yerlesim.orta, 0, EKRAN_G, EKRAN_Y, 0x0d0b18, saydam: min(100, b.kararma * 9))) }
         if w.o.hal == .olu, w.olumSayac > 26 {
-            let s = min(100, (w.olumSayac - 26) * 4); l.append(.kutu(0, 58, EKRAN_G, 46, 0x0d0b18, saydam: s * 7 / 10)); adYaz("BİÇİLDİN", 68, s, &l)
+            let s = min(100, (w.olumSayac - 26) * 4); l.append(.kutu(-Yerlesim.orta, 58, EKRAN_G, 46, 0x0d0b18, saydam: s * 7 / 10)); adYaz("BİÇİLDİN", 68, s, &l)
             if w.olumSayac > 62 { Yazi.yaz(w.kuyu != nil ? "KÜLÜN SENDE KALDI" : (w.kah.dusenKul > 0 ? "KÜLÜN DÜŞTÜĞÜN YERDE BEKLİYOR" : "BİR DAHA"), 222, 88, ton: sayac / 20 % 2 == 0 ? "s" : "a", orta: true, &l) }
         }
     }

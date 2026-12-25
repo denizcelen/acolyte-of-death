@@ -5,6 +5,7 @@ final class Ressam {
     struct Yer { var a: Int, x: Int, y: Int, g: Int, h: Int, px: Int, py: Int }
     var yer: [String: Yer] = [:], atlas: [Atlas] = [], eksik = Set<String>()
     init(_ kok: String) {      // <kok>/gorsel.txt + ham atlaslar (arac/kare.sh üretir)
+        let e = ProcessInfo.processInfo.environment; EKRAN_G = e["GENIS"].flatMap(Int.init) ?? EKRAN_G; KENAR = e["KENAR"].flatMap(Int.init) ?? KENAR      // GENIS=542 KENAR=32: çentikli uzun telefon
         var no: [String: Int] = [:]
         for s in try! String(contentsOfFile: kok + "/gorsel.txt", encoding: .utf8).split(separator: "\n") {
             let q = s.split(separator: " ").map(String.init), a = q[1]

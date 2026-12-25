@@ -233,7 +233,7 @@ final class Oyun {
     var gizliDugmeler: Set<DugmeAd> { var s = Set<DugmeAd>(); if w.bolum?.yakin == nil { s.insert(.kullan) }; if w.o.silahlar.count < 2 { s.insert(.degis) }; return s }
     func uz(_ a: DugmeAd, _ x: Int, _ y: Int) -> Int { let b = ayar.duzen.al(a); return (b.x - x) * (b.x - x) + (b.y - y) * (b.y - y) }
     func sur(_ id: Int, _ x: Int, _ y: Int) {
-        if ekran == .duzen { if suruklenen == id { let r = ayar.duzen.al(secili).r; ayar.duzen.yer[secili.rawValue] = DugmeYeri(x: sinirla(x, r, EKRAN_G - r), y: sinirla(y, r, EKRAN_Y - r), r: r) }; return }
+        if ekran == .duzen { if suruklenen == id { let r = ayar.duzen.al(secili).r; ayar.duzen.yer[secili.rawValue] = DugmeYeri(x: Duzen.tasarima(sinirla(x, r + Yerlesim.sol, EKRAN_G - r - Yerlesim.sol)), y: sinirla(y, r, EKRAN_Y - r), r: r) }; return }
         if ekran == .oyun { dok.sur(id, x, y, ayar.duzen) }
     }
     func bitir(_ id: Int) { if suruklenen == id { suruklenen = nil; ayarDegisti = true }; dok.bitir(id) }

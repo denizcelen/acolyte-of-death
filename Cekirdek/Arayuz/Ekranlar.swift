@@ -4,6 +4,8 @@ final class Ui {
     var l: [Cizim] = [], b: [Bolge] = []
     let cizer: Bool, odak: Int?, sayac: Int
     init(ciz: Bool, odak: Int?, sayac: Int) { cizer = ciz; self.odak = odak; self.sayac = sayac }
+    /// Ekranın bütün enini kaplayan kutu
+    func tam(_ y: Int, _ h: Int, _ r: UInt32, saydam: Int = 100) { kutu(-Yerlesim.orta, y, EKRAN_G, h, r, saydam: saydam) }
     func kutu(_ x: Int, _ y: Int, _ g: Int, _ h: Int, _ r: UInt32, saydam: Int = 100) { if cizer { l.append(.kutu(x, y, g, h, r, saydam: saydam)) } }
     func gorsel(_ ad: String, _ x: Int, _ y: Int, saydam: Int = 100, ters: Bool = false) { if cizer { l.append(.gorsel(ad, x, y, ters: ters, saydam: saydam)) } }
     func yazi(_ s: String, _ x: Int, _ y: Int, _ t: Character = "a", orta: Bool = false, sag: Bool = false, saydam: Int = 100) { if cizer { Yazi.yaz(s, sag ? x - Yazi.en(s) : x, y, ton: t, orta: orta, saydam: saydam, &l) } }
@@ -30,7 +32,8 @@ final class Ui {
 }
 
 extension Oyun {
-    func bolgeler() -> [Bolge] { let u = Ui(ciz: false, odak: nil, sayac: sayac); ekranKur(u); return u.b }
+    /// Menüler 445'lik tasarımda kurulur; uzun ekranda ortaya kayar
+    func bolgeler() -> [Bolge] { let u = Ui(ciz: false, odak: nil, sayac: sayac), k = Yerlesim.orta; ekranKur(u); return k == 0 ? u.b : u.b.map { var b = $0; b.k.x0 += k; b.k.x1 += k; return b } }
     func ciz() -> [Cizim] {
         var l: [Cizim] = []; l.reserveCapacity(320)
         if ekran == .baslik || yigin.first == .baslik { baslikKamera() }
@@ -39,11 +42,11 @@ extension Oyun {
         if ekran == .oyun || ekran == .duzen { hud(&l) }
         if ekran != .oyun, ekran != .baslik, ekran != .duzen { l.append(.kutu(0, 0, EKRAN_G, EKRAN_Y, 0x0d0b18, saydam: ekran == .harita ? 92 : 62)) }
         if ekran == .oyun && !kolda || ekran == .duzen { dugmeler(&l) }
-        ekranKur(u); l += u.l
+        Yerlesim.kaydir(Yerlesim.orta, &l) { l in ekranKur(u); l += u.l }
         let k = gecis != nil ? min(100, gecisKare * 9) : min(100, kapanis * 8); if k > 0 { l.append(.kutu(0, 0, EKRAN_G, EKRAN_Y, 0x0d0b18, saydam: k)) }
         return l
     }
-    private func baslikKamera() { if let q = w.bolum?.nesneler.first(where: { $0.tur == .sunak }) { w.kamX = px(q.x - 118); w.kamY = px(q.y - 8) } }
+    private func baslikKamera() { if let q = w.bolum?.nesneler.first(where: { $0.tur == .sunak }) { w.kamX = px(q.x - 118 - Yerlesim.orta); w.kamY = px(q.y - 8) } }
     private func ekranKur(_ u: Ui) {
         switch ekran {
         case .baslik: baslikEkrani(u)
@@ -70,7 +73,7 @@ extension Oyun {
 
     // MARK: açılış
     private func baslikEkrani(_ u: Ui) {
-        for i in 0..<6 { u.kutu(222 + i * 6, 0, EKRAN_G - 222 - i * 6, EKRAN_Y, 0x0d0b18, saydam: 14) }
+        for i in 0..<6 { u.kutu(222 + i * 6, 0, EKRAN_G - Yerlesim.orta - 222 - i * 6, EKRAN_Y, 0x0d0b18, saydam: 14) }
         u.gorsel("logo_0", 315, 60); u.gorsel("ayrac_0", 315, 108)
         var y = 122; func d(_ s: String, ilk: Bool = false, _ f: @escaping () -> Void) { u.dugme(s, 239, y, 152, 25, ilk: ilk, f); y += 31 }
         if ayar.kah.basladi { d("DEVAM ET", ilk: true) { [self] in cal("basla", .orta); karart { [self] in sonSunaga() } } } else { d("YOLCULUĞA BAŞLA", ilk: true) { [self] in cal("basla", .orta); yeniYolculuk() } }
@@ -143,7 +146,7 @@ extension Oyun {
         u.dugme("SIFIRLA", 184, 8, 66) { [self] in degis { $0.duzen.yer = Duzen.varsayilan } }
         u.dugme("TAMAM", 256, 8, 66, sec: true, ilk: true) { [self] in ayarDegisti = true; geri() }
     }
-    func boyut(_ d: Int) { var y = ayar.duzen.al(secili); y.r = sinirla(y.r + d, Duzen.enKucuk(secili), 36); degis { [secili] in $0.duzen.yer[secili.rawValue] = y } }
+    func boyut(_ d: Int) { var y = ayar.duzen.ham(secili); y.r = sinirla(y.r + d, Duzen.enKucuk(secili), 36); degis { [secili] in $0.duzen.yer[secili.rawValue] = y } }
     private func tuslarEkrani(_ u: Ui) {
         u.panel(8, 6, 429, 238); u.yazi("TUŞLAR", 20, 15, "k"); u.yazi("EKRAN", 152, 15, "r", orta: true); u.yazi("KOL", 190, 15, "r", orta: true)
         let ek = ["", "HAFİFİ BASILI TUT, PARLAYINCA BIRAK", "SON ANDA: ZAMAN YAVAŞLAR", "SON ANDA: KARŞILIK VURUŞU AÇILIR", "HAVADA VUR, AŞAĞI İLE ÇAK", "VURUŞU KES, DOLUYKEN HASAT", "EKRANDA: DÜĞMEYİ KAYDIR", "DÖVÜŞÜRKEN: GEÇİŞ VURUŞU", "", "ÇUBUK YUKARI"]
@@ -258,8 +261,8 @@ extension Oyun {
     private func haritaEkrani(_ u: Ui) {
         guard let b = w.bolum else { geriDugme(u); return }
         // haritanın resmi 2 piksel = 1 karo; oyuncu ortada, kenarda durur
-        let g = b.v.g * 2, h = b.v.h * 2, ox = piksel(w.o.x) * 2 / KARO, oy = piksel(w.o.y) * 2 / KARO, alan = Kutu(8, 22, 437, 212)
-        let x0 = g <= 429 ? alan.ortaX - g / 2 : sinirla(alan.ortaX - ox, alan.x1 - g, alan.x0), y0 = h <= 190 ? alan.ortaY - h / 2 : sinirla(alan.ortaY - (h - oy), alan.y1 - h, alan.y0)      // sol üst
+        let g = b.v.g * 2, h = b.v.h * 2, ox = piksel(w.o.x) * 2 / KARO, oy = piksel(w.o.y) * 2 / KARO, alan = Kutu(8 - Yerlesim.orta + Yerlesim.sol, 22, 437 + Yerlesim.orta - Yerlesim.sol, 212)
+        let x0 = g <= alan.x1 - alan.x0 ? alan.ortaX - g / 2 : sinirla(alan.ortaX - ox, alan.x1 - g, alan.x0), y0 = h <= 190 ? alan.ortaY - h / 2 : sinirla(alan.ortaY - (h - oy), alan.y1 - h, alan.y0)      // sol üst
         u.gorsel("harita_\(b.v.no)", x0, y0)
         func e(_ px_: Int, _ py: Int) -> (Int, Int) { (x0 + px_ * 2 / KARO, y0 + h - py * 2 / KARO) }
         let gz = w.kah.gezilen["\(b.v.no)"] ?? []; func acik(_ cx: Int, _ cy: Int) -> Bool { cy >= 0 && cy < gz.count && cx >= 0 && cx < 64 && gz[cy] >> UInt64(cx) & 1 == 1 }
@@ -268,8 +271,8 @@ extension Oyun {
         // görülmeyen yerler karanlık
         for cy in 0...(b.v.h / 8) { var cx = 0; let en = (b.v.g + 7) / 8; while cx < en { if acik(cx, cy) { cx += 1; continue }; var s = cx; while s < en && !acik(s, cy) { s += 1 }; let ust = y0 + h - (cy + 1) * 16, uy = max(y0, ust); u.kutu(x0 + cx * 16, uy, min(g - cx * 16, (s - cx) * 16), 16 - (uy - ust), 0x0f0c1e); cx = s } }
         if sayac / 12 % 3 != 0 { let (x, y) = e(piksel(w.o.x), piksel(w.o.y)); u.gorsel("harita_sen", x - 3, y - 7) }
-        u.kutu(0, 0, EKRAN_G, 20, 0x0d0b18, saydam: 80); u.yazi(b.v.ad, 222, 4, "k", orta: true)
-        let sn = b.nesneler.filter { $0.tur == .sandik }; u.kutu(0, 214, EKRAN_G, 36, 0x0d0b18, saydam: 80); u.yazi("SANDIK \(sn.filter { $0.durum != 0 }.count)/\(sn.count)", 100, 224, "s"); u.gorsel("harita_sen", 190, 227); u.yazi("SEN", 201, 224, "s"); u.gorsel("harita_sunak", 236, 227); u.yazi("SUNAK", 247, 224, "s"); u.gorsel("harita_kapi", 296, 227); u.yazi("KAPI", 307, 224, "s"); u.gorsel("harita_boss", 346, 227); u.yazi("BOSS", 357, 224, "s")
+        u.tam(0, 20, 0x0d0b18, saydam: 80); u.yazi(b.v.ad, 222, 4, "k", orta: true)
+        let sn = b.nesneler.filter { $0.tur == .sandik }; u.tam(214, 36, 0x0d0b18, saydam: 80); u.yazi("SANDIK \(sn.filter { $0.durum != 0 }.count)/\(sn.count)", 100, 224, "s"); u.gorsel("harita_sen", 190, 227); u.yazi("SEN", 201, 224, "s"); u.gorsel("harita_sunak", 236, 227); u.yazi("SUNAK", 247, 224, "s"); u.gorsel("harita_kapi", 296, 227); u.yazi("KAPI", 307, 224, "s"); u.gorsel("harita_boss", 346, 227); u.yazi("BOSS", 357, 224, "s")
         u.dugme("< GERİ", 12, 220, 64, ilk: true) { [self] in geri() }
     }
 }

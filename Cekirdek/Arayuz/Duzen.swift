@@ -1,4 +1,4 @@
-// Düğme düzeni ve dokunuş → girdi. Ekran birimi 445×250; telefonda 1 birim = 1,5 nokta.
+// Düğme düzeni ve dokunuş → girdi. Yerler 445×250 tasarımda saklanır, uzun ekranda kendi kenarına yaslanır; 1 birim ≈ 1,5 nokta.
 enum DugmeAd: String, Codable, CaseIterable { case saldir, kacin, karsila, zipla, ruh, iksir, dur, yetenek, degis, kullan
     var bit: UInt16 { switch self { case .saldir: return Girdi.saldir; case .kacin: return Girdi.kacin; case .karsila: return Girdi.karsila; case .zipla: return Girdi.zipla; case .ruh: return Girdi.ruh; case .iksir: return Girdi.iksir; case .degis: return Girdi.degis; case .kullan: return Girdi.kullan; case .yetenek, .dur: return 0 } }
 }
@@ -14,8 +14,14 @@ struct Duzen: Codable, Equatable {
     static let varsayilan: [String: DugmeYeri] = ["saldir": .init(x: 402, y: 206, r: 25), "kacin": .init(x: 348, y: 213, r: 20), "karsila": .init(x: 365, y: 166, r: 20), "zipla": .init(x: 412, y: 153, r: 20), "yetenek": .init(x: 318, y: 173, r: 17), "ruh": .init(x: 376, y: 118, r: 17), "degis": .init(x: 421, y: 108, r: 17), "kullan": .init(x: 324, y: 128, r: 18), "iksir": .init(x: 393, y: 18, r: 14), "dur": .init(x: 426, y: 16, r: 12)]
     /// İlk prototipin yerleri: değiştirilmemişse yeni yerleşime geçilir
     static let ilkYerler: [String: DugmeYeri] = ["saldir": .init(x: 396, y: 201, r: 25), "kacin": .init(x: 341, y: 215, r: 20), "karsila": .init(x: 352, y: 162, r: 20), "zipla": .init(x: 405, y: 147, r: 20), "ruh": .init(x: 361, y: 111, r: 17), "iksir": .init(x: 393, y: 18, r: 14), "dur": .init(x: 426, y: 16, r: 12)]
-    static let cubukX = 62, cubukY = 196
-    func al(_ a: DugmeAd) -> DugmeYeri { yer[a.rawValue] ?? Duzen.varsayilan[a.rawValue]! }
+    static let cubukY = 196
+    static var cubukX: Int { 62 + Yerlesim.sol }
+    /// Tasarımdaki yeri
+    func ham(_ a: DugmeAd) -> DugmeYeri { yer[a.rawValue] ?? Duzen.varsayilan[a.rawValue]! }
+    /// Ekrandaki yeri
+    func al(_ a: DugmeAd) -> DugmeYeri { var y = ham(a); y.x += y.x < Yerlesim.tasarim / 2 ? Yerlesim.sol : Yerlesim.sag; return y }
+    /// Ekrandan tasarıma: düğme bırakıldığı yarının kenarına bağlanır
+    static func tasarima(_ x: Int) -> Int { x < EKRAN_G / 2 ? min(Yerlesim.tasarim / 2 - 1, x - Yerlesim.sol) : max(Yerlesim.tasarim / 2, x - Yerlesim.sag) }
     /// Dokunma alanı görünenden %20 geniş; iki alan kesişirse yakın olan kazanır.
     func bul(_ x: Int, _ y: Int, gizli: Set<DugmeAd> = []) -> DugmeAd? {
         var en: DugmeAd? = nil, puan = Int.max
