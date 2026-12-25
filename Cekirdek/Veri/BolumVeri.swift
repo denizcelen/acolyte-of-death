@@ -3,7 +3,7 @@
  boyut g h · ad … · tema t · carpan can hasar kül (yüzde)
  o x y g h  boşluk aç      b x y g h  doldur        p x y g  tek yönlü platform      d x y g  diken      z x y g  buz
  k x y g h no  kırılır duvar
- kapi no x y yon hedefBölüm.kapı [muhur=n]      sunak no x y      sandik no x y ödül      kisayol no x y yon
+ kapi no x y yon hedefBölüm.kapı [muhur=n] [boss=n]  (yon 0: önden girilir, düğme ister; boss=n: o bölümün boss'u yenilince açılır)      sunak no x y      sandik no x y ödül      kisayol no x y yon
  dusman tür x y [yön]      arena no x0 x1 y0 y1 : tür@x,y … | … > ödül      boss no x0 x1 y0 y1 : tür@x,y … > ödül
  fener x y · hac x y      yazi x y metin      alev x y periyot faz · balta x y boy periyot · sarkit x y      ruzgar x0 x1 y0 y1 hız
  mesale x y (duvar meşalesi)
@@ -12,7 +12,7 @@ struct Nesne {
     enum Tur: Int { case kapi, sunak, sandik, kisayol, fener, hac, yazi, alev, balta, sarkit, kul, kirik, mesale }
     var tur: Tur, no = 0, x: Int, y: Int, yon = 1          // piksel; ayak ortası
     var g = 0, h = 0, metin = "", durum = 0, kare = 0
-    var hedef = 0, hedefKapi = 0, muhur = 0, sure = 0, faz = 0, deger = 0, vuran = 0
+    var hedef = 0, hedefKapi = 0, muhur = 0, bossNo = 0, sure = 0, faz = 0, deger = 0, vuran = 0
 }
 struct Arena {
     var no: Int, k: Kutu, dalgalar: [[(DusmanTur, Int, Int)]], odul: [String], boss: Bool
@@ -56,7 +56,7 @@ struct BolumVeri {
             case "k": doldur(.kirilir, s[0], s[1], s[2], s[3]); nesneler.append(Nesne(tur: .kirik, no: s[4], x: s[0] * KARO + s[2] * KARO / 2, y: s[1] * KARO, g: s[2], h: s[3], sure: s[0], faz: s[1]))
             case "kapi":
                 let hd = q[5].split(separator: ".").map { Int($0) ?? 0 }; var n = Nesne(tur: .kapi, no: s[0], x: orta(s[1]), y: px16(s[2]), yon: s[3]); n.hedef = hd[0]; n.hedefKapi = hd[1]
-                if q.count > 6, q[6].hasPrefix("muhur=") { n.muhur = Int(q[6].dropFirst(6)) ?? 0 }; nesneler.append(n)
+                for p in q.dropFirst(6) { if p.hasPrefix("muhur=") { n.muhur = Int(p.dropFirst(6)) ?? 0 } else if p.hasPrefix("boss=") { n.bossNo = Int(p.dropFirst(5)) ?? 0 } }; nesneler.append(n)
             case "sunak": nesneler.append(Nesne(tur: .sunak, no: s[0], x: orta(s[1]), y: px16(s[2])))
             case "sandik": nesneler.append(Nesne(tur: .sandik, no: s[0], x: orta(s[1]), y: px16(s[2]), metin: q.dropFirst(4).joined(separator: " ")))
             case "kisayol": var n = Nesne(tur: .kisayol, no: s[0], x: orta(s[1]), y: px16(s[2]), yon: s[3]); n.g = s[1]; n.h = s[2]; nesneler.append(n); doldur(.dolu, s[1], s[2], 1, 4)

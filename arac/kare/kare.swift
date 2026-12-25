@@ -36,10 +36,16 @@ final class Ressam {
 }
 @main struct Kare {
     static func main() {
-        // kare <görsel kökü> <çıktı.raw> <sahne> <bas> <son> <seçenekler> <senaryo>;  seçenek: kutu,ruh,menu,duzen,sakin, d=tür@x/tür@x, s=silah/silah
+        // kare <görsel kökü> <çıktı.raw> <sahne> <bas> <son> <seçenekler> <senaryo>;  seçenek: kutu,ruh,menu,duzen,sakin, d=tür@x/tür@x, s=silah/silah; bölümde (sahne 100+no) kapi=n, sunak=n, x=karo,y=karo, usta
         let a = CommandLine.arguments, R = Ressam(a[1]), op = a[6].split(separator: ","), bas = Int(a[4])!, son = Int(a[5])!
         var ay = Ayarlar(); if op.contains("vahsi") { ay.oyun.his.hazir = .vahsi }; if op.contains("keskin") { ay.oyun.his.hazir = .keskin }
         let O = Oyun(ayar: ay, tohum: 7, sahne: Int(a[3])!)
+        // bölüm (sahne 100+no): kapi=n, sunak=n, x=karo,karo; usta: her şey elde
+        if O.w.bolum != nil {
+            let W = Dunya(tohum: 7, sahne: Int(a[3])!, ayar: ay.oyun, kah: op.contains("usta") ? .usta : nil); O.w = W
+            func n(_ k: String) -> Int? { op.first { $0.hasPrefix(k + "=") }.flatMap { Int($0.dropFirst(k.count + 1)) } }
+            W.bolumKur(kapi: n("kapi") ?? 1, sunak: n("sunak")); if let x = n("x") { W.o.x = px(x * KARO + 8); W.o.y = px((n("y") ?? 0) * KARO); W.o.kilit = 0; W.o.zem = W.zeminAl(W.o.x, W.o.y + px(4), px(7)); W.o.guvenX = W.o.x; W.o.guvenY = W.o.y; for _ in 0..<200 { W.kamAdim() } }
+        }
         O.kutular = op.contains("kutu"); O.menu = op.contains("menu"); O.duzenle = op.contains("duzen"); if op.contains("duzen") { O.menu = true }
         for s in op where s.hasPrefix("d=") { O.w = Dunya(tohum: 7, sahne: Int(a[3])!, ayar: ay.oyun, bos: true); O.w.disaridan = !op.contains("sakin"); for q in s.dropFirst(2).split(separator: "/") { let z = q.split(separator: "@"); let t: DusmanTur = ["a": .ayaklanan, "k": .kalkanli, "o": .okcu, "m": .kukla][String(z[0])] ?? BolumVeri.turAd[String(z[0])]!; let i = O.w.dusmanEkle(t, Int(z[1])!); O.w.d[i].bekleme = 12; if z.count > 2 { _ = 0 } } }
         for s in op where s.hasPrefix("s=") { let l = s.dropFirst(2).split(separator: "/").compactMap { a in SilahAd.allCases.first { "\($0)" == a } }; if !l.isEmpty { O.w.o.silahlar = l; O.w.o.elde = 0 } }      // s=tokmak/yay

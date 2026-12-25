@@ -3490,7 +3490,6 @@ avlu_orta avlu_orta 0 0 640 370 0 0
 mezarlik_orta mezarlik_orta 0 0 640 370 0 0
 avlu_yakin avlu_yakin 0 0 800 420 0 0
 mezarlik_yakin mezarlik_yakin 0 0 800 420 0 0
-bolum_0 bolum_0 0 0 1120 480 48 432
 isik_0 isik 315 1 51 51 26 26
 isik_1 isik 199 1 115 115 58 58
 isik_2 isik 1 1 197 197 98 98
@@ -3692,3 +3691,15 @@ nefes_0 mermi 484 379 189 63 2 33
 nefes_1 mermi 397 302 181 71 2 40
 nefes_2 mermi 771 302 193 65 2 33
 nefes_3 mermi 54 379 189 64 2 32
+bolum_0 bolum_0 0 0 1760 800 48 752
+bolum_3 bolum_3 0 0 3136 1056 48 1008
+bolum_1 bolum_1 0 0 3872 928 48 880
+bolum_5 bolum_5 0 0 3872 1088 48 1040
+bolum_4 bolum_4 0 0 1824 1920 48 1872
+bolum_8 bolum_8 0 0 3968 1312 48 1264
+bolum_9 bolum_9 0 0 3744 1088 48 1040
+bolum_2 bolum_2 0 0 3360 1120 48 1072
+bolum_6 bolum_6 0 0 3360 1120 48 1072
+bolum_7 bolum_7 0 0 4032 1152 48 1104
+bolum_10 bolum_10 0 0 3584 896 48 848
+bolum_11 bolum_11 0 0 2560 1248 48 1200

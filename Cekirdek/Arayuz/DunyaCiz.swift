@@ -163,7 +163,7 @@ extension Dunya {
             case .sunak: l.append(.isik("isik_2", X, Y - 30, saydam: 38 + t, ton: 0x70f0f0))
             case .fener where q.durum == 0: l.append(.isik("isik_1", X, Y - 24, saydam: 30 + t * 2, ton: tm.isik))
             case .mesale: l.append(.isik("isik_1", X, Y - 10, saydam: 34 + t * 2, ton: tm.isik))
-            case .kapi: l.append(.isik("isik_1", X + q.yon * 8, Y - 30, saydam: 26, ton: q.muhur > muhurSay ? 0xc090ff : 0x9ad0ff))
+            case .kapi: l.append(.isik("isik_1", X + q.yon * 8, Y - 30, saydam: 26, ton: kapali(q) ? 0xc090ff : 0x9ad0ff))
             case .kul: l.append(.isik("isik_1", X, Y - 10, saydam: 34 + t * 2, ton: 0x70f0f0))
             case .sandik where q.durum == 1 && q.kare < 60: l.append(.isik("isik_1", X, Y - 14, saydam: 50 - q.kare / 2, ton: 0x70f0f0))
             case .alev: let f = (kare + q.faz) % q.sure; if f >= 26 && f < 74 { l.append(.isik("isik_1", X, Y - 24, saydam: 44, ton: 0xff9040)) }
@@ -176,7 +176,7 @@ extension Dunya {
         for (n, q) in b.nesneler.enumerated() {
             let X = q.x - kx, Y = zy - q.y; guard X > -90, X < EKRAN_G + 90, Y > -20, Y < EKRAN_Y + 230 else { continue }
             switch q.tur {
-            case .kapi: l.append(.gorsel("kapi_\(q.muhur > muhurSay ? 4 : kare / 8 % 4)", X, Y, ters: q.yon < 0))
+            case .kapi: l.append(.gorsel("kapi_\(kapali(q) ? 4 : kare / 8 % 4)", X, Y, ters: q.yon < 0))
             case .sunak: l.append(.gorsel("sunak_\(kare / 9 % 4)", X, Y))
             case .sandik: l.append(.gorsel("sandik_\(q.durum == 0 ? 0 : (q.durum == 1 && q.kare < 8 ? 1 : 2))", X, Y))
             case .kisayol: let k = q.durum == 0 ? 0 : (q.durum == 1 ? min(3, q.kare / 7) : 3); if k < 3 { l.append(.gorsel("gecit_\(k)", X, Y, ters: q.yon < 0)) } else { l.append(.gorsel("gecit_3", X, Y, ters: q.yon < 0)) }
@@ -192,9 +192,9 @@ extension Dunya {
                 l.append(.gorsel("balta_\(sinirla((bx - q.x) * 5 / max(1, q.h) + 2, 0, 4))", ux, uy))
             case .sarkit: if q.durum < 2 { l.append(.gorsel("sarkit_0", X + (q.durum == 1 && q.kare <= 22 ? kare % 4 / 2 : 0), Y + piksel(q.deger))) }
             case .kul: l.append(.gorsel("kulyigin_\(kare / 9 % 4)", X, Y))
-            case .kirik: if q.durum == 0 { for y in 0..<q.h { for x in 0..<q.g { l.append(.gorsel("kirik_\(min(2, q.deger))", (q.sure + x) * KARO - kx, zy - (q.faz + y + 1) * KARO)) } } }
+            case .kirik: if q.durum == 0 { for y in 0..<q.h { for x in 0..<q.g { l.append(.gorsel("kirikduvar_\(min(2, q.deger))", (q.sure + x) * KARO - kx, zy - (q.faz + y + 1) * KARO)) } } }
             }
-            if b.yakin == n { let u = Y - (q.tur == .sunak ? 62 : 46) - (kare / 14 % 2); l.append(.gorsel("kullan_0", X, u)) }
+            if b.yakin == n { let u = Y - (q.tur == .sunak || q.tur == .kapi ? 70 : 46) - (kare / 14 % 2); l.append(.gorsel("kullan_0", X, u)) }
         }
         // kilitli alan: iki yanda ruh perdesi
         if let a = arena { for (x, y) in [(a.x0, -1), (a.x1, 1)] { let X = x - kx; if X > -30, X < EKRAN_G + 30 { for i in 0..<9 { l.append(.gorsel("perde_\((kare / 6 + i) % 4)", X, zy - a.y0 - i * 32, ters: y > 0, saydam: 85 - i * 8)) } } } }

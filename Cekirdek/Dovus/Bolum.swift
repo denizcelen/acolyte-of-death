@@ -35,7 +35,7 @@ extension Dunya {
         if kah.dusenBolum == b.v.no, kah.dusenKul > 0 { var n = Nesne(tur: .kul, x: kah.dusenX, y: kah.dusenY); n.deger = kah.dusenKul; b.nesneler.append(n) }
         var yer = (48, 48, 1)
         if let s = sunak, let q = b.nesneler.first(where: { $0.tur == .sunak && $0.no == s }) ?? b.nesneler.first(where: { $0.tur == .sunak }) { yer = (q.x + 22, q.y, -1) }
-        else if let q = b.nesneler.first(where: { $0.tur == .kapi && $0.no == kapi }) ?? b.nesneler.first(where: { $0.tur == .kapi }) { yer = (q.x - q.yon * 10, q.y, -q.yon); o.kilit = 20; o.kilitYon = -q.yon }
+        else if let q = b.nesneler.first(where: { $0.tur == .kapi && $0.no == kapi }) ?? b.nesneler.first(where: { $0.tur == .kapi }) { yer = (q.x - q.yon * 10, q.y, q.yon == 0 ? 1 : -q.yon); o.kilit = q.yon == 0 ? 8 : 20; o.kilitYon = -q.yon }
         o.x = px(yer.0); o.y = px(yer.1) + px(2); o.yon = yer.2; o.zem = zeminAl(o.x, o.y, px(7)); o.y = o.zem
         o.guvenX = o.x; o.guvenY = o.y; o.guvenYon = o.yon
         kamY = o.y; kamX = hedefKam(); for _ in 0..<40 { kamAdim() }
@@ -100,8 +100,10 @@ extension Dunya {
             if dx > 460 && q.tur != .kapi { continue }
             switch q.tur {
             case .kapi:
-                guard o.kilit == 0, istek == nil, dx < 12, dy > -6, dy < 60, arena == nil else { continue }
-                if q.muhur > muhurSay { if kare % 30 == 0 && b.bildirimler.isEmpty { b.bildirimler.append(Bildirim(ad: "KAPI KAPALI", alt: "\(q.muhur) mühür ister, sende \(muhurSay) var.", ikon: "")); ses("bos") }; o.x = px(q.x - q.yon * 13); continue }
+                guard o.kilit == 0, istek == nil, dy > -6, dy < 60, arena == nil else { continue }
+                if q.yon == 0 { if dx < 20, dy < 12, o.yerde { b.yakin = n }; continue }
+                guard dx < 12 else { continue }
+                if kapali(q) { if kare % 30 == 0 { kapaliYaz(b, q) }; o.x = px(q.x - q.yon * 13); continue }
                 o.kilit = 40; o.kilitYon = q.yon; istek = .gecis(q.hedef, q.hedefKapi); ses("kapi")
             case .sunak, .kul: if dx < 24, abs(dy) < 20, o.yerde { if q.tur == .kul { kulAl(b, n) } else { b.yakin = n } }
             case .sandik: if q.durum == 0, dx < 22, abs(dy) < 20, o.yerde { b.yakin = n }
@@ -125,6 +127,11 @@ extension Dunya {
         if yazi.isEmpty { b.yaziKare = max(0, b.yaziKare - 2) } else { if b.yazi != yazi { b.yazi = yazi; b.yaziKare = 0 }; b.yaziKare = min(12, b.yaziKare + 1) }
         if o.kullan, let n = b.yakin, o.hal == .yer, istek == nil { kullan(b, n) }
     }
+    func kapali(_ q: Nesne) -> Bool { q.muhur > muhurSay || q.bossNo > 0 && !kah.bayrak.contains("\(q.bossNo):boss1") }
+    func kapaliYaz(_ b: Bolum, _ q: Nesne) {
+        guard b.bildirimler.isEmpty else { return }
+        b.bildirimler.append(Bildirim(ad: "KAPI KAPALI", alt: q.muhur > 0 ? "\(q.muhur) mühür ister, sende \(muhurSay) var." : "Bu yol öte yandan açılır.", ikon: q.muhur > 0 ? "muhur" : "")); ses("bos")
+    }
     /// Tuzak hem oyuncuya hem düşmana işler
     func tuzakVur(_ k: Kutu, _ h: Int, _ i: Isaret) {
         _ = saldiriDeger(k, isaret: i, hasar: h, agir: false, x: px(k.ortaX), sahip: nil)
@@ -140,6 +147,9 @@ extension Dunya {
     func kullan(_ b: Bolum, _ n: Int) {
         let q = b.nesneler[n]
         switch q.tur {
+        case .kapi:
+            if kapali(q) { kapaliYaz(b, q); return }
+            o.kilit = 40; o.kilitYon = 0; istek = .gecis(q.hedef, q.hedefKapi); ses("kapi")
         case .sunak: o.hal = .dinlen; o.kare = 0; o.vx = 0; o.yon = q.x >= piksel(o.x) ? 1 : -1; istek = .dinlen(q.no); ses("sunak")
         case .sandik:
             b.nesneler[n].durum = 1; b.nesneler[n].kare = 0; ses("sandik"); titre(.orta); kah.bayrak.append(b.bayrak("sandik", q.no)); parcaSac(px(q.x), px(q.y + 14), 16, .ruh, 0, guc: 2, yukari: 3); efekt("halka", px(q.x), px(q.y + 14), 1, 3)

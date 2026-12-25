@@ -1,6 +1,6 @@
 #!/bin/bash
 # Dövüşü burada görür. Kullanım: arac/kare.sh <çıktı> <sahne> <ilk> <son> <seçenek|-> "<senaryo>"
-#   seçenek: kutu,ruh,sakin,d=tazi@260/muhafiz@300,s=tokmak/yay · senaryo: "20 A:1 40 T:1" (S vur, A ağır, K kaç, C karşıla, Z zıpla, R ruh, X iksir, D değiştir, Y/T yetenek, r l u d yön)
+#   seçenek: kutu,ruh,sakin,d=tazi@260/muhafiz@300,s=tokmak/yay · bölümde (sahne 100+no) kapi=n,sunak=n,x=karo,y=karo,usta · senaryo: "20 A:1 40 T:1" (S vur, A ağır, K kaç, C karşıla, Z zıpla, R ruh, X iksir, D değiştir, Y/T yetenek, r l u d yön)
 #   çıktı .gif → 1/4 hız (YAVAS=1 gerçek hız) · .png → her kare yan yana (ADIM=n, SUTUN=n, KIRP=x,y,g,h, KAT=n)
 set -e; cd "$(git rev-parse --show-toplevel)"; mkdir -p yapi/ham
 if [ ! -x yapi/kare ] || [ -n "$(find Cekirdek arac/kare -newer yapi/kare -name '*.swift' | head -1)" ]; then arac/swiftc -O -wmo -o yapi/kare $(find Cekirdek -name '*.swift') arac/kare/kare.swift; fi

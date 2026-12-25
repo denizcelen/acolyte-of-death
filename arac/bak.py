@@ -10,7 +10,7 @@ def al(ad):
     if a not in A: A[a] = Image.open(f'{K}/Kaynak/{a}.png').convert('RGBA')
     return A[a].crop((x, y, x + w, y + h)), px, py
 L = [s.rstrip().split('  # ') for s in open(K + '/yapi/gerekli.txt')] if os.path.exists(K + '/yapi/gerekli.txt') else []; not_ = {s[0]: s[1] for s in L if len(s) > 1}
-ad = [s[0] for s in L if s[0].startswith(tuple(on))] or sorted((k for k in G if k.startswith(tuple(on))), key=lambda k: (k.rsplit('_', 1)[0], int(k.rsplit('_', 1)[1])))
+ad = [s[0] for s in L if s[0].startswith(tuple(on))] or sorted((k for k in G if k.startswith(tuple(on))), key=lambda k: (re.sub(r'_?\d+$', '', k), int((re.findall(r'\d+$', k) or ['0'])[0])))
 ad = list(dict.fromkeys(ad)); var = [al(a) for a in ad if a in G]
 sol = max([v[1] for v in var] + [30]) + 4; sag = max([v[0].width - v[1] for v in var] + [30]) + 4; ust = max([v[2] for v in var] + [30]) + 4; alt = max([v[0].height - v[2] for v in var] + [6]) + 12
 for a in ad:
