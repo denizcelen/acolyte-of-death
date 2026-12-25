@@ -62,7 +62,7 @@ struct Kahraman: Codable, Equatable {
     static var usta: Kahraman { var k = Kahraman(); k.silahlar = Array(0..<7); k.takili = [0, 1]; k.silahSeviye = [Int](repeating: 3, count: 7); k.beceri = ["duvar", "cift"]; k.ozler = [0, 1, 2, 3]; k.tilsimlar = Array(0..<TilsimAd.allCases.count); return k }
 }
 /// Kahraman'dan ve takılı donanımdan çıkan sayılar; dövüş yalnız bunu okur.
-struct Nitelikler {
+struct Nitelikler: Equatable {
     var can = 100, hasar = 100, agir = 100, hava = 100, arka = 100, karsilik = 125, denge = 100, ruh = 100, yetenek = 100
     var kacinHak = OyuncuVeri.kacinHak, kacinDolum = OyuncuVeri.kacinDolum, crit = OyuncuVeri.critYuzde, durumSure = 100, kul = 100
     var iksirHiz = 1, siperKesme = OyuncuVeri.siperKesme, karsilaEk = 0, ziplama = OyuncuVeri.ziplama, dokunulmazEk = 0

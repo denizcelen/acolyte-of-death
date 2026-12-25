@@ -116,7 +116,7 @@ extension Dunya {
         b.bildirimler = []      // akış hızlı: yalnız bu dalganın sözü görünür
         if k.bossta { b.arenalar[0].boss = false; iyiles(nit.can * KuyuVeri.bossNefes / 100); o.iksir = min(9, o.iksir + 1) } else { iyiles(nit.can * KuyuVeri.nefes / 100) }
         var kul = 5 * KuyuVeri.butce(dl) * KuyuVeri.kul(dl) / 100
-        if olcum.alinan == k.yara { kul *= 2; kuyu!.kusursuz += 1; ruhEkle(100); b.bildirimler.append(Bildirim(ad: "KUSURSUZ DALGA", alt: "Hiç yara almadın: bir Ruh, iki kat kül.", ikon: "")) }
+        if olcum.alinan == k.yara { kul *= 2; kuyu!.kusursuz += 1; ruhEkle(100); b.bildirimler.append(Bildirim(ad: "KUSURSUZ DALGA", alt: "Yara almadın: bir Ruh, çift kül.", ikon: "")) }
         kulSac(o.x, o.y + px(30), kul * nit.kul / 100)
         if dl > kah.kuyuRekor { kah.kuyuRekor = dl; kahDegisti = true; if k.eskiRekor > 0, dl == k.eskiRekor + 1 { b.bildirimler.insert(Bildirim(ad: "YENİ REKOR", alt: "Derinlik \(dl)", ikon: "", buyuk: true), at: 0); ses("odul_buyuk") } }
         for (e, s) in KuyuVeri.esik where e > kah.kuyuEsik && dl >= e { kah.kuyuEsik = e; for q in s.split(separator: " ") { odulVer(String(q)) } }

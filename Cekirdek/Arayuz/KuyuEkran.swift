@@ -12,7 +12,7 @@ extension Oyun {
         if let (d, s) = KuyuVeri.esik.first(where: { $0.0 > ayar.kah.kuyuEsik }) { u.yazi("DERİNLİK \(d) ÖDÜLÜ", 84, 122, "s"); u.yazi(Oyun.odulYaz(s), 360, 122, "r", sag: true) }
         u.yazi(b.count > 1 ? "NEREDEN BAŞLA" : "HAZIR OLUNCA", 222, 143, "s", orta: true)
         let g = b.count > 1 ? 52 : 140, x0 = 222 - (b.count * (g + 6) - 6) / 2
-        for (i, d) in b.enumerated() { u.dugme(b.count > 1 ? "\(d)" : "KUYUYA İN", x0 + i * (g + 6), 159, g, 26, ilk: i == b.count - 1) { [self] in cal("basla", .orta); karart { [self] in kuyuyaGir(d) } } }
+        for (i, d) in b.enumerated() { u.dugme(b.count > 1 ? "\(d)" : "KUYUYA İN", x0 + i * (g + 6), 159, g, 26, ilk: i == b.count - 1) { [self] in cal("basla", .orta); kuyuBasliktan = yigin.first == .baslik; karart { [self] in kuyuyaGir(d) } } }
         u.dugme("VAZGEÇ", 172, 192, 100) { [self] in geri() }
     }
 
@@ -52,7 +52,7 @@ extension Oyun {
         if k.lutuflar.isEmpty { u.metin("Her geçilen dalga bir lütuf verir.", 222, 146, 270, "s", orta: true) } else { u.yazi("TOPLADIKLARIN", 222, 138, "s", orta: true); lutufDizisi(u, 222, 156, 270) }
         let ac = ekranKare > 20
         u.dugme("BİR DAHA", 90, 194, 128, 28, acik: ac, ilk: true) { [self] in cal("basla", .orta); karart { [self] in kuyuyaGir(k.ilk) } }
-        u.dugme("SIĞINAK", 228, 194, 128, 28, acik: ac) { [self] in cal("menu"); karart { [self] in bolumeGir(0, kapi: 5, tasi: false) } }
+        u.dugme(kuyuBasliktan ? "AÇILIŞ" : "SIĞINAK", 228, 194, 128, 28, acik: ac) { [self] in cal("menu"); karart { [self] in if kuyuBasliktan { baslikKur() } else { bolumeGir(0, kapi: 5, tasi: false) } } }
     }
 
     // MARK: oyun içi

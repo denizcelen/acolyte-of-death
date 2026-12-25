@@ -72,9 +72,10 @@ extension Oyun {
     private func baslikEkrani(_ u: Ui) {
         for i in 0..<6 { u.kutu(222 + i * 6, 0, EKRAN_G - 222 - i * 6, EKRAN_Y, 0x0d0b18, saydam: 14) }
         u.gorsel("logo_0", 315, 60); u.gorsel("ayrac_0", 315, 108)
-        var y = 122; func d(_ s: String, ilk: Bool = false, _ f: @escaping () -> Void) { u.dugme(s, 245, y, 140, 25, ilk: ilk, f); y += 31 }
-        if ayar.kah.basladi { d("DEVAM ET", ilk: true) { [self] in cal("basla", .orta); karart { [self] in sonSunaga() } }; d("YENİ YOLCULUK") { [self] in ac(.onay) } } else { d("YOLCULUĞA BAŞLA", ilk: true) { [self] in cal("basla", .orta); yeniYolculuk() } }
-        d("HİS ODASI") { [self] in cal("menu"); karart { [self] in git(0) } }; d("AYARLAR") { [self] in ac(.ayar) }
+        var y = 122; func d(_ s: String, ilk: Bool = false, _ f: @escaping () -> Void) { u.dugme(s, 239, y, 152, 25, ilk: ilk, f); y += 31 }
+        if ayar.kah.basladi { d("DEVAM ET", ilk: true) { [self] in cal("basla", .orta); karart { [self] in sonSunaga() } } } else { d("YOLCULUĞA BAŞLA", ilk: true) { [self] in cal("basla", .orta); yeniYolculuk() } }
+        d("DİPSİZ KUYU") { [self] in ac(.kuyu) }; if ayar.kah.basladi { d("YENİ YOLCULUK") { [self] in ac(.onay) } }
+        u.dugme("HİS ODASI", 239, y, 73, 25) { [self] in cal("menu"); karart { [self] in git(0) } }; u.dugme("AYARLAR", 318, y, 73, 25) { [self] in ac(.ayar) }
         if kolBagli { u.gorsel("tus_a", 12, 214); u.yazi("KOL BAĞLI", 30, 214, "r") }
         if ayar.kah.basladi { let k = ayar.kah; u.yazi("SEVİYE \(k.seviye) · \(Oyun.sureYaz(k.sure))\(k.tur > 0 ? " · YOLCULUK \(k.tur + 1)" : "")", 12, 232, "s") }
     }

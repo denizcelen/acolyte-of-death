@@ -10,7 +10,8 @@ extension Oyun {
             let W = Dunya(tohum: 7, sahne: sahne, ayar: ay.oyun, kah: op.contains("usta") ? .usta : nil); O.w = W; W.bolumKur(kapi: n("kapi") ?? 1, sunak: n("sunak"))
             if let x = n("x") { W.o.x = px(x * KARO + 8); W.o.y = px((n("y") ?? 0) * KARO); W.o.kilit = 0; W.o.zem = W.zeminAl(W.o.x, W.o.y + px(4), px(7)); W.o.guvenX = W.o.x; W.o.guvenY = W.o.y; for _ in 0..<200 { W.kamAdim() } }
         }
-        if let k = n("kuyu") { if op.contains("usta") { O.ayar.kah = .usta }; O.kuyuyaGir(k) }      // kuyu=derinlik: Dipsiz Kuyu'da iniş
+        if let k = n("kuyu") { if op.contains("usta") { O.ayar.kah = .usta }; O.kuyuyaGir(k)      // kuyu=derinlik: Dipsiz Kuyu'da iniş · lutuf=kaç güç toplanmış olsun
+            if let m = n("lutuf") { for i in 0..<m { O.w.kuyu!.faz = .sec; O.w.kuyu!.secim = 1; O.w.kuyu!.secenek = O.w.lutufSecenek(buyuk: i % 5 == 4); O.w.lutufAl(i % 3); O.w.istek = nil }; O.w.kuyu!.faz = .bekle; O.w.kuyu!.kare = 0; O.w.kuyu!.bicilen = 9 * m; O.w.kuyu!.kul = 61 * m; O.w.kuyu!.kusursuz = m / 3; O.w.kuyu!.sure = 1300 * m } }
         if O.w.bolum != nil, let s = al("yan") {      // yan=tur@uzaklık/…: oyuncunun yanına düşman
             for q in s.split(separator: "/") { let z = q.split(separator: "@"); if z.count == 2, let u = Int(z[1]), let t = BolumVeri.turAd[String(z[0])] { let i = O.w.dusmanEkle(t, piksel(O.w.o.x) + u, y: piksel(O.w.o.y)); O.w.d[i].bekleme = 12 } }
         }

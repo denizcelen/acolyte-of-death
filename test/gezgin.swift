@@ -92,7 +92,7 @@ func beceriler(_ no: Int) -> [String] { no >= 5 ? ["duvar", "cift"] : (no >= 3 ?
 func haritaDenetle() {
     print("HARİTA: her bölüm gerçek fizikle dolaşılır")
     // bölümler yan yana koşar
-    let hepsi = BolumVeri.hepsi; _ = (DusmanVeri.dizi, SilahVeri.tablo, AgacVeri.agac); let kilit = NSLock(); var satir = [(Bool, String)](repeating: (false, ""), count: hepsi.count)
+    let hepsi = BolumVeri.hepsi.filter { $0.no < KuyuVeri.ilkBolum }; _ = (DusmanVeri.dizi, SilahVeri.tablo, AgacVeri.agac); let kilit = NSLock(); var satir = [(Bool, String)](repeating: (false, ""), count: hepsi.count)
     DispatchQueue.concurrentPerform(iterations: hepsi.count) { n in
         let v = hepsi[n]
         let giris = v.nesneler.first { $0.tur == .kapi && $0.no == 1 }!

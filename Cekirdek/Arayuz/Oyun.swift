@@ -20,6 +20,7 @@ final class Oyun {
     var ayar: Ayarlar { didSet { w.ayar = ayar.oyun } }
     var ayarDegisti = false
     var yigin: [Ekran] = [.oyun] { didSet { if yigin.last != oldValue.last { odak = nil; ekranKare = 0 } } }
+    var kuyuBasliktan = false                                  // kuyuya açılış ekranından inildi: çıkış da oraya
     var ekranKare = 0                                          // üstteki ekran kaç karedir açık
     var ekran: Ekran { yigin.last ?? .oyun }
     var dok = Dokunma(), kolu = Kol(), kolda = false          // kolda: son girdi koldan geldi, dokunma düğmeleri gizli
@@ -37,7 +38,7 @@ final class Oyun {
     var dovusSuruyor: Bool { ekran == .oyun && w.o.hal != .olu && (w.arena != nil || w.d.contains { $0.canli && !$0.uyku && $0.tur != .kukla && abs($0.x - w.o.x) < px(300) && abs($0.y - w.o.y) < px(120) }) }
     /// Çalan parça: sakin katman ve varsa dövüş katmanı
     var muzik: (String, String?) {
-        if ekran == .baslik || ekran == .son { return ("giris_sakin", nil) }
+        if yigin.first == .baslik || ekran == .son { return ("giris_sakin", nil) }
         guard let b = w.bolum else { return ("mezarlik_sakin", "mezarlik_dovus") }
         if b.arenalar.contains(where: { $0.boss && $0.durum == 1 }) { return (b.v.no >= 8 || b.v.no == 4 ? "boss2_dovus" : "boss1_dovus", nil) }
         return b.v.no == 0 ? ("siginak_sakin", nil) : ("\(b.v.tema)_sakin", "\(b.v.tema)_dovus")
@@ -80,7 +81,8 @@ final class Oyun {
         w.bolumKur(kapi: kapi, sunak: sunak); kayit = Kayit(tohum: tohum, sahne: w.sahne); kapanis = 14; dok.birak(); yigin = [.oyun]
     }
     func sonSunaga() { let k = ayar.kah; if k.sunak < 0 { bolumeGir(max(1, k.bolum), kapi: 1, tasi: false) } else { bolumeGir(k.bolum, sunak: k.sunak, tasi: false) } }
-    func yeniYolculuk() { ayar.kah = Kahraman(); ayar.kah.basladi = true; ayar.kah.bolum = 1; ayar.kah.sunak = -1; ayarDegisti = true; karart { [self] in sonSunaga() } }
+    /// Yolculuk başlamadan kuyuya inildiyse kazanılanlar durur; baştan başlarken yalnız kuyu rekoru kalır
+    func yeniYolculuk() { if ayar.kah.basladi { let r = ayar.kah.kuyuRekor; ayar.kah = Kahraman(); ayar.kah.kuyuRekor = r }; ayar.kah.basladi = true; ayar.kah.bolum = 1; ayar.kah.sunak = -1; ayarDegisti = true; karart { [self] in sonSunaga() } }
     /// Yenilen kraldan sonra: donanım kalır, dünya baştan ve daha sert
     func yeniTur() { kahYaz { $0.tur += 1; $0.bayrak = $0.bayrak.filter { $0.hasPrefix("*") }; $0.bolum = 1; $0.sunak = -1; $0.sunaklar = []; $0.dusenBolum = -1; $0.dusenKul = 0; $0.bitti = false }; karart { [self] in sonSunaga() } }
     func karart(_ f: @escaping () -> Void) { if gecis == nil { gecis = f; gecisKare = 0; dok.birak() } }
@@ -208,7 +210,7 @@ final class Oyun {
         let k = b[o].k; var en: Int? = nil, puan = Int.max
         for (i, q) in b.enumerated() where i != o {
             let ux = q.k.ortaX - k.ortaX, uy = k.ortaY - q.k.ortaY, ileri = dx != 0 ? ux * dx : uy * dy
-            let yan = dx != 0 ? max(0, max(q.k.y0 - k.y1, k.y0 - q.k.y1)) * 3 + abs(uy) / 2 : max(0, max(q.k.x0 - k.x1, k.x0 - q.k.x1)) * 3 + abs(ux) / 2
+            let dik = max(q.k.y0 - k.y1, k.y0 - q.k.y1), yan = dx != 0 ? (dik >= 0 ? dik * 3 + 24 : 0) + abs(uy) / 2 : max(0, max(q.k.x0 - k.x1, k.x0 - q.k.x1)) * 3 + abs(ux) / 2
             guard ileri > 3, dx != 0 ? (dx > 0 ? q.k.x1 > k.x1 : q.k.x0 < k.x0) : (dy > 0 ? q.k.y0 < k.y0 : q.k.y1 > k.y1) else { continue }
             if ileri + yan < puan { puan = ileri + yan; en = i }
         }
