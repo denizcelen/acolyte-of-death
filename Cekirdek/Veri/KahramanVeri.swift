@@ -45,7 +45,7 @@ struct Kahraman: Codable, Equatable {
         dusenBolum = c.al(.dusenBolum, -1); dusenX = c.al(.dusenX, 0); dusenY = c.al(.dusenY, 0); dusenKul = c.al(.dusenKul, 0)
         gezilen = c.al(.gezilen, [:]); sure = c.al(.sure, 0); olum = c.al(.olum, 0); oldurme = c.al(.oldurme, 0); enIyiAhenk = c.al(.enIyiAhenk, 0); basladi = c.al(.basladi, false); tur = min(9, max(0, c.al(.tur, 0))); bitti = c.al(.bitti, false)
     }
-    static func bedel(_ s: Int) -> Int { 40 + 22 * s + 3 * s * s }
+    static func bedel(_ s: Int) -> Int { 40 + 24 * s + 4 * s * s }
     /// Yeni yolculukta (tur) düşmanların canı, hasarı ve külü artar (yüzde ek)
     static let turCan = 55, turHasar = 22, turKul = 60
     static let enCokSeviye = 40, enCokNitelik = 20, enCokSilah = 5

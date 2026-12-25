@@ -180,9 +180,9 @@ extension Dunya {
     }
     func bicildi(_ i: Int) {
         let q = d[i], v = q.v
-        if let (t, n) = v.bolun { for k in 0..<n { let j = dusmanEkle(t, piksel(q.x) + (k * 2 - 1) * 12, y: piksel(q.y)); d[j].y = q.y + 1; d[j].zem = q.zem; d[j].vy = 760; d[j].vx = (k * 2 - 1) * 430; d[j].bekleme = 40; gec(j, .havada) } }
+        if let (t, n) = v.bolun { for k in 0..<n { let j = dusmanEkle(t, piksel(q.x) + (k * 2 - 1) * 12, y: piksel(q.y)); d[j].alan = q.alan; d[j].y = q.y + 1; d[j].zem = q.zem; d[j].vy = 760; d[j].vx = (k * 2 - 1) * 430; d[j].bekleme = 40; gec(j, .havada) } }
         guard bolum != nil else { return }
-        kulSac(q.x, q.y + px(20), (v.kul > 0 ? v.kul : max(1, v.tehdit) * 9) * bolum!.v.kul / 100 * nit.kul / 100 * (100 + EtkiVeri.ahenkKul * ahenkSeviye) / 100)
+        kulSac(q.x, q.y + px(20), (v.boss ? v.kul * (100 + Kahraman.turKul * kah.tur) / 100 : max(1, v.tehdit) * 9 * bolum!.v.kul / 100) * nit.kul / 100 * (100 + EtkiVeri.ahenkKul * ahenkSeviye) / 100)
         bolumBicildi(q)
     }
 }

@@ -19,8 +19,12 @@ enum AgDepo {
         try? ([an, g.acik.sorted().joined(separator: ",")] + g.dugum.indices.map { i in "\(g.dugum[i].x) \(g.dugum[i].y)" + g.kenar[i].map { " \($0.hedef) \($0.hamle) \($0.sure)" }.joined() }).joined(separator: "\n").write(toFile: yol, atomically: true, encoding: .utf8)
         return g
     }
+    /// Beklenmedik yer: ağ o anda kurulur
+    static var kok = "", ekler: [String: Gezgin] = [:]; static let kilit = NSLock()
+    static func ek(_ no: Int, _ b: [String]) -> Gezgin? { kilit.lock(); defer { kilit.unlock() }; let a = "\(no)_\(b.count)"; if let g = ekler[a] { return g }; let g = al(kok, no, b, fizik(kok)); ekler[a] = g; return g }
     /// Seferde gereken bütün ağlar, yan yana
     static func hepsi(_ kok: String) -> [String: Gezgin] {
+        AgDepo.kok = kok
         let l: [(Int, [String])] = [(1, []), (2, []), (2, ["duvar"]), (3, ["duvar"]), (4, ["duvar"])] + [4, 0, 5, 6, 7, 8, 9, 10, 11].map { ($0, ["duvar", "cift"]) }, f = fizik(kok); var r = [Gezgin?](repeating: nil, count: l.count); let k = NSLock()
         DispatchQueue.concurrentPerform(iterations: l.count) { i in let g = al(kok, l[i].0, l[i].1, f); k.lock(); r[i] = g; k.unlock() }
         return Dictionary(uniqueKeysWithValues: l.indices.map { ("\(l[$0].0)_\(l[$0].1.count)", r[$0]!) })
@@ -29,10 +33,10 @@ enum AgDepo {
 final class Seferci {
     struct Olcu { var kare = 0, olum = 0, boss = 0, arena = 0, geri = 0, ziyaret = 0, bossKare = 0, kim: [String: Int] = [:] }
     static let rota = [(1, 2), (2, 2), (3, 2), (4, 2), (0, 3), (5, 2), (6, 2), (0, 4), (7, 2), (8, 2), (0, 7), (9, 2), (10, 2), (11, 2)]
-    let O: Oyun, aglar: [String: Gezgin], tohum: Int
+    let O: Oyun, aglar: [String: Gezgin], tohum: Int, iz = ProcessInfo.processInfo.environment["IZ"] != nil
     var s: Savasci, r: Rastgele, ayak = 0, olcu: [Int: Olcu] = [:], bitti = false, takildi = "", toplam = 0, notlar: [String] = []
     var G: Gezgin!, gAd = "", yol: [(Int, Gezgin.Kenar)] = [], hamle: Hamle? = nil, hk = 0, havada = false, ceza: [Int: Int] = [:], yasak = Set<String>()
-    var amac = "", amacKare = 0, bekledi = 0, oldu = false, bolumKare = 0, sonDunya: ObjectIdentifier? = nil, savrul = 0
+    var amac = "", amacKare = 0, bekledi = 0, oldu = false, bolumKare = 0, sonDunya: ObjectIdentifier? = nil, savrul = 0, bosArena = 0, yolsuz = 0
     init(_ aglar: [String: Gezgin], tohum: Int, dogru: Int, zorluk: Zorluk = .cirak) {
         self.aglar = aglar; self.tohum = tohum; s = Savasci(dogru: dogru, tohum: UInt64(tohum)); r = Rastgele(UInt64(tohum) &* 7919 &+ 3)
         var a = Ayarlar(); a.oyun.zorluk = zorluk; O = Oyun(ayar: a, tohum: UInt64(tohum) &* 131 &+ 9); O.yeniYolculuk()
@@ -54,7 +58,7 @@ final class Seferci {
         let g = w.o.kilit > 0 ? Girdi() : karar(w); s.son = g.basili; return O.adim(g)
     }
     func yeniYer() {
-        while ayak + 1 < Seferci.rota.count, Seferci.rota[ayak].0 != no { ayak += 1 }
+        if Seferci.rota[ayak].0 != no, ayak + 1 < Seferci.rota.count, Seferci.rota[ayak + 1].0 == no { ayak += 1 }
         if gAd.split(separator: "_").first.map({ Int($0)! }) != no { bolumKare = 0; yasak = []; olcu[no, default: Olcu()].ziyaret += 1 }
         gAd = ""; yol = []; hamle = nil; ceza = [:]; amac = ""
     }
@@ -79,13 +83,14 @@ final class Seferci {
         let o = w.o
         if hamle == nil || o.yerde && o.hal != .kacin, let g = s.savun(w) { if o.hal != .hava { hamle = nil }; return g }
         if hamle == nil, let i = hedef(w) { return s.saldir(w, i, yururken: { self.yerVar(w, $0) }) }
+        if w.arena != nil, hamle == nil { bosArena += 1; if bosArena > 60 * 40 { takildi = "bölüm \(no): arena bitmiyor, \(w.d.filter { $0.alan == w.arenaNo }.map { "\($0.tur) \($0.hal) \(piksel($0.x) / 16),\(piksel($0.y) / 16)" })" }; return Girdi() }; bosArena = 0
         return yuru(w)
     }
     func yerVar(_ w: Dunya, _ y: Int) -> Bool { let o = w.o; for a in [12, 26] { let x = o.x + y * px(a), z = w.zeminAl(x, o.y + px(18), px(5)); if z < o.y - px(20) && w.arena == nil || z < o.y - px(150) || w.harita!.dikenMi(x, z) { return false } }; return true }
     /// Düz yürüyüşle varılan ya da yakında uçan düşman
     func hedef(_ w: Dunya) -> Int? {
         let o = w.o; var en: Int? = nil, p = Int.max
-        for (i, q) in w.d.enumerated() where q.canli && !q.uyku && !q.gorunmez {
+        for (i, q) in w.d.enumerated() where q.canli && !q.uyku && !q.gorunmez && q.tur != .kukla {
             let dx = abs(piksel(q.x - o.x)), dy = abs(piksel(q.y - o.y)); if w.arena == nil { guard dx < 170, dy < (q.ucuyor ? 90 : 30) else { continue }; if !q.ucuyor, !duz(w, q.x, q.y) { continue } }
             let u = dx + dy * 2 + (q.v.boss ? 0 : (q.hal == .sersem ? -60 : 0)); if u < p { p = u; en = i }
         }
@@ -120,9 +125,9 @@ final class Seferci {
             case .sandik where q.durum == 0: l.append(("sandik\(n)", cevre(q.x, q.y), true))
             case .kisayol where q.durum == 0: l.append(("kisayol\(n)", cevre(q.x, q.y, 26).filter { (piksel(G.dugum[$0].x) - q.x) * q.yon < 0 }, true))
             case .kirik where q.durum == 0: l.append(("kirik\(n)", G.dugum.indices.filter { abs(piksel(G.dugum[$0].x) - q.x) < 34 + q.g * 8 && abs(piksel(G.dugum[$0].y) - q.y) < 18 }, true))
-            case .sunak: if !k.sunaklar.contains("\(no).\(q.no)") || (w.o.iksir == 0 && w.o.can * 2 < w.nit.can) || (k.kul > Kahraman.bedel(k.seviye) * 2) { l.append(("sunak\(n)", cevre(q.x, q.y), true)) }
+            case .sunak: if !k.sunaklar.contains("\(no).\(q.no)") || (w.o.iksir == 0 && w.o.can * 2 < w.nit.can) || (k.seviye < Kahraman.enCokSeviye && k.kul > Kahraman.bedel(k.seviye) * 2) { l.append(("sunak\(n)", cevre(q.x, q.y), true)) }
             case .kul: l.append(("kul\(n)", cevre(q.x, q.y, 20), true))
-            case .kapi where q.no == Seferci.rota[ayak].1 && Seferci.rota[ayak].0 == no: l.append(("kapi\(n)", cevre(q.x, q.y, 34), false))
+            case .kapi where Seferci.rota[ayak].0 == no ? q.no == Seferci.rota[ayak].1 : q.hedef == Seferci.rota[ayak].0: l.append(("kapi\(n)", cevre(q.x, q.y, 34), false))
             default: break
             }
         }
@@ -144,7 +149,7 @@ final class Seferci {
             return g
         }
         guard o.yerde, o.hal == .yer else { return Girdi() }
-        let ad = "\(no)_\(w.kah.beceri.count)"; if ad != gAd { guard let g = aglar[ad] else { takildi = "ağ yok \(ad)"; return Girdi() }; G = g; gAd = ad; yol = []; ceza = [:] }
+        let ad = "\(no)_\(w.kah.beceri.count)"; if ad != gAd { guard let g = aglar[ad] ?? AgDepo.ek(no, w.kah.beceri) else { takildi = "ağ yok \(ad)"; return Girdi() }; G = g; gAd = ad; yol = []; ceza = [:] }
         guard let yer = G.yakinDugum(piksel(o.x), piksel(o.y), 18) ?? G.yakinDugum(piksel(o.x), piksel(o.y), 60) else {
             savrul += 1; if savrul % 200 == 0 { return Girdi(x: r.yuzde(50) ? 1 : -1, Girdi.zipla) }      // ağın dışında: en yakın durağa yürü, olmazsa zıpla
             if let i = G.dugum.indices.filter({ abs(G.dugum[$0].y - o.y) < px(14) }).min(by: { abs(G.dugum[$0].x - o.x) < abs(G.dugum[$1].x - o.x) }), let g = hizala(w, G.dugum[i].x) { return g }
@@ -153,8 +158,9 @@ final class Seferci {
         if amac.isEmpty || yol.isEmpty {
             let l = amaclar(w), (uz, on) = uzakliklar(w, yer); var sec: (String, Int, Int)? = nil
             for onc in [true, false] { for (a, d, o_) in l where o_ == onc { if let n = d.min(by: { uz[$0] < uz[$1] }), uz[n] < (sec?.2 ?? Int.max) { sec = (a, n, uz[n]) } }; if sec != nil { break } }
-            guard let (a, n, _) = sec else { takildi = "bölüm \(no): yol yok, karo \(piksel(o.x) / 16),\(piksel(o.y) / 16), kalan \(l.map(\.0)) yasak \(yasak.sorted())"; return Girdi() }
-            if a != amac { amac = a; amacKare = w.kare }
+            guard let (a, n, _) = sec else { yolsuz += 1; if yolsuz < 600 { return Girdi() }; takildi = "bölüm \(no): yol yok, karo \(piksel(o.x) / 16),\(piksel(o.y) / 16), kalan \(l.map(\.0)) yasak \(yasak.sorted())"; return Girdi() }
+            yolsuz = 0; if a != amac { amac = a; amacKare = w.kare }
+            if iz { print("   \(toplam) b\(no) can \(o.can) karo \(piksel(o.x) / 16),\(piksel(o.y) / 16) durak \(yer) → \(a) \(n) uzaklık \(uz[n]) \(rota(on, yer, n).prefix(4).map { "\(G.hamleler[$0.1.hamle].ad)\(G.hamleler[$0.1.hamle].yon) \(piksel(G.dugum[$0.1.hedef].x) / 16),\(piksel(G.dugum[$0.1.hedef].y) / 16)" })") }
             yol = rota(on, yer, n)
             if yol.isEmpty { return uygula(w, n) }
         }

@@ -270,7 +270,7 @@ enum Haritalar {
         o 86 8 8 2
         i 86 8 8 2
         d 86 8 8
-        balta 90 20 6 120
+        balta 90 20 6 150
         dusman agitci 80 15
         dusman kalkanli 78 10
         dusman okcu 98 10
@@ -1315,7 +1315,7 @@ enum Haritalar {
         arena 1 27 57 14 30 : ors@48,14 korKafa@42,22 | zincirci@32,14 zincirci@52,14 korKafa@42,23 > tas:1
         o 59 14 14 9
         i 59 14 14 9
-        balta 65 23 6 110
+        balta 65 23 6 140
         o 73 14 34 17
         i 73 14 34 17 1
         p 75 18 7
@@ -1336,7 +1336,7 @@ enum Haritalar {
         o 160 12 6 2
         i 160 12 6 2
         d 160 12 6
-        balta 163 23 6 110
+        balta 163 23 6 150
         o 170 14 36 19
         i 170 14 36 19 2
         arena 4 172 204 14 32 : cirak@196,14 | muhafiz@180,14 buyucu@198,14 duellocu@194,14 | cirak@180,14 cirak@198,14 > tilsim:olumYemini puan:2 tas:2
@@ -1450,7 +1450,7 @@ enum Haritalar {
         o 48 32 7 2
         i 48 32 7 2
         d 48 32 7
-        balta 64 47 8 120
+        balta 64 47 8 140
         balta 44 47 9 140
         dusman cirak 54 34
         dusman muhafiz 40 34

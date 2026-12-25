@@ -30,6 +30,7 @@ struct Oyuncu {
     var onceki: UInt16 = 0, gx = 0, gy = 0, oncekiY = 0, basili: UInt16 = 0, kullan = false
     // kaçınma
     var hak = OyuncuVeri.kacinHak, hakDolum = 0, kacinX = 0, kilPayiVerildi = false, havaKacin = false
+    var dogruKarsila = false      // karşılama gerçekten bir vuruşu çevirdi mi (omuz darbesi değil)
     var koseSayac = 0, karsilaAni = 0, kosuKare = 0, konma = 0
     var sonHareketler: [Int] = []
     var infazHedef = -1
@@ -193,7 +194,7 @@ extension Dunya {
         titre(.orta)
     }
     func omuz() {
-        o.hal = .karsila; o.kare = 0; o.karsilaAni = 14; o.vx = o.yon * 900; ses("savur_orta", cesit: 2)
+        o.hal = .karsila; o.kare = 0; o.karsilaAni = 14; o.dogruKarsila = false; o.vx = o.yon * 900; ses("savur_orta", cesit: 2)
         for i in d.indices where d[i].canli && (d[i].x - o.x) * o.yon > 0 && abs(d[i].x - o.x) < px(56) && abs(d[i].y - o.y) < px(40) {
             alanVurusu(i, hasar: 6, denge: 30, sinif: .ucuncu, yone: o.yon); if d[i].canli, d[i].hal != .sersem, !d[i].v.boss { d[i].vx = o.yon * 1900; d[i].carpan = 26; d[i].sersemSure = 34; gec(i, .vuruldu) }
         }

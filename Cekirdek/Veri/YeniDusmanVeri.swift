@@ -99,5 +99,5 @@ enum YeniDusman {
 }
 extension DusmanSaldiri {
     /// Temasta iki yana yayılan mermi (çan halkası)
-    func ile(_ t: Mermi.Tur) -> DusmanSaldiri { var r = self; r.ozel = nil; r.mermiler = [MermiAt(kare: hazirlik, tur: t, adet: -2, dy: 0)]; return r }
+    func ile(_ t: Mermi.Tur, gec: Int = 0) -> DusmanSaldiri { var r = self; r.ozel = nil; r.mermiler = [MermiAt(kare: hazirlik + gec, tur: t, adet: -2, dy: 0)]; return r }
 }

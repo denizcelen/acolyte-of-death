@@ -22,6 +22,7 @@ struct Dusman {
     var durum = [0, 0, 0, 0], birikim = [0, 0, 0, 0], kanYigin = 0, durumSay = 0, yavasSayac = 0, donSayac = 0
     var koruma = 0, gorunmez = false, sasirma = 0, irkil = 0, carpan = 0, carpHasar = 0, cekKare = 0
     var dalisX = 0, dalisY = 0, uyandi = 0
+    var alan = 0                        // bağlı olduğu kilitli dövüş alanı (sıra no + 1), 0 yok
     var v: DusmanSatir { DusmanVeri.dizi[tur.rawValue] }
     var s: DusmanSaldiri { v.saldirilar[sIdx] }
     var gizli: Bool { gorunmez || hal == .dogus || hal == .kukre }      // vurulamaz
@@ -116,7 +117,7 @@ extension Dunya {
     func ucar(_ i: Int) -> Bool { d[i].v.ucan > 0 }
     /// Yerçekimi, duvar, uçurum, çarpma
     func dusmanFizik(_ i: Int) {
-        let v = d[i].v, sol = px(solSinir + 14), sag = px(sagSinir - 14), hal = d[i].hal
+        let v = d[i].v, icte = arena != nil && d[i].alan == arenaNo, sol = px(icte ? solSinir + 14 : 14), sag = px((icte ? sagSinir : genislik) - 14), hal = d[i].hal
         let savrulan = hal == .havada || hal == .vuruldu || hal == .olu
         var yeni = d[i].x + d[i].vx, duvar = 0
         let yerde = d[i].y <= d[i].zem
@@ -126,10 +127,10 @@ extension Dunya {
             yeni = r.0; duvar = r.2; if r.1 != d[i].y { d[i].y = r.1 }
             if duvar != 0 { d[i].engel = duvar }
         } else if yeni < sol || yeni > sag { duvar = yeni < sol ? -1 : 1 }
-        if arena != nil, yeni < sol || yeni > sag { duvar = yeni < sol ? -1 : 1 }
+        if icte, yeni < sol || yeni > sag { duvar = yeni < sol ? -1 : 1 }
         if d[i].carpan > 0 && abs(d[i].vx) > 500 { if duvar != 0 { carpma(i, duvar) } else if hal != .olu, let j = d.indices.first(where: { $0 != i && d[$0].canli && !d[$0].gizli && d[$0].tur != .kukla && d[$0].govdeK.kesisir(d[i].govdeK) }) { carpma(i, isaretli(d[i].vx), j) } }
         if duvar != 0 && abs(d[i].vx) > 900 && savrulan { d[i].vx = -d[i].vx * 45 / 100; efekt("toz_buyuk", yeni, d[i].y, 1, 3); ses("duvar", x: d[i].x); sars(2, duvar, 0) }
-        d[i].x = harita == nil || arena != nil ? sinirla(yeni, sol, sag) : yeni
+        d[i].x = harita == nil || icte ? sinirla(yeni, sol, sag) : yeni
         // dikey
         if harita != nil { d[i].zem = zeminAl(d[i].x, d[i].y + (yerde ? px(2) : 0), px(6)) }
         let z = d[i].zem
@@ -222,7 +223,7 @@ extension Dunya {
         if let a = s.sicra, k == a {
             let t = max(8, s.hazirlik - a), hx = sinirla(o.x + o.vx * 8, px(solSinir + 24), px(sagSinir - 24)); d[i].vx = sinirla((hx - d[i].x) / t, -2300, 2300); d[i].vy = max(500, (zeminAl(hx, o.y + px(6), px(6)) - d[i].y) / t + 74 * t / 2); d[i].y += 1; ses("zipla", siddet: 90, x: d[i].x); efekt("toz_buyuk", d[i].x, d[i].y, 1, 3); don()
         }
-        let ucusta = s.sicra != nil && k > s.sicra! && d[i].y > d[i].zem
+        let ucusta = s.sicra != nil && k >= s.sicra! && d[i].y > d[i].zem
         if ucusta { if k >= s.hazirlik - 1 && k < s.hazirlik + 30 { d[i].kare = s.hazirlik - 2 } }
         else {
             var hz = 0
@@ -247,7 +248,7 @@ extension Dunya {
         }
         for m in s.mermiler where m.kare == k { mermiAt(i, m) }
         if s.etkinMi(k) && s.kutu.x1 > s.kutu.x0 && !d[i].degdi && !d[i].gorunmez {
-            let kutu = s.kutu.tasi(piksel(d[i].x), piksel(d[i].y), d[i].yon)
+            var kutu = s.kutu.tasi(piksel(d[i].x), piksel(d[i].y), d[i].yon); if s.isaretAl(k) == .zipla { kutu.y1 = min(kutu.y1, piksel(d[i].y) + 26) }      // "zıpla" diyen vuruşun üstünden atlanabilir
             if saldiriDeger(kutu, isaret: s.isaretAl(k), hasar: s.hasar, agir: s.agir, x: d[i].x, sahip: i, ozel: s.ozel) { if d[i].hal == .saldiri { d[i].degdi = true } }
         }
         if d[i].hal == .saldiri && k >= s.boy {
@@ -262,7 +263,7 @@ extension Dunya {
             for j in l { d[j].koruma = 3; efekt("halka", d[j].x, d[j].y + px(24), 1, 3) }; ses("agit", x: d[i].x)
         case .cagir:
             let var_ = d.filter { $0.tur == .korKafa && $0.canli }.count
-            for k in 0..<max(0, 2 - var_) { let j = dusmanEkle(.korKafa, piksel(d[i].x) + (k * 2 - 1) * 60, y: piksel(d[i].zem) + 40, dogus: true); d[j].bekleme = 40; efekt("toz_buyuk", d[j].x, d[j].y, 1, 4) }; ses("dogus")
+            for k in 0..<max(0, 2 - var_) { let j = dusmanEkle(.korKafa, piksel(d[i].x) + (k * 2 - 1) * 60, y: piksel(d[i].zem) + 40, dogus: true); d[j].bekleme = 40; d[j].alan = d[i].alan; efekt("toz_buyuk", d[j].x, d[j].y, 1, 4) }; ses("dogus")
         default: break
         }
     }
@@ -303,7 +304,7 @@ extension Dunya {
     func evreDene(_ i: Int) -> Bool {
         let e = d[i].v.evreler; guard d[i].evre <= e.count, d[i].can * 100 <= d[i].enCok * e[d[i].evre - 1], d[i].hal != .sersem else { return false }
         d[i].evre += 1; d[i].denge = 0; d[i].durum = [0, 0, 0, 0]; if d[i].y > d[i].zem { d[i].y = d[i].zem; d[i].vy = 0 }
-        gec(i, .kukre); yavasHepsi = max(yavasHepsi, 20); parcaSac(d[i].x, d[i].y + px(40), 16, .kor, 0, guc: 3); mermiler.removeAll { !$0.bizim }
+        gec(i, .kukre); yavasHepsi = max(yavasHepsi, 20); parcaSac(d[i].x, d[i].y + px(40), 16, .kor, 0, guc: 3); mermiSustur()
         return true
     }
 }

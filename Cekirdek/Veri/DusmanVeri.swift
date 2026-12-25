@@ -76,7 +76,7 @@ enum DusmanVeri {
     static let kararli = 14               // hafif sınıf: hazırlığın son karelerinde hafif vuruş kesmez
     static let kalkanAcik = 56, uyumEsik = 4
     static let dizi: [DusmanSatir] = DusmanTur.allCases.map { tablo[$0] ?? YeniDusman.tablo[$0] ?? BossVeri.tablo[$0]! }
-    static let bossDenge = 45             // karşılamanın boss dengesine katkısı (yüzde)
+    static let bossDenge = 14             // karşılamanın boss dengesine katkısı (yüzde)
     static let bossSersem = 130           // dengesi kırılan boss kaç kare açık kalır
     static let tablo: [DusmanTur: DusmanSatir] = [
         .kukla: DusmanSatir(ad: "KUKLA", gorsel: "kukla", canHV: 9999, sinif: .orta, malzeme: .ahsap, hiz: 0, govde: Kutu(-9, 0, 9, 46), mesafe: 0...0, tehdit: 0, saldirilar: []),
@@ -139,7 +139,7 @@ struct MermiSatir {
         .ruhTopu: .init(gorsel: "ruhtopu", kareSay: 4, kutu: Kutu(-7, -7, 7, 7), hiz: 520, omur: 260, gudum: 9),
         .alev: .init(gorsel: "alev", kareSay: 4, kutu: Kutu(-6, -6, 6, 6), hiz: 620, cekim: 34, omur: 300, isaret: .kac, donmez: true),
         .kor: .init(gorsel: "korsutun", kareSay: 4, kareSure: 3, kutu: Kutu(-12, 0, 12, 58), omur: 60, isaret: .kac, bekle: 40, etkin: 18, yerde: true, donmez: true, iz: true),
-        .kanMizragi: .init(gorsel: "kanmizragi", kareSay: 4, kareSure: 3, kutu: Kutu(-13, 0, 13, 46), omur: 60, isaret: .zipla, bekle: 38, etkin: 12, yerde: true, donmez: true, iz: true),
+        .kanMizragi: .init(gorsel: "kanmizragi", kareSay: 4, kareSure: 3, kutu: Kutu(-12, 0, 12, 40), omur: 60, isaret: .zipla, bekle: 40, etkin: 10, yerde: true, donmez: true, iz: true),
         .buz: .init(gorsel: "buzdiken", kutu: Kutu(-6, -10, 6, 12), hiz: 0, cekim: 60, omur: 200, isaret: .kac, bekle: 34, donmez: true, iz: true),
         .dalga: .init(gorsel: "yerdalga", kareSay: 4, kareSure: 4, kutu: Kutu(-12, 0, 12, 17), hiz: 820, omur: 110, isaret: .zipla, yerde: true, deler: true, donmez: true),
         .halka: .init(gorsel: "canhalka", kareSay: 2, kareSure: 4, kutu: Kutu(-9, 0, 9, 20), hiz: 760, omur: 150, isaret: .zipla, yerde: true, deler: true, donmez: true),

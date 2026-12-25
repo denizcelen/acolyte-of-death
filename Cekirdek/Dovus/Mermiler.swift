@@ -4,6 +4,7 @@ extension Dunya {
     func mermiAt(_ i: Int, _ m: MermiAt) {
         let q = d[i], s = q.s, v = MermiSatir.dizi[m.tur.rawValue], bx = q.x + q.yon * px(q.v.govde.x1 + 8), by = q.y + px(m.dy)
         func ekle(_ x: Int, _ y: Int, _ vx: Int, _ vy: Int, bekle: Int = 0, omur: Int? = nil) {
+            var x = x; if vx != 0, let h = harita { var k = 0; while k < 40, h.carpar(x, y, px(3), px(4)) { x -= isaretli(vx) * 256; k += 1 } }
             var a = Mermi(tur: m.tur, x: x, y: y, vx: vx, vy: vy, yon: vx == 0 ? q.yon : isaretli(vx), hasar: s.hasar, omur: omur ?? v.omur, sahip: q.no); a.bekle = bekle; a.ozel = s.ozel; mermiler.append(a)
         }
         /// Oyuncunun çevresinde aralıklı yerler: ortadan başlayıp iki yana
@@ -43,6 +44,7 @@ extension Dunya {
         sonNo += 1; let no = -1_000_000 - sonNo
         func ekle(_ x: Int, _ y: Int, _ vx: Int, _ vy: Int, bekle: Int = 0, omur: Int? = nil) {
             let v = MermiSatir.dizi[m.tur.rawValue]
+            var x = x; if vx != 0, let h = harita { var k = 0; while k < 16, h.carpar(x, y, px(3), px(4)) { x -= isaretli(vx) * 256; k += 1 } }      // duvara yaslıyken ok duvarın öte yanında çıkmaz
             var q = Mermi(tur: m.tur, x: x, y: y, vx: vx, vy: vy, yon: vx == 0 ? yn : isaretli(vx), hasar: m.hasar, bizim: true, omur: omur ?? v.omur, sahip: 0)
             q.bekle = bekle; q.crit = ad == nil && o.crit; q.no = no; q.ad = a; q.silah = s; q.yuzde = yuzde; q.firlat = h.firlat; q.dolu = a != .agir || o.agirDolu || ad != nil; q.karsilik = ad == nil && o.karsilikVurus; q.havadan = oy > o.zem + px(4)
             if m.tur == .okAgir && a == .agir && o.agirDolu && o.doluSayac <= 9 && ad == nil { q.crit = true }      // tam gerildiği an bırakıldı
@@ -69,6 +71,8 @@ extension Dunya {
     }
 
     // MARK: adım
+    /// Havadaki düşman mermilerini söndürür. Mermi döngüsünün içinden de çağrılır: diziyi kısaltmaz, ömrü bitirir
+    func mermiSustur() { for m in mermiler.indices where !mermiler[m].bizim { mermiler[m].omur = 0 } }
     func mermiAdim(dusman: Bool) {
         guard !mermiler.isEmpty else { return }
         for m in mermiler.indices where mermiler[m].bizim != dusman && mermiler[m].omur > 0 {
@@ -76,7 +80,7 @@ extension Dunya {
             let q = mermiler[m], v = q.v
             if q.tur == .yerOku {
                 if q.omur == Mermi.yerEtkin { efekt("dalga", q.x, q.y, 1, 3); ses("ok_saplan", x: q.x); ses("yer_vur", siddet: 50, x: q.x) }
-                if q.omur < Mermi.yerEtkin, saldiriDeger(Kutu(-Mermi.yerGenis, 0, Mermi.yerGenis, Mermi.yerYuksek).tasi(piksel(q.x), piksel(q.y), 1), isaret: .zipla, hasar: q.hasar, agir: false, x: q.x, sahip: nil) { mermiler[m].omur = 0 }
+                if q.omur < Mermi.yerEtkin, saldiriDeger(Kutu(-Mermi.yerGenis, 0, Mermi.yerGenis, Mermi.yerYuksek).tasi(piksel(q.x), piksel(q.y), 1), isaret: .zipla, hasar: q.hasar, agir: false, x: q.x, sahip: nil, mermi: m) { mermiler[m].omur = 0 }
                 continue
             }
             if q.bekle > 0 {
@@ -121,7 +125,7 @@ extension Dunya {
     }
     /// Duvara ya da yere değdi
     func mermiCarpti(_ m: Int, _ q: Mermi) {
-        mermiler[m].omur = 0
+        mermiler[m].omur = 0; if q.bizim { let n = mermiler[m]; kirVurus(Kutu(piksel(n.x) - 10, piksel(n.y) - 8, piksel(n.x) + 10, piksel(n.y) + 8)) }      // ok da çatlak duvarı kırar
         switch q.tur {
         case .alev: alanEkle(q.x, q.y + px(4), 13, .kor, 110); efekt("toz", q.x, q.y, 1, 3); ses("alev_at", siddet: 40, x: q.x)
         case .buz: parcaSac(q.x, q.y + px(6), 8, .buz, 0, guc: 2, yukari: 2); ses("buz_kir", siddet: 60, x: q.x)

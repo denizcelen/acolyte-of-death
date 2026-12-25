@@ -70,9 +70,11 @@ extension Dunya {
         if o.dokunulmaz == 0 || o.y <= o.zem, o.hal != .kacin || o.kare > OyuncuVeri.dokunulmazSon, m.deger(.diken, o.x, o.y, px(4), px(9)) { parcaSac(o.x, o.y + px(8), 10, .kemik, 0, guc: 2); dustuGeri(b, OyuncuVeri.dikenHasar); return }
         if kare % 6 == 0, o.yerde, o.hal == .yer || o.hal == .hareket || o.hal == .siper {
             let a = m.altindaki(o.x, o.y, px(5)), h = px(20)
-            if a == .dolu || a == .buz || a == .tek, m.zemin(o.x - h, o.y + px(2), px(2)) >= o.y - px(2), m.zemin(o.x + h, o.y + px(2), px(2)) >= o.y - px(2), !m.deger(.diken, o.x, o.y, px(26), px(8)) { o.guvenX = o.x; o.guvenY = o.y; o.guvenYon = o.yon }
+            if a == .dolu || a == .buz || a == .tek, m.zemin(o.x - h, o.y + px(2), px(2)) >= o.y - px(2), m.zemin(o.x + h, o.y + px(2), px(2)) >= o.y - px(2), !m.deger(.diken, o.x, o.y, px(26), px(8)), !tuzakAlti(b) { o.guvenX = o.x; o.guvenY = o.y; o.guvenYon = o.yon }
         }
     }
+    /// Baltanın ya da alevin değdiği yer dönüş noktası olmaz
+    func tuzakAlti(_ b: Bolum) -> Bool { b.nesneler.contains { q in q.tur == .balta && abs(px(q.x) - o.x) < px(64) && px(q.y) > o.y && px(q.y - q.h) < o.y + px(70) || q.tur == .alev && abs(px(q.x) - o.x) < px(24) && abs(px(q.y) - o.y) < px(50) } }
     /// Çukura ya da dikene düştün: biraz can, son sağlam yere dönüş
     func dustuGeri(_ b: Bolum, _ h: Int) {
         ses("dus"); ses("yaralan", cesit: 2); titre(.guclu); canAl(h * nit.can / 100); izKopar()
@@ -222,16 +224,18 @@ extension Dunya {
             if a.durum == 0 {
                 let x = piksel(o.x), y = piksel(o.y)
                 guard arena == nil, o.kilit == 0, x > a.k.x0 + 26, x < a.k.x1 - 26, y >= a.k.y0 - 4, y < a.k.y1, a.boss || o.yerde else { continue }
-                b.arenalar[n].durum = 1; b.arenalar[n].kare = 0; arena = a.k; ses("arena_kapan"); titre(.orta); sars(2, 0, -1)
+                b.arenalar[n].durum = 1; b.arenalar[n].kare = 0; arena = a.k; arenaNo = n + 1; ses("arena_kapan");
+                for i in d.indices where d[i].hal != .olu && piksel(d[i].x) > a.k.x0 && piksel(d[i].x) < a.k.x1 && piksel(d[i].y) >= a.k.y0 - 8 && piksel(d[i].y) < a.k.y1 { d[i].alan = n + 1; if !a.boss { d[i].uyku = false } }
+                titre(.orta); sars(2, 0, -1)
                 if a.boss {
                     for i in d.indices where d[i].uyku && d[i].v.boss { d[i].uyku = false; d[i].bekleme = 30; d[i].yon = o.x >= d[i].x ? 1 : -1; gec(i, .kukre); d[i].kare = -20 }
                     b.bossAd = a.dalgalar[0].count > 1 ? "ÖRS KARDEŞLER" : DusmanVeri.dizi[a.dalgalar[0][0].0.rawValue].ad; b.bossKare = 170
                 } else { arenaDalga(b, n) }
             } else if a.durum == 1 {
                 b.arenalar[n].kare += 1
-                let k = Kutu(a.k.x0 - 20, a.k.y0 - 60, a.k.x1 + 20, a.k.y1 + 200), canli = d.filter { $0.hal != .olu && !$0.uyku && piksel($0.x) > k.x0 && piksel($0.x) < k.x1 && piksel($0.y) > k.y0 }.count
-                if a.boss ? !d.contains(where: { $0.v.boss && $0.hal != .olu }) : false {
-                    for i in d.indices where d[i].canli && !d[i].v.boss && !d[i].uyku { oldur(i, 1, .ucuncu, firlat: 400) }      // çağırdıkları da dağılır
+                let canli = d.filter { $0.hal != .olu && $0.alan == n + 1 }.count
+                if a.boss ? !d.contains(where: { $0.v.boss && $0.hal != .olu && $0.alan == n + 1 }) : false {
+                    for i in d.indices where d[i].canli && !d[i].v.boss && d[i].alan == n + 1 { oldur(i, 1, .ucuncu, firlat: 400) }      // çağırdıkları da dağılır
                     if a.kare > 40, !d.contains(where: { $0.v.boss && $0.kare < 110 }) { arenaBitti(b, n) }
                 } else if !a.boss, a.kare > 40 {
                     if a.dalga + 1 < a.dalgalar.count { if canli <= (a.dalgalar[a.dalga].count > 2 ? 1 : 0) { b.arenalar[n].dalga += 1; b.arenalar[n].kare = 0; arenaDalga(b, n) } }
@@ -245,12 +249,12 @@ extension Dunya {
         for (t, x, y) in a.dalgalar[a.dalga] {
             var x = x
             if abs(x - piksel(o.x)) < 70 { let uz = x + (x > piksel(o.x) ? 80 : -80); x = uz > a.k.x0 + 30 && uz < a.k.x1 - 30 ? uz : x + (x > piksel(o.x) ? -150 : 150); x = sinirla(x, a.k.x0 + 24, a.k.x1 - 24) }      // dibinde doğmaz
-            let i = dusmanEkle(t, x, y: y, dogus: true); efekt("toz_buyuk", d[i].x, d[i].zem, 1, 4)
+            let i = dusmanEkle(t, x, y: y, dogus: true); efekt("toz_buyuk", d[i].x, d[i].zem, 1, 4); d[i].alan = n + 1
         }
         ses("dogus")
     }
     func arenaBitti(_ b: Bolum, _ n: Int) {
-        let a = b.arenalar[n]; b.arenalar[n].durum = 2; arena = nil
+        let a = b.arenalar[n]; b.arenalar[n].durum = 2; arena = nil; arenaNo = 0; for i in d.indices { d[i].alan = 0 }
         kah.bayrak.append(b.bayrak(a.boss ? "boss" : "arena", a.no)); kahDegisti = true
         ses(a.boss ? "boss_bitti" : "arena_ac"); titre(.cift); efekt("halka", o.x, o.y + px(24), 1, 5)
         if a.boss { b.bildirimler.append(Bildirim(ad: "BİÇİLDİ", alt: b.bossAd, ikon: "", buyuk: true)); iyiles(nit.can / 2) } else { iyiles(nit.can / 8); kulSac(o.x, o.y + px(30), 14 * a.dalgalar.reduce(0) { $0 + $1.count } * b.v.kul / 100) }

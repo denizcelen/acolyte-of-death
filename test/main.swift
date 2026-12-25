@@ -162,6 +162,16 @@ if isle("iskence") {
     let j = try! JSONEncoder().encode(Ayarlar()); ol((try? JSONDecoder().decode(Ayarlar.self, from: j)) == Ayarlar(), "ayar kaydı geri açılır")
     let e = try? JSONDecoder().decode(Ayarlar.self, from: Data(#"{"surum":1,"oyun":{"his":{"hazir":2},"zorluk":9},"yeniAlan":[1]}"#.utf8)); ol(e?.oyun.his.hazir == .vahsi && e?.oyun.zorluk == .cirak && e?.duzen == Duzen(), "eksik ve bozuk alanlı eski kayıt açılır")
 }
+if isle("adil") { adilDenetle() }
+if isle("boss") { bossDenetle() }
+if sec == "bosskayit" { bossKayit(CommandLine.arguments.count > 3 ? CommandLine.arguments[3].split(separator: ",").map { Int($0)! } : [1, 2, 3, 4, 5, 6, 7, 8, 9, 11]) }
+if sec == "seferbak" {      // takılan seferin son hâli: test/calistir.sh seferbak <tohum> <usta|orta> [dakika]
+    let a = CommandLine.arguments, s = Seferci(AgDepo.hepsi(kok), tohum: Int(a[3])!, dogru: a[4] == "usta" ? 100 : 74); s.oyna(enCok: a.count > 5 ? Int(Double(a[5])! * 3600) : 60 * 60 * 120); let w = s.O.w
+    print(s.takildi, "· amaç", s.amac, "· can", w.o.can, "/", w.nit.can, w.o.hal, "karo", piksel(w.o.x) / 16, piksel(w.o.y) / 16, "arena", w.arena.map { "\($0.x0 / 16)-\($0.x1 / 16) \($0.y0 / 16)-\($0.y1 / 16)" } ?? "yok")
+    for q in w.d where !q.uyku || q.v.boss { print("  ", q.tur, q.hal, "kare", q.kare, "can", q.can, "/", q.enCok, "karo", piksel(q.x) / 16, piksel(q.y) / 16, "zem", piksel(q.zem) / 16, "görünmez", q.gorunmez) }
+    for q in w.bolum!.nesneler where q.tur == .kirik && q.durum == 0 { print("   kırık", q.x, q.y, q.g, q.h, "deger", q.deger, "oyuncu", piksel(w.o.x), piksel(w.o.y), "yön", w.o.yon, w.o.ad) }
+    if let g = s.G, let y = g.yakinDugum(piksel(w.o.x), piksel(w.o.y), 60) { let u = s.uzakliklar(w, y).0; print("   durak", y, "ulaşılan", u.filter { $0 < Int.max }.count, "/", u.count, "kenar", g.kenar[y].count); for (ad, d, _) in s.amaclar(w) { print("   ", ad, d.count, "durak, en yakın", d.map { u[$0] }.min().map { $0 == Int.max ? "yok" : "\($0)" } ?? "-") } }
+}
 if sec == "sefer" || sec == "hepsi" {
     let a = CommandLine.arguments, usta = a.count > 3 && a[3] == "usta", n = a.count > 4 ? a[4].split(separator: ",").compactMap { Int($0) } : (a.count > 3 && !usta ? a[3].split(separator: ",").compactMap { Int($0) } : Array(1...8))
     print("SEFER: \(usta ? "usta" : "orta") bot yeni yolculuğu kabuğuyla baştan sona oynar"); let l = seferDenetle(kok, tohumlar: n, dogru: usta ? 100 : 74, ayrinti: true); ol(l.allSatisfy(\.bitti), "\(l.filter(\.bitti).count)/\(l.count) sefer son sahneye ulaştı")

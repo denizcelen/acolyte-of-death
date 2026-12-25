@@ -12,7 +12,7 @@ struct Savasci {
     mutating func tehditler(_ w: Dunya) -> [Tehlike] {
         let o = w.o; var l: [Tehlike] = []; let ben = o.govde
         func genis(_ k: Kutu, _ x: Int, _ y: Int) -> Kutu { Kutu(k.x0 - x, k.y0 - y, k.x1 + x, k.y1 + y) }
-        for q in w.d where q.canli && !q.uyku {
+        for (i, q) in w.d.enumerated() where q.canli && !q.uyku && q.tur != .kukla && w.yakin(i) {
             let e = sayac[q.no] ?? (999, -1, 0); let yeni = q.hal == .saldiri && (q.kare < e.kare || q.sIdx != e.s); sayac[q.no] = (q.hal == .saldiri ? q.kare : 999, q.sIdx, e.say + (yeni ? 1 : 0))
             guard q.saldiriyor, q.kare >= gecikme else { continue }
             let s = q.s, kalan = q.temasaKalan; guard s.kutu.x1 > s.kutu.x0 else { continue }
@@ -36,6 +36,16 @@ struct Savasci {
             if t >= 0 { l.append(Tehlike(no: -(m.sahip * 4096 + (w.kare + m.omur) / 3 % 4096), kalan: t, isaret: v.isaret, yon: dx >= 0 ? 1 : -1, yerden: yerden)) }
         }
         for p in w.patlamalar where p.dusmanca && abs(p.x - o.x) < px(p.r + 8) && abs(p.y - o.y) < px(p.r + 30) { l.append(Tehlike(no: -(p.x / 512 * 64 + 9), kalan: p.bekle, isaret: .kac, yon: p.x >= o.x ? 1 : -1, yerden: true)) }
+        // tuzaklar: bıçağın ya da alevin gövdeye değeceği ilk kare
+        if let b = w.bolum { for (n, q) in b.nesneler.enumerated() where q.tur == .balta || q.tur == .alev || q.tur == .sarkit && q.durum == 1 {
+            let dx = q.x - piksel(o.x); guard abs(dx) < 90, abs(q.y - piksel(o.y)) < 260 else { continue }
+            if q.tur == .sarkit { if abs(dx) < 18 { l.append(Tehlike(no: -(n + 1) * 64, kalan: max(0, 30 - q.kare), isaret: .kac, yon: dx >= 0 ? 1 : -1, yerden: true)) }; continue }
+            for t in stride(from: 0, through: 16, by: 2) {
+                let f = (w.kare + t + q.faz) % q.sure; var k = Kutu(q.x - 9, q.y, q.x + 9, q.y + 46), yon = dx >= 0 ? 1 : -1
+                if q.tur == .alev { if f < 26 || f >= 74 { continue } } else { let p = f * 64 / q.sure, c = p % 32, s = (c <= 16 ? Dunya.sinus[c] : Dunya.sinus[32 - c]) * (p < 32 ? 1 : -1), ax = q.h * (s * 13 / 16) / 256 * 7 / 8, ay = kok(q.h * q.h - ax * ax); k = Kutu(q.x + ax - 13, q.y - ay - 10, q.x + ax + 13, q.y - ay + 10); yon = q.x + ax >= piksel(o.x) ? 1 : -1 }
+                if k.kesisir(ben) { l.append(Tehlike(no: -(n + 1) * 4096 - (w.kare + t) / q.sure, kalan: t, isaret: .kac, yon: yon)); break }
+            }
+        } }
         return l.sorted { $0.kalan < $1.kalan }
     }
     /// Kaçılacak yön: altı dolu, tehditten uzak
@@ -49,7 +59,9 @@ struct Savasci {
     mutating func savun(_ w: Dunya) -> Girdi? {
         let o = w.o; let l = tehditler(w)
         func bas(_ g: inout Girdi, _ d: UInt16) { if son & d == 0 { g.basili |= d } }
-        for e in l where e.kalan > -2 && e.kalan < 24 {
+        // yerdeki kordan çık
+        if o.yerde, o.hal == .yer, let a = w.alanlar.first(where: { $0.tur == .kor && abs($0.x - o.x) < px($0.yar + 9) && abs($0.y - o.y) < px(12) }) { let y = kacYon(w, Tehlike(no: 0, kalan: 0, isaret: .kac, yon: a.x >= o.x ? 1 : -1, yerden: true)); if y != 0, l.first(where: { $0.kalan < 12 }) == nil { return Girdi(x: y) } }
+        for e in l where e.kalan > -2 && e.kalan < (dogru >= 100 ? 32 : 24) {
             if karar.count > 600 { karar = [:] }
             if karar[e.no] == nil { let i = r.yuzde(dogru); karar[e.no] = (i, sapma == 0 ? 0 : r.arasi(-sapma, sapma)); okunan += 1; if !i { yanlis += 1 } }
             let (iyi, kay) = karar[e.no]!; var g = Girdi()
@@ -66,10 +78,10 @@ struct Savasci {
                 if e.yerden, e.kalan > 8 { let y = kacYon(w, Tehlike(no: 0, kalan: 0, isaret: .kac, yon: e.yon, yerden: true)); g.x = y; if y != 0 { return g } }      // yavaş geleni yürüyerek terk et
                 if e.kalan <= 6 + kay { if o.hak > 0, w.olur(.kacin) { g.x = kacYon(w, e); bas(&g, Girdi.kacin) }; return g }
             case .zipla:
-                if !o.yerde, e.kalan <= 12 { g.basili |= o.vy > 0 ? Girdi.zipla : 0; return g }
-                if e.kalan <= 9 + kay { if w.olur(.zipla), o.yerde { bas(&g, Girdi.zipla); return g }; if o.hak > 0, e.kalan <= 5, w.olur(.kacin) { g.x = kacYon(w, e); bas(&g, Girdi.kacin) }; return g }
+                if !o.yerde, e.kalan <= 12 { g.basili |= o.vy > 0 ? Girdi.zipla : 0; if o.vx != 0 { g.x = o.vx > 0 ? -1 : 1 }; return g }
+                if e.kalan <= 9 + kay { if w.olur(.zipla), o.yerde { g.x = abs(o.vx) > 200 ? (o.vx > 0 ? -1 : 1) : 0; bas(&g, Girdi.zipla); return g }; if o.hak > 0, e.kalan <= 5, w.olur(.kacin) { g.x = kacYon(w, e); bas(&g, Girdi.kacin) }; return g }
             }
-            if e.kalan < 13 { return g }      // vuruşa girme, bekle
+            if e.kalan < (dogru >= 100 ? 24 : 13) { return g }      // vuruşa girme, bekle
         }
         return nil
     }
@@ -89,14 +101,14 @@ struct Savasci {
         if dy > 34, u < men + 26 { if o.yerde { if dy < 70, u < 34, r.yuzde(30) { g.y = 1; bas(Girdi.saldir); return g }; if o.hal == .yer { bas(Girdi.zipla); tutTus = Girdi.zipla; tut = dy > 60 ? 20 : 10 } } else if w.kare % 4 == 0 { bas(Girdi.saldir) }; return g }
         if !o.yerde { if u < men + 10, w.kare % 5 == 0 { bas(Girdi.saldir) }; return g }
         guard u <= men + (o.silah == .yay ? 90 : 8) else { if u > 130, o.hak == w.nit.kacinHak, o.hal == .yer, abs(dy) < 20, yururken(yone), dogru >= 100 || r.yuzde(4) { bas(Girdi.kacin) }; return g }
-        if bekle > 0 { bekle -= 1; return g }
+        if bekle > 0 { bekle -= 1; if tempo > 1, bekle > 20, q.v.boss, o.hal == .yer, yururken(-yone) { g.x = -yone }; return g }
         if q.hal == .sersem { bas(Girdi.saldir); return g }
         let ruhVar = o.ruh / 100
         if ruhVar >= 5, r.yuzde(12) { bas(Girdi.ruh); return g }
         if ruhVar >= 1, r.yuzde(ruhVar >= 3 ? 10 : 3) { let ik = w.nit.yet2[o.silah.rawValue] && ruhVar >= 2 && r.yuzde(50); bas(ik ? Girdi.yet2 : Girdi.yet1); bekle = 6; return g }
         if o.silahlar.count > 1, o.gecisBekle == 0, o.hal == .hareket, o.isabet, r.yuzde(5) { bas(Girdi.degis); return g }
         if q.kalkanli || r.yuzde(2) { tutTus = Girdi.agir; tut = 26; g.basili |= Girdi.agir; bekle = 8; return g }
-        if son & Girdi.saldir == 0 { bas(Girdi.saldir); bekle = tempo == 1 ? 1 : r.arasi(2, 2 + tempo) }
+        if son & Girdi.saldir == 0 { bas(Girdi.saldir); bekle = tempo == 1 ? 1 : (r.yuzde(26) ? r.arasi(24, 60) : r.arasi(3, 5 + tempo)) }      // insan zincirin ardından soluklanır
         return g
     }
 }

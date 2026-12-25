@@ -43,12 +43,12 @@ final class Dunya {
     var dalga = 0, turBitti = 0, olumSayac = 0, turSayac = 0
     var sonNo = 0, disaridan = false
     var olcum = Olcum()
-    var hasarKaydi: [String] = []
+    var hasarTut = false, hasarKaydi: [String] = []      // denetim: yenen her vuruşun kaynağı ve o anki durum
     // ikinci prototip
     var harita: Harita? = nil
     var bolum: Bolum? = nil
     var kah = Kahraman(), kahDegisti = false       // kalıcı gelişim; kabuk değişince kaydeder
-    var arena: Kutu? = nil                         // kilitli dövüş alanı (piksel)
+    var arena: Kutu? = nil, arenaNo = 0            // kilitli dövüş alanı (piksel) ve sırası + 1
     var yankilar: [Yanki] = [], patlamalar: [Patlama] = [], alanlar: [Alan] = []
     var ahenk = 0, ahenkBekle = 0, enAhenk = 0     // çeşitli ve kesintisiz dövüş ölçeri
     var sahneKare = 0                              // son vuruşta kararan sahne
@@ -103,7 +103,7 @@ final class Dunya {
         }
         if hepsi && dus { jetonDagit() }
         for i in d.indices {
-            if !yakin(i) { continue }
+            if !yakin(i) { if d[i].hal == .saldiri || d[i].hal == .yaklas { gec(i, .dolan) }; continue }      // uzakta kalan saldırısını yarıda bırakır
             if d[i].parla > 0 { d[i].parla -= 1 }
             if d[i].gorunCubuk > 0 { d[i].gorunCubuk -= 1 }
             if d[i].canSayac > 0 { d[i].canSayac -= 1 } else if d[i].gecikenCan > d[i].can { d[i].gecikenCan = max(d[i].can, d[i].gecikenCan - max(1, d[i].enCok / 60)) }
@@ -121,7 +121,7 @@ final class Dunya {
         turAdim(); bolumAdim()
     }
     /// Uzaktaki düşman beklemede kalır: ne düşünür ne çizilir
-    func yakin(_ i: Int) -> Bool { harita == nil || arena != nil || (abs(d[i].x - o.x) < px(430) && abs(d[i].y - o.y) < px(300)) || d[i].hal == .olu }
+    func yakin(_ i: Int) -> Bool { harita == nil || arena != nil && (d[i].alan == arenaNo || d[i].hal == .olu) || arena == nil && (abs(d[i].x - o.x) < px(430) && abs(d[i].y - o.y) < px(300) || d[i].hal == .olu) }
     func olenleriTopla() {
         for i in d.indices where d[i].hal == .olu && d[i].kare == 6 && !d[i].sayildi { d[i].sayildi = true; if !disaridan { bicildi(i) } }
         d.removeAll { $0.hal == .olu && $0.kare > ($0.v.boss ? 150 : 62) }
@@ -140,7 +140,7 @@ final class Dunya {
     }
     /// Duvara girmeden kaydır
     func ite(_ i: Int, _ v: Int) {
-        if let h = harita { let r = h.yatay(d[i].x, d[i].y, v, px(8), px(20), basamak: false); d[i].x = sinirla(r.0, px(solSinir + 10), px(sagSinir - 10)) } else { d[i].x += v }
+        if let h = harita { let r = h.yatay(d[i].x, d[i].y, v, px(8), px(20), basamak: false); d[i].x = arena != nil && d[i].alan == arenaNo ? sinirla(r.0, px(solSinir + 10), px(sagSinir - 10)) : r.0 } else { d[i].x += v }
     }
     func oyuncuIt(_ v: Int) {
         if let h = harita { let r = h.yatay(o.x, o.y, v, px(7), px(43), basamak: false); o.x = sinirla(r.0, px(solSinir + 12), px(sagSinir - 12)) } else { o.x += v }

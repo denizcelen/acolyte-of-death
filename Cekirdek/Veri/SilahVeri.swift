@@ -31,6 +31,8 @@ enum SilahVeri {
         r.sira = sira; r.itme = itme; r.tekrar = tekrar; r.mermi = mermi; r.kendiY = kendiY; r.zirh = zirh; r.gecer = gecer; r.dalis = dalis; r.seker = seker; r.cek = cek; r.iz = iz; r.bedel = bedel
         return r
     }
+    /// Silah dengesi (yüzde hasar): test/calistir.sh boss sürelerini ±%15 içinde tutar
+    static let guc = [98, 128, 86, 100, 104, 95, 104]
     static let bilgi: [Silah] = [
         Silah(ad: "ÇIRAK TIRPANI", acik: "Dengeli. Her mesafede işe yarar.", critAcik: "Ağız parlarken üçüncü vuruşu bas.", crit: .parlama, agiz: .kes, yetAd: ["HİLAL", "RUH ÇARKI"], yetAcik: ["Ruhtan bir ay uçar, önündekileri deler.", "Tırpan döne döne gider ve geri gelir."]),
         Silah(ad: "ÇİFT HANÇER", acik: "Çok hızlı, kısa. Düşmanın içinden geçer.", critAcik: "Arkadan ya da kıl payından sonra vur.", crit: .arkadan, agiz: .kes, yetAd: ["BİN KESİK", "GÖLGE ADIMI"], yetAcik: ["Önündeki herkesin içinden keserek geçersin.", "En yakın düşmanın arkasında belirip saplarsın."], saldiriAra: 1),
