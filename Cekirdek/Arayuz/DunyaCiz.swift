@@ -2,7 +2,7 @@
 /// Bölge havası: arka plan öneki, karanlık, ışık rengi
 struct Tema { var on: String, karanlik: Int, isik: UInt32, parca: String
     static let hepsi: [String: Tema] = [
-        "mezarlik": Tema(on: "bolge1", karanlik: 34, isik: 0xffb060, parca: "kul"),
+        "mezarlik": Tema(on: "mezarlik", karanlik: 34, isik: 0xffb060, parca: "kul"),
         "mahzen": Tema(on: "mahzen", karanlik: 62, isik: 0xffa050, parca: "toz"),
         "ocak": Tema(on: "ocak", karanlik: 48, isik: 0xff7a30, parca: "kor"),
         "avlu": Tema(on: "avlu", karanlik: 30, isik: 0xa8d0ff, parca: "kar"),
