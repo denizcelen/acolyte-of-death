@@ -23,7 +23,7 @@ final class Yonetici {
         if let s = al("-senaryo") { girdiler = senaryo(s) }
         if let d = al("-dur").flatMap(Int.init) { dur = d }
         kol.degisti = { [weak self] k in guard let s = self else { return }; s.oyun.kolBaglandi(k != nil, bildir: k == nil || s.adimNo > 120); s.titresim.kolBagla(k) }
-        kol.baslat()
+        kol.baslat(); Iz.yaz("yönetici hazır")
     }
     /// Bir benzetim adımı
     func adim() {
@@ -44,8 +44,19 @@ final class Yonetici {
         if bekle { Depo.sira.sync { Depo.yaz(a) } } else { Depo.sira.async { Depo.yaz(a) } }
     }
     func evreDegisti(_ a: Bool) {
-        etkin = a; UIApplication.shared.isIdleTimerDisabled = a      // kolla oynarken ekrana dokunulmaz, telefon kendini kilitlemesin
+        Iz.yaz("evre \(a ? "etkin" : "arkada")"); etkin = a; UIApplication.shared.isIdleTimerDisabled = a      // kolla oynarken ekrana dokunulmaz, telefon kendini kilitlemesin
         if a { ses.baslat(); titresim.baslat() } else { oyun.arkaPlan(); kaydet(bekle: true); ses.durdur() }
+    }
+}
+
+/// Açılışın zaman çizgisi: yalnız Mac denemesinde (-iz) Documents/iz.txt'ye yazılır, süreç başlangıcından ms
+enum Iz {
+    static let acik = CommandLine.arguments.contains("-iz")
+    private static let bas: Double = { var k = kinfo_proc(), n = MemoryLayout<kinfo_proc>.stride, m: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()]; sysctl(&m, 4, &k, &n, nil, 0); let t = k.kp_proc.p_starttime; return Double(t.tv_sec) + Double(t.tv_usec) / 1e6 }()
+    private static var satir: [String] = []
+    static func yaz(_ s: @autoclosure () -> String) {
+        guard acik else { return }
+        satir.append("\(Int((Date().timeIntervalSince1970 - bas) * 1000)) ms  \(s())"); try? satir.joined(separator: "\n").write(to: URL.documentsDirectory.appending(path: "iz.txt"), atomically: true, encoding: .utf8)
     }
 }
 

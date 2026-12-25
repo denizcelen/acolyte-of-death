@@ -11,7 +11,7 @@ import SwiftUI
                 .persistentSystemOverlays(.hidden)
                 .defersSystemGestures(on: .all)
         }
-        .onChange(of: evre) { _, y in yonetici.evreDegisti(y == .active) }
+        .onChange(of: evre) { y in yonetici.evreDegisti(y == .active) }
     }
 }
 

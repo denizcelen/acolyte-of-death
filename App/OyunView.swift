@@ -2,26 +2,55 @@ import SpriteKit
 import UIKit
 import ImageIO
 
-/// Dokunuşu çekirdeğin birimine çevirir (telefonda 1 birim = 3 fiziksel piksel).
+/// Her iPhone'da 250 satır görünür; uzun ekranda yalnız genişlik artar (445–544 birim).
+/// Oyun birim başına tam `kat` pikselle çizilir, ekranın gerçek boyuna katman ölçekler: pikseller her boyda eşit kalır (SE'de 1 birim = 3 piksel, ölçekleme yok).
+struct Olcu: Equatable {
+    let birim: CGFloat, kat: CGFloat, alan: CGSize, kaydir: CGPoint, genislik: Int      // birim: 1 çizim biriminin nokta karşılığı
+    init(_ b: CGSize, olcek: CGFloat) {
+        let k = min(b.height / CGFloat(EKRAN_Y), b.width / (CGFloat(Yerlesim.tasarim) - 0.4)), g = b.width / k, h = b.height / k
+        birim = k; kat = max(1, (k * olcek).rounded()); alan = CGSize(width: g, height: h)
+        genislik = min(Yerlesim.enCok, max(Yerlesim.tasarim, Int((g - 0.05).rounded(.up))))
+        kaydir = CGPoint(x: max(0, ((g - CGFloat(genislik)) / 2).rounded(.down)), y: max(0, ((h - CGFloat(EKRAN_Y)) / 2).rounded(.down)))
+    }
+}
+
+/// Dokunuşu çekirdeğin birimine çevirir.
 final class OyunView: SKView {
     let yonetici: Yonetici
     private var sahne: Sahne?
+    private var olcu = Olcu(CGSize(width: 667, height: 375), olcek: 2)
+    /// İlk kare basılana kadar açılış renginde durur: boş SKView açık gri görünür
+    private let ortu = UIView()
     private var kimlik: [ObjectIdentifier: Int] = [:], sonKimlik = 0
     init(yonetici: Yonetici) {
         self.yonetici = yonetici
         super.init(frame: .zero)
         isMultipleTouchEnabled = true; isExclusiveTouch = true; ignoresSiblingOrder = true; preferredFramesPerSecond = 60
         backgroundColor = .black; shouldCullNonVisibleNodes = false
+        ortu.backgroundColor = UIColor(named: "Acilis"); ortu.isUserInteractionEnabled = false; addSubview(ortu)
     }
     required init?(coder: NSCoder) { fatalError() }
     override func layoutSubviews() {
-        super.layoutSubviews()
-        guard bounds.width > bounds.height, bounds.height > 0 else { return }
-        let o = window?.windowScene?.screen.scale ?? traitCollection.displayScale
-        if let s = sahne, s.gorunum == bounds.size { return }
-        let s = Sahne(yonetici: yonetici, gorunum: bounds.size, olcek: o); sahne = s; presentScene(s)
+        super.layoutSubviews(); ortu.frame = bounds
+        guard bounds.width > bounds.height, bounds.height > 0, let e = window?.windowScene?.screen.scale else { return }
+        let y = Olcu(bounds.size, olcek: e), p = window?.safeAreaInsets ?? .zero
+        KENAR = max(0, Int((max(p.left, p.right) / y.birim).rounded(.up)) - 8)      // göstergeler tasarımda kenardan zaten 8–9 birim içeride
+        istenenKat = y.kat / y.birim; if abs(contentScaleFactor - istenenKat!) > 0.001 { contentScaleFactor = istenenKat! }
+        if sahne != nil, y == olcu { return }
+        olcu = y; EKRAN_G = y.genislik; Iz.yaz("ölçü \(bounds.size) x\(e) · birim \(y.birim) kat \(y.kat) genişlik \(EKRAN_G) kenar \(KENAR)")
+        let s = Sahne(yonetici: yonetici, olcu: y); s.basildi = { [weak self] in self?.ac() }; sahne = s; presentScene(s)
     }
-    private func yer(_ t: UITouch) -> (Int, Int) { let p = t.location(in: self), k = sahne?.birim ?? 1.5, a = sahne?.kaydir ?? .zero; return (Int(p.x / k - a.x), Int(p.y / k - a.y)) }
+    override func safeAreaInsetsDidChange() { super.safeAreaInsetsDidChange(); setNeedsLayout() }
+    override func didMoveToWindow() { super.didMoveToWindow(); setNeedsLayout() }
+    /// Sistem pencereye takınca ekranın kendi katını yazar; oyunun katı geçerli kalsın
+    private var istenenKat: CGFloat?
+    override var contentScaleFactor: CGFloat { get { super.contentScaleFactor } set { super.contentScaleFactor = istenenKat ?? newValue } }
+    private func ac() {
+        guard ortu.superview != nil else { return }
+        Iz.yaz("ilk kare · katman \(type(of: layer)) \((layer as? CAMetalLayer)?.drawableSize ?? layer.sublayers?.compactMap { ($0 as? CAMetalLayer)?.drawableSize }.first ?? .zero)")
+        UIView.animate(withDuration: 0.2, animations: { self.ortu.alpha = 0 }, completion: { _ in self.ortu.removeFromSuperview() })
+    }
+    private func yer(_ t: UITouch) -> (Int, Int) { let p = t.location(in: self); return (Int((p.x / olcu.birim - olcu.kaydir.x).rounded(.down)), Int((p.y / olcu.birim - olcu.kaydir.y).rounded(.down))) }
     override func touchesBegan(_ ts: Set<UITouch>, with e: UIEvent?) { for t in ts { sonKimlik += 1; kimlik[ObjectIdentifier(t)] = sonKimlik; let (x, y) = yer(t); yonetici.oyun.basla(sonKimlik, x, y) } }
     override func touchesMoved(_ ts: Set<UITouch>, with e: UIEvent?) { for t in ts { if let i = kimlik[ObjectIdentifier(t)] { let (x, y) = yer(t); yonetici.oyun.sur(i, x, y) } } }
     override func touchesEnded(_ ts: Set<UITouch>, with e: UIEvent?) { for t in ts { if let i = kimlik.removeValue(forKey: ObjectIdentifier(t)) { yonetici.oyun.bitir(i) } } }
@@ -30,9 +59,8 @@ final class OyunView: SKView {
 
 /// Çizim listesini basar. Kural içermez.
 final class Sahne: SKScene {
-    let yonetici: Yonetici, gorunum: CGSize
-    /// 1 çizim biriminin nokta karşılığı ve ortalama kayması (birim)
-    let birim: CGFloat, kaydir: CGPoint
+    let yonetici: Yonetici, kaydir: CGPoint
+    var basildi: (() -> Void)?, basilan = 0
     private var spritelar: [SKSpriteNode] = [], kutular: [SKSpriteNode] = []
     private var son: TimeInterval = 0, birikim: TimeInterval = 0
     private let parlak = SKShader(source: "void main() { vec4 c = texture2D(u_texture, v_tex_coord); gl_FragColor = vec4(mix(c.rgb, vec3(0.977, 0.977, 0.941) * c.a, 0.55), c.a) * v_color_mix.a; }")
@@ -44,13 +72,9 @@ final class Sahne: SKScene {
         let k = SKShader(source: "void main() { float a = texture2D(u_texture, v_tex_coord).a * v_color_mix.a; gl_FragColor = vec4(\(o(16)) * a, \(o(8)) * a, \(o(0)) * a, a); }"); siluetler[r] = k; return k
     }
     private var olcer = Olcer(), renkler: [UInt32: UIColor] = [:], donanim = ""
-    init(yonetici: Yonetici, gorunum: CGSize, olcek: CGFloat) {
-        self.yonetici = yonetici; self.gorunum = gorunum
-        let kat = max(1, (gorunum.height * olcek / CGFloat(EKRAN_Y)).rounded(.down))      // tam kat: piksel bozulmaz
-        birim = kat / olcek
-        let g = gorunum.width / birim, h = gorunum.height / birim
-        kaydir = CGPoint(x: max(0, ((g - CGFloat(EKRAN_G)) / 2).rounded(.down)), y: ((h - CGFloat(EKRAN_Y)) / 2).rounded(.down))
-        super.init(size: CGSize(width: g, height: h))
+    init(yonetici: Yonetici, olcu: Olcu) {
+        self.yonetici = yonetici; kaydir = olcu.kaydir
+        super.init(size: olcu.alan)
         scaleMode = .fill; anchorPoint = .zero; backgroundColor = UIColor(red: 0.05, green: 0.043, blue: 0.094, alpha: 1)
     }
     required init?(coder: NSCoder) { fatalError() }
@@ -64,12 +88,13 @@ final class Sahne: SKScene {
         for _ in 0..<n { yonetici.adim() }
         dunyaHazirla()
         if n > 0 || spritelar.isEmpty { bas(yonetici.oyun.ciz()) }
+        if basildi != nil { basilan += 1; if basilan == 3 { basildi?(); basildi = nil } }      // iki kare ekrana gitti
         if yonetici.olc { olcer.ekle(dt, CACurrentMediaTime() - t0, dugum: spritelar.count + kutular.count, benzetim: yonetici.adimNo) }
     }
     /// Yeni bölüm ya da yeni silah: gereken atlaslar karanlıkta yüklenir, eskiler bellekten düşer
     private func dunyaHazirla() {
         let o = yonetici.oyun, a = "\(o.w.sahne) \(o.tohum) \(o.kah.takili) \(o.w.o.silahlar)"; if a == donanim { return }; donanim = a
-        if Gorseller.tek.hazirla(o.atlaslar) { removeAllChildren(); spritelar = []; kutular = [] }
+        if Gorseller.tek.hazirla(o.atlaslar) { removeAllChildren(); spritelar = []; kutular = []; Iz.yaz("atlas \(o.atlaslar.count)") }
     }
     private func renk(_ r: UInt32) -> UIColor {
         if let k = renkler[r] { return k }

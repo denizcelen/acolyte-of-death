@@ -11,7 +11,7 @@ jobs:
     # GitHub'da Apple işlemcili Mac bazen hiç boşalmaz (25 Ara 2026: 15 dk bekleyip düştü). İkisi de sıraya girer, önce bitiren yayımlar.
     strategy: { fail-fast: false, matrix: { mac: [macos-26, macos-26-intel] } }
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 30
+    timeout-minutes: 60
     env: { GH_TOKEN: '${{ github.token }}' }
     steps:
       - uses: actions/checkout@v5
