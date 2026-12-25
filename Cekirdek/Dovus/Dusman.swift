@@ -132,7 +132,10 @@ extension Dunya {
         if duvar != 0 && abs(d[i].vx) > 900 && savrulan { d[i].vx = -d[i].vx * 45 / 100; efekt("toz_buyuk", yeni, d[i].y, 1, 3); ses("duvar", x: d[i].x); sars(2, duvar, 0) }
         d[i].x = harita == nil || icte ? sinirla(yeni, sol, sag) : yeni
         // dikey
-        if harita != nil { d[i].zem = zeminAl(d[i].x, d[i].y + (yerde ? px(2) : 0), px(6)) }
+        if harita != nil {
+            let ay = d[i].y + (yerde ? px(2) : 0); d[i].zem = zeminAl(d[i].x, ay, px(6))
+            if v.ucan > 0, o.zem < d[i].zem - px(30) { d[i].zem = zeminAl(d[i].x, ay, px(6), tek: false) }      // uçan, altındaki ince platformun içinden oyuncuya iner
+        }
         let z = d[i].zem
         if v.ucan > 0 && ![.havada, .yerde, .sersem, .olu, .acik].contains(hal) {      // süzülür
             if hal == .saldiri && d[i].s.dalis != nil && d[i].kare >= d[i].s.dalis!.0 && d[i].kare <= d[i].s.dalis!.1 || d[i].cekKare > 0 { d[i].y = max(z + px(6), d[i].y + d[i].vy) }
@@ -184,6 +187,8 @@ extension Dunya {
     }
     /// Oyuncu başka kattaysa ya da arada boşluk varsa yanına sıçrar
     func atlaDene(_ i: Int, _ yone: Int) {
+        // ağır olan sıçramaz; ama ince platformdaysa ve oyuncu alttaysa içinden aşağı iner
+        if let m = harita, d[i].v.sinif == .agir, !d[i].v.boss, d[i].v.ucan == 0, d[i].y <= d[i].zem, o.yerde, o.zem < d[i].zem - px(20), m.altindaki(d[i].x, d[i].y, px(6)) == .tek { d[i].y -= px(4); d[i].vy = -300; d[i].atlaBekle = 60; return }
         guard let m = harita, d[i].atlaBekle == 0, d[i].v.ucan == 0, !d[i].v.boss, d[i].v.sinif != .agir, d[i].y <= d[i].zem, o.yerde else { return }
         let dy = piksel(o.zem - d[i].y), u = abs(piksel(o.x - d[i].x))
         guard abs(dy) > 20 || d[i].engel != 0, dy < 84, dy > -170, u < 190 else { return }

@@ -55,7 +55,10 @@ final class Seferci {
             hamle = nil; yol = []; return O.adim(w.olumSayac % 20 == 0 ? Girdi(Girdi.saldir) : Girdi())
         }
         oldu = false
-        let g = w.o.kilit > 0 ? Girdi() : karar(w); s.son = g.basili; return O.adim(g)
+        let g = w.o.kilit > 0 ? Girdi() : karar(w); s.son = g.basili; if !iz { return O.adim(g) }
+        let once = w.o, n = w.hasarKaydi.count; w.hasarTut = true; let r = O.adim(g)
+        if w.o.can < once.can { print("      -\(once.can - w.o.can) karo \(piksel(once.x) / 16),\(piksel(once.y) / 16) \(once.hal)\(once.hal == .hareket ? ".\(once.ad)" : "")#\(once.kare) hamle \(hamle.map { "\($0.ad)\($0.yon)#\(hk)" } ?? "-") \(w.hasarKaydi.count > n ? w.hasarKaydi.last! : "diken/düşme")") }
+        return r
     }
     func yeniYer() {
         if Seferci.rota[ayak].0 != no, ayak + 1 < Seferci.rota.count, Seferci.rota[ayak + 1].0 == no { ayak += 1 }
@@ -167,18 +170,19 @@ final class Seferci {
         if w.kare - amacKare > 60 * 100 { notlar.append("bölüm \(no): \(amac) 100 sn'de olmadı, karo \(piksel(o.x) / 16),\(piksel(o.y) / 16)"); if amac.hasPrefix("kapi") || amac.hasPrefix("boss") { ceza = [:]; amacKare = w.kare } else { yasak.insert(amac) }; amac = ""; yol = []; return Girdi() }
         if let i = yol.firstIndex(where: { $0.0 == yer }) { yol.removeFirst(i) } else if abs(G.dugum[yol[0].0].x - o.x) > px(26) || abs(G.dugum[yol[0].0].y - o.y) > px(14) { yol = []; return Girdi() }
         let (n, e) = yol[0]; if let g = hizala(w, G.dugum[n].x) { return g }
-        if tuzak(w, G.dugum[n], G.dugum[e.hedef], e.sure), bekledi < 400 { bekledi += 1; return Girdi() }
+        if tuzak(w, G.dugum[n], G.dugum[e.hedef], e.sure, G.hamleler[e.hamle].ad), bekledi < 400 { bekledi += 1; return Girdi() }
         bekledi = 0; hamle = G.hamleler[e.hamle]; hk = 1; havada = false; return hamle!.oyna(w, 0)
     }
     /// Hamle sürerken yolun üstünde alev ya da balta var mı
-    func tuzak(_ w: Dunya, _ a: Gezgin.Dugum, _ b: Gezgin.Dugum, _ sure: Int) -> Bool {
+    func tuzak(_ w: Dunya, _ a: Gezgin.Dugum, _ b: Gezgin.Dugum, _ sure: Int, _ ad: String) -> Bool {
+        let yay = ad.contains("çift") ? 96 : ad.contains("zıpla") ? 60 : 0      // hamlenin ortasında ayak bu kadar yükselir
         let ax = piksel(a.x), bx = piksel(b.x), ay = piksel(a.y), by = piksel(b.y)
         for q in w.bolum!.nesneler where q.tur == .alev || q.tur == .balta {
             guard q.x > min(ax, bx) - 90, q.x < max(ax, bx) + 90 else { continue }
             for t in stride(from: 0, through: sure + 4, by: 3) {
-                let x = ax + (bx - ax) * min(t, sure) / max(1, sure), y = ay + (by - ay) * min(t, sure) / max(1, sure)
+                let x = ax + (bx - ax) * min(t, sure) / max(1, sure), f0 = min(t, sure) * 100 / max(1, sure), y = ay + (by - ay) * f0 / 100 + yay * 4 * f0 * (100 - f0) / 10000
                 if q.tur == .alev { let f = (w.kare + t + q.faz) % q.sure; if f >= 24, f < 76, abs(q.x - x) < 20, y < q.y + 46, y + 44 > q.y { return true } }
-                else { let f = (w.kare + t + q.faz) % q.sure, p = f * 64 / q.sure, c = p % 32, s = (c <= 16 ? Dunya.sinus[c] : Dunya.sinus[32 - c]) * (p < 32 ? 1 : -1), aci = s * 13 / 16, dx = q.h * aci / 256 * 7 / 8, dy = kok(q.h * q.h - dx * dx); if abs(q.x + dx - x) < 26, abs(q.y - dy - y - 22) < 36 { return true } }
+                else { let f = (w.kare + t + q.faz) % q.sure, p = f * 64 / q.sure, c = p % 32, s = (c <= 16 ? Dunya.sinus[c] : Dunya.sinus[32 - c]) * (p < 32 ? 1 : -1), aci = s * 13 / 16, dx = q.h * aci / 256 * 7 / 8, dy = kok(q.h * q.h - dx * dx); if abs(q.x + dx - x) < 27, q.y - dy + 14 > y, q.y - dy - 14 < y + 48 { return true } }
             }
         }
         return false

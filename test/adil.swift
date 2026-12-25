@@ -78,3 +78,35 @@ func adilDenetle(_ ayrinti: Bool = false) {
     print("   duran oyuncuya hiç değmeyen saldırılar: " + l.indices.filter { bos[$0] }.map { "\(l[$0].0).\(DusmanVeri.dizi[l[$0].0.rawValue].saldirilar[l[$0].1].gorsel)" }.joined(separator: " "))
     ol(dar.isEmpty, "\(h.count) saldırı ve uzaklık denendi, \(dar.count) tanesinde pencere 7 kareden dar; ortalama \(h.map(\.say).reduce(0, +) / max(1, h.count)) kare")
 }
+/// Sallanan balta ve alev: tek bir hamleyle (koş, zıpla, çift zıpla, kaçın) kaç kare boyunca zarar görmeden geçilir?
+func tuzakDenetle(_ ayrinti: Bool = false) {
+    print("TUZAK: balta ve alevin altından geçiş penceresi (gerçek fizik, iki yön)")
+    var l: [(Int, Int, Int)] = []; for b in BolumVeri.hepsi { for (n, q) in b.nesneler.enumerated() where q.tur == .balta || q.tur == .alev { l.append((b.no, n, 1)); l.append((b.no, n, -1)) } }
+    var r = [(Int, String)](repeating: (-1, ""), count: l.count); let kilit = NSLock()
+    DispatchQueue.concurrentPerform(iterations: l.count) { z in
+        let (no, n, yon) = l[z]; var k = Kahraman(); k.basladi = true; k.beceri = beceriler(no); let w = Dunya(tohum: 1, sahne: 100 + no, kah: k), b = w.bolum!, q = b.nesneler[n]
+        w.bolumKur(sunak: nil); w.d.removeAll(); for a in b.arenalar.indices { b.arenalar[a].durum = 2 }; w.o.kilit = 0; let cift = k.beceri.contains("cift")
+        // iki yanda sağlam zemin: tuzağın 60–130 piksel ötesi
+        func yer(_ y: Int) -> (Int, Int)? { for u in stride(from: 104, through: q.tur == .alev ? 28 : 40, by: -8) { let x = q.x + y * u; for h in stride(from: 0, through: 64, by: 16) { let ust = px(q.tur == .balta ? q.y - q.h + 40 - h : q.y + 40 - h), zm = w.zeminAl(px(x), ust, px(6)); if zm > 0, !w.harita!.carpar(px(x), zm + 256, px(7), px(40)), !w.harita!.deger(.diken, px(x), zm + 256, px(20), px(8)) { return (x, zm) } } }; return nil }
+        guard let bas = yer(-yon), let bit = yer(yon), abs(bas.1 - bit.1) < px(60) else { kilit.lock(); r[z] = (-1, "yanında durulacak yer yok"); kilit.unlock(); return }
+        let P = q.sure, faz = Array(stride(from: 0, to: P, by: 6)); var iyi = (0, "geçilemiyor")
+        for zip in [-1, 0, 4, 8, 12, 16, 20, 24, 28, 34] { for ikinci in cift && zip >= 0 ? [-1, 16, 24, 32] : [-1] { for kac in [-1, 6, 14, 22, 30] {
+            var ok = [Bool](repeating: false, count: faz.count)
+            for (i, f) in faz.enumerated() {
+                w.kare = P * 40 + f; let eski = w.o; w.o = Oyuncu(); w.o.silahlar = eski.silahlar; w.o.can = 9999; w.o.hak = 2; w.o.x = px(bas.0); w.o.y = bas.1; w.o.zem = bas.1; w.o.yon = yon; w.o.guvenX = w.o.x; w.o.guvenY = w.o.y; w.o.guvenYon = yon; w.o.kilit = 0; w.mermiler.removeAll()
+                let c0 = w.o.can; var gecti = false
+                for t in 0..<100 {
+                    var g = Girdi(x: yon); if zip >= 0, t >= zip, t < zip + 14 || ikinci >= 0 && t >= zip + ikinci && t < zip + ikinci + 14 { g.basili |= Girdi.zipla }; if kac >= 0, t == max(0, zip) + kac { g.basili |= Girdi.kacin }
+                    w.adim(g); if w.o.can < c0 { break }
+                    if (w.o.x - px(bit.0)) * yon >= -px(8), w.o.yerde, abs(w.o.y - bit.1) < px(60) { gecti = true; break }
+                }
+                ok[i] = gecti
+            }
+            var en = 0, s = 0; for i in 0..<(ok.count * 2) { s = ok[i % ok.count] ? s + 1 : 0; en = max(en, min(s, ok.count)) }
+            if en * 6 > iyi.0 { iyi = (en * 6, "zıpla \(zip) çift \(ikinci) kaçın \(kac)") }
+        } } }
+        kilit.lock(); r[z] = iyi; kilit.unlock()
+    }
+    for (i, q) in l.enumerated() where ayrinti || r[i].0 < 30 { let n = BolumVeri.hepsi[q.0].nesneler[q.1]; print("   bölüm \(q.0) \(n.tur) \(n.x / 16),\(n.y / 16) \(q.2 > 0 ? "→" : "←"): pencere \(r[i].0) / \(n.sure) kare (\(r[i].1))") }
+    ol(!r.contains { $0.0 >= 0 && $0.0 < 30 }, "\(l.count / 2) tuzak: her birinden iki yöne de tek hamleyle en az yarım saniyelik pencerede geçilir")
+}

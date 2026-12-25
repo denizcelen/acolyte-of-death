@@ -220,8 +220,8 @@ enum Haritalar {
         i 31 42 6 4
         o 31 48 55 9
         i 31 48 55 9 2
-        balta 37 57 6 150
-        balta 45 57 6 130
+        balta 37 57 6 190
+        balta 45 57 6 150
         yazi 33 48 SALLANAN BALTA DÜŞMANI DA BİÇER
         dusman kalkanli 58 48
         dusman tazi 66 48
@@ -267,10 +267,10 @@ enum Haritalar {
         i 60 8 9 2
         d 60 8 9
         p 63 9 3
-        o 86 8 8 2
-        i 86 8 8 2
-        d 86 8 8
-        balta 90 20 6 150
+        o 87 8 6 2
+        i 87 8 6 2
+        d 87 8 6
+        balta 90 20 6 160
         dusman agitci 80 15
         dusman kalkanli 78 10
         dusman okcu 98 10
@@ -1168,8 +1168,8 @@ enum Haritalar {
         dusman muhafiz 33 16
         o 37 16 30 12
         i 37 16 30 12 2
-        balta 43 28 8 150
-        balta 57 28 8 130
+        balta 43 28 10 150
+        balta 57 28 10 140
         dusman muhafiz 50 16
         dusman duellocu 63 16
         o 67 16 30 16
@@ -1450,8 +1450,8 @@ enum Haritalar {
         o 48 32 7 2
         i 48 32 7 2
         d 48 32 7
-        balta 64 47 8 140
-        balta 44 47 9 140
+        balta 64 47 11 150
+        balta 44 47 11 150
         dusman cirak 54 34
         dusman muhafiz 40 34
         dusman avci 30 34

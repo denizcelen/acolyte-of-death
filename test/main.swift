@@ -162,7 +162,8 @@ if isle("iskence") {
     let j = try! JSONEncoder().encode(Ayarlar()); ol((try? JSONDecoder().decode(Ayarlar.self, from: j)) == Ayarlar(), "ayar kaydı geri açılır")
     let e = try? JSONDecoder().decode(Ayarlar.self, from: Data(#"{"surum":1,"oyun":{"his":{"hazir":2},"zorluk":9},"yeniAlan":[1]}"#.utf8)); ol(e?.oyun.his.hazir == .vahsi && e?.oyun.zorluk == .cirak && e?.duzen == Duzen(), "eksik ve bozuk alanlı eski kayıt açılır")
 }
-if isle("adil") { adilDenetle() }
+if isle("adil") { adilDenetle(); tuzakDenetle() }
+if sec == "tuzak" { tuzakDenetle(true) }
 if isle("boss") { bossDenetle() }
 if sec == "bosskayit" { bossKayit(CommandLine.arguments.count > 3 ? CommandLine.arguments[3].split(separator: ",").map { Int($0)! } : [1, 2, 3, 4, 5, 6, 7, 8, 9, 11]) }
 if sec == "seferbak" {      // takılan seferin son hâli: test/calistir.sh seferbak <tohum> <usta|orta> [dakika]
