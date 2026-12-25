@@ -1,7 +1,8 @@
 #!/bin/bash
-# Bot ve kural denetimi. test/calistir.sh [grup …]  (boş: hepsi; gruplar yan yana çalışır). Ayrıntılı tek iş: test/calistir.sh sefer usta 1,2,3 · seferbak … · bosskayit … · tuzak
+# Bot ve kural denetimi. test/calistir.sh [grup …]  (boş: hepsi; gruplar yan yana çalışır). Ayrıntılı tek iş: test/calistir.sh sefer usta 1,2,3 · acemi [zorluk 0-2] · seferbak … · bosskayit … · tuzak
 GRUP="veri harita tekrar dovus zorluk iskence maymun ekran kol kayit adil boss kuyu sefer hiz"
 set -e; cd "$(git rev-parse --show-toplevel)"; mkdir -p yapi
+python3 arac/ciftad.py
 if [ ! -x yapi/test ] || [ -n "$(find Cekirdek test -newer yapi/test -name '*.swift' | head -1)" ]; then arac/derle.sh test test/botlar.swift test/gezgin.swift test/savasci.swift test/sefer.swift test/bossbak.swift test/kuyubak.swift test/maymun.swift test/adil.swift test/kolkayit.swift test/main.swift; fi
 coklu=1; for a in "$@"; do case " $GRUP " in *" $a "*) ;; *) coklu=0;; esac; done
 if [ $# -eq 1 ] || [ $coklu = 0 ]; then exec chroot /opt/sw "$PWD/yapi/test" "$PWD" "$@"; fi

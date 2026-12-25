@@ -185,6 +185,7 @@ if sec == "seferbak" {      // takılan seferin son hâli: test/calistir.sh sefe
     for q in w.bolum!.nesneler where q.tur == .kirik && q.durum == 0 { print("   kırık", q.x, q.y, q.g, q.h, "deger", q.deger, "oyuncu", piksel(w.o.x), piksel(w.o.y), "yön", w.o.yon, w.o.ad) }
     if let g = s.G, let y = g.yakinDugum(piksel(w.o.x), piksel(w.o.y), 60) { let u = s.uzakliklar(w, y).0; print("   durak", y, "ulaşılan", u.filter { $0 < Int.max }.count, "/", u.count, "kenar", g.kenar[y].count); for (ad, d, _) in s.amaclar(w) { print("   ", ad, d.count, "durak, en yakın", d.map { u[$0] }.min().map { $0 == Int.max ? "yok" : "\($0)" } ?? "-") } }
 }
+if sec == "acemi" { acemiBak(kok, zorluk: CommandLine.arguments.count > 3 ? Zorluk(rawValue: Int(CommandLine.arguments[3]) ?? 1) ?? .cirak : .cirak) }
 if sec == "sefer" || sec == "hepsi" {
     let a = CommandLine.arguments, usta = a.count > 3 && a[3] == "usta", n = a.count > 4 ? a[4].split(separator: ",").compactMap { Int($0) } : (a.count > 3 && !usta ? a[3].split(separator: ",").compactMap { Int($0) } : Array(1...8))
     print("SEFER: \(usta ? "usta" : "orta") bot yeni yolculuğu kabuğuyla baştan sona oynar"); let l = seferDenetle(kok, tohumlar: n, dogru: usta ? 100 : 74, ayrinti: true); ol(l.allSatisfy(\.bitti), "\(l.filter(\.bitti).count)/\(l.count) sefer son sahneye ulaştı")

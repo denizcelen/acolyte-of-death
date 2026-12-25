@@ -219,3 +219,21 @@ func seferDenetle(_ kok: String, tohumlar: [Int], dogru: Int, ayrinti: Bool) -> 
         print("   \(v.no) \(v.ad): \(m.count) sefer · \(String(format: "%.1f", Double(m.map(\.kare).reduce(0, +)) / Double(m.count) / 3600)) dk · ölüm \(ort { $0.olum }) (boss \(ort { $0.boss }), arena \(ort { $0.arena })) · boss dövüşü \(String(format: "%.0f", Double(m.map(\.bossKare).reduce(0, +)) / Double(max(1, m.map { $0.boss + 1 }.reduce(0, +))) / 60)) sn · \(kim.sorted { $0.value > $1.value }.prefix(4).map { "\($0.key) \($0.value)" }.joined(separator: ", "))") }
     return l
 }
+/// Yeni oynayan: düşük isabetli bot ilk bölümlerde kaç kez düşer, nerede takılır (test/calistir.sh acemi [zorluk])
+func acemiBak(_ kok: String, zorluk: Zorluk) {
+    print("ACEMİ: ilk iki bölüm, zorluk \(Zorluk.adlar[zorluk.rawValue])"); let aglar = AgDepo.hepsi(kok), oran = [20, 35, 50, 65], n = 8
+    var s = [Seferci?](repeating: nil, count: oran.count * n); let k = NSLock()
+    DispatchQueue.concurrentPerform(iterations: s.count) { i in
+        let S = Seferci(aglar, tohum: i % n + 1, dogru: oran[i / n], zorluk: zorluk)
+        while !S.bitti, S.takildi.isEmpty, S.toplam < 60 * 60 * 40, S.no <= 2 { S.kare() }
+        k.lock(); s[i] = S; k.unlock()
+    }
+    for (j, d) in oran.enumerated() {
+        let l = s[(j * n)..<((j + 1) * n)].map { $0! }
+        for b in [1, 2] {
+            let o = l.map { $0.olcu[b, default: .init()] }; var kim: [String: Int] = [:]; for q in o { for (a, x) in q.kim { kim[a, default: 0] += x } }
+            print("   doğru %\(d) bölüm \(b): \(o.map(\.kare).reduce(0, +) / n / 3600) dk · ölüm \(Double(o.map(\.olum).reduce(0, +) * 10 / n) / 10) (boss \(Double(o.map(\.boss).reduce(0, +) * 10 / n) / 10), arena \(Double(o.map(\.arena).reduce(0, +) * 10 / n) / 10)) · öldüren \(kim.sorted { $0.value > $1.value }.prefix(4).map { "\($0.key) \($0.value)" }.joined(separator: ", "))")
+        }
+        let t = l.filter { !$0.takildi.isEmpty || $0.no <= 2 && !$0.bitti }; if !t.isEmpty { print("      geçemeyen \(t.count): \(t.map { "\($0.tohum): bölüm \($0.no) \($0.takildi)" }.prefix(3))") }
+    }
+}

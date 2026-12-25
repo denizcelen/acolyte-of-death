@@ -10,7 +10,7 @@ ikinci=$SIM
 for t in "10-ada|iPhone 17 Pro|iPhone 16 Pro|iPhone 15 Pro" "20-buyuk|iPhone 17 Pro Max|iPhone 16 Pro Max|iPhone 15 Pro Max" "30-centik|iPhone 16e|iPhone 14|iPhone 13"; do
     IFS='|' read -r ad a b c <<< "$t"; telefon "$a" "$b" "$c" || { echo "$ad: benzetimci yok"; continue; }
     ilk "$ad-ilk"
-    BEKLE=6 cek "$ad-dovus" -iz -sahne 102 -secenek "usta,sunak=1,ruh" -senaryo "r:200 S:4 10 S:4 10 S:4 200" -dur 300; izi "$ad"
+    BEKLE=6 cek "$ad-dovus" -iz "$(date +%s)" -sahne 102 -secenek "usta,sunak=1,ruh" -senaryo "r:200 S:4 10 S:4 10 S:4 200" -dur 300; izi "$ad"
     BEKLE=5 cek "$ad-duzen" -sahne 101 -secenek "ekran=duzen,ruh" -dur 30
     [ "$ad" = 20-buyuk ] && olc "$ad-olcum"
     xcrun simctl shutdown "$SIM"

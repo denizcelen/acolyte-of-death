@@ -37,7 +37,7 @@ final class OyunView: SKView {
         KENAR = max(0, Int((max(p.left, p.right) / y.birim).rounded(.up)) - 8)      // göstergeler tasarımda kenardan zaten 8–9 birim içeride
         istenenKat = y.kat / y.birim; if abs(contentScaleFactor - istenenKat!) > 0.001 { contentScaleFactor = istenenKat! }
         if sahne != nil, y == olcu { return }
-        olcu = y; EKRAN_G = y.genislik; Iz.yaz("ölçü \(bounds.size) x\(e) · birim \(y.birim) kat \(y.kat) genişlik \(EKRAN_G) kenar \(KENAR)")
+        olcu = y; EKRAN_G = y.genislik; AcilisIzi.yaz("ölçü \(bounds.size) x\(e) · birim \(y.birim) kat \(y.kat) genişlik \(EKRAN_G) kenar \(KENAR)")
         let s = Sahne(yonetici: yonetici, olcu: y); s.basildi = { [weak self] in self?.ac() }; sahne = s; presentScene(s)
     }
     override func safeAreaInsetsDidChange() { super.safeAreaInsetsDidChange(); setNeedsLayout() }
@@ -47,7 +47,7 @@ final class OyunView: SKView {
     override var contentScaleFactor: CGFloat { get { super.contentScaleFactor } set { super.contentScaleFactor = istenenKat ?? newValue } }
     private func ac() {
         guard ortu.superview != nil else { return }
-        Iz.yaz("ilk kare · katman \(type(of: layer)) \((layer as? CAMetalLayer)?.drawableSize ?? layer.sublayers?.compactMap { ($0 as? CAMetalLayer)?.drawableSize }.first ?? .zero)")
+        AcilisIzi.yaz("ilk kare · katman \(type(of: layer)) \((layer as? CAMetalLayer)?.drawableSize ?? layer.sublayers?.compactMap { ($0 as? CAMetalLayer)?.drawableSize }.first ?? .zero)")
         UIView.animate(withDuration: 0.2, animations: { self.ortu.alpha = 0 }, completion: { _ in self.ortu.removeFromSuperview() })
     }
     private func yer(_ t: UITouch) -> (Int, Int) { let p = t.location(in: self); return (Int((p.x / olcu.birim - olcu.kaydir.x).rounded(.down)), Int((p.y / olcu.birim - olcu.kaydir.y).rounded(.down))) }
@@ -94,7 +94,7 @@ final class Sahne: SKScene {
     /// Yeni bölüm ya da yeni silah: gereken atlaslar karanlıkta yüklenir, eskiler bellekten düşer
     private func dunyaHazirla() {
         let o = yonetici.oyun, a = "\(o.w.sahne) \(o.tohum) \(o.kah.takili) \(o.w.o.silahlar)"; if a == donanim { return }; donanim = a
-        if Gorseller.tek.hazirla(o.atlaslar) { removeAllChildren(); spritelar = []; kutular = []; Iz.yaz("atlas \(o.atlaslar.count)") }
+        if Gorseller.tek.hazirla(o.atlaslar) { removeAllChildren(); spritelar = []; kutular = []; AcilisIzi.yaz("atlas \(o.atlaslar.count)") }
     }
     private func renk(_ r: UInt32) -> UIColor {
         if let k = renkler[r] { return k }

@@ -18,7 +18,7 @@ foto() { xcrun simctl io "$SIM" screenshot "cikti/$1.png" > /dev/null 2>&1; }
 cek() { xcrun simctl terminate "$SIM" $B 2>/dev/null; xcrun simctl launch "$SIM" $B "${@:2}" > /dev/null; sleep "${BEKLE:-3}"; foto "$1"; }
 izi() { echo "İZ $1:"; bilgi iz.txt; }
 # ilk açılış: ekran dolana kadar aralıklı çeker (düz renk PNG küçüktür); düz kalan ilk kare de saklanır
-ilk() { xcrun simctl launch "$SIM" $B -iz > /dev/null; local t0=$(date +%s) n; for s in 1 2 3 4 5 5 10 15; do sleep $s; foto "$1"; n=$(stat -f%z "cikti/$1.png" 2>/dev/null || echo 0); echo "$1: $(($(date +%s) - t0)). saniye $n bayt"; [ "$n" -gt 60000 ] && break; [ -f "cikti/$1-duz.png" ] || cp "cikti/$1.png" "cikti/$1-duz.png"; done; izi "$1"; }
+ilk() { xcrun simctl launch "$SIM" $B -iz "$(date +%s)" > /dev/null; local t0=$(date +%s) n; for s in 1 2 3 4 5 5 10 15; do sleep $s; foto "$1"; n=$(stat -f%z "cikti/$1.png" 2>/dev/null || echo 0); echo "$1: $(($(date +%s) - t0)). saniye $n bayt"; [ "$n" -gt 60000 ] && break; [ -f "cikti/$1-duz.png" ] || cp "cikti/$1.png" "cikti/$1-duz.png"; done; izi "$1"; }
 olc() { local t0=$(date +%s); BEKLE=16 cek "$1" -sahne 106 -secenek "usta,kapi=1" -senaryo "$(for i in $(seq 40); do echo -n 'r:40 S:3 12 S:3 12 A:3 30 Z:6 20 Y:3 40 '; done)" -olc; echo "OLCUM $1 ($(($(date +%s) - t0)) sn): $(bilgi olcum.txt)" | tee -a cikti/olcum.txt; }
 # listedeki ilk var olan telefonu açar ve oyunu kurar
 telefon() { local t; for t in "$@"; do SIM=$(xcrun simctl create "$t" "$t" "$RT" 2>/dev/null) && break; done; [ -n "$SIM" ] || return 1; xcrun simctl boot "$SIM"; xcrun simctl bootstatus "$SIM" > /dev/null; xcrun simctl install "$SIM" yapi-iphonesimulator/Release-iphonesimulator/AcolyteOfDeath.app; z "$t hazır"; }

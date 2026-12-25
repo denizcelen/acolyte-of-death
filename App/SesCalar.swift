@@ -53,7 +53,7 @@ final class SesCalar {
         guard !kanal.isEmpty, !hazir || !motor.isRunning else { return }
         try? AVAudioSession.sharedInstance().setActive(true)
         guard (try? motor.start()) != nil else { return }
-        for k in kanal { k.c.play() }; hazir = true; ortamAd = nil; Iz.yaz("ses açık")
+        for k in kanal { k.c.play() }; hazir = true; ortamAd = nil; AcilisIzi.yaz("ses açık")
         let an = AVAudioTime(hostTime: mach_absolute_time() + AVAudioTime.hostTime(forSeconds: 0.1)); for m in muzik { m.c.stop(); m.c.scheduleBuffer(m.b, at: nil, options: .loops); m.c.play(at: an) }      // iki katman aynı anda başlar
     }
     func durdur() { istendi = false; hazir = false; motor.pause() }
