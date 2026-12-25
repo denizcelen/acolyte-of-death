@@ -14,4 +14,4 @@ Her aşama bir IPA ile biter. Deniz'e giden mesaj: ne yeni, telefonda bakacağı
 ## Kurallar
 - Yeni silah ve bölge için ayrıca onay beklenmez (Deniz, 25 Ara). Grafik tarzı **korunur**; yalnız ışık, gölge ve cila iyileşir. Müziğe emek harcanmaz; öncelik mekanik ve grafik.
 - Dövüş hissi, 60 fps ve kayıt güvenliği hiçbir şey için kesilmez.
-- Mac derlemesi ~7 dk, dört telefonluk deneme ~18 dk daha sürer (hızlı Mac boşta değilse toplam ~50 dk); önce burada dene.
+- Mac derlemesi ~7 dk, dört telefonluk deneme ~18 dk daha sürer (hızlı Mac boşta değilse yavaşında yalnız SE denenir, toplam ~30 dk); önce burada dene.

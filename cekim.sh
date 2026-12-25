@@ -7,7 +7,7 @@ BEKLE=6 cek 05-sunak -sahne 101 -secenek "zengin,ekran=sunak/agac,kol" -dur 30
 olc 07-olcum; birak cikti/0*.png
 # uzun telefonlar: her birinde ilk açılış, dövüş ve düğme düzeni; ölçüm en büyüğünde. Geç kalınırsa kalan telefon atlanır, sonuç yine yayımlanır
 for t in "20-buyuk|iPhone 17 Pro Max|iPhone 16 Pro Max|iPhone 15 Pro Max" "10-ada|iPhone 17 Pro|iPhone 16 Pro|iPhone 15 Pro" "30-centik|iPhone 16e|iPhone 14|iPhone 13"; do
-    IFS='|' read -r ad a b c <<< "$t"; [ $(($(date +%s) - T)) -lt 2100 ] || { z "$ad: süre doldu, atlandı"; continue; }
+    IFS='|' read -r ad a b c <<< "$t"; [ $(($(date +%s) - T)) -lt 1500 ] || { z "$ad: süre doldu, atlandı"; continue; }      # Apple Mac'te üçü de sığar; Intel'de tek telefon 25 dk sürer
     telefon "$a" "$b" "$c" || { z "$ad: açılamadı"; continue; }
     ilk "$ad-ilk"
     BEKLE=8 cek "$ad-dovus" -sahne 102 -secenek "usta,sunak=1,ruh" -senaryo "r:200 S:4 10 S:4 10 S:4 200" -dur 300; izi "$ad"
