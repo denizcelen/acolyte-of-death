@@ -133,7 +133,8 @@ extension Dunya {
     func arkaPlan(_ l: inout [Cizim], _ tm: Tema, _ sx: Int, _ sy: Int) {
         l.append(.gorsel("\(tm.on)_gok", 0, 0))
         let dikey = bolum == nil ? 0 : sinirla(piksel(kamY) - 100, -160, 420)
-        for (ad, bol, en, y) in [("uzak", 6, 640, -8), ("orta", 3, 640, -4), ("yakin", 2, 800, -1)] {
+        let ilkel = tm.on == "bolge1"      // eski mezarlık katmanları 190 px; yeniler yukarı ve aşağı taşar
+        for (ad, bol, en, y) in ilkel ? [("uzak", 6, 640, -8), ("orta", 3, 640, -4), ("yakin", 2, 800, -1)] : [("uzak", 6, 640, -50), ("orta", 3, 640, -80), ("yakin", 2, 800, -110)] {
             let kay = bolum == nil ? 0 : dikey / (bol * 2)
             var x = -(piksel(kamX) / bol + (bol == 2 ? 120 : 60)) % en; if x > 0 { x -= en }
             while x < EKRAN_G { if x + en > 0 { l.append(.gorsel("\(tm.on)_\(ad)", x + (bol == 2 ? sx : 0), y + kay + (bol == 2 ? sy : 0))) }; x += en }
@@ -161,6 +162,7 @@ extension Dunya {
             switch q.tur {
             case .sunak: l.append(.isik("isik_2", X, Y - 30, saydam: 38 + t, ton: 0x70f0f0))
             case .fener where q.durum == 0: l.append(.isik("isik_1", X, Y - 24, saydam: 30 + t * 2, ton: tm.isik))
+            case .mesale: l.append(.isik("isik_1", X, Y - 10, saydam: 34 + t * 2, ton: tm.isik))
             case .kapi: l.append(.isik("isik_1", X + q.yon * 8, Y - 30, saydam: 26, ton: q.muhur > muhurSay ? 0xc090ff : 0x9ad0ff))
             case .kul: l.append(.isik("isik_1", X, Y - 10, saydam: 34 + t * 2, ton: 0x70f0f0))
             case .sandik where q.durum == 1 && q.kare < 60: l.append(.isik("isik_1", X, Y - 14, saydam: 50 - q.kare / 2, ton: 0x70f0f0))
@@ -180,6 +182,7 @@ extension Dunya {
             case .kisayol: let k = q.durum == 0 ? 0 : (q.durum == 1 ? min(3, q.kare / 7) : 3); if k < 3 { l.append(.gorsel("gecit_\(k)", X, Y, ters: q.yon < 0)) } else { l.append(.gorsel("gecit_3", X, Y, ters: q.yon < 0)) }
             case .fener: l.append(.gorsel(q.durum == 0 ? "fener_\(kare / 8 % 2)" : "fener_2", X, Y))
             case .hac: l.append(.gorsel("hac_\(q.durum == 0 ? 0 : 1)", X, Y))
+            case .mesale: l.append(.gorsel("mesale_\((kare / 6 + q.x) % 4)", X, Y))
             case .yazi: if q.y > 0 { l.append(.gorsel("tabela_0", X, Y)) }
             case .alev:
                 l.append(.gorsel("alevagzi_0", X, Y)); let f = (kare + q.faz) % q.sure

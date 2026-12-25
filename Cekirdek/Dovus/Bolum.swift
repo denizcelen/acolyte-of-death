@@ -119,7 +119,7 @@ extension Dunya {
                     tuzakVur(Kutu(q.x - 7, piksel(y) - 20, q.x + 7, piksel(y)), 16, .kac)
                     if y - px(18) <= zeminAl(px(q.x), y, px(3)) || y < -px(40) { b.nesneler[n].durum = 2; b.nesneler[n].kare = 0; parcaSac(px(q.x), y - px(8), 12, .tas, 0, guc: 2, yukari: 2); ses("tas_kir", x: px(q.x)); sars(1, 0, -1) }
                 }
-            case .fener, .hac, .kirik: break
+            case .fener, .hac, .kirik, .mesale: break
             }
         }
         if yazi.isEmpty { b.yaziKare = max(0, b.yaziKare - 2) } else { if b.yazi != yazi { b.yazi = yazi; b.yaziKare = 0 }; b.yaziKare = min(12, b.yaziKare + 1) }
@@ -163,11 +163,11 @@ extension Dunya {
         case "silah":
             guard let t = SilahAd.allCases.first(where: { "\($0)" == v }), !kah.silahlar.contains(t.rawValue) else { return }
             kah.silahlar.append(t.rawValue); if kah.takili.count < 2 { kah.takili.append(t.rawValue); o.silahlar.append(t) }
-            ad = SilahVeri.bilgi[t.rawValue].ad; alt = SilahVeri.bilgi[t.rawValue].acik; ikon = "silah_\(t)"
-        case "oz": guard let t = Oz.allCases.first(where: { "\($0)" == v }), !kah.ozler.contains(t.rawValue) else { return }; kah.ozler.append(t.rawValue); ad = Oz.adlar[t.rawValue]; alt = Oz.aciklar[t.rawValue]; ikon = "oz_\(t)"
+            ad = SilahVeri.bilgi[t.rawValue].ad; alt = SilahVeri.bilgi[t.rawValue].acik; ikon = "silah_\(t.rawValue)"
+        case "oz": guard let t = Oz.allCases.first(where: { "\($0)" == v }), !kah.ozler.contains(t.rawValue) else { return }; kah.ozler.append(t.rawValue); ad = Oz.adlar[t.rawValue]; alt = Oz.aciklar[t.rawValue]; ikon = "oz_\(t.rawValue)"
         case "tilsim":
             guard let t = TilsimAd.allCases.first(where: { "\($0)" == v }), !kah.tilsimlar.contains(t.rawValue) else { return }
-            kah.tilsimlar.append(t.rawValue); if kah.takiliTilsim.count < 2 { kah.takiliTilsim.append(t.rawValue) }; ad = TilsimAd.adlar[t.rawValue]; alt = TilsimAd.aciklar[t.rawValue]; ikon = "tilsim_\(t)"
+            kah.tilsimlar.append(t.rawValue); if kah.takiliTilsim.count < 2 { kah.takiliTilsim.append(t.rawValue) }; ad = TilsimAd.adlar[t.rawValue]; alt = TilsimAd.aciklar[t.rawValue]; ikon = "tilsim_\(t.rawValue)"
         case "tas": kah.tas += say; ad = say > 1 ? "\(say) DÖVME TAŞI" : "DÖVME TAŞI"; alt = "Sunakta silahını güçlendirir."; ikon = "tas"
         case "kul": kulSac(o.x, o.y + px(20), say); return
         case "iksir": kah.iksir = min(6, kah.iksir + 1); o.iksir += 1; ad = "İKSİR ŞİŞESİ"; alt = "Bir iksir daha taşırsın."; ikon = "iksir"

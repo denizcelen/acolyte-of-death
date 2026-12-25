@@ -6,9 +6,10 @@
  kapi no x y yon hedefBölüm.kapı [muhur=n]      sunak no x y      sandik no x y ödül      kisayol no x y yon
  dusman tür x y [yön]      arena no x0 x1 y0 y1 : tür@x,y … | … > ödül      boss no x0 x1 y0 y1 : tür@x,y … > ödül
  fener x y · hac x y      yazi x y metin      alev x y periyot faz · balta x y boy periyot · sarkit x y      ruzgar x0 x1 y0 y1 hız
- i / s / mesale: yalnız çizim aracı okur (arac/bolum.py) */
+ mesale x y (duvar meşalesi)
+ Yalnız çizim aracı okur (arac/bolum.py): i x y g h [n] arka duvar · s ad x y [yön] süs · isik x y yarıçap */
 struct Nesne {
-    enum Tur: Int { case kapi, sunak, sandik, kisayol, fener, hac, yazi, alev, balta, sarkit, kul, kirik }
+    enum Tur: Int { case kapi, sunak, sandik, kisayol, fener, hac, yazi, alev, balta, sarkit, kul, kirik, mesale }
     var tur: Tur, no = 0, x: Int, y: Int, yon = 1          // piksel; ayak ortası
     var g = 0, h = 0, metin = "", durum = 0, kare = 0
     var hedef = 0, hedefKapi = 0, muhur = 0, sure = 0, faz = 0, deger = 0, vuran = 0
@@ -70,7 +71,8 @@ struct BolumVeri {
             case "arena", "boss":
                 let iki = satir.split(separator: ":", maxSplits: 1), par = iki[1].split(separator: ">", maxSplits: 1)
                 arenalar.append(Arena(no: s[0], k: Kutu(px16(s[1]), px16(s[3]), px16(s[2]), px16(s[4])), dalgalar: par[0].split(separator: "|").map(liste), odul: par.count > 1 ? par[1].split(separator: " ").map(String.init) : [], boss: ilk == "boss"))
-            case "i", "s", "mesale": break
+            case "i", "s", "isik": break
+            case "mesale": nesneler.append(Nesne(tur: .mesale, x: orta(s[0]), y: px16(s[1])))
             default: hatalar.append("bilinmeyen satır: \(satir)")
             }
         }

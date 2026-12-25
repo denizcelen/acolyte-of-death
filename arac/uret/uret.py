@@ -41,10 +41,10 @@ def dusman_(t):
 def efekt_(): import efekt; return {k: (a, kx, a.shape[0] - ky) for k, (a, kx, ky) in efekt.topla().items()}
 def bolge1_(k): import dunya; return {f'bolge1_{k}': (dunya.KATMAN[k](), 0, 0)}
 ATLAS = {'oyuncu': oyuncu_, 'efekt': efekt_, 'yazi': yazi_, **{t: (lambda t=t: dusman_(t)) for t in ('ayaklanan', 'kalkanli', 'okcu', 'kukla')}}
-# Ek modüller: her biri ATLAS = {atlas adı: () -> {görsel adı: (rgba dizi, pivotX, pivotY üstten)}} verir
-for m in ('silahlar', 'yenidusman', 'bosslar', 'nesneler', 'temalar', 'ikonlar'):
-    if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), m + '.py')): ATLAS.update(importlib.import_module(m).ATLAS)
 DUZ = {f'bolge1_{k}': (lambda k=k: bolge1_(k)) for k in ('gok', 'uzak', 'orta', 'yakin', 'zemin', 'on')}   # tek görsellik katmanlar: kırpılmaz
+# Ek modüller: ATLAS = {atlas adı: () -> {görsel adı: (rgba dizi, pivotX, pivotY üstten)}}; DUZ = aynısı ama atlasta tek görsel, kırpılmaz
+for m in ('silahlar', 'yenidusman', 'bosslar', 'nesneler', 'temalar', 'ikonlar'):
+    if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), m + '.py')): _m = importlib.import_module(m); ATLAS.update(getattr(_m, 'ATLAS', {})); DUZ.update(getattr(_m, 'DUZ', {}))
 def duz(ad, G): (k, (a, px, py)), = G.items(); Image.fromarray(a).save(f'{KOK}/{ad}.png'); return [f'{k} {ad} 0 0 {a.shape[1]} {a.shape[0]} {px} {py}']
 def yaz(ad, satir):   # dizinde yalnız bu atlasın satırları değişir (iki üretim yan yana koşabilir)
     with open(f'{KOK}/../yapi/gorsel.kilit' if os.path.isdir(f'{KOK}/../yapi') else '/tmp/gorsel.kilit', 'w') as f:

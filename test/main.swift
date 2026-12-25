@@ -46,7 +46,7 @@ if isle("veri") {
         if h.dalis || h.kutu.x1 <= h.kutu.x0 { continue }
         guard let z = gor[izAd + "_0"] else { yok.insert(izAd); continue }
         let iz = Kutu(-z.px, z.py - z.h, z.g - z.px, z.py), k = h.kutu
-        let kes = max(0, min(iz.x1, k.x1) - max(iz.x0, k.x0)) * max(0, min(iz.y1, k.y1) - max(max(0, iz.y0), k.y0)), al = (k.x1 - k.x0) * (k.y1 - k.y0)
+        let kes = max(0, min(iz.x1, k.x1) - max(iz.x0, k.x0)) * max(0, min(iz.y1, k.y1) - max(iz.y0, k.y0)), al = (k.x1 - k.x0) * (k.y1 - k.y0)
         if yuzde(kes, al) < 78 || abs(iz.x1 - k.x1) > 6 { ol(false, "\(s) \(a): vuruş kutusunun %\(yuzde(kes, al))'i izin içinde, uç farkı \(k.x1 - iz.x1) px") }
     } }
     for t in DusmanTur.allCases { let v = DusmanVeri.dizi[t.rawValue]; for s in v.saldirilar { let acik = s.boy - s.sonTemas - s.etkin; if s.tut.reduce(0, +) != s.boy || s.hazirlik < (s.agir ? 40 : 26) || acik < 26 || (s.sira?.count ?? s.tut.count) != s.tut.count { ol(false, "\(t) \(s.gorsel): süre \(s.tut.reduce(0, +))/\(s.boy), hazırlık \(s.hazirlik), açık \(acik)") }; for i in s.sira ?? Array(s.tut.indices) where gor["\(v.gorsel)_\(s.gorsel)_\(i)"] == nil { yok.insert("\(v.gorsel)_\(s.gorsel)_\(i)") } } }
