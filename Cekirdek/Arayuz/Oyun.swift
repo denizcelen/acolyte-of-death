@@ -22,6 +22,7 @@ final class Oyun {
     var yigin: [Ekran] = [.oyun] { didSet { if yigin.last != oldValue.last { odak = nil } } }
     var ekran: Ekran { yigin.last ?? .oyun }
     var dok = Dokunma(), kolu = Kol(), kolda = false          // kolda: son girdi koldan geldi, dokunma düğmeleri gizli
+    var kolBagli = false
     var secili = DugmeAd.saldir, suruklenen: Int? = nil
     var tohum: UInt64
     var kutular = false, kapanis = 0, sayac = 0
@@ -217,7 +218,8 @@ final class Oyun {
     }
     func bitir(_ id: Int) { if suruklenen == id { suruklenen = nil; ayarDegisti = true }; dok.bitir(id) }
     func arkaPlan() { dok.birak(); if ekran == .oyun, w.sahne > 0, w.o.hal != .dinlen { duraklat() }; if w.bolum != nil, deneme == nil, ekran != .baslik, w.o.hal != .olu { kahKaydet() } }
-    func kolBaglandi(_ v: Bool) { duyuru = Bildirim(ad: v ? "KOL BAĞLANDI" : "KOL AYRILDI", alt: v ? "Tuşlar: duraklat, sonra TUŞLAR." : "Dokunma düğmeleri açık.", ikon: ""); if !v { kolda = false; duraklat() } }
+    /// bildir: açılışta zaten bağlı olan kol yalnız açılış ekranında görünür
+    func kolBaglandi(_ v: Bool, bildir: Bool = true) { kolBagli = v; if !bildir { return }; duyuru = Bildirim(ad: v ? "KOL BAĞLANDI" : "KOL AYRILDI", alt: v ? "Tuşlar: duraklat, sonra TUŞLAR." : "Dokunma düğmeleri açık.", ikon: ""); if !v { kolda = false; duraklat() } }
 }
 
 extension Dunya {

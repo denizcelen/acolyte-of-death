@@ -46,11 +46,12 @@ extension Oyun {
                 l.append(.kutu(x, y + 5, g * min(q.v.dengeEnCok, q.denge) / q.v.dengeEnCok, 1, 0xffc850))
             }
         }
-        // bölüm adı
-        if b.adKare > 0, b.bossKare == 0, w.o.hal != .olu { let s = min(100, min(b.adKare * 4, (151 - min(150, b.adKare)) * 5)); adYaz(b.v.ad, 74, s, &l) }
-        if b.bossKare > 0 { let s = min(100, min(b.bossKare * 4, (170 - b.bossKare) * 6)); adYaz(b.bossAd, 74, s, &l) }
+        // bölüm adı; bildirim varsa onun altında durur
+        let bildirim = b.bildirimler.first ?? duyuru, baslikY = bildirim == nil ? 74 : 104
+        if b.adKare > 0, b.bossKare == 0, w.o.hal != .olu { let s = min(100, min(b.adKare * 4, (151 - min(150, b.adKare)) * 5)); adYaz(b.v.ad, baslikY, s, &l) }
+        if b.bossKare > 0 { let s = min(100, min(b.bossKare * 4, (170 - b.bossKare) * 6)); adYaz(b.bossAd, baslikY, s, &l) }
         // bildirim: bulunan eşya, açılan yol
-        if let q = b.bildirimler.first ?? duyuru { bildirimCiz(q, &l) }
+        if let q = bildirim { bildirimCiz(q, &l) }
         else if b.yaziKare > 0, !b.yazi.isEmpty, b.adKare < 20 || b.v.no != 0 {
             let s = Yazi.sar(b.yazi, 236, sozIkon), h = s.count * 14 + 8, en = (s.map { Yazi.satirEn($0) }.max() ?? 0) + 18, a = b.yaziKare * 100 / 12
             panelCiz(&l, 215 - en / 2, 46, en, h, saydam: a * 78 / 100); for (i, r) in s.enumerated() { Yazi.yazSatir(r, 215, 50 + i * 14, orta: true, saydam: a, &l) }

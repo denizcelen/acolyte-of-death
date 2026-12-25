@@ -72,6 +72,7 @@ extension Oyun {
         var y = 122; func d(_ s: String, ilk: Bool = false, _ f: @escaping () -> Void) { u.dugme(s, 245, y, 140, 25, ilk: ilk, f); y += 31 }
         if ayar.kah.basladi { d("DEVAM ET", ilk: true) { [self] in cal("basla", .orta); karart { [self] in sonSunaga() } }; d("YENİ YOLCULUK") { [self] in ac(.onay) } } else { d("YOLCULUĞA BAŞLA", ilk: true) { [self] in cal("basla", .orta); yeniYolculuk() } }
         d("HİS ODASI") { [self] in cal("menu"); karart { [self] in git(0) } }; d("AYARLAR") { [self] in ac(.ayar) }
+        if kolBagli { u.gorsel("tus_a", 12, 214); u.yazi("KOL BAĞLI", 30, 214, "r") }
         if ayar.kah.basladi { let k = ayar.kah; u.yazi("SEVİYE \(k.seviye) · \(Oyun.sureYaz(k.sure))\(k.tur > 0 ? " · YOLCULUK \(k.tur + 1)" : "")", 12, 232, "s") }
     }
     static func sureYaz(_ s: Int) -> String { s >= 3600 ? "\(s / 3600) SA \(s / 60 % 60) DK" : "\(s / 60) DK" }

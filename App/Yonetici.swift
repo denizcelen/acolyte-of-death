@@ -22,7 +22,7 @@ final class Yonetici {
         olc = a.contains("-olc")
         if let s = al("-senaryo") { girdiler = senaryo(s) }
         if let d = al("-dur").flatMap(Int.init) { dur = d }
-        kol.degisti = { [weak self] k in guard let s = self else { return }; s.oyun.kolBaglandi(k != nil); s.titresim.kolBagla(k) }
+        kol.degisti = { [weak self] k in guard let s = self else { return }; s.oyun.kolBaglandi(k != nil, bildir: k == nil || s.adimNo > 120); s.titresim.kolBagla(k) }
         kol.baslat()
     }
     /// Bir benzetim adımı

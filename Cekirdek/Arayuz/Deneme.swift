@@ -32,7 +32,7 @@ extension Oyun {
             k.gezilen = Dictionary(uniqueKeysWithValues: (0..<9).map { ("\($0)", Array(repeating: UInt64.max, count: 20)) }); k.sunaklar = ["0.0", "1.0", "1.1", "2.0", "2.1", "3.0", "5.0"]; k.bayrak += ["1:boss1", "2:boss1"]; O.ayar.kah = k; O.w.donat(k)
         }
         if let e = al("ekran") { O.yigin = [.oyun] + e.split(separator: "/").compactMap { a in Ekran.allCases.first { "\($0)" == a } } }
-        if op.contains("baslik") { O.baslikKur() }; if op.contains("kol") { O.kolda = true; O.kolu.once = KolDurum() }
+        if op.contains("baslik") { O.baslikKur() }; if op.contains("bagli") { O.kolBaglandi(true) }; if op.contains("kol") { O.kolda = true; O.kolu.once = KolDurum() }
         if let q = n("odak") { O.odak = q }; if let q = n("yol") { O.secYol = q }; if let q = al("dugum") { O.secDugum = q }; if let q = n("tilsim") { O.secTilsim = q }; if let q = n("silah") { O.secSilah = q }
         return O
     }
