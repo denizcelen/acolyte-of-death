@@ -45,6 +45,8 @@ Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci
 | `veri` | süreler, görseller, haritalar, ağaç, ödüllerin bir kez bulunması |
 | `harita` | her durağa gerçek fizikle gidilir |
 | `tekrar` `iskence` | belirlenimcilik; rastgele düğme |
+| `maymun` | bütün oyun: rastgele dokunuş, kol, kapatıp açma (`KEZ=110` uzun hâli) |
+| `kuyu` | Dipsiz Kuyu: kurallar, kabuğuyla uçtan uca, altı bot iniş dağılımı |
 | `dovus` `zorluk` `adil` | §9 ölçütleri, her saldırıdan kaçılabilirlik |
 | `boss` | 7 silah × 6 tohum, süre ve kazanma |
 | `ekran` `kol` `kayit` | bütün menü hâlleri, Xbox tuşları, bozuk ve eski kayıt |

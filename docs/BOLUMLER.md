@@ -26,6 +26,14 @@ Sıra: 0→1→2→3→4→0; Sığınak'tan 5–6 ve 7–8 kolları **istenen s
 - Her silah, tılsım, öz ve beceri dünyada **tam bir kez** bulunur (`test veri`). İksir 3 → 6 şişe.
 - Bir haritayı değiştirince: `python3 arac/bolum.py <no>` · `test/calistir.sh veri harita adil`.
 
+## Dipsiz Kuyu (sonu olmayan kip; `Veri/KuyuVeri.swift`, `Dovus/Kuyu.swift`)
+Sığınaktaki kuyudan ya da açılış ekranından girilir. Dalga → üç lütuftan biri → dalga; her 5. dalga boss çukuru, sonra yeni kat (Mahzen, Ocak, Boğulmuş, Rüzgarlı, Aynalı; sonra baştan, karışık düşman ve boss'larla).
+- **Lütuf** (77 tane): yol ağacı davranışı, tılsım, öz, silah ya da güç. Yalnız o iniş boyunca sürer. Boss'tan sonra büyük güç. Kül verip üç seçeneği değiştirebilirsin.
+- **Seçkin** düşman 3. derinlikten sonra: zırhlı, öfkeli, lanetli (`docs/DUSMANLAR.md`). Hiç yara almadan geçilen dalga bir Ruh ve çift kül verir.
+- Düşünce sonuç ekranı gelir; **toplanan kül kalır**. İlk kez inilen 5, 10, 15, 20, 25, 30, 40 ve 50. derinlik kalıcı ödül verir; geçilen katın altından başlanabilir, atlanan kat başına iki lütuf.
+- Botla ortalama derinlik (orta / usta): yeni başlayan 8 / 17 · yolun ortası 16 / 31 · son bölüm 30 / 55. Orta botta iniş 3–13 dk.
+- Haritaları 12…21 numaralı bölümlerdir (kat, çukur, kat…): kapısız, tek arena. Yolculuk ve harita denetimi onları saymaz.
+
 ## Zorluk: hafif zorlayıcı
 Hedef duygu: "bir daha denersem olur". Varsayılan kip **Çırak**. Orta bot = 350 ms gecikme, doğru savunmayı %65 seçer.
 | Ölçüt (Çırak) | Hedef |

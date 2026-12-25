@@ -34,6 +34,8 @@ Hazırlık karesi ve işaret: ◆ karşılanır · ✖ kaç · ▼ zıpla. Düş
 | | **Aynalı Büyücü** 8 | Kaybolanı bekliyor musun? | ruh topu 38◆ · kaybolma 54◆ |
 | | **Çürümüş Çırak** 14 | Kendi silahını okuyabiliyor musun? | üçlü 28◆ · koşu 30◆ · ağır 46✖ |
 
+**Seçkin** (yalnız Dipsiz Kuyu; adı ve renkli dış çizgisi görünür): **zırhlı** dengesi kırılana dek hasarın %45'ini keser · **öfkeli** daha hızlı yürür, yarı süre bekler · **lanetli** ölürken patlar, uzaklaş. Ağır, uçan ve patlayan türden seçkin çıkmaz.
+
 ## Boss'lar (`Veri/BossVeri.swift`; evre canın yüzdesiyle, her saldırıdan usta bot hasarsız çıkabilir)
 | Boss · can (HV) | Öğrettiği | Saldırılar |
 |---|---|---|
