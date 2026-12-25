@@ -123,7 +123,7 @@ final class Dunya {
         turAdim(); bolumAdim()
     }
     /// Uzaktaki düşman beklemede kalır: ne düşünür ne çizilir
-    func yakin(_ i: Int) -> Bool { harita == nil || arena != nil && (d[i].alan == arenaNo || d[i].hal == .olu) || arena == nil && (abs(d[i].x - o.x) < px(430) && abs(d[i].y - o.y) < px(300) || d[i].hal == .olu) }
+    func yakin(_ i: Int) -> Bool { harita == nil || arena != nil && (d[i].alan == arenaNo || d[i].hal == .olu) || arena == nil && (abs(d[i].x - o.x) < px(EKRAN_G - 15) && abs(d[i].y - o.y) < px(300) || d[i].hal == .olu) }
     func olenleriTopla() {
         for i in d.indices where d[i].hal == .olu && d[i].kare == 6 && !d[i].sayildi { d[i].sayildi = true; if !disaridan { bicildi(i) } }
         d.removeAll { $0.hal == .olu && $0.kare > ($0.v.boss ? 150 : 62) }
@@ -167,7 +167,7 @@ final class Dunya {
             return sinirla(h - px(EKRAN_G / 2 - Sahneler.kamKayma), -px(Sahneler.kamSol), px(genislik - EKRAN_G + Sahneler.kamSag))
         }
         var h = o.x + o.yon * px(26), sayi = 0, top = 0
-        for q in d where q.canli && !q.uyku && abs(q.x - o.x) < px(230) && abs(q.y - o.y) < px(110) { sayi += 1; top += q.x }
+        for q in d where q.canli && !q.uyku && abs(q.x - o.x) < px(EKRAN_G / 2 + 8) && abs(q.y - o.y) < px(110) { sayi += 1; top += q.x }
         if sayi > 0 { h = (o.x * 2 + top / sayi) / 3 }
         let sol = arena.map { $0.x0 } ?? 0, sag = arena.map { $0.x1 } ?? genislik
         let a = px(sol - Sahneler.kamSol), b = px(sag - EKRAN_G + Sahneler.kamSag)
