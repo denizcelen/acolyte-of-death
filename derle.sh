@@ -22,13 +22,18 @@ belge() { echo "$(sk get_app_container "$SIM" $B data 2>/dev/null)/Documents"; }
 bilgi() { cat "$(belge)/$1" 2>/dev/null; echo; }
 foto() { sk io "$SIM" screenshot "cikti/$1.png" > /dev/null 2>&1; }
 # oyunu seçeneklerle açar, ilk kare gelince sahnenin oynaması için BEKLE saniye verir, çeker
-cek() { sk terminate "$SIM" $B 2>/dev/null; local d i; d=$(belge); rm -f "$d/iz.txt"; sk launch "$SIM" $B "${@:2}" -iz "$(date +%s)" > /dev/null; for i in $(seq 45); do grep -q "ilk kare" "$d/iz.txt" 2>/dev/null && break; sleep 2; done; sleep "${BEKLE:-3}"; foto "$1"; z "$1"; }
+cek() { sk terminate "$SIM" $B 2>/dev/null; local d i; d=$(belge); rm -f "$d/iz.txt"; sk launch "$SIM" $B "${@:2}" -iz "$(date +%s)" > /dev/null; for i in $(seq 45); do grep -q "ilk kare" "$d/iz.txt" 2>/dev/null && break; sleep 2; done; grep -q "ilk kare" "$d/iz.txt" 2>/dev/null || { eksik="$eksik $1"; z "$1: oyun ilk kareyi çizmedi"; }; sleep "${BEKLE:-3}"; foto "$1"; z "$1"; }
 izi() { echo "İZ $1:"; bilgi iz.txt; }
-# ilk açılış: ekran dolana kadar aralıklı çeker (düz renk PNG küçüktür); düz kalan ilk kare de saklanır
-ilk() { sk launch "$SIM" $B -iz "$(date +%s)" > /dev/null; local t0=$(date +%s) n; for s in 1 2 3 4 5 5 10 15; do sleep $s; foto "$1"; n=$(stat -f%z "cikti/$1.png" 2>/dev/null || echo 0); echo "$1: $(($(date +%s) - t0)). saniye $n bayt"; [ "$n" -gt 60000 ] && break; [ -f "cikti/$1-duz.png" ] || cp "cikti/$1.png" "cikti/$1-duz.png"; done; izi "$1"; }
+# ilk açılış: ekran dolana kadar aralıklı çeker (düz renk PNG küçüktür: SE'de 21 KB, Pro Max'te 78 KB); düz kalan ilk kare de saklanır
+ilk() { sk launch "$SIM" $B -iz "$(date +%s)" > /dev/null; local t0=$(date +%s) n; for s in 1 2 3 4 5 5 10 15; do sleep $s; foto "$1"; n=$(stat -f%z "cikti/$1.png" 2>/dev/null || echo 0); echo "$1: $(($(date +%s) - t0)). saniye $n bayt"; [ "$n" -gt 120000 ] && break; [ -f "cikti/$1-duz.png" ] || cp "cikti/$1.png" "cikti/$1-duz.png"; done; izi "$1"; }
 olc() { local t0=$(date +%s); BEKLE=16 cek "$1" -sahne 106 -secenek "usta,kapi=1" -senaryo "$(for i in $(seq 40); do echo -n 'r:40 S:3 12 S:3 12 A:3 30 Z:6 20 Y:3 40 '; done)" -olc; echo "OLCUM $1 ($(($(date +%s) - t0)) sn): $(bilgi olcum.txt)" | tee -a cikti/olcum.txt; }
 # listedeki ilk var olan telefonu açar ve oyunu kurar; aynı anda tek benzetimci açık kalır
 telefon() { local t y; sk shutdown "$SIM"; for t in "$@"; do y=$(sk create "$t" "$t" "$RT" 2>/dev/null) && break; done; [ -n "$y" ] || return 1; SIM=$y; sk boot "$SIM"; sk bootstatus "$SIM" > /dev/null || return 1; sk install "$SIM" yapi-iphonesimulator/Release-iphonesimulator/AcolyteOfDeath.app; z "$t hazır"; }
 source ./cekim.sh; z "çekim bitti"
 sleep 1; ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i acolyte && { cp "$(ls -t ~/Library/Logs/DiagnosticReports/*colyte* | head -1)" cikti/cokme.txt; echo "SONUC: FAIL çökme"; exit 1; }
-wait $giden; mv cikti/AcolyteOfDeath-aday.ipa cikti/AcolyteOfDeath.ipa; echo "SONUC: PASS"
+# yavaş makinede uzun telefon açılmayabilir: hangisinin denenemediği yazılır; SE açılmazsa kalır
+[ -z "$eksik" ] || echo "DENENEMEDİ:$eksik"; case "$eksik" in *" 0"*) echo "SONUC: FAIL SE'de ilk kare yok"; exit 1;; esac
+wait $giden
+# [deneme]: aynı kodu başka telefonda yeniden dener, yayımdaki IPA'ya dokunmaz
+git log -1 --format=%B | grep -q '\[deneme\]' && { echo "SONUC: DENEME bitti"; exit 0; }
+mv cikti/AcolyteOfDeath-aday.ipa cikti/AcolyteOfDeath.ipa; echo "SONUC: PASS"

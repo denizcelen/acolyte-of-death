@@ -31,5 +31,5 @@ jobs:
           for i in 1 2 3; do gh release upload acolyte-son cikti/* --clobber && break; sleep 5; done
           if grep -q "SONUC: PASS" cikti/gunluk.txt; then
             gh release edit acolyte-son --notes "Son sağlam derleme: $GITHUB_SHA (${{ matrix.mac }})"
-            gh release delete-asset acolyte-son AcolyteOfDeath-aday.ipa -y || true
           fi
+          if grep -q "SONUC: PASS\|SONUC: DENEME" cikti/gunluk.txt; then gh release delete-asset acolyte-son AcolyteOfDeath-aday.ipa -y || true; fi
