@@ -62,7 +62,7 @@ Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci
 | `sefer [usta] 1,2,3` | bot bütün oyunu oynar |
 
 ## Mac derlemesi
-`main`'e `[ipa]`'lı push iki Mac türünde (Apple ve Intel) birden sıraya girer, ilk biten yayımlar. Dört iPhone boyunda (SE 3, ada, büyük, çentik) ilk açılış, dövüş ve düğme düzeni çekilir; açılışın zaman çizgisi `gunluk.txt`'de. Derleme sürerken `main`'e bir şey gönderme: süreni iptal eder.
+`main`'e `[ipa]`'lı push iki Mac türünde (Apple ve Intel) birden sıraya girer, ilk biten yayımlar. Dört iPhone boyunda (SE 3, ada, büyük, çentik) ilk açılış, dövüş ve düğme düzeni çekilir; açılışın zaman çizgisi `gunluk.txt`'de. Uzun sürdüğü için ara sonuç hemen yayıma gider (`ara-arm64.txt`, `ara-x86_64.txt`, çekimler, `AcolyteOfDeath-aday.ipa`); telefona giden `AcolyteOfDeath.ipa` yalnız `SONUC: PASS`'ten sonra değişir. Dönmeyen benzetimci çağrısı süresinde kesilir, o telefon atlanır. Derleme sürerken `main`'e bir şey gönderme: süreni iptal eder.
 
 ## Kayıt
 Sürüm numaralı JSON, önce yeni dosyaya yazıp yer değiştirir, son 2 yedek durur. Bozuk kayıtta yedekten açılır; tek tek bozuk değer varsayılana ya da sınırına çekilir.

@@ -10,18 +10,23 @@ RT=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; print([r["iden
 SIM=$(xcrun simctl create SE "iPhone SE (3rd generation)" "$RT") && xcrun simctl boot "$SIM"
 K=0; wait $A || K=1; head -60 cikti/iphoneos.txt; wait $C || K=1; [ $K = 0 ] || diff cikti/iphoneos.txt cikti/benzetim.txt | grep '^>' | head -40
 [ $K = 0 ] && [ -d yapi-iphoneos/Release-iphoneos/AcolyteOfDeath.app ] || { echo "SONUC: FAIL derleme"; exit 1; }
-rm -rf Payload; mkdir Payload; cp -R yapi-iphoneos/Release-iphoneos/AcolyteOfDeath.app Payload/; zip -qry cikti/AcolyteOfDeath.ipa Payload; ls -l cikti/AcolyteOfDeath.ipa; echo "[$(($(date +%s) - T)) sn] derlendi"
-xcrun simctl bootstatus "$SIM" > /dev/null; xcrun simctl install "$SIM" yapi-iphonesimulator/Release-iphonesimulator/AcolyteOfDeath.app
-z() { echo "[$(($(date +%s) - T)) sn] $*"; }
-bilgi() { cat "$(xcrun simctl get_app_container "$SIM" $B data)/Documents/$1" 2>/dev/null; echo; }
-foto() { xcrun simctl io "$SIM" screenshot "cikti/$1.png" > /dev/null 2>&1; }
-cek() { xcrun simctl terminate "$SIM" $B 2>/dev/null; xcrun simctl launch "$SIM" $B "${@:2}" > /dev/null; sleep "${BEKLE:-3}"; foto "$1"; }
+rm -rf Payload; mkdir Payload; cp -R yapi-iphoneos/Release-iphoneos/AcolyteOfDeath.app Payload/; zip -qry cikti/AcolyteOfDeath-aday.ipa Payload; ls -l cikti/AcolyteOfDeath-aday.ipa
+z() { echo "[$(($(date +%s) - T)) sn] $*"; }; z derlendi
+# ara sonuç: her adım yayıma hemen gider (uzun denemede beklemeden bakılır); günlük her makinede ayrı ad alır
+birak() { [ -n "$GH_TOKEN" ] || return 0; cp cikti/gunluk.txt "/tmp/ara-$(uname -m).txt"; gh release upload acolyte-son "/tmp/ara-$(uname -m).txt" "$@" --clobber > /dev/null 2>&1 & giden="$giden $!"; }
+birak cikti/AcolyteOfDeath-aday.ipa
+# benzetimci bazen hiç dönmez: her çağrının süresi sınırlı
+sk() { local s=60 k; case "$1" in bootstatus) s=420;; install|boot) s=180;; esac; perl -e 'alarm shift @ARGV; exec @ARGV' $s xcrun simctl "$@"; k=$?; [ $k = 142 ] && z "simctl $1: $s saniyede dönmedi" >&2; return $k; }
+sk bootstatus "$SIM" > /dev/null; sk install "$SIM" yapi-iphonesimulator/Release-iphonesimulator/AcolyteOfDeath.app; z "SE hazır"
+bilgi() { cat "$(sk get_app_container "$SIM" $B data)/Documents/$1" 2>/dev/null; echo; }
+foto() { sk io "$SIM" screenshot "cikti/$1.png" > /dev/null 2>&1; }
+cek() { sk terminate "$SIM" $B 2>/dev/null; sk launch "$SIM" $B "${@:2}" > /dev/null; sleep "${BEKLE:-3}"; foto "$1"; z "$1"; }
 izi() { echo "İZ $1:"; bilgi iz.txt; }
 # ilk açılış: ekran dolana kadar aralıklı çeker (düz renk PNG küçüktür); düz kalan ilk kare de saklanır
-ilk() { xcrun simctl launch "$SIM" $B -iz "$(date +%s)" > /dev/null; local t0=$(date +%s) n; for s in 1 2 3 4 5 5 10 15; do sleep $s; foto "$1"; n=$(stat -f%z "cikti/$1.png" 2>/dev/null || echo 0); echo "$1: $(($(date +%s) - t0)). saniye $n bayt"; [ "$n" -gt 60000 ] && break; [ -f "cikti/$1-duz.png" ] || cp "cikti/$1.png" "cikti/$1-duz.png"; done; izi "$1"; }
+ilk() { sk launch "$SIM" $B -iz "$(date +%s)" > /dev/null; local t0=$(date +%s) n; for s in 1 2 3 4 5 5 10 15; do sleep $s; foto "$1"; n=$(stat -f%z "cikti/$1.png" 2>/dev/null || echo 0); echo "$1: $(($(date +%s) - t0)). saniye $n bayt"; [ "$n" -gt 60000 ] && break; [ -f "cikti/$1-duz.png" ] || cp "cikti/$1.png" "cikti/$1-duz.png"; done; izi "$1"; }
 olc() { local t0=$(date +%s); BEKLE=16 cek "$1" -sahne 106 -secenek "usta,kapi=1" -senaryo "$(for i in $(seq 40); do echo -n 'r:40 S:3 12 S:3 12 A:3 30 Z:6 20 Y:3 40 '; done)" -olc; echo "OLCUM $1 ($(($(date +%s) - t0)) sn): $(bilgi olcum.txt)" | tee -a cikti/olcum.txt; }
-# listedeki ilk var olan telefonu açar ve oyunu kurar
-telefon() { local t; for t in "$@"; do SIM=$(xcrun simctl create "$t" "$t" "$RT" 2>/dev/null) && break; done; [ -n "$SIM" ] || return 1; xcrun simctl boot "$SIM"; xcrun simctl bootstatus "$SIM" > /dev/null; xcrun simctl install "$SIM" yapi-iphonesimulator/Release-iphonesimulator/AcolyteOfDeath.app; z "$t hazır"; }
+# listedeki ilk var olan telefonu açar ve oyunu kurar; aynı anda tek benzetimci açık kalır
+telefon() { local t y; sk shutdown "$SIM"; for t in "$@"; do y=$(sk create "$t" "$t" "$RT" 2>/dev/null) && break; done; [ -n "$y" ] || return 1; SIM=$y; sk boot "$SIM"; sk bootstatus "$SIM" > /dev/null || return 1; sk install "$SIM" yapi-iphonesimulator/Release-iphonesimulator/AcolyteOfDeath.app; z "$t hazır"; }
 source ./cekim.sh; z "çekim bitti"
 sleep 1; ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i acolyte && { cp "$(ls -t ~/Library/Logs/DiagnosticReports/*colyte* | head -1)" cikti/cokme.txt; echo "SONUC: FAIL çökme"; exit 1; }
-echo "SONUC: PASS"
+wait $giden; mv cikti/AcolyteOfDeath-aday.ipa cikti/AcolyteOfDeath.ipa; echo "SONUC: PASS"

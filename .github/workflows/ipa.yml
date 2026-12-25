@@ -27,5 +27,9 @@ jobs:
           if gh release view acolyte-son --json body -q .body 2>/dev/null | grep -q "$GITHUB_SHA"; then echo "öteki Mac yayımladı"; exit 0; fi
           find cikti -type f -empty -delete
           gh release view acolyte-son >/dev/null 2>&1 || gh release create acolyte-son --prerelease --title "Acolyte of Death (son derleme)" --notes "Otomatik derleme"
-          gh release upload acolyte-son cikti/* --clobber
-          if grep -q "SONUC: PASS" cikti/gunluk.txt; then gh release edit acolyte-son --notes "Son sağlam derleme: $GITHUB_SHA (${{ matrix.mac }})"; fi
+          # telefona giden AcolyteOfDeath.ipa yalnız denemeler geçince değişir; geçene kadar adı "-aday"
+          for i in 1 2 3; do gh release upload acolyte-son cikti/* --clobber && break; sleep 5; done
+          if grep -q "SONUC: PASS" cikti/gunluk.txt; then
+            gh release edit acolyte-son --notes "Son sağlam derleme: $GITHUB_SHA (${{ matrix.mac }})"
+            gh release delete-asset acolyte-son AcolyteOfDeath-aday.ipa -y || true
+          fi
