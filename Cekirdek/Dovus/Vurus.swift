@@ -84,9 +84,7 @@ extension Dunya {
         let sinif = olur && h.sinif != .sonVurus ? Dunya.ust(h.sinif) : h.sinif
         hisUygula(i, sinif, crit: crit, yone: yone, x: degX, y: degY, yon: h.yon, malzeme: v.malzeme, agiz: SilahVeri.bilgi[k.silah.rawValue].agiz, dogrudan: k.dogrudan)
         if kirilma { parcaSac(degX, degY, 16, .buz, yone, guc: 3); ses("buz_kir", x: q.x); patlamaEkle(q.x, degY, 44, 8, gecikme: 1, ruh: false, denge: 20, buz: true) }
-        for s in sayilar.indices where abs(sayilar[s].x - q.x) < px(16) { sayilar[s].y += px(9) }      // üst üste binmesin
-        if sayilar.count > 24 { sayilar.removeFirst() }
-        sayilar.append(Sayi(deger: hasar, x: q.x + px(gorselRast.arasi(-5, 5)), y: q.y + px(v.govde.y1 + 4), crit: crit || h.sinif == .sonVurus, etiket: etiket))
+        sayiEkle(hasar, q.x + px(gorselRast.arasi(-5, 5)), q.y + px(v.govde.y1 + 4), crit: crit || h.sinif == .sonVurus, etiket)
         ruhKazan(ad, h.sinif, silah: k.silah)
         ozEkle(i, k.silah, h.sinif)
         if ad == .gecis && nit.etki.contains(.durumTasi) { durumYay(i) }
@@ -215,7 +213,7 @@ extension Dunya {
         d[i].can -= hs; d[i].canSayac = HisVeri.canErimeKare; d[i].gorunCubuk = 200; d[i].poz = .yukari; if d[i].uyku { d[i].uyku = false }
         let y = m.vx > 0 ? 1 : -1, od = o.donma
         hisUygula(i, .ucuncu, crit: false, yone: y, x: d[i].x, y: m.y, yon: .yukari, malzeme: d[i].v.malzeme); o.donma = od
-        sayilar.append(Sayi(deger: hs, x: d[i].x, y: d[i].y + px(d[i].v.govde.y1 + 4), crit: true, etiket: "GERİ"))
+        sayiEkle(hs, d[i].x, d[i].y + px(d[i].v.govde.y1 + 4), crit: true, "GERİ")
         if d[i].can <= 0 { oldur(i, y, .agir, firlat: 900) } else if d[i].v.boss { d[i].denge += 60; if d[i].denge >= d[i].v.dengeEnCok { dengeKir(i, y) } } else { dengeKir(i, y) }
     }
     func ruhKazan(_ ad: HareketAd, _ s: VurusSinif, silah: SilahAd) {

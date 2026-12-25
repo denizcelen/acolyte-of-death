@@ -1,14 +1,14 @@
 // Dünyanın çizim listesi: arkadan öne. Kural içermez, yalnız durumu gösterir.
 /// Bölge havası: arka plan öneki, karanlık, meşale ışığı, sis; gök ışığı: ay ya da ufuk, ekrandaki yeri ve rengi
-struct Tema { var on: String, karanlik: Int, isik: UInt32, parca: String, adim: String, sis: UInt32, sisGuc: Int, ay: (x: Int, y: Int, renk: UInt32)?, ort: UInt32
+struct Tema { var on: String, karanlik: Int, isik: UInt32, parca: String, adim: String, sis: UInt32, sisGuc: Int, ay: (x: Int, y: Int, renk: UInt32)?, ort: UInt32, pus: UInt32, pusGuc: Int      // pus: arka planla oyun katmanı arasındaki hava
     static let hepsi: [String: Tema] = [
-        "mezarlik": Tema(on: "mezarlik", karanlik: 34, isik: 0xffb060, parca: "kul", adim: "adim", sis: 0x9a90d8, sisGuc: 30, ay: (306, 60, 0xc8c0f0), ort: 0xd8d0ff),
-        "mahzen": Tema(on: "mahzen", karanlik: 62, isik: 0xffa050, parca: "toz", adim: "adim_tas", sis: 0xc07878, sisGuc: 14, ay: nil, ort: 0xffd8d0),
-        "ocak": Tema(on: "ocak", karanlik: 48, isik: 0xff7a30, parca: "kor", adim: "adim_tas", sis: 0xff8038, sisGuc: 20, ay: (222, 260, 0xff8a3c), ort: 0xffd0a8),
-        "avlu": Tema(on: "avlu", karanlik: 30, isik: 0xffb878, parca: "kar", adim: "adim_kar", sis: 0xc8e0ff, sisGuc: 34, ay: (322, 66, 0xd8ecff), ort: 0xd4e6ff),
-        "manastir": Tema(on: "manastir", karanlik: 58, isik: 0xffb468, parca: "damla", adim: "adim_su", sis: 0x70d0b8, sisGuc: 26, ay: nil, ort: 0xc8f4e4),
-        "ucurum": Tema(on: "ucurum", karanlik: 30, isik: 0xffc080, parca: "yaprak", adim: "adim_tahta", sis: 0xf0a878, sisGuc: 24, ay: (222, 190, 0xffb880), ort: 0xffe0d0),
-        "saray": Tema(on: "saray", karanlik: 46, isik: 0xffd080, parca: "toz", adim: "adim_tas", sis: 0xb088c8, sisGuc: 14, ay: nil, ort: 0xffe4e0),
+        "mezarlik": Tema(on: "mezarlik", karanlik: 34, isik: 0xffb060, parca: "kul", adim: "adim", sis: 0x9a90d8, sisGuc: 30, ay: (306, 60, 0xc8c0f0), ort: 0xd8d0ff, pus: 0x5a5090, pusGuc: 20),
+        "mahzen": Tema(on: "mahzen", karanlik: 62, isik: 0xffa050, parca: "toz", adim: "adim_tas", sis: 0xc07878, sisGuc: 14, ay: nil, ort: 0xffd8d0, pus: 0x4a2838, pusGuc: 12),
+        "ocak": Tema(on: "ocak", karanlik: 48, isik: 0xff7a30, parca: "kor", adim: "adim_tas", sis: 0xff8038, sisGuc: 20, ay: (222, 260, 0xff8a3c), ort: 0xffd0a8, pus: 0x8a3c20, pusGuc: 28),
+        "avlu": Tema(on: "avlu", karanlik: 30, isik: 0xffb878, parca: "kar", adim: "adim_kar", sis: 0xc8e0ff, sisGuc: 34, ay: (322, 66, 0xd8ecff), ort: 0xd4e6ff, pus: 0x5878a8, pusGuc: 18),
+        "manastir": Tema(on: "manastir", karanlik: 58, isik: 0xffb468, parca: "damla", adim: "adim_su", sis: 0x70d0b8, sisGuc: 26, ay: nil, ort: 0xc8f4e4, pus: 0x1e5a54, pusGuc: 14),
+        "ucurum": Tema(on: "ucurum", karanlik: 30, isik: 0xffc080, parca: "yaprak", adim: "adim_tahta", sis: 0xf0a878, sisGuc: 24, ay: (222, 190, 0xffb880), ort: 0xffe0d0, pus: 0x7a4a70, pusGuc: 32),
+        "saray": Tema(on: "saray", karanlik: 46, isik: 0xffd080, parca: "toz", adim: "adim_tas", sis: 0xb088c8, sisGuc: 14, ay: nil, ort: 0xffe4e0, pus: 0x502c4c, pusGuc: 14),
     ]
 }
 /// Bir ışık kaynağı, ekran biriminde. boy: 0 küçük, 1 orta, 2 büyük
@@ -138,7 +138,7 @@ extension Dunya {
         if bolum != nil { karanlikCiz(&l, ex, oy, tm) }
         for q in d where q.canli && !q.gorunmez && !q.uyku && gor(q.x, q.y, 60) && (q.tur != .kukla || q.gorunCubuk > 0) { ustCiz(q, &l, ex(q.x), ey(q.y) - q.v.govde.y1) }
         for s in sayilar {
-            let y = ey(s.y) - (s.kare < 6 ? s.kare * 2 : 12 + (s.kare - 6) / 4)
+            let y = ey(s.y) - (s.kare < 6 ? s.kare * 3 : 18 + (s.kare - 6) / 4)
             if s.crit { l.append(.gorsel("parilti_\(s.kare < 5 ? 1 : 0)", ex(s.x) - Yazi.en("\(s.deger)") / 2 - 7, y + 7)) }
             Yazi.yaz("\(s.deger)\(s.crit ? "!" : "")", ex(s.x), y - (s.crit ? 3 : 0), ton: s.crit ? "k" : "a", orta: true, &l)
             if !s.etiket.isEmpty { Yazi.yaz(s.etiket, ex(s.x), y - 16, ton: "r", orta: true, saydam: s.kare > 26 ? 50 : 100, &l) }
@@ -158,6 +158,7 @@ extension Dunya {
             // katmanların arasında ağır ağır kayan sis: yakın ile uzağı ayırır
             if bolum != nil, bol < 6 { let e = 640; var x = -(piksel(kamX) / bol + kare / (bol == 2 ? 7 : -11)) % e; if x > 0 { x -= e }; while x < EKRAN_G { l.append(.gorsel("sis_0", x, (bol == 2 ? 196 : 166) + kay, saydam: tm.sisGuc).tonla(tm.sis, 100)); x += e } }
         }
+        if bolum != nil { l.append(.gorsel("pus_0", 0, 50, saydam: tm.pusGuc).tonla(tm.pus, 100)) }
     }
     /// Karanlık: oyuncunun çevresi açık, uzaklar koyu
     func karanlikCiz(_ l: inout [Cizim], _ ex: (Int) -> Int, _ oy: Int, _ tm: Tema) {

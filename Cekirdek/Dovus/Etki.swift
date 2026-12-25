@@ -130,12 +130,19 @@ extension Dunya {
         if d[i].durum[2] > 0, kare % 16 == 0 { parcaSac(d[i].x, d[i].y + px(24), 1, .lila, 0) }
         if d[i].durum[1] > 0, kare % 14 == 0 { parcaSac(d[i].x, d[i].y + px(gorselRast.arasi(6, d[i].v.govde.y1)), 1, .buz, 0, yavas: true) }
     }
+    /// Hasar sayısı: yakındaki eskileri yukarı iter, aynı söz yan yana iki kez yazılmaz
+    func sayiEkle(_ v: Int, _ x: Int, _ y: Int, crit: Bool, _ etiket: String) {
+        let ayni = sayilar.contains { $0.etiket == etiket && $0.kare < 14 && abs($0.x - x) < px(110) }, soz = ayni ? "" : etiket
+        for s in sayilar.indices where abs(sayilar[s].x - x) < px(20) { sayilar[s].y += px(soz.isEmpty ? 11 : 22) }
+        if sayilar.count > 24 { sayilar.removeFirst() }
+        sayilar.append(Sayi(deger: v, x: x, y: y, crit: crit, etiket: soz))
+    }
     /// Vuruş hissi olmadan can düşürür (yanık, kan)
     func canDus(_ i: Int, _ h: Int, etiket: String = "") {
         guard d[i].canli else { return }
         d[i].can -= h; d[i].canSayac = HisVeri.canErimeKare; d[i].gorunCubuk = max(d[i].gorunCubuk, 120); olcum.verilen += h
         if d[i].tur == .kukla { d[i].can = max(1, d[i].can) }
-        if h > 2 { sayilar.append(Sayi(deger: h, x: d[i].x + px(gorselRast.arasi(-8, 8)), y: d[i].y + px(d[i].v.govde.y1), crit: !etiket.isEmpty, etiket: etiket)); if sayilar.count > 24 { sayilar.removeFirst() } }
+        if h > 2 { sayiEkle(h, d[i].x + px(gorselRast.arasi(-8, 8)), d[i].y + px(d[i].v.govde.y1), crit: !etiket.isEmpty, etiket) }
         if d[i].can <= 0 { oldur(i, d[i].x >= o.x ? 1 : -1, .hafif, firlat: 0) }
     }
     /// Ruh bağı: son vurulan iki düşman birbirinin dengesini de yer

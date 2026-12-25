@@ -3,8 +3,8 @@
 #   seçenek: kutu,ruh,sakin,baslik,ekran=sunak/agac,kol,zengin,d=tazi@260/muhafiz@300,s=tokmak/yay · bölümde (sahne 100+no) kapi=n,sunak=n,x=karo,y=karo,usta · senaryo: "20 A:1 40 T:1" (S vur, A ağır, K kaç, C karşıla, Z zıpla, R ruh, X iksir, D değiştir, Y/T yetenek, r l u d yön)
 #   çıktı .gif → 1/4 hız (YAVAS=1 gerçek hız) · .png → her kare yan yana (ADIM=n, SUTUN=n, KIRP=x,y,g,h, KAT=n)
 set -e; cd "$(git rev-parse --show-toplevel)"; mkdir -p yapi/ham
-if [ ! -x yapi/kare ] || [ -n "$(find Cekirdek arac/kare -newer yapi/kare -name '*.swift' | head -1)" ]; then arac/derle.sh kare arac/kare/kare.swift; fi
-[ yapi/ham/gorsel.txt -nt Kaynak/gorsel.txt ] || python3 - <<'P'
+if [ ! -x yapi/kare ] || [ -n "$(find Cekirdek arac/kare -newer yapi/kare -name '*.swift' | head -1)" ]; then arac/derle.sh kare arac/kare/ressam.swift arac/kare/kare.swift; fi
+[ -f yapi/ham/gorsel.txt ] && [ -z "$(find Kaynak -newer yapi/ham/gorsel.txt \( -name '*.png' -o -name gorsel.txt \) | head -1)" ] || python3 - <<'P'
 import glob,os,struct; from PIL import Image
 for f in glob.glob('Kaynak/*.png'): i=Image.open(f).convert('RGBA'); open('yapi/ham/'+os.path.basename(f)[:-4]+'.ham','wb').write(struct.pack('<HH',*i.size)+i.tobytes())
 open('yapi/ham/gorsel.txt','w').write(open('Kaynak/gorsel.txt').read())

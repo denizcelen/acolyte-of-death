@@ -303,6 +303,7 @@ ORTAM = dict(mezarlik=(1., 1., 1.04), mahzen=(1.03, .98, 1.), ocak=(1.05, .98, .
 SOGUK = dict(mezarlik=0x70c8e8, mahzen=0x9a7ae0, ocak=0xff7a30, avlu=0x9ad0ff, manastir=0x78f0d0, ucurum=0xffa860, saray=0xa8b0ff); SICAK = 0xffa050   # isik satırı, vitray: temanın kendi ışığı; meşale, mum: sıcak
 KAZANC = (.5, .72, 1., 1.3, 1.62)
 SUS_SIS, SUS_KIS = .17, .92   # süsler arka duvarın tonuna bu kadar yaklaşır ve kısılır: karakter önde okunsun
+SUS_HAVA = {'ocak': (.40, 0x5a2c1e), 'ucurum': (.40, 0x5c4060), 'mezarlik': (.24, 0x3c3664), 'avlu': (.24, 0x405a84)}   # açık havada süs, havanın rengine doğru solar (pay, renk)
 @functools.lru_cache(None)
 def isik_paleti(tm):   # (tür, basamak, süs mü, dizin) -> rgba; düz indeks: ((tür * 5 + basamak) * 2 + süs) * M + dizin
     c = renkler(tm); M = len(c); r = np.zeros((3, 5, 2, M, 4), np.uint8); m = np.arange(M) // 8; t = np.arange(M) % 8
@@ -312,7 +313,7 @@ def isik_paleti(tm):   # (tür, basamak, süs mü, dizin) -> rgba; düz indeks: 
             if renk is not None: v = np.array(hx(renk), float); s = (0, .1, .22, .42, .6)[b]; e = (0, 0, 3, 11, 22)[b]; o = v / v.max(); g = g * (1 - s) + c * k * (o * 1.12 + .1) * s + o * e
             yk = np.isin(m, [N[a] // 8 for a in ('isik', 'sivi')]) if tm in ('ocak', 'manastir') else m == N['isik'] // 8; g = np.where(yk[:, None], c, g)                                     # kendi ışığı olan: hep aynı
             g = np.where(((m == N['uc'] // 8) & (t > 3))[:, None], np.maximum(g, c * .95), g); g = np.where(((m == N['kenar'] // 8) & (t > 4) | (m == N['cam'] // 8))[:, None], np.maximum(g, c * .84), g); g = np.where((np.arange(M) == 1)[:, None], c, g)
-            r[q, b, 0, :, :3] = np.clip(g, 0, 255).round(); g = np.where(yk[:, None], g, (g * (1 - SUS_SIS) + g[N['duvar'] + 3] * SUS_SIS) * SUS_KIS * (1, 1, 1, .95, .84)[b]); g = np.where((m == N['cam'] // 8)[:, None], c * min(max(k, .84), 1.1), g); r[q, b, 1, :, :3] = np.clip(g, 0, 255).round(); r[q, b, :, 1:, 3] = 255
+            r[q, b, 0, :, :3] = np.clip(g, 0, 255).round(); pay, hava = SUS_HAVA.get(tm, (SUS_SIS, None)); hava = g[N['duvar'] + 3] if hava is None else np.array(hx(hava), float) * min(1.1, .4 + .6 * k); g = np.where(yk[:, None], g, (g * (1 - pay) + hava * pay) * SUS_KIS * (1, 1, 1, .95, .84)[b]); g = np.where((m == N['cam'] // 8)[:, None], c * min(max(k, .84), 1.1), g); r[q, b, 1, :, :3] = np.clip(g, 0, 255).round(); r[q, b, :, 1:, 3] = 255
     return r.reshape(-1, 4), M
 # --- Örtü ve ön ayrıntı: çim, kar, yosun, kül, kuru ot, halı; tavandan sarkanlar; köşe molozu
 def zemin_ortu(tm, a, x0, x1, rg, ic):

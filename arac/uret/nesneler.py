@@ -517,6 +517,9 @@ def _(i):   # yalnız ak: altı saydamlık basamağı, kenarda sert kesik yok
 def _(i):   # yatay kayan sis şeridi: 640 pikselde döner; üstü ve altı söner, ince ince titreşir (yalnız ak, tonu oyunda verilir)
     h, w = 84, 640; n = .55 * tirtik(h, w, 11, 21, 80) + .3 * tirtik(h, w, 12, 12, 40) + .15 * tirtik(h, w, 13, 6, 20); y = (np.arange(h) + .5)[:, None] / h; z = np.clip(np.sin(np.pi * y ** .8), 0, 1) ** .8
     d = basamak(np.clip((n - .3) * 2.1, 0, 1) * z * 6, BAY4, 1.7); a = np.full((h, w, 4), 255, np.uint8); a[..., 3] = np.array([0, 28, 60, 96, 134, 172, 206])[np.clip(d, 0, 6)]; a[a[..., 3] == 0] = 0; a[0, 0] = a[-1, -1] = (255, 255, 255, 2); return a, 0, h // 2
+@cizim('isik', 'pus')
+def _(i):   # hava perdesi: arka plan ile oyun katmanı arasına girer, yere doğru yoğunlaşır; kişiler arkadaki eşyadan ayrılsın (yalnız ak, tonu oyunda)
+    h, w = 200, 445; y = (np.arange(h) + .5)[:, None] / h * np.ones((1, w)); d = basamak(np.clip(y / .62, 0, 1) ** 1.25 * 8, BAY4, 1.3); a = np.full((h, w, 4), 255, np.uint8); a[..., 3] = np.clip(np.clip(d, 0, 8) * 32, 0, 255); a[a[..., 3] == 0] = 0; a[0, 0] = a[-1, -1] = (255, 255, 255, 2); return a, 0, 0
 def karanlik_():   # oyuncunun çevresini açık bırakan örtü: ortası tam saydam, yedi basamakta tam koyu, yatık elips
     y, x = np.mgrid[0:560, 0:940]; h = np.hypot((x + .5 - 470) / 1.12, (y + .5 - 280) / .92); d = basamak(np.clip((h - 95) / 20 + .5, 0, 7), BAY4, 1.6); a = np.zeros((560, 940, 4), np.uint8); a[..., :3] = (0x07, 0x06, 0x0f); a[..., 3] = np.array([0, 22, 52, 90, 132, 176, 218, 255])[np.clip(d, 0, 7)]; return {'karanlik_0': (a, 470, 280)}
 DUZ = {'karanlik': karanlik_}
