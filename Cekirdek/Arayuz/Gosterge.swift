@@ -13,7 +13,7 @@ extension Oyun {
     }
     /// Sol üst can ve Ruh, sağ üst kül ve ahenk kendi kenarına yaslanır; yazılar ve boss canı ortada durur
     func hud(_ l: inout [Cizim]) {
-        Yerlesim.kaydir(Yerlesim.sol, &l) { canHud(&$0) }
+        if ekran != .duzen { Yerlesim.kaydir(Yerlesim.sol, &l) { canHud(&$0) } }      // düğmeler taşınırken o köşede ayar satırı durur
         if let b = w.bolum { Yerlesim.kaydir(Yerlesim.sag, &l) { kulHud(&$0) }; Yerlesim.kaydir(Yerlesim.orta, &l) { bolumHud(b, &$0) } } else { Yerlesim.kaydir(Yerlesim.orta, &l) { turHud(&$0) } }
         if w.ahenkSeviye > 0 { Yerlesim.kaydir(Yerlesim.sag, &l) { ahenkHud(&$0) } }
     }

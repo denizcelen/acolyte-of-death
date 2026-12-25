@@ -26,7 +26,7 @@ Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci
 - Her telefonda **250 satır** görünür; yalnız genişlik değişir: 16:9 → 445, uzun ekran → 541–544 birim (`EKRAN_G`, uygulama açılırken `Olcu` yazar). Düşman menzili, kamera ve arka plan bu genişliğe göre çalışır.
 - Göstergeler ve menüler 445'lik tasarımda yazılır, `Yerlesim` taşır: can ve Ruh sola, kül ve ahenk sağa, menü ve boss canı ortaya. `KENAR` = çentik ya da ada payı, iki yanda eşit.
 - Düğme yerleri kayıtta tasarım birimiyle durur, kendi yarısının kenarına yaslanır: kayıt başka telefonda da doğru açılır.
-- Oyun birim başına tam kat pikselle çizilir (`contentScaleFactor`), ekranın gerçek boyuna katman ölçekler: SE'de ölçekleme yok, ötekilerde pikseller eşit kalır.
+- Oyun birim başına tam kat pikselle ayrı bir yüzeye çizilir (`OyunView.perde`, boyu `Olcu`'da), yüzey dönüşümle ekrana oturur: SE'de ölçekleme yok, ötekilerde pikseller eşit kalır. `SKView` `contentScaleFactor`'ı dinlemez (Mac'te ölçüldü).
 - Gökler 560 geniş (ortadaki 445 asıl çizim, yanlar ayna). Burada denemek: `GENIS=542 KENAR=32` ile `arac/kare.sh`, `arac/film.sh`, `test/calistir.sh`.
 - İpuçları (`IpucuVeri`): gerektiği anda çıkar, yapılınca söner, yapılmazsa en çok iki kez; hangileri görüldüğü kayıtta.
 

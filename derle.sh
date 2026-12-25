@@ -16,11 +16,13 @@ z() { echo "[$(($(date +%s) - T)) sn] $*"; }; z derlendi
 birak() { [ -n "$GH_TOKEN" ] || return 0; cp cikti/gunluk.txt "/tmp/ara-$(uname -m).txt"; gh release upload acolyte-son "/tmp/ara-$(uname -m).txt" "$@" --clobber > /dev/null 2>&1 & giden="$giden $!"; }
 birak cikti/AcolyteOfDeath-aday.ipa
 # benzetimci bazen hiç dönmez: her çağrının süresi sınırlı
-sk() { local s=60 k; case "$1" in bootstatus) s=420;; install|boot) s=180;; esac; perl -e 'alarm shift @ARGV; exec @ARGV' $s xcrun simctl "$@"; k=$?; [ $k = 142 ] && z "simctl $1: $s saniyede dönmedi" >&2; return $k; }
+sk() { local s=60 k; case "$1" in bootstatus) s=420;; launch) s=240;; install|boot) s=180;; io) s=90;; esac; perl -e 'alarm shift @ARGV; exec @ARGV' $s xcrun simctl "$@"; k=$?; [ $k = 142 ] && z "simctl $1: $s saniyede dönmedi" >&2; return $k; }
 sk bootstatus "$SIM" > /dev/null; sk install "$SIM" yapi-iphonesimulator/Release-iphonesimulator/AcolyteOfDeath.app; z "SE hazır"
-bilgi() { cat "$(sk get_app_container "$SIM" $B data)/Documents/$1" 2>/dev/null; echo; }
+belge() { echo "$(sk get_app_container "$SIM" $B data 2>/dev/null)/Documents"; }
+bilgi() { cat "$(belge)/$1" 2>/dev/null; echo; }
 foto() { sk io "$SIM" screenshot "cikti/$1.png" > /dev/null 2>&1; }
-cek() { sk terminate "$SIM" $B 2>/dev/null; sk launch "$SIM" $B "${@:2}" > /dev/null; sleep "${BEKLE:-3}"; foto "$1"; z "$1"; }
+# oyunu seçeneklerle açar, ilk kare gelince sahnenin oynaması için BEKLE saniye verir, çeker
+cek() { sk terminate "$SIM" $B 2>/dev/null; local d i; d=$(belge); rm -f "$d/iz.txt"; sk launch "$SIM" $B "${@:2}" -iz "$(date +%s)" > /dev/null; for i in $(seq 45); do grep -q "ilk kare" "$d/iz.txt" 2>/dev/null && break; sleep 2; done; sleep "${BEKLE:-3}"; foto "$1"; z "$1"; }
 izi() { echo "İZ $1:"; bilgi iz.txt; }
 # ilk açılış: ekran dolana kadar aralıklı çeker (düz renk PNG küçüktür); düz kalan ilk kare de saklanır
 ilk() { sk launch "$SIM" $B -iz "$(date +%s)" > /dev/null; local t0=$(date +%s) n; for s in 1 2 3 4 5 5 10 15; do sleep $s; foto "$1"; n=$(stat -f%z "cikti/$1.png" 2>/dev/null || echo 0); echo "$1: $(($(date +%s) - t0)). saniye $n bayt"; [ "$n" -gt 60000 ] && break; [ -f "cikti/$1-duz.png" ] || cp "cikti/$1.png" "cikti/$1-duz.png"; done; izi "$1"; }

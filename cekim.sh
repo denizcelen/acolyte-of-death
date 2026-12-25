@@ -10,7 +10,7 @@ for t in "20-buyuk|iPhone 17 Pro Max|iPhone 16 Pro Max|iPhone 15 Pro Max" "10-ad
     IFS='|' read -r ad a b c <<< "$t"; [ $(($(date +%s) - T)) -lt 2100 ] || { z "$ad: süre doldu, atlandı"; continue; }
     telefon "$a" "$b" "$c" || { z "$ad: açılamadı"; continue; }
     ilk "$ad-ilk"
-    BEKLE=6 cek "$ad-dovus" -iz "$(date +%s)" -sahne 102 -secenek "usta,sunak=1,ruh" -senaryo "r:200 S:4 10 S:4 10 S:4 200" -dur 300; izi "$ad"
+    BEKLE=8 cek "$ad-dovus" -sahne 102 -secenek "usta,sunak=1,ruh" -senaryo "r:200 S:4 10 S:4 10 S:4 200" -dur 300; izi "$ad"
     BEKLE=5 cek "$ad-duzen" -sahne 101 -secenek "ekran=duzen,ruh" -dur 30
     [ "$ad" = 20-buyuk ] && olc "$ad-olcum"
     birak cikti/"$ad"*.png

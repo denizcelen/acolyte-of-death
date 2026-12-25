@@ -3,20 +3,23 @@ import UIKit
 import ImageIO
 
 /// Her iPhone'da 250 satır görünür; uzun ekranda yalnız genişlik artar (445–544 birim).
-/// Oyun birim başına tam `kat` pikselle çizilir, ekranın gerçek boyuna katman ölçekler: pikseller her boyda eşit kalır (SE'de 1 birim = 3 piksel, ölçekleme yok).
+/// Oyun birim başına tam `kat` pikselle çizilir (`perde`), sonra bütünüyle ekrana ölçeklenir: pikseller her boyda eşit kalır (SE'de 1 birim = 3 piksel, ölçekleme yok).
 struct Olcu: Equatable {
-    let birim: CGFloat, kat: CGFloat, alan: CGSize, kaydir: CGPoint, genislik: Int      // birim: 1 çizim biriminin nokta karşılığı
-    init(_ b: CGSize, olcek: CGFloat) {
-        let k = min(b.height / CGFloat(EKRAN_Y), b.width / (CGFloat(Yerlesim.tasarim) - 0.4)), g = b.width / k, h = b.height / k
-        birim = k; kat = max(1, (k * olcek).rounded()); alan = CGSize(width: g, height: h)
-        genislik = min(Yerlesim.enCok, max(Yerlesim.tasarim, Int((g - 0.05).rounded(.up))))
+    let birim: CGFloat, kat: CGFloat, alan: CGSize, kaydir: CGPoint, genislik: Int, perde: CGSize, olcek: CGFloat      // birim: 1 çizim biriminin nokta karşılığı · alan: birim · perde: çizilen yüzey, nokta
+    init(_ b: CGSize, olcek e: CGFloat) {
+        let k = min(b.height / CGFloat(EKRAN_Y), b.width / (CGFloat(Yerlesim.tasarim) - 0.4)), g = (b.width / k - 0.05).rounded(.up), h = (b.height / k - 0.05).rounded(.up)
+        birim = k; kat = max(1, (k * e).rounded()); alan = CGSize(width: g, height: h)
+        genislik = min(Yerlesim.enCok, max(Yerlesim.tasarim, Int(g)))
         kaydir = CGPoint(x: max(0, ((g - CGFloat(genislik)) / 2).rounded(.down)), y: max(0, ((h - CGFloat(EKRAN_Y)) / 2).rounded(.down)))
+        perde = CGSize(width: (g * kat + 0.01) / e, height: (h * kat + 0.01) / e); olcek = k * e / kat      // pay: piksel sayısı aşağı yuvarlanmasın
     }
 }
 
-/// Dokunuşu çekirdeğin birimine çevirir.
-final class OyunView: SKView {
+/// Oyun yüzeyi ve dokunuşlar: dokunuşu çekirdeğin birimine çevirir.
+final class OyunView: UIView {
     let yonetici: Yonetici
+    /// SpriteKit ekranın kendi katını kullanır, başka katı dinlemez: yüzey tam kat boyunda kurulur, dönüşümle ekrana oturur
+    private let perde = SKView()
     private var sahne: Sahne?
     private var olcu = Olcu(CGSize(width: 667, height: 375), olcek: 2)
     /// İlk kare basılana kadar açılış renginde durur: boş SKView açık gri görünür
@@ -25,8 +28,9 @@ final class OyunView: SKView {
     init(yonetici: Yonetici) {
         self.yonetici = yonetici
         super.init(frame: .zero)
-        isMultipleTouchEnabled = true; isExclusiveTouch = true; ignoresSiblingOrder = true; preferredFramesPerSecond = 60
-        backgroundColor = .black; shouldCullNonVisibleNodes = false
+        isMultipleTouchEnabled = true; isExclusiveTouch = true; backgroundColor = .black; clipsToBounds = true
+        perde.ignoresSiblingOrder = true; perde.preferredFramesPerSecond = 60; perde.shouldCullNonVisibleNodes = false
+        perde.backgroundColor = .black; perde.isUserInteractionEnabled = false; perde.layer.anchorPoint = .zero; addSubview(perde)
         ortu.backgroundColor = UIColor(named: "Acilis"); ortu.isUserInteractionEnabled = false; addSubview(ortu)
     }
     required init?(coder: NSCoder) { fatalError() }
@@ -35,19 +39,16 @@ final class OyunView: SKView {
         guard bounds.width > bounds.height, bounds.height > 0, let e = window?.windowScene?.screen.scale else { return }
         let y = Olcu(bounds.size, olcek: e), p = window?.safeAreaInsets ?? .zero
         KENAR = max(0, Int((max(p.left, p.right) / y.birim).rounded(.up)) - 8)      // göstergeler tasarımda kenardan zaten 8–9 birim içeride
-        istenenKat = y.kat / y.birim; if abs(contentScaleFactor - istenenKat!) > 0.001 { contentScaleFactor = istenenKat! }
         if sahne != nil, y == olcu { return }
-        olcu = y; EKRAN_G = y.genislik; AcilisIzi.yaz("ölçü \(bounds.size) x\(e) · birim \(y.birim) kat \(y.kat) genişlik \(EKRAN_G) kenar \(KENAR)")
-        let s = Sahne(yonetici: yonetici, olcu: y); s.basildi = { [weak self] in self?.ac() }; sahne = s; presentScene(s)
+        olcu = y; EKRAN_G = y.genislik; AcilisIzi.yaz("ölçü \(bounds.size) x\(e) · birim \(y.birim) kat \(y.kat) genişlik \(EKRAN_G) kenar \(KENAR) · perde \(y.perde) ölçek \(y.olcek)")
+        perde.transform = .identity; perde.bounds = CGRect(origin: .zero, size: y.perde); perde.center = .zero; perde.transform = CGAffineTransform(scaleX: y.olcek, y: y.olcek)
+        let s = Sahne(yonetici: yonetici, olcu: y); s.basildi = { [weak self] in self?.ac() }; sahne = s; perde.presentScene(s)
     }
     override func safeAreaInsetsDidChange() { super.safeAreaInsetsDidChange(); setNeedsLayout() }
     override func didMoveToWindow() { super.didMoveToWindow(); setNeedsLayout() }
-    /// Sistem pencereye takınca ekranın kendi katını yazar; oyunun katı geçerli kalsın
-    private var istenenKat: CGFloat?
-    override var contentScaleFactor: CGFloat { get { super.contentScaleFactor } set { super.contentScaleFactor = istenenKat ?? newValue } }
     private func ac() {
         guard ortu.superview != nil else { return }
-        AcilisIzi.yaz("ilk kare · katman \(type(of: layer)) \((layer as? CAMetalLayer)?.drawableSize ?? layer.sublayers?.compactMap { ($0 as? CAMetalLayer)?.drawableSize }.first ?? .zero)")
+        AcilisIzi.yaz("ilk kare · yüzey \((perde.layer as? CAMetalLayer)?.drawableSize ?? .zero)")
         UIView.animate(withDuration: 0.2, animations: { self.ortu.alpha = 0 }, completion: { _ in self.ortu.removeFromSuperview() })
     }
     private func yer(_ t: UITouch) -> (Int, Int) { let p = t.location(in: self); return (Int((p.x / olcu.birim - olcu.kaydir.x).rounded(.down)), Int((p.y / olcu.birim - olcu.kaydir.y).rounded(.down))) }
