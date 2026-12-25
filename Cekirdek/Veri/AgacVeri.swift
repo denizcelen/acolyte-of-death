@@ -85,6 +85,8 @@ enum AgacVeri {
             d("ÖLÜLER SAFI", "Son Vuruş'la biçilen düşmanın hayaleti kısa süre yanında dövüşür.", 5, 2, .olulerSafi),
         ],
     ]
+    /// "yol:kod" ile düğüm ("0:00"); tanınmayan kod nil
+    static func bul(_ k: String) -> Dugum? { let p = k.split(separator: ":"); guard p.count == 2, let y = Int(p[0]).flatMap(Yol.init(rawValue:)) else { return nil }; return agac[y]!.first { $0.kod == p[1] } }
     /// Düğüm açılabilir mi: altındaki açık olmalı; büyük düğümlerden yolda yalnız biri.
     static func acilir(_ yol: Yol, _ q: Dugum, _ acik: Set<String>) -> Bool {
         if acik.contains(q.kod) || (q.sira > 0 && !acik.contains("\(q.sira - 1)\(q.sutun)")) { return false }

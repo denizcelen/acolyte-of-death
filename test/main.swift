@@ -163,6 +163,8 @@ if isle("iskence") {
     let e = try? JSONDecoder().decode(Ayarlar.self, from: Data(#"{"surum":1,"oyun":{"his":{"hazir":2},"zorluk":9},"yeniAlan":[1]}"#.utf8)); ol(e?.oyun.his.hazir == .vahsi && e?.oyun.zorluk == .cirak && e?.duzen == Duzen(), "eksik ve bozuk alanlı eski kayıt açılır")
 }
 if isle("ekran") { ekranDenetle(kok) }
+if isle("kol") { kolDenetle() }
+if isle("kayit") { kayitDenetle() }
 if isle("adil") { adilDenetle(); tuzakDenetle() }
 if sec == "tuzak" { tuzakDenetle(true) }
 if isle("boss") { bossDenetle() }

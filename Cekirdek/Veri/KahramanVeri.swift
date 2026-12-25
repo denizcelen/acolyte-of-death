@@ -34,16 +34,21 @@ struct Kahraman: Codable, Equatable {
     init() {}
     init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self), v = Kahraman()
-        seviye = max(1, c.al(.seviye, 1)); kul = max(0, c.al(.kul, 0)); agacPuan = c.al(.agacPuan, 0); agac = c.al(.agac, []); tas = c.al(.tas, 0); iksir = c.al(.iksir, 3)
-        func dizi(_ k: CodingKeys, _ o: [Int]) -> [Int] { let a: [Int] = c.al(k, o); return a.count == o.count ? a : o }
-        nitelik = dizi(.nitelik, v.nitelik); silahSeviye = dizi(.silahSeviye, v.silahSeviye); oz = dizi(.oz, v.oz)
+        // bozuk sayı oyunu düşürmesin: her şey sınırına çekilir
+        func sayi(_ k: CodingKeys, _ o: Int, _ a: ClosedRange<Int>) -> Int { sinirla(c.al(k, o), a.lowerBound, a.upperBound) }
+        func dizi(_ k: CodingKeys, _ o: [Int], _ s: ClosedRange<Int>) -> [Int] { let a: [Int] = c.al(k, o); return a.count == o.count ? a.map { sinirla($0, s.lowerBound, s.upperBound) } : o }
         func gecerli(_ a: [Int], _ n: Int) -> [Int] { var g: [Int] = []; for x in a where x >= 0 && x < n && !g.contains(x) { g.append(x) }; return g }
+        let bol = BolumVeri.hepsi.count - 1, cok = 1_000_000_000
+        seviye = sayi(.seviye, 1, 1...Kahraman.enCokSeviye); kul = sayi(.kul, 0, 0...cok); agacPuan = sayi(.agacPuan, 0, 0...99); tas = sayi(.tas, 0, 0...999); iksir = sayi(.iksir, 3, 1...9)
+        var var_ = Set<String>(); agac = c.al(.agac, [String]()).filter { AgacVeri.bul($0) != nil && var_.insert($0).inserted }
+        nitelik = dizi(.nitelik, v.nitelik, 0...Kahraman.enCokNitelik); silahSeviye = dizi(.silahSeviye, v.silahSeviye, 0...Kahraman.enCokSilah); oz = dizi(.oz, v.oz, -1...3)
         silahlar = gecerli(c.al(.silahlar, [0]), 7); if silahlar.isEmpty { silahlar = [0] }
         takili = Array(gecerli(c.al(.takili, [0]), 7).filter { silahlar.contains($0) }.prefix(2)); if takili.isEmpty { takili = [silahlar[0]] }
         ozler = gecerli(c.al(.ozler, []), 4); tilsimlar = gecerli(c.al(.tilsimlar, []), TilsimAd.allCases.count); takiliTilsim = Array(gecerli(c.al(.takiliTilsim, []), TilsimAd.allCases.count).filter { tilsimlar.contains($0) }.prefix(2))
-        beceri = c.al(.beceri, []); bayrak = c.al(.bayrak, []); bolum = c.al(.bolum, 0); sunak = c.al(.sunak, 0); sunaklar = c.al(.sunaklar, [])
-        dusenBolum = c.al(.dusenBolum, -1); dusenX = c.al(.dusenX, 0); dusenY = c.al(.dusenY, 0); dusenKul = c.al(.dusenKul, 0)
-        gezilen = c.al(.gezilen, [:]); sure = c.al(.sure, 0); olum = c.al(.olum, 0); oldurme = c.al(.oldurme, 0); enIyiAhenk = c.al(.enIyiAhenk, 0); basladi = c.al(.basladi, false); tur = min(9, max(0, c.al(.tur, 0))); bitti = c.al(.bitti, false)
+        beceri = c.al(.beceri, []); bayrak = c.al(.bayrak, []); bolum = sayi(.bolum, 0, 0...bol); sunak = sayi(.sunak, 0, -1...9)
+        sunaklar = c.al(.sunaklar, [String]()).filter { let p = $0.split(separator: ".").compactMap { Int($0) }; return p.count == 2 && p[0] >= 0 && p[0] <= bol && p[1] >= 0 && p[1] < 9 }
+        dusenBolum = sayi(.dusenBolum, -1, -1...bol); dusenX = sayi(.dusenX, 0, 0...cok); dusenY = sayi(.dusenY, 0, 0...cok); dusenKul = sayi(.dusenKul, 0, 0...cok)
+        gezilen = c.al(.gezilen, [:]); sure = sayi(.sure, 0, 0...cok); olum = sayi(.olum, 0, 0...cok); oldurme = sayi(.oldurme, 0, 0...cok); enIyiAhenk = sayi(.enIyiAhenk, 0, 0...cok); basladi = c.al(.basladi, false); tur = sayi(.tur, 0, 0...9); bitti = c.al(.bitti, false)
     }
     static func bedel(_ s: Int) -> Int { 40 + 24 * s + 4 * s * s }
     /// Yeni yolculukta (tur) düşmanların canı, hasarı ve külü artar (yüzde ek)
