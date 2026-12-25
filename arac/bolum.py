@@ -1,8 +1,7 @@
 # Bölüm fırını: harita metni (dil: Cekirdek/Veri/BolumVeri.swift) → tek PNG. Çizim kitaplığı: arac/uret/karo.py
-# Kullanım: python3 arac/bolum.py [no …]  → Kaynak/bolum_<no>.png + gorsel.txt satırı (boş: hepsi) · python3 arac/bolum.py --dosya deneme.txt çıktı.png
+# Kullanım: python3 arac/bolum.py [no …]  → Kaynak/bolum_<no>.png + gorsel.txt satırı (boş: hepsi) · python3 arac/bolum.py --dosya deneme.txt çıktı.png (yalnız harita alanı)
 # Sıra, arkadan öne: arka duvar (i) → süsler (s) → dolu karo → platform, diken, buz → çim, kök, moloz. Sonra ışık pişer: 5 basamak, basamak sınırı 4×4 titreşim. Aynı girdi = aynı çıktı.
-import os, re, sys, time, zlib, numpy as np
-from PIL import Image
+import os, re, struct, sys, time, zlib, numpy as np
 KOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); sys.path.insert(0, KOK + '/arac/uret')
 import karo
 from karo import B4, N, RS
@@ -26,6 +25,11 @@ def oku(metin):
         elif a == 'isik': B[a].append(n[:3])
         elif a in ('sunak', 'kapi'): B[a].append(n[1:3])
     B.update(g=g, h=h, K=K[::-1].copy()); return B   # K artık resim düzeninde: 0. satır en üst
+PAY = 3, 7, 3, 3   # sol, sağ, üst, alt karo: kamera haritanın dışına taşar (Sahneler.kamSol 34, kamSag 96 px; dikeyde ~32 px; sarsıntı 4 px), orada arka katman değil kaya görünsün
+def genislet(B):   # kenar karoları dışarı uzatır: dolu dolu kalır, açık açık; kenara değen arka duvar da uzar
+    L, R, U, A = PAY; K, g, h = B['K'], B['g'], B['h']; P = np.pad(np.where((K == BOS) | (K == TEK) | (K == DIKEN), BOS, DOLU).astype(np.uint8), ((U, A), (L, R)), mode='edge'); P[U:U + h, L:L + g] = K; r = []
+    for x, y, w, k, n in B['i']: x0, x1, y0, y1 = -L if x <= 0 else x, g + R if x + w >= g else x + w, -A if y <= 0 else y, h + U if y + k >= h else y + k; r.append((x0 + L, y0 + A, x1 - x0, y1 - y0, n))
+    B.update(K=P, g=g + L + R, h=h + U + A, i=r, s=[(a, x + L, y + A, q) for a, x, y, q in B['s']], **{a: [(q[0] + L, q[1] + A, *q[2:]) for q in B[a]] for a in ('mesale', 'isik', 'sunak', 'fener', 'kapi')}); return B
 def buyut(a, n=KP): return np.repeat(np.repeat(a, n, 0), n, 1)
 def kosu(m):   # her satırda ardışık True aralıkları: (satır, bas, son)
     p = np.pad(m, ((0, 0), (1, 1))).astype(np.int8); d = np.diff(p, axis=1); y0, x0 = np.where(d == 1); y1, x1 = np.where(d == -1); return list(zip(y0.tolist(), x0.tolist(), x1.tolist()))
@@ -38,7 +42,7 @@ def derinlik(S, R=3):   # dolu pikselin en yakın boşluğa uzaklığı; R karod
         for i in range(-R, R + 1):
             k = np.where(P[ys + R + j, xs + R + i])[0]
             if len(k): D[k] = np.minimum(D[k], f(j)[:, None] ** 2 + f(i)[None] ** 2)
-    r = np.full((h, KP, w, KP), 99, np.float32); r[ys, :, xs, :] = np.sqrt(D); r[~S.repeat(1, 0)[:, None].transpose(0, 1, 2)[:, 0]] if 0 else None; return r.reshape(h * KP, w * KP)
+    r = np.full((h, KP, w, KP), 99, np.float32); r[ys, :, xs, :] = np.sqrt(D); return r.reshape(h * KP, w * KP)
 def komsu(S, n=3):   # boş karodan yukarı, aşağı, sola, sağa ilk doluya kadar boş karo sayısı (en çok n)
     P = np.pad(S, n + 1, mode='edge'); h, w = S.shape; o = n + 1; r = []
     for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
@@ -85,12 +89,13 @@ def ayrinti(on, arka, K, S, IC, tm, isik):   # platform, diken, buz; sarkanlar, 
     for y, a, b in kosu(K == TEK): isla(on, karo.platform(tm, (b - a) * KP, RS([13, y, a]), (P[y + 1, a], P[y + 1, b + 1]), IC[y, a]), y * KP, a * KP)
     for y, a, b in kosu(K == BUZ): isla(on, karo.buz((b - a) * KP, RS([14, y, a])), y * KP, a * KP)
     for y, a, b in kosu(K == DIKEN):
-        p, r = karo.diken(tm, (b - a) * KP, RS([15, y, a])); isla(on, p, y * KP, a * KP)
+        p, r = karo.diken(tm, (b - a) * KP, RS([15, y, a]), not P[y + 1, a], not P[y + 1, b + 1]); isla(on, p, y * KP, a * KP)
         if r: isik += [((x + .5) * KP, y * KP + 4, r, 'tema', 1.5) for x in range(a, b, 2)]
-def arkaduvar(arka, S, IC, B, tm, isik):
+def arkaduvar(arka, S, IC, K, B, tm, isik):
     H, W = arka.shape; h, g = S.shape; nn = np.zeros((h, g), np.uint8); bos = ~S; arka[buyut(S)] = N['gece'] + 1
     for x, y, w, k, n in sorted(B['i'], key=lambda q: q[4]):
         y0, y1, x0, x1 = max(0, h - y - k), h - y, max(0, x), min(g, x + w); a, l = karo.arka_duvar(tm, (x1 - x0) * KP, (y1 - y0) * KP, n, RS([7, x0, y0, n])); arka[y0 * KP:y1 * KP, x0 * KP:x1 * KP] = a; nn[y0:y1, x0:x1] = n + 1; isik += [(x0 * KP + p, y0 * KP + q, r, t, u) for p, q, r, t, u in l]
+    k = buyut((K == KIRIK) | (K == GECIT) & ~IC); d = karo.duvar_doku(tm); arka[k] = np.minimum(np.tile(d, (H // karo.SD + 1, W // karo.SD + 1))[:H, :W] - 1, N['duvar'] + 1)[k]   # kırılır duvarın ve kısayolun arkası: karanlık iç duvar
     P = np.pad(S, 1, mode='edge'); I = np.pad(IC, 1, mode='edge')
     for y, a, b in kosu(IC & bos & P[2:, 1:-1] & (nn < 3)): p = karo.supurgelik(tm, (b - a) * KP); k = arka[(y + 1) * KP - 8:(y + 1) * KP, a * KP:b * KP]; k[:] = np.where(k >= N['odun'], k, p)
     for y, a, b in kosu(IC & bos & P[:-2, 1:-1]): isla(arka, karo.kornis(tm, (b - a) * KP), y * KP, a * KP)
@@ -100,6 +105,14 @@ def arkaduvar(arka, S, IC, B, tm, isik):
     ac = IC & bos & ~I[:-2, 1:-1] & ~P[:-2, 1:-1]; ac[0] = 0
     for y, a, b in kosu(ac):
         k = karo.duvar_tepe(tm, (b - a) * KP, RS([10, y, a])); o = arka[y * KP:y * KP + 24, a * KP:b * KP]; yy = np.arange(o.shape[0])[:, None]; o[yy < k] = 0; o[yy == k] = N['duvar'] + 5; o[(yy == k + 1) & (o > 0)] = N['duvar'] + 4
+def susler(arka, S, K, B, tm, isik):   # s satırları: yer süsünün tabanı karonun altına oturur, asılı süsün tepesi karonun üstüne bağlanır; boy = o sütundaki boşluk
+    h, g = S.shape; D = S | (K == KIRIK) | (K == GECIT)
+    for ad, x, y, yon in B['s']:
+        r = h - 1 - y
+        if ad not in karo.SUS[tm] or not (0 <= r < h and 0 <= x < g): print('süs atlandı:', B['ad'], ad, x - PAY[0], y - PAY[3]); continue
+        asili = karo.SUS[tm][ad][1]; n = 1
+        while 0 <= (q := r + (n if asili else -n)) < h and not D[q, x]: n += 1
+        a, kx, ky, l = karo.sus_al(tm, ad, n * KP); X, Y = x * KP + 8, (r if asili else r + 1) * KP; isla(arka, a if yon > 0 else a[:, ::-1], Y - ky, X - (kx if yon > 0 else a.shape[1] - kx)); isik += [(X + p * yon, Y - q, u, t, 1.9 if t == 'sicak' else 1.6) for p, q, u, t in l]
 def isikla(a, on, S, B, tm, isik):   # -> basamak (0…4), tür (0 ortam, 1 sıcak, 2 temanın ışığı)
     H, W = a.shape; h, g = S.shape; q = KP // 2; L = [np.zeros((H // 2, W // 2), np.float32) for _ in range(2)]; T = np.pad(S, 1, mode='edge')
     for x, y, r, tur, guc in isik:   # duvarın arkasına geçmeyen ışık: karo ızgarasında yayılma yolu, açıkta tam daire
@@ -116,11 +129,11 @@ def isikla(a, on, S, B, tm, isik):   # -> basamak (0…4), tür (0 ortam, 1 sıc
         for y, x in zip(*np.where(~S & T[1 + dy:h + 1 + dy, 1:-1] & T[1:-1, 1 + dx:g + 1 + dx])): Y, X = (y + py) * q, (x + px) * q; k = O[max(0, Y - 10):Y + 10, max(0, X - 10):X + 10]; k[:] = np.maximum(k, yk[max(0, 10 - Y):, max(0, 10 - X):][:k.shape[0], :k.shape[1]])
     t = L[0] + L[1]; V = (np.minimum(t, 2.6) * 64 - O * 64 + 2 * 64).astype(np.int16); V = np.repeat(np.repeat(V, 2, 0), 2, 1); ark = on == 0; ys, xs = np.arange(H) % KP, np.arange(W) % KP; us, al, so, sa = [buyut(k) for k in komsu(S)]
     du, dd = us * KP + ys[:, None].astype(np.uint8), al * KP + (15 - ys)[:, None].astype(np.uint8); dl, dr = so * KP + xs.astype(np.uint8), sa * KP + (15 - xs).astype(np.uint8); n = np.arange(64)
-    f1 = np.where(n < 4, 1.6, np.where(n < 44, 1.15 * (1 - n / 44.) ** 1.1, 0)); f2 = np.where(n < 3, 1.1, np.where(n < 26, .7 * (1 - n / 26.), 0)); f3 = np.where(n < 2, 1., np.where(n < 5, .5, 0)); i16 = lambda f: (f * 64).astype(np.int16)
+    f1 = np.where(n < 4, 1.6, np.where(n < 44, 1.15 * np.maximum(0, 1 - n / 44.) ** 1.1, 0)); f2 = np.where(n < 3, 1.1, np.where(n < 26, .7 * (1 - n / 26.), 0)); f3 = np.where(n < 2, 1., np.where(n < 5, .5, 0)); i16 = lambda f: (f * 64).astype(np.int16)
     V -= np.where(ark, i16(f1).take(du) + i16(f2).take(np.minimum(dl, dr)) + i16(f3).take(dd), 0).astype(np.int16); b = ((np.tile(B4, (H // 4 + 1, W // 4 + 1))[:H, :W] - .47) * 64 * .55).astype(np.int16)
-    lev = np.clip((V + 32 + b) >> 6, 0, 4).astype(np.uint8); c = np.repeat(np.repeat(np.where(L[0] > L[1], 1, 2) * (t > .16), 2, 0), 2, 1).astype(np.uint8); return lev, c
-def firinla(metin, sure=None):
-    t0 = time.time(); z = lambda ad: sure is not None and sure.append((ad, round(time.time() - t0, 3))); B = oku(metin); K, tm, g, h = B['K'], B['tema'], B['g'], B['h']; W, H = g * KP, h * KP
+    lev = np.clip((V + 32 + b) >> 6, 0, 4).astype(np.uint8); bh = np.tile(B4, (H // 8 + 1, W // 8 + 1))[:H // 2, :W // 2]; c = np.repeat(np.repeat(np.where(L[0] * (.62 + .8 * bh) > L[1], 1, 2) * (t > .16), 2, 0), 2, 1).astype(np.uint8); return lev, c   # iki ışığın sınırı da titreşimli
+def firinla(metin, sure=None):   # -> (rgba, bölüm); resim haritadan PAY kadar geniştir
+    t0 = time.time(); z = lambda ad: sure is not None and sure.append((ad, round(time.time() - t0, 3))); B = genislet(oku(metin)); K, tm, g, h = B['K'], B['tema'], B['g'], B['h']; W, H = g * KP, h * KP
     S = (K == DOLU) | (K == BUZ); IC = np.zeros((h, g), bool); arka = np.zeros((H, W), np.uint8); on = np.zeros((H, W), np.uint8); isik = []
     for x, y, w, k, n in B['i']: IC[max(0, h - y - k):h - y, max(0, x):x + w] = 1
     for x, y in B['mesale']: isik.append((x * KP + 8, H - y * KP - 14, 6, 'sicak', 2.3))
@@ -133,8 +146,19 @@ def firinla(metin, sure=None):
     ix = np.arange(H * W, dtype=np.int32).reshape(H, W); yy, xx = ix // W, ix % W; dc = D.ravel()[(np.clip(yy - dy, 0, H - 1) * W + np.clip(xx - dx, 0, W - 1))]; dc = np.minimum(np.where(dc == 99, D + 6, dc), D + 14) + (ras - .5) * 9
     ton = 1 + (dc[..., None] < karo.ESIK).sum(-1).astype(np.int8); t = np.where(ton > 1, np.clip(ton + np.array([-2, -1, 0, 1], np.int8)[yuz], 1, 7), 1); SP = buyut(S); on[SP] = t[SP].astype(np.uint8); z('kütle')
     kabuk(on, S, IC, tm, 1); ayrinti(on, arka, K, S, IC, tm, isik); z('kabuk')
-    arkaduvar(arka, S, IC, B, tm, isik); z('duvar')
-    a = np.where(on > 0, on, arka); lev, tur = isikla(a, on, S, B, tm, isik); z('ışık'); P, M = karo.isik_paleti(tm); r = P.take((tur.astype(np.int32) * 5 + lev) * M + a, 0); z('renk'); return r, B
+    arkaduvar(arka, S, IC, K, B, tm, isik); z('duvar'); sm = arka.copy(); susler(arka, S, K, B, tm, isik); sm = (sm != arka) & (on == 0); z('süs')
+    a = np.where(on > 0, on, arka); lev, tur = isikla(a, on, S, B, tm, isik); z('ışık'); P, M = karo.isik_paleti(tm); r = P.take(((tur.astype(np.int32) * 5 + lev) * 2 + sm) * M + a, 0); z('renk'); return r, B
+def png(yol, a):   # süzgeçsiz RGBA PNG: titreşimli piksel resimde uyarlamalı süzgeçten ~%40 küçük
+    h, w = a.shape[:2]; k = zlib.compressobj(9, zlib.DEFLATED, 15, 9); v = k.compress(np.concatenate([np.zeros((h, 1), np.uint8), a.reshape(h, -1)], 1).tobytes()) + k.flush(); p = lambda ad, b: struct.pack('>I', len(b)) + ad + b + struct.pack('>I', zlib.crc32(ad + b))
+    with open(yol, 'wb') as d: d.write(b'\x89PNG\r\n\x1a\n' + p(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0)) + p(b'IDAT', v) + p(b'IEND', b''))
+def haritalar(): return re.findall(r'"""\n(.*?)"""', open(KOK + '/Cekirdek/Veri/Haritalar.swift').read(), re.S)
+def bas(no):   # Kaynak/bolum_<no>.png + gorsel.txt satırı: pivot = haritanın sol ALT köşesi (resimde PAY kadar içeride)
+    from uret import yaz
+    t = time.time(); r, B = firinla(haritalar()[no]); ad = f'bolum_{no}'; y = f'{KOK}/Kaynak/{ad}.png'; png(y, r); h, w = r.shape[:2]; yaz(ad, [f'{ad} {ad} 0 0 {w} {h} {PAY[0] * KP} {h - PAY[3] * KP}']); print(ad, B['ad'], B['tema'], (w, h), f'{time.time() - t:.2f} sn', os.path.getsize(y) // 1024, 'KB', flush=True)
 if __name__ == '__main__':
     a = sys.argv[1:]; t = time.time()
-    if a and a[0] == '--dosya': s = []; r, B = firinla(open(a[1]).read(), s); Image.fromarray(r).save(a[2]); print(a[2], r.shape[1::-1], f'{time.time() - t:.2f} sn', os.path.getsize(a[2]) // 1024, 'KB', s if os.environ.get('SURE') else '')
+    if a and a[0] == '--dosya': s = []; r, B = firinla(open(a[1]).read(), s); r = r[PAY[2] * KP:-PAY[3] * KP, PAY[0] * KP:-PAY[1] * KP]; png(a[2], r); print(a[2], r.shape[1::-1], f'{time.time() - t:.2f} sn', os.path.getsize(a[2]) // 1024, 'KB', s if os.environ.get('SURE') else '')
+    elif len(is_ := [int(v) for v in a] or list(range(len(haritalar())))) > 1:
+        import multiprocessing as mp; from concurrent.futures import ProcessPoolExecutor; mp.set_start_method('fork')
+        with ProcessPoolExecutor(4) as p: list(p.map(bas, is_))
+    else: bas(is_[0])
