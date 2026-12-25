@@ -41,6 +41,7 @@ func kuyuKural() {
     for t in 1...60 {
         let w = Dunya(tohum: UInt64(t), sahne: 100 + KuyuVeri.ilkBolum, kah: t % 4 == 0 ? Kahraman() : beklenen(1 + t % 11, t % 7)); w.kuyu = Kuyu(ilk: 1, rekor: 0); w.nitKur(); w.bolumKur()
         for d in 1...100 {
+            if !KuyuVeri.bossMu(d) { let s = w.kuyuDalga(d, .suru), e = w.kuyuDalga(d, .duello); if s.flatMap({ $0 }).count != KuyuVeri.suruSayi(d) || s.contains(where: { $0.isEmpty || $0.count > KuyuVeri.suruParca }) { kotu.append("sürü \(d)") }; if e.count != 1 || e[0].count != 1 || e[0][0].huy == nil { kotu.append("düello \(d)") } }
             let l = w.kuyuDalga(d), n = l.map(\.count).max() ?? 0; if l.isEmpty || l.contains(where: \.isEmpty) { kotu.append("boş dalga \(d)") }; if n > max(2, KuyuVeri.ayniAnda(d)) { kotu.append("\(d): aynı anda \(n)") }
             for q in l.flatMap({ $0 }) { dalga.insert(q.tur); let v = DusmanVeri.dizi[q.tur.rawValue]; if q.huy != nil { seckin += 1; if v.sinif == .agir || v.boss || d < KuyuVeri.seckinIlk { kotu.append("seçkin \(q.tur) \(d)") } }; if v.boss != KuyuVeri.bossMu(d) { kotu.append("\(d): \(q.tur)") } }
             for p in l { if p.contains(where: { $0.huy == .koruyan }) && (p.count < 2 || p.filter { $0.huy == .koruyan }.count > 1) { kotu.append("koruyan yalnız") }; for q in p { if let h = q.huy, SeckinHuy.ilk[h.rawValue] > d { kotu.append("\(h) erken") } } }
@@ -71,7 +72,7 @@ func kuyuKabuk(_ kok: String) {
         func bas(_ i: Int) { let b = O.bolgeler(); if b.indices.contains(i), b[i].acik { b[i].eylem() } else { hata.append("\(O.ekran) düğme \(i)/\(b.count) basılamadı") } }
         func ilk() { bas(O.bolgeler().firstIndex { $0.ilk } ?? 0) }
         _ = son
-        dis: while kare < 60 * 60 * 40 {
+        dis: while kare < 60 * 60 * 60 {
             kare += 1; var g = Girdi()
             switch O.ekran {
             case .oyun:

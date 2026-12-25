@@ -41,6 +41,7 @@ extension Oyun {
     /// Bu dünyada ekrana gelebilecek görsel atlasları: geçiş karanlığında yüklenir, gerisi bellekten atılır
     var atlaslar: Set<String> {
         var s: Set<String> = ["efekt", "izd", "ikon", "simge", "yazi", "isik", "karanlik", "nesne", "mermi", "cevre", "acik", "oyuncu", "tirpan2"]
+        if w.kuyu?.olaylar.contains(.karanlik) == true { s.insert("karanlik2") }
         for a in Set(w.o.silahlar + kah.takili.compactMap(SilahAd.init(rawValue:))) where a != .tirpan { s.insert("silah_" + a.on) }
         var t = Set(w.d.map(\.tur))
         if let b = w.bolum {

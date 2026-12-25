@@ -4,8 +4,8 @@ enum KuyuVeri {
     static func bossMu(_ d: Int) -> Bool { d % kat == 0 }
     static func bolum(_ d: Int) -> Int { ilkBolum + (d - 1) / kat % havuz.count * 2 + (bossMu(d) ? 1 : 0) }
     /// Derinliğe göre can, hasar ve kül yüzdeleri
-    static func can(_ d: Int) -> Int { 100 + 12 * (d - 1) + 13 * (d - 1) * (d - 1) / 20 }
-    static func hasar(_ d: Int) -> Int { 100 + 6 * (d - 1) + (d - 1) * (d - 1) / 5 }
+    static func can(_ d: Int) -> Int { 100 + 12 * (d - 1) + 9 * (d - 1) * (d - 1) / 10 }
+    static func hasar(_ d: Int) -> Int { 100 + 6 * (d - 1) + 3 * (d - 1) * (d - 1) / 10 }
     static func kul(_ d: Int) -> Int { 9 + d }
     /// Bir dalganın toplam tehdidi ve aynı anda en çok düşman
     static func butce(_ d: Int) -> Int { min(34, 4 + d * 5 / 4) }
@@ -22,6 +22,11 @@ enum KuyuVeri {
     static let boss: [[[DusmanTur]]] = [[[.bekci]], [[.orsAbi, .orsKardes], [.ana]], [[.zangoc], [.basrahip]], [[.golge], [.atli]], [[.kont], [.eskiCirak], [.kral]]]
     static let bossCan = 62                       // hafif vuruş sayısı; derinliğin can yüzdesiyle çarpılır, ikili boss bölüşür
     static func bossKul(_ d: Int) -> Int { 12 * butce(d) * kul(d) / 100 }
+    // olay dalgası: her katın üçüncüsü, derinde bazen dördüncüsü de
+    static let suru: [[DusmanTur]] = [[.ayaklanan, .tazi, .ayaklanan], [.korKafa, .yigincik], [.tazi, .ayaklanan], [.karga, .tazi, .karga], [.korKafa, .yigincik, .tazi]]
+    static let duellocu: [[DusmanTur]] = [[.kalkanli], [.zincirci], [.buzSov], [.cellat], [.duellocu, .cirak, .muhafiz]]
+    static let suruCan = 45, suruParca = 6, duelloCan = 240, karanlik = 34      // sürünün ve düellocunun canı (yüzde), sürüde aynı anda kaç düşman, ek karanlık
+    static func suruSayi(_ d: Int) -> Int { min(15, 6 + d / 3) }
     // seçkin düşman: adıyla gelir, bir kuralı değiştirir
     static let seckinIlk = 3, seckinPay = 34      // görüldüğü ilk derinlik, dalga başına yüzde
     // dalga sonu
@@ -32,6 +37,11 @@ enum KuyuVeri {
     static let esik: [(Int, String)] = [(5, "tas:1"), (10, "tas:2"), (15, "puan:1"), (20, "tas:3"), (25, "puan:1"), (30, "tas:3"), (40, "puan:2"), (50, "puan:3")]
     /// Derinden başlama: o katın boss'u ve bir sonraki kat geçilmişse açılır; atlanan kat başına iki lütuf
     static func baslar(_ rekor: Int) -> [Int] { [1] + stride(from: 6, through: max(1, rekor - 4), by: kat).filter { $0 > 1 } }
+}
+/// Dalgaların temposunu değiştiren olaylar; ödülü de kendine göre
+enum DalgaOlay: Int, CaseIterable { case suru, duello, karanlik
+    static let adlar = ["SÜRÜ", "DÜELLO", "KARANLIK"]
+    static let sozler = ["Çoklar ama ince. Külü iki kat.", "Tek ama sert. Ödülü büyük güç.", "Yalnız fenerin var. Ödülü iksir."]
 }
 enum SeckinHuy: Int, CaseIterable { case zirhli, ofkeli, lanetli, emen, koruyan
     static let adlar = ["ZIRHLI", "ÖFKELİ", "LANETLİ", "RUH EMEN", "KORUYAN"]

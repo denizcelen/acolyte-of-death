@@ -7,6 +7,8 @@ struct Kuyu {
     var secim = 0, buyuk = false                  // bekleyen seçim sayısı; bu seçim büyük güçlerden mi
     var faz = Faz.bekle, kare = 0, parca = 0, gecildi = false
     var dalgalar: [[[Dogan]]] = []                // bu katın dalgaları → ardışık parçaları
+    var olaylar: [DalgaOlay?] = []                // katın her dalgası için
+    var olay: DalgaOlay? { olaylar.indices.contains(dalgaNo) ? olaylar[dalgaNo] : nil }
     var bicilen = 0, kul = 0, sure = 0, yenile = 0, yara = 0, kusursuz = 0, eskiRekor = 0
     var katNo: Int { (derinlik - 1) / KuyuVeri.kat }
     var dalgaNo: Int { (derinlik - 1) % KuyuVeri.kat }
@@ -29,9 +31,10 @@ extension Dunya {
         guard let k = kuyu else { return }
         let a = b.arenalar[0].k, ilk = k.katNo * KuyuVeri.kat + 1
         arena = a; arenaNo = 1; b.arenalar[0].durum = 1; b.arenalar[0].boss = false
-        let l = (ilk..<ilk + KuyuVeri.kat).map { KuyuVeri.bossMu($0) == k.bossta ? kuyuDalga($0) : [] }
+        let ol: [DalgaOlay?] = (ilk..<ilk + KuyuVeri.kat).map { let n = ($0 - 1) % KuyuVeri.kat; return n == 2 || n == 3 && $0 > 10 && rast.yuzde(35) ? DalgaOlay.allCases[rast.arasi(0, DalgaOlay.allCases.count - 1)] : nil }
+        let l = ol.enumerated().map { KuyuVeri.bossMu(ilk + $0.offset) == k.bossta ? kuyuDalga(ilk + $0.offset, $0.element) : [] }
         b.arenalar[0].dalgalar = l.map { $0.flatMap { $0 }.map { ($0.tur, 0, 0) } }      // görseller geçiş karanlığında yüklenir
-        kuyu!.dalgalar = l; kuyu!.faz = .bekle; kuyu!.kare = 0; kuyu!.parca = 0
+        kuyu!.dalgalar = l; kuyu!.olaylar = ol; kuyu!.faz = .bekle; kuyu!.kare = 0; kuyu!.parca = 0
         // altında platform olmayan, ortaya en yakın yer
         let orta = a.ortaX, bosmu = { (x: Int) -> Bool in stride(from: a.y0, to: a.y1, by: KARO).allSatisfy { y in [-10, 10].allSatisfy { b.harita.altindaki(px(x + $0), px(y), px(2)) != .tek } } }
         o.x = px(stride(from: 0, to: 200, by: 8).flatMap { [orta + $0, orta - $0] }.first(where: bosmu) ?? orta); o.y = px(a.y1 - 56); o.zem = zeminAl(o.x, o.y, px(7), tek: false); o.vy = 0; o.hal = .hava; o.kare = 0; o.yon = 1; o.kilit = 0
@@ -41,8 +44,11 @@ extension Dunya {
     }
     private func yuzdeKur(_ b: Bolum) { let dl = kuyu!.derinlik; b.can = KuyuVeri.can(dl); b.hasar = KuyuVeri.hasar(dl); b.kul = KuyuVeri.kul(dl) }
     /// Bir dalganın düşmanları: bütçe dolana dek paylarına göre seçilir, ekrana sığacak parçalara bölünür
-    func kuyuDalga(_ d: Int) -> [[Kuyu.Dogan]] {
+    func kuyuDalga(_ d: Int, _ olay: DalgaOlay? = nil) -> [[Kuyu.Dogan]] {
         let kat = (d - 1) / KuyuVeri.kat, y = kat % KuyuVeri.havuz.count, tur = kat / KuyuVeri.havuz.count
+        func biri<T>(_ l: [T]) -> T { l[rast.arasi(0, l.count - 1)] }
+        if olay == .duello { return [[Kuyu.Dogan(tur: biri(KuyuVeri.duellocu[y]), huy: biri([.zirhli, .ofkeli, .emen]))]] }
+        if olay == .suru { let n = KuyuVeri.suruSayi(d); return stride(from: 0, to: n, by: KuyuVeri.suruParca).map { ($0..<min(n, $0 + KuyuVeri.suruParca)).map { _ in Kuyu.Dogan(tur: biri(KuyuVeri.suru[y])) } } }
         if d % KuyuVeri.kat == 0 { let l = tur == 0 ? KuyuVeri.boss[y] : KuyuVeri.boss.flatMap { $0 }; return [l[rast.arasi(0, l.count - 1)].map { Kuyu.Dogan(tur: $0) }] }
         var havuz = KuyuVeri.havuz[y].filter { $0.1 <= d }
         if tur > 0 { havuz += KuyuVeri.havuz[(y + rast.arasi(1, KuyuVeri.havuz.count - 1)) % KuyuVeri.havuz.count] }
@@ -74,7 +80,9 @@ extension Dunya {
             var x = 0; for deneme in 0..<14 { x = rast.arasi(a.x0 + 36, a.x1 - 36); if abs(x - piksel(o.x)) > 96 - deneme * 3, dolu.allSatisfy({ abs($0 - x) > 34 - deneme * 2 }) { break } }
             dolu.append(x); var y = a.y0
             if DusmanVeri.dizi[q.tur.rawValue].uzak, rast.yuzde(55), let h = harita, let r = stride(from: a.y0 + 5 * KARO, to: a.y0 + KARO, by: -KARO).first(where: { h.altindaki(px(x), px($0), px(2)) == .tek }) { y = r }
-            let i = dusmanEkle(q.tur, x, y: y, dogus: true, huy: q.huy); d[i].alan = 1; efekt("toz_buyuk", d[i].x, d[i].zem, 1, 4)
+            let i = dusmanEkle(q.tur, x, y: y, dogus: true, huy: q.huy); d[i].alan = 1
+            if let z = k.olay, z != .karanlik { let c = d[i].enCok * (z == .suru ? KuyuVeri.suruCan : KuyuVeri.duelloCan) / 100; d[i].can = c; d[i].enCok = c; d[i].gecikenCan = c }
+            efekt("toz_buyuk", d[i].x, d[i].zem, 1, 4)
         }
         ses("dogus")
     }
@@ -100,9 +108,10 @@ extension Dunya {
         efekt("halka", d[i].x, d[i].y + px(24), 1, 4); parcaSac(o.x, o.y + px(26), 14, .ruh, d[i].x > o.x ? 1 : -1, guc: 4, yukari: 1); ses("iyiles", siddet: 60, x: d[i].x)
     }
     func kuyuAdim(_ b: Bolum) {
-        kuyu!.kare += 1; kuyu!.sure += 1; let k = kuyu!
+        kuyu!.kare += 1; kuyu!.sure += 1; let k = kuyu!; karartma += ((k.olay == .karanlik && !k.gecildi ? KuyuVeri.karanlik : 0) - karartma).signum()
         switch k.faz {
         case .bekle:
+            if k.kare == 6, k.secim == 0, let z = k.olay { b.bildirimler = [Bildirim(ad: DalgaOlay.adlar[z.rawValue], alt: DalgaOlay.sozler[z.rawValue], ikon: "")]; ses("uyandi") }
             guard o.yerde, k.kare >= KuyuVeri.bekle else { return }
             if k.secim > 0 { lutufSun(); return }
             kuyu!.faz = .dovus; kuyu!.kare = 0; kuyu!.parca = 0; kuyu!.yara = olcum.alinan; kuyuDogur(b)
@@ -120,11 +129,11 @@ extension Dunya {
         }
     }
     private func dalgaBitti(_ b: Bolum) {
-        let k = kuyu!, dl = k.derinlik; kuyu!.faz = .temiz; kuyu!.kare = 0; kuyu!.secim = 1; kuyu!.buyuk = k.bossta; kuyu!.gecildi = true
+        let k = kuyu!, dl = k.derinlik; kuyu!.faz = .temiz; kuyu!.kare = 0; kuyu!.secim = 1; kuyu!.buyuk = k.bossta || k.olay == .duello; kuyu!.gecildi = true; if k.olay == .karanlik { o.iksir = min(9, o.iksir + 1) }
         ses(k.bossta ? "boss_bitti" : "arena_ac"); titre(.cift); efekt("halka", o.x, o.y + px(24), 1, 5)
         b.bildirimler = []      // akış hızlı: yalnız bu dalganın sözü görünür
         if k.bossta { b.arenalar[0].boss = false; iyiles(nit.can * KuyuVeri.bossNefes / 100); o.iksir = min(9, o.iksir + 1) } else { iyiles(nit.can * KuyuVeri.nefes / 100) }
-        var kul = 5 * KuyuVeri.butce(dl) * KuyuVeri.kul(dl) / 100
+        var kul = 5 * KuyuVeri.butce(dl) * KuyuVeri.kul(dl) / 100 * (k.olay == .suru ? 2 : 1)
         if olcum.alinan == k.yara { kul *= 2; kuyu!.kusursuz += 1; ruhEkle(100); b.bildirimler.append(Bildirim(ad: "KUSURSUZ DALGA", alt: "Yara almadın: bir Ruh, çift kül.", ikon: "")) }
         kulSac(o.x, o.y + px(30), kul * nit.kul / 100)
         if dl > kah.kuyuRekor { kah.kuyuRekor = dl; kahDegisti = true; if k.eskiRekor > 0, dl == k.eskiRekor + 1 { b.bildirimler.insert(Bildirim(ad: "YENİ REKOR", alt: "Derinlik \(dl)", ikon: "", buyuk: true), at: 0); ses("odul_buyuk") } }

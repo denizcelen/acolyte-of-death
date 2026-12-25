@@ -29,9 +29,10 @@ Sıra: 0→1→2→3→4→0; Sığınak'tan 5–6 ve 7–8 kolları **istenen s
 ## Dipsiz Kuyu (sonu olmayan kip; `Veri/KuyuVeri.swift`, `Dovus/Kuyu.swift`)
 Sığınaktaki kuyudan ya da açılış ekranından girilir. Dalga → üç lütuftan biri → dalga; her 5. dalga boss çukuru, sonra yeni kat (Mahzen, Ocak, Boğulmuş, Rüzgarlı, Aynalı; sonra baştan, karışık düşman ve boss'larla).
 - **Lütuf** (77 tane): yol ağacı davranışı, tılsım, öz, silah ya da güç. Yalnız o iniş boyunca sürer. Boss'tan sonra büyük güç. Kül verip üç seçeneği değiştirebilirsin.
-- **Seçkin** düşman 3. derinlikten sonra: zırhlı, öfkeli, lanetli (`docs/DUSMANLAR.md`). Hiç yara almadan geçilen dalga bir Ruh ve çift kül verir.
+- **Olay dalgası:** her katın üçüncüsü, derinde bazen dördüncüsü de: **sürü** (çok ve ince; külü iki kat) · **düello** (tek ve sert; ödülü büyük güç) · **karanlık** (yalnız fenerin; ödülü iksir). Üstteki sayaçta altın renkli.
+- **Seçkin** düşman 3. derinlikten sonra, beş huy (`docs/DUSMANLAR.md`). Hiç yara almadan geçilen dalga bir Ruh ve çift kül verir.
 - Düşünce sonuç ekranı gelir; **toplanan kül kalır**. İlk kez inilen 5, 10, 15, 20, 25, 30, 40 ve 50. derinlik kalıcı ödül verir; geçilen katın altından başlanabilir, atlanan kat başına iki lütuf.
-- Botla ortalama derinlik (orta / usta): yeni başlayan 8 / 17 · yolun ortası 16 / 31 · son bölüm 30 / 55. Orta botta iniş 3–13 dk.
+- Botla ortalama derinlik (orta / usta): yeni başlayan 9 / 13 · yolun ortası 15 / 29 · son bölüm 29 / 62. Orta botta iniş 3–12 dk.
 - Haritaları 12…21 numaralı bölümlerdir (kat, çukur, kat…): kapısız, tek arena. Yolculuk ve harita denetimi onları saymaz.
 
 ## Zorluk: hafif zorlayıcı

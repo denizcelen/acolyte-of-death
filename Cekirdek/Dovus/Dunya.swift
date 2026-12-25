@@ -52,6 +52,7 @@ final class Dunya {
     var kuyu: Kuyu? = nil                          // Dipsiz Kuyu'da süren iniş
     var yankilar: [Yanki] = [], patlamalar: [Patlama] = [], alanlar: [Alan] = []
     var ahenk = 0, ahenkBekle = 0, enAhenk = 0     // çeşitli ve kesintisiz dövüş ölçeri
+    var karartma = 0                               // karanlık dalgada ek karanlık, yavaşça iner kalkar
     var sahneKare = 0                              // son vuruşta kararan sahne
     var sonVurulan: [Int] = []                     // ruh bağı
     var istek: Istek? = nil                        // kabuktan istenen (kapıdan geçiş, dinlenme…)

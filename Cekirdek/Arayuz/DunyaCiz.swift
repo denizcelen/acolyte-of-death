@@ -169,6 +169,7 @@ extension Dunya {
     /// Karanlık: oyuncunun çevresi açık, uzaklar koyu
     func karanlikCiz(_ l: inout [Cizim], _ ex: (Int) -> Int, _ oy: Int, _ tm: Tema) {
         let k = min(100, tm.karanlik + (sahneKare > 0 ? 30 : 0)); l.append(.gorsel("karanlik_0", ex(o.x), oy - 26, saydam: k))
+        if karartma > 0 { l.append(.gorsel("karanlik_1", ex(o.x), oy - 26, saydam: karartma * 95 / KuyuVeri.karanlik)) }      // karanlık dalga: fenerden ötesi görünmez
     }
     /// Işıklar: meşale, sunak, mermi, vuruş. Altındakine eklenir; kişilerin kenar ışığını ve gölge yönünü de bunlar belirler.
     func isikTopla(_ ex: (Int) -> Int, _ ey: (Int) -> Int, _ tm: Tema) -> [IsikYeri] {

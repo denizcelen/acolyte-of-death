@@ -1,5 +1,5 @@
 # 📍 DURUM (en yeni üstte; kısa tut)
-**Şimdi:** İkinci prototipin ikinci sürümü (0a72c89) yayında; **Dipsiz Kuyu** yazıldı, burada denendi, Mac derlemesinde. **Sıradaki:** Mac görüntüleri → IPA Deniz'e → geri bildirim her işin önüne geçer.
+**Şimdi:** Dipsiz Kuyu Mac derlemesinde (a5ccf8f). Çalışma dalında sonraki derlemeye hazır: ruh emen ve koruyan seçkinler, olay dalgaları (sürü, düello, karanlık); burada denendi. **Deniz'in sözü bekleniyor (25 Ara 13.04): duraklat; talimat gelince** kalan işler → kullanıcı testi için son derleme, **yalnız SE 3 değil bütün iPhone boyutları** (çentik, ada, geniş ekran; düğme düzeni).
 
 ## Bekleyen
 - [ ] Deniz: his odası (ilk IPA) ve ikinci prototip üstüne geri bildirim: vuruş hissi, düğmeler, Xbox kolu, zorluk, ses.

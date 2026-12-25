@@ -61,7 +61,7 @@ extension Oyun {
         for i in 0..<KuyuVeri.kat {      // katın dalgaları: biten dolu, süren yanıp söner, sonuncusu boss
             let x = 196 + i * 12, dolu = i < k.dalgaNo || i == k.dalgaNo && k.gecildi, bu = i == k.dalgaNo && !k.gecildi
             if i == KuyuVeri.kat - 1 { l.append(.gorsel("harita_boss", x, 22, saydam: dolu || bu && sayac / 12 % 2 == 0 ? 100 : 40)) }
-            else { l.append(.kutu(x, 23, 6, 5, 0x0d0b18)); l.append(.kutu(x + 1, 24, 4, 3, dolu || bu && sayac / 12 % 2 == 0 ? 0x58e0e0 : 0x453d70)) }
+            else { l.append(.kutu(x, 23, 6, 5, 0x0d0b18)); l.append(.kutu(x + 1, 24, 4, 3, dolu || bu && sayac / 12 % 2 == 0 ? (k.olaylar.indices.contains(i) && k.olaylar[i] != nil ? 0xffc850 : 0x58e0e0) : (k.olaylar.indices.contains(i) && k.olaylar[i] != nil ? 0x8a6428 : 0x453d70))) }
         }
         if k.faz == .bekle, b.adKare == 0, b.bossKare == 0, w.o.hal != .olu, k.secim == 0 { adYaz("DERİNLİK \(k.derinlik)", b.bildirimler.isEmpty ? 74 : 104, min(100, k.kare * 7, (KuyuVeri.bekle + 14 - k.kare) * 7), &l) }
     }

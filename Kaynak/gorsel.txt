@@ -3882,3 +3882,4 @@ harita_18 haritalar 0 1932 92 60 0 0
 harita_19 haritalar 0 1994 92 60 0 0
 harita_20 haritalar 0 2056 92 52 0 0
 harita_21 haritalar 0 2110 92 56 0 0
+karanlik_1 karanlik2 0 0 940 560 470 280
