@@ -42,6 +42,9 @@ final class Seferci {
         var a = Ayarlar(); a.oyun.zorluk = zorluk; O = Oyun(ayar: a, tohum: UInt64(tohum) &* 131 &+ 9); O.yeniYolculuk()
     }
     var no: Int { O.w.sahne - 100 }
+    /// görsel → atlas (gorsel.txt); verilirse çizilen her şeyin önceden yüklendiği denetlenir
+    nonisolated(unsafe) static var atlasi: [String: String]? = nil
+    var atlasEksik = Set<String>()
     func oyna(enCok: Int = 60 * 60 * 120) { while !bitti, takildi.isEmpty, toplam < enCok { kare() }; if !bitti, takildi.isEmpty { takildi = "süre doldu (bölüm \(no), amaç \(amac))" } }
     @discardableResult func kare() -> [Olay] {
         let w = O.w; toplam += 1
@@ -55,6 +58,7 @@ final class Seferci {
             hamle = nil; yol = []; return O.adim(w.olumSayac % 20 == 0 ? Girdi(Girdi.saldir) : Girdi())
         }
         oldu = false
+        if toplam % 7 == 0, let y = Seferci.atlasi { let l = O.atlaslar; for c in O.ciz() where c.tur == .gorsel { if let a = y[c.ad] { if !l.contains(a) { atlasEksik.insert("\(no):\(a)") } } else { atlasEksik.insert("görsel yok: \(c.ad)") } } }
         let g = w.o.kilit > 0 ? Girdi() : karar(w); s.son = g.basili; if !iz { return O.adim(g) }
         let once = w.o, n = w.hasarKaydi.count; w.hasarTut = true; let r = O.adim(g)
         if w.o.can < once.can { print("      -\(once.can - w.o.can) karo \(piksel(once.x) / 16),\(piksel(once.y) / 16) \(once.hal)\(once.hal == .hareket ? ".\(once.ad)" : "")#\(once.kare) hamle \(hamle.map { "\($0.ad)\($0.yon)#\(hk)" } ?? "-") \(w.hasarKaydi.count > n ? w.hasarKaydi.last! : "diken/düşme")") }
@@ -205,6 +209,7 @@ final class Seferci {
 }
 extension Harita { func dikenMi(_ x: Int, _ y: Int) -> Bool { deger(.diken, x, y + px(1), px(3), px(8)) } }
 func seferDenetle(_ kok: String, tohumlar: [Int], dogru: Int, ayrinti: Bool) -> [Seferci] {
+    if let m = try? String(contentsOfFile: kok + "/Kaynak/gorsel.txt", encoding: .utf8) { var y: [String: String] = [:]; for q in m.split(separator: "\n") { let p = q.split(separator: " "); if p.count > 1 { y[String(p[0])] = String(p[1]) } }; Seferci.atlasi = y }
     let t0 = Date(), A = AgDepo.hepsi(kok); print("   ağlar \(String(format: "%.1f", Date().timeIntervalSince(t0))) sn")
     var r = [Seferci?](repeating: nil, count: tohumlar.count); let k = NSLock()
     DispatchQueue.concurrentPerform(iterations: tohumlar.count) { i in let s = Seferci(A, tohum: tohumlar[i], dogru: dogru); s.oyna(); k.lock(); r[i] = s; k.unlock() }

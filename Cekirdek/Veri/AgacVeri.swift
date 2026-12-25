@@ -40,11 +40,11 @@ enum AgacVeri {
             s("GÖMÜCÜ", "Hasar +%5.", 4, 2, .hasar, 5),
             d("CENAZE ÇANI", "Art arda üçüncü karşılama ekrandaki herkesi sersemletir.", 5, 0, .cenazeCani),
             d("ÖLÜMSÜZ DURUŞ", "Oda başına bir kez ölümcül vuruş 1 canla durur ve karşılanmış sayılır.", 5, 1, .olumsuzDurus),
-            d("MEZAR TAŞI", "Tam basılı ağır vuruş yere taş diker; taş saldırı çeker ve patlar.", 5, 2, .mezarTasi),
+            d("MEZAR TAŞI", "Tam basılı ağır vuruş yere taş diker, taş saldırı çeker ve patlar.", 5, 2, .mezarTasi),
         ],
         .golge: [
             // sütun 0: kaçınma · 1: hava · 2: arkadan
-            d("GERİDE KALAN", "Son anda kaçınınca gölgen kalır; vurulunca patlar.", 0, 0, .patlayanGolge),
+            d("GERİDE KALAN", "Son anda kaçınınca gölgen kalır, vurulunca patlar.", 0, 0, .patlayanGolge),
             s("TÜY GİBİ", "Havadaki hasarın +%6.", 0, 1, .havaHasari, 6),
             d("OMUZDAN GEÇ", "Kaçınma düşmanın içinden geçince yüzü bir an ters kalır.", 0, 2, .arkayaGecis),
             s("HAFİF ADIM", "Kaçınma hakkı %8 daha çabuk dolar.", 1, 0, .kacinDolum, 8),
@@ -54,7 +54,7 @@ enum AgacVeri {
             d("DUVARDAN SEK", "Duvardan sıçrayınca ilk vuruşun crit olur.", 2, 1, .duvardanSek),
             d("GÖLGE VURUŞU", "Kaçınmadan çıkan vuruşu gölgen bir kez tekrarlar.", 2, 2, .golgeVurus),
             d("KARANLIK İZ", "Kaçınma yolu yanar, üstünden geçen düşman yavaşlar.", 3, 0, .izBirakma),
-            d("ÇİFTE ÇAKMA", "Çakma yere değince sıçratır; ikinci çakma daha geniştir.", 3, 1, .cifteCakma),
+            d("ÇİFTE ÇAKMA", "Çakma yere değince sıçratır, ikinci çakma daha geniştir.", 3, 1, .cifteCakma),
             s("KESKİN GECE", "Hasar +%5.", 3, 2, .hasar, 5),
             d("DÜŞÜŞ ÇİZGİSİ", "Saldırıya hazırlanan düşmanı havadan vurmak dengesini yarı yarıya doldurur.", 4, 0, .dususCiz),
             s("YÜKSEKTEN", "Havadaki hasarın +%8.", 4, 1, .havaHasari, 8),

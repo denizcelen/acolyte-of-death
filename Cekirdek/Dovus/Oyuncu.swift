@@ -387,7 +387,7 @@ extension Dunya {
             let hedef = o.gx * kosu, iv = OyuncuVeri.ivme / bol * (o.vx * o.gx < 0 ? 2 : 1)
             o.vx += sinirla(hedef - o.vx, -iv, iv)
             o.kosuKare += 1
-            if o.kosuKare % 14 == 6 { ses("adim", cesit: 4, siddet: 40) }
+            if o.kosuKare % 14 == 6 { ses(tema.adim, cesit: 4, siddet: 40) }
         } else { let f = OyuncuVeri.fren / (buz ? 9 : 1); o.vx -= sinirla(o.vx, -f, f); o.kosuKare = 0 }
         o.kare += 1
         if ayar.otoVurus, o.saldiriN == nil, d.contains(where: { $0.canli && $0.tur != .kukla && !$0.gizli && abs($0.x - o.x) < px(46) && abs($0.y - o.y) < px(30) }) { o.saldiriN = .hafif; o.saldiriYas = 0; o.saldiriParlama = false }
@@ -435,7 +435,7 @@ extension Dunya {
             }
         }
         if h.dalis && havada {
-            if o.kare >= h.hazirlik { o.cakmaDus = true; o.vy = -OyuncuVeri.enHizliDusus; o.vx = 0; if o.kare == h.hazirlik { ses("savur_agir", cesit: 2); iz = Iz(ad: izAdi(o.silah, SilahVeri.tablo[o.silah.rawValue][HareketAd.hava3.rawValue]), no: o.hareketNo) }; o.kare = h.hazirlik + 1; cakmaHavada(); return }
+            if o.kare >= h.hazirlik { o.cakmaDus = true; o.vy = -OyuncuVeri.enHizliDusus; o.vx = 0; if o.kare == h.hazirlik { ses("savur_agir", cesit: 2); if o.silah != .yay { iz = Iz(ad: izAdi(o.silah, SilahVeri.tablo[o.silah.rawValue][HareketAd.hava3.rawValue]), no: o.hareketNo) } }; o.kare = h.hazirlik + 1; cakmaHavada(); return }
             if h.kendiY == nil { o.vy = max(o.vy, -100) } else if o.kare > 14 { o.vy = o.vy * 8 / 10 }
         }
         let savur = max(0, h.hazirlik - 2)

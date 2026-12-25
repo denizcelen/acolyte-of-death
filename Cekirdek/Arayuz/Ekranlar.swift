@@ -187,7 +187,7 @@ extension Oyun {
             let v = acik.contains(q.kod), al = AgacVeri.acilir(yol, q, acik); u.yazi(q.ad, 230, 48, "k"); let n = u.metin(q.acik, 230, 66, 188)
             u.metin(v ? "Açık." : (al ? (k.agacPuan > 0 ? "Bir puanla açılır." : "Puanın yok: seviye atla ya da boss biç.") : (q.sira == 5 && acik.contains("4\(q.sutun)") ? "Bu yolda yalnız bir büyük düğüm açılır." : "Önce altındakini aç.")), 230, 74 + n * 13, 188, "s")
             u.dugme("AÇ", 230, 150, 186, 24, acik: al && !v && k.agacPuan > 0) { [self] in dugumAc(on + q.kod) }
-        } else { u.metin("Bir düğüme dokun. Yolun aşağıdan yukarı açılır; tepede üç büyük güçten yalnız birini seçersin.", 230, 50, 188, "s") }
+        } else { u.metin("Bir düğüme dokun. Yolun aşağıdan yukarı açılır, tepede üç büyük güçten yalnız birini seçersin.", 230, 50, 188, "s") }
         u.dugme("PUANLARI GERİ AL", 220, 190, 206, 22, acik: !k.agac.isEmpty) { [self] in kahYaz { $0.agacPuan += $0.agac.count; $0.agac = [] }; cal("geri") }
         geriDugme(u, 362, 216)
     }
@@ -207,7 +207,7 @@ extension Oyun {
         // öz
         u.yazi("ÖZ", 250, 116, "r"); u.dugme("YOK", 250, 132, 30, 30, sec: k.oz[s] < 0) { [self] in kahYaz { $0.oz[s] = -1 }; cal("tak") }
         for i in 0..<4 { u.simge("oz_\(i)", 284 + i * 34, 132, 30, sec: k.oz[s] == i, var_: k.ozler.contains(i)) { [self] in kahYaz { $0.oz[s] = i }; cal("tak", .orta) } }
-        if let o = Oz(rawValue: k.oz[s]) { u.yazi(Oz.adlar[o.rawValue], 250, 168, "k"); u.metin(Oz.aciklar[o.rawValue], 250, 182, 176, "s") } else { u.metin(k.ozler.isEmpty ? "Bosslardan öz bulursun; silaha işleyince vuruşların durum etkisi taşır." : "Öz seç: vuruşların durum etkisi taşır.", 250, 168, 176, "s") }
+        if let o = Oz(rawValue: k.oz[s]) { u.yazi(Oz.adlar[o.rawValue], 250, 168, "k"); u.metin(Oz.aciklar[o.rawValue], 250, 182, 176, "s") } else { u.metin(k.ozler.isEmpty ? "Bosslardan öz bulursun, silaha işleyince vuruşların durum etkisi taşır." : "Öz seç: vuruşların durum etkisi taşır.", 250, 168, 176, "s") }
         geriDugme(u, 20, 217)
     }
     private func donanimEkrani(_ u: Ui) {

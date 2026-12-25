@@ -162,6 +162,7 @@ if isle("iskence") {
     let j = try! JSONEncoder().encode(Ayarlar()); ol((try? JSONDecoder().decode(Ayarlar.self, from: j)) == Ayarlar(), "ayar kaydı geri açılır")
     let e = try? JSONDecoder().decode(Ayarlar.self, from: Data(#"{"surum":1,"oyun":{"his":{"hazir":2},"zorluk":9},"yeniAlan":[1]}"#.utf8)); ol(e?.oyun.his.hazir == .vahsi && e?.oyun.zorluk == .cirak && e?.duzen == Duzen(), "eksik ve bozuk alanlı eski kayıt açılır")
 }
+if isle("ekran") { ekranDenetle(kok) }
 if isle("adil") { adilDenetle(); tuzakDenetle() }
 if sec == "tuzak" { tuzakDenetle(true) }
 if isle("boss") { bossDenetle() }
@@ -176,6 +177,7 @@ if sec == "seferbak" {      // takılan seferin son hâli: test/calistir.sh sefe
 if sec == "sefer" || sec == "hepsi" {
     let a = CommandLine.arguments, usta = a.count > 3 && a[3] == "usta", n = a.count > 4 ? a[4].split(separator: ",").compactMap { Int($0) } : (a.count > 3 && !usta ? a[3].split(separator: ",").compactMap { Int($0) } : Array(1...8))
     print("SEFER: \(usta ? "usta" : "orta") bot yeni yolculuğu kabuğuyla baştan sona oynar"); let l = seferDenetle(kok, tohumlar: n, dogru: usta ? 100 : 74, ayrinti: true); ol(l.allSatisfy(\.bitti), "\(l.filter(\.bitti).count)/\(l.count) sefer son sahneye ulaştı")
+    let e = l.reduce(into: Set<String>()) { $0.formUnion($1.atlasEksik) }; ol(e.isEmpty, "çizilen her görsel var ve atlası bölüm başında yüklenenler arasında \(e.sorted().prefix(12))")
 }
 if isle("hiz") {
     let w = Dunya(tohum: 3, sahne: 6); var b = Bot(.usta, 3); let t0 = DispatchTime.now().uptimeNanoseconds; var n = 0; for _ in 0..<20000 { w.adim(b.oyna(w)); var l: [Cizim] = []; w.ciz(&l); n += l.count }

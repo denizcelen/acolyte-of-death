@@ -1,14 +1,14 @@
 // Dünyanın çizim listesi: arkadan öne. Kural içermez, yalnız durumu gösterir.
 /// Bölge havası: arka plan öneki, karanlık, ışık rengi
-struct Tema { var on: String, karanlik: Int, isik: UInt32, parca: String
+struct Tema { var on: String, karanlik: Int, isik: UInt32, parca: String, adim: String
     static let hepsi: [String: Tema] = [
-        "mezarlik": Tema(on: "mezarlik", karanlik: 34, isik: 0xffb060, parca: "kul"),
-        "mahzen": Tema(on: "mahzen", karanlik: 62, isik: 0xffa050, parca: "toz"),
-        "ocak": Tema(on: "ocak", karanlik: 48, isik: 0xff7a30, parca: "kor"),
-        "avlu": Tema(on: "avlu", karanlik: 30, isik: 0xa8d0ff, parca: "kar"),
-        "manastir": Tema(on: "manastir", karanlik: 58, isik: 0x80e0e0, parca: "damla"),
-        "ucurum": Tema(on: "ucurum", karanlik: 30, isik: 0xffc080, parca: "yaprak"),
-        "saray": Tema(on: "saray", karanlik: 46, isik: 0xffd080, parca: "toz"),
+        "mezarlik": Tema(on: "mezarlik", karanlik: 34, isik: 0xffb060, parca: "kul", adim: "adim"),
+        "mahzen": Tema(on: "mahzen", karanlik: 62, isik: 0xffa050, parca: "toz", adim: "adim_tas"),
+        "ocak": Tema(on: "ocak", karanlik: 48, isik: 0xff7a30, parca: "kor", adim: "adim_tas"),
+        "avlu": Tema(on: "avlu", karanlik: 30, isik: 0xa8d0ff, parca: "kar", adim: "adim_kar"),
+        "manastir": Tema(on: "manastir", karanlik: 58, isik: 0x80e0e0, parca: "damla", adim: "adim_su"),
+        "ucurum": Tema(on: "ucurum", karanlik: 30, isik: 0xffc080, parca: "yaprak", adim: "adim_tahta"),
+        "saray": Tema(on: "saray", karanlik: 46, isik: 0xffd080, parca: "toz", adim: "adim_tas"),
     ]
 }
 extension Dunya {
@@ -16,6 +16,8 @@ extension Dunya {
     /// Hareketin yaşına göre görsel sırası
     static func sira(_ tut: [Int], _ k: Int) -> Int { var t = 0; for (i, n) in tut.enumerated() { t += n; if k < t { return i } }; return tut.count - 1 }
     static func hareketGorsel(_ s: SilahAd, _ h: Hareket, _ k: Int) -> String { let i = sira(h.tut, max(0, k - 1)); return "\(s.on)_\(h.gorsel)_\(h.sira?[i] ?? i)" }      // kare adımda ilerledi; temas pozu temas karesinde görünür
+    /// Silah izi: beş kare, sekiz adımda söner. Tırpan dışındakilerin çakma izi yalnız iki karedir
+    static func izGorsel(_ ad: String, _ k: Int) -> String? { guard k >= 0 else { return nil }; let n = [0, 0, 1, 1, 2, 3, 4, 4][min(7, k)]; return n > 1 && ad.hasSuffix("_cakma") ? nil : "iz_\(ad)_\(n)" }
     func oyuncuGorsel() -> String {
         let k = o.kare, on = o.silah.on
         switch o.hal {
@@ -92,7 +94,7 @@ extension Dunya {
         mermiYerIsareti(&l, ex, ey)
         for g in golgeler { l.append(.gorsel(g.gorsel, ex(g.x), ey(g.y), ters: g.yon < 0, saydam: max(8, 42 - g.kare * 3)).tonla(0x9a80ff, 60)) }
         for p in patlamalar { if let g = p.golge { l.append(.gorsel(g, ex(p.x), ey(p.y) + 22, ters: p.yon < 0, saydam: 40 + p.kare % 6 * 4).tonla(0x9a80ff, 80)) }; if p.tas { l.append(.gorsel("mezartasi_0", ex(p.x), ey(p.y) + 14, parla: p.bekle < 24 && p.bekle / 3 % 2 == 0)) } }
-        for y in yankilar where y.bekle == 0 { let h = SilahVeri.tablo[y.silah.rawValue][y.ad.rawValue]; l.append(.gorsel(Dunya.hareketGorsel(y.silah, h, y.kare), ex(y.x), ey(y.y), ters: y.yon < 0, saydam: 58).tonla(0x60e8e8, 85)); if h.kutu.x1 > 0, y.kare >= h.hazirlik { l.append(.gorsel("iz_\(izAdi(y.silah, h))_\([0, 0, 1, 1, 2, 3, 4, 4][min(7, y.kare - h.hazirlik)])", ex(y.x), ey(y.y), ters: y.yon < 0, saydam: 60).tonla(0x60e8e8, 60)) } }
+        for y in yankilar where y.bekle == 0 { let h = SilahVeri.tablo[y.silah.rawValue][y.ad.rawValue]; l.append(.gorsel(Dunya.hareketGorsel(y.silah, h, y.kare), ex(y.x), ey(y.y), ters: y.yon < 0, saydam: 58).tonla(0x60e8e8, 85)); if h.kutu.x1 > 0, let g = Dunya.izGorsel(izAdi(y.silah, h), y.kare - h.hazirlik) { l.append(.gorsel(g, ex(y.x), ey(y.y), ters: y.yon < 0, saydam: 60).tonla(0x60e8e8, 60)) } }
         // düşmanlar: saldıran en önde
         for q in d.sorted(by: { ($0.saldiriyor ? 1 : 0, $0.no) < ($1.saldiriyor ? 1 : 0, $1.no) }) where gor(q.x, q.y, 110) && !q.gorunmez {
             if q.hal == .olu && q.kare > (q.v.boss ? 110 : 40) && q.kare % 4 < 2 { continue }
@@ -109,7 +111,7 @@ extension Dunya {
         var oc = Cizim.gorsel(oyuncuGorsel(), ex(o.x), oy, ters: o.yon < 0, parla: o.parla > 0, saydam: yanip ? 45 : 100); if o.yavas > 0 { oc = oc.tonla(0x9cc8ff, 55) }
         l.append(oc)
         if o.kalkan { l.append(.gorsel("kalkanruh_\(kare / 6 % 3)", ex(o.x), oy - 24, saydam: 55).tonla(0xf7e8c0, 80)) }
-        if let i = iz { l.append(.gorsel("iz_\(i.ad)_\([0, 0, 1, 1, 2, 3, 4, 4][min(7, i.kare)])", ex(i.x), i.bagli ? oy : ey(i.y), ters: i.yon < 0)) }
+        if let i = iz, let g = Dunya.izGorsel(i.ad, i.kare) { l.append(.gorsel(g, ex(i.x), i.bagli ? oy : ey(i.y), ters: i.yon < 0)) }
         if o.hal == .hareket && o.h.dalis && o.cakmaDus { l.append(.gorsel("iz_\(o.silah == .tirpan ? "" : o.silah.on + "_")cakma_\(kare / 2 % 2)", ex(o.x), oy + 4, ters: o.yon < 0)) }
         if o.hal == .hareket && o.ad == .hafif2 && o.parlamaSayac >= OyuncuVeri.parlamaBasla && o.parlamaSayac < OyuncuVeri.parlamaBasla + 10 { l.append(.gorsel("parilti_\(min(4, (o.parlamaSayac - 3) / 2))", ex(o.x) + o.yon * 14, oy - 64)) }
         if o.critHazir > 0 || o.gecisCrit > 0, kare % 8 < 4 { l.append(.gorsel("parilti_\(kare / 8 % 2)", ex(o.x) + o.yon * 10, oy - 50)) }

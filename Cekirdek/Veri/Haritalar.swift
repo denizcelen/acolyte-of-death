@@ -931,7 +931,7 @@ enum Haritalar {
         kapi 1 5 30 -1 0.4
         sunak 0 12 30
         b 20 30 13 1
-        yazi 27 31 RÜZGÂR ARKANDAN ESERKEN ATLA
+        yazi 27 31 RÜZGAR ARKANDAN ESERKEN ATLA
         dusman kalkanli 25 31
         o 33 0 37 66
         b 38 22 5 9

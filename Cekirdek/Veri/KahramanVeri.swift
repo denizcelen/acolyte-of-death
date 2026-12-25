@@ -11,7 +11,7 @@ enum Oz: Int, CaseIterable { case kor, buz, kan, can
     var renk: UInt32 { [0xffc850, 0xc3d2e8, 0xc494f0, 0xffe08c][rawValue] }
 }
 enum TilsimAd: Int, CaseIterable { case catlakCan, kulKesesi, kanTasi, tuy, pasliHalka, korTanesi, ayKirigi, oluGoz, ruzgarDugumu, agirZincir, sisSisesi, aclik, yankiTasi, kemikZar, buzKalp, ilkKan, golgePelerin, olumYemini
-    static let adlar = ["ÇATLAK ÇAN", "KÜL KESESİ", "KAN TAŞI", "KARGA TÜYÜ", "PASLI HALKA", "KOR TANESİ", "AY KIRIĞI", "ÖLÜ GÖZ", "RÜZGÂR DÜĞÜMÜ", "AĞIR ZİNCİR", "SİS ŞİŞESİ", "AÇLIK", "YANKI TAŞI", "KEMİK ZAR", "BUZ KALP", "İLK KAN", "GÖLGE PELERİN", "ÖLÜM YEMİNİ"]
+    static let adlar = ["ÇATLAK ÇAN", "KÜL KESESİ", "KAN TAŞI", "KARGA TÜYÜ", "PASLI HALKA", "KOR TANESİ", "AY KIRIĞI", "ÖLÜ GÖZ", "RÜZGAR DÜĞÜMÜ", "AĞIR ZİNCİR", "SİS ŞİŞESİ", "AÇLIK", "YANKI TAŞI", "KEMİK ZAR", "BUZ KALP", "İLK KAN", "GÖLGE PELERİN", "ÖLÜM YEMİNİ"]
     static let aciklar = ["Karşılama penceresi 2 kare uzar.", "Biçtiklerinden %25 fazla kül.", "Son Vuruş 10 can verir.", "Daha yükseğe zıplarsın.", "Siper hasarın %85'ini keser.", "Yanık iki kat acıtır.", "Crit hasarı +%25.", "Canın %35'in altındayken hasar +%30.", "Kaçınma %30 daha çabuk dolar.", "Ağır vuruşun hasarı ve dengesi +%15.", "İksir iki kat çabuk içilir.", "Her 12 vuruşta 3 can.", "Yetenek %35 ihtimalle Ruh harcamaz.", "Öldürünce %15 ihtimalle bir Ruh.", "Kıl payı yakındakileri dondurur.", "Dokunulmamış düşmana ilk vuruş +%50.", "Kaçınma 3 kare daha uzun korur.", "Hasar +%25, can −%25."]
 }
 /// Kalıcı gelişim. Yeni alan eklenince eski kayıt da açılır (KeyedDecodingContainer.al).

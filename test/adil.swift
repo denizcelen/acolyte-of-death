@@ -110,3 +110,21 @@ func tuzakDenetle(_ ayrinti: Bool = false) {
     for (i, q) in l.enumerated() where ayrinti || r[i].0 < 30 { let n = BolumVeri.hepsi[q.0].nesneler[q.1]; print("   bölüm \(q.0) \(n.tur) \(n.x / 16),\(n.y / 16) \(q.2 > 0 ? "→" : "←"): pencere \(r[i].0) / \(n.sure) kare (\(r[i].1))") }
     ol(!r.contains { $0.0 >= 0 && $0.0 < 30 }, "\(l.count / 2) tuzak: her birinden iki yöne de tek hamleyle en az yarım saniyelik pencerede geçilir")
 }
+/// Bütün ekranlar, bütün seçimlerle: çizilen her görsel ve harf dizinde var mı
+func ekranDenetle(_ kok: String) {
+    print("EKRANLAR: her ekran, her seçim çizilir")
+    guard let m = try? String(contentsOfFile: kok + "/Kaynak/gorsel.txt", encoding: .utf8) else { ol(false, "gorsel.txt okunamadı"); return }
+    let var_ = Set(m.split(separator: "\n").map { String($0.split(separator: " ")[0]) }); var yok = Set<String>(), n = 0, tasan = Set<String>()
+    func bak(_ O: Oyun, _ ad: String) { for _ in 0..<3 { _ = O.adim() }; n += 1; for c in O.ciz() where c.tur == .gorsel { if !var_.contains(c.ad) { yok.insert("\(ad): \(c.ad)") } }; for b in O.bolgeler() where b.k.x0 < -2 || b.k.x1 > EKRAN_G + 2 || b.k.y0 < -2 || b.k.y1 > EKRAN_Y + 2 { tasan.insert("\(ad) \(b.k)") } }
+    for kol in [false, true] { for e in Ekran.allCases {
+        let k = kol ? ["kol"] : []; bak(.deneme(sahne: 101, ["zengin", "ekran=\(e)"] + k), "\(e)"); bak(.deneme(sahne: 101, ["ekran=\(e)"] + k), "\(e) boş")
+        switch e {
+        case .agac: for (y, z) in Yol.allCases.enumerated() { for d in AgacVeri.agac[z]! { bak(.deneme(sahne: 101, ["zengin", "ekran=sunak/agac", "yol=\(y)", "dugum=\(d.kod)"] + k), "ağaç \(d.kod)") } }
+        case .donanim: for t in 0..<18 { bak(.deneme(sahne: 101, ["zengin", "ekran=sunak/donanim", "tilsim=\(t)"] + k), "tılsım \(t)") }
+        case .dovme: for s in 0..<7 { bak(.deneme(sahne: 101, ["zengin", "ekran=sunak/dovme", "silah=\(s)"] + k), "dövme \(s)") }
+        default: break }
+    } }
+    // bölüm levhaları ve duyurular
+    for b in BolumVeri.hepsi { for q in b.nesneler where q.tur == .yazi { var l: [Cizim] = []; for k in [["kol"], []] { let O = Oyun.deneme(sahne: 101, k); for s in Yazi.sar(q.metin, 236, O.sozIkon) { Yazi.yazSatir(s, 0, 0, &l) } }; for c in l where !var_.contains(c.ad) { yok.insert("bölüm \(b.no) yazı: \(c.ad)") } }; var l: [Cizim] = []; Yazi.yaz(Yazi.buyuk(b.ad), 0, 0, &l); for c in l where !var_.contains(c.ad) { yok.insert("bölüm \(b.no) ad: \(c.ad)") } }
+    ol(yok.isEmpty, "\(n) ekran hâlinde eksik görsel ya da harf yok \(yok.sorted().prefix(8))"); ol(tasan.isEmpty, "hiçbir düğme ekran dışına taşmaz \(tasan.sorted().prefix(5))")
+}
