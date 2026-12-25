@@ -3,7 +3,7 @@
 import numpy as np
 from iskelet import *
 from efekt import Alan, renk, dugme
-from nesneler import cok, kuyruk, ates, koy, pal, KP, RUH8, KOR8, LIL8, BUZ8
+from nesneler import cok, kuyruk, ates, koy, pal, mumcuk, KP, RUH8, KOR8, LIL8, BUZ8, KAFA as KAFA_
 CIZ = {'ikon': {}}
 def simge(ad, n=0):   # @simge('oz', 4): oz_0…oz_3 · @simge('tas'): tas
     def k(f): CIZ['ikon'].update({(f'{ad}_{i}' if n else ad): (f, i) for i in range(max(1, n))}); return f
@@ -167,6 +167,43 @@ def _(i):   # yol puanı: kemikten süren üç dallı filiz, uçları ruh ışı
     T = Y(); kemik(T, (0, -9), (0, -2.6), 1.7, 4); T.kapsul((0, -3), (0, 4), 1.4, 1.1, 'kemik', 5); T.kapsul((0, -2.6), (-4.6, 1), 1.3, 1., 'kemik', 4); T.kapsul((-4.6, 1), (-6, 4), 1., .8, 'kemik', 4); T.kapsul((0, -1.4), (4.6, 2), 1.3, 1., 'kemik', 4); T.kapsul((4.6, 2), (6, 5), 1., .8, 'kemik', 4); A = ust_(T)
     for x, y, r in ((0, 7, 2.7), (-6.6, 5.6, 2.2), (6.8, 6.4, 2.2)): d = np.abs(A.X - x) * 1.15 + np.abs(A.Y - y) * .82; A.boya(d < r + 1, (*CIZGI, 255)); A.boya(d < r, RUH8[3]); A.boya(np.abs(A.X - x - .3) * 1.15 + np.abs(A.Y - y - .3) * .82 < r * .66, RUH8[5]); A.boya(np.abs(A.X - x - .3) + np.abs(A.Y - y - .3) < r * .36, RUH8[7])
     return A.disla()
+# ============ DİPSİZ KUYU: üç yolun arması, lütuf simgeleri ============
+@simge('yol', 3)
+def _(i):
+    if i == 0:   # kemik yolu: çapraz iki kemik üstünde kafatası
+        T = Y(); kemik(T, (-7.6, -7.8), (7.6, 5.4), 1.5, 2); kemik(T, (7.6, -7.8), (-7.6, 5.4), 1.5, 3); return ust_(T, (0, 9, KAFA_, KP | {'q': renk('kor', 3)}))
+    if i == 1:   # gölge yolu: başlık ve ondan kopan iki solgun gölge
+        A = Alan(22, 22, 11, 11)
+        def kukul(x, c, ic=None):
+            X, Yy = A.X - x, A.Y; g = lambda k: ((np.hypot(X / (5.4 * k), (Yy - 3) / (6.4 * k)) < 1) & (Yy > -1)) | ((np.abs(X) < (5.2 + (3 - Yy) * .22) * k) & (Yy <= 3) & (Yy > -9.4 + 1.6 * (np.sin(X * 2.1 + x) > 0)))
+            A.boya(g(1.12), (*CIZGI, 255)); A.boya(g(.94), c)
+            if ic: A.boya(g(.94) & (X < -1.6), ic[0]); A.boya((np.hypot(X - .8, (Yy - 3.4) * .92) < 3.7), ic[1]); [A.boya((np.abs(X - q) < 1.05) & (np.abs(Yy - 3.6) < .8), ic[2]) for q in (-.6, 2.4)]
+        kukul(-4.8, LIL8[1]); kukul(-1.4, LIL8[2]); kukul(3.4, LIL8[4], (LIL8[3], LIL8[0], RUH8[6])); return A
+    A = Alan(22, 22, 11, 11)   # ruh yolu: içinden yüz bakan ruh alevi
+    ates(A, [((0, -6), 92, 17, 6.4, .6, 14, 0), ((-4, -5), 112, 11.6, 3.8, 2.4, 13, 0), ((4.2, -5), 68, 12, 3.6, 4.2, 13, 0)], RUH8[1:7], ((1., 1.), (.86, .9), (.7, .76), (.5, .58), (.3, .42)), 1.7); A.boya((np.hypot(A.X / 6.6, (A.Y + 4.4) / 5) < 1) & (A.a[..., 3] == 0), RUH8[2])
+    A.boya(np.hypot(A.X / 5.6, (A.Y + 3.6) / 4.6) < 1, RUH8[5]); [A.boya(np.hypot((A.X - q) / 1.5, (A.Y + 2.6) / 1.9) < 1, RUH8[0]) for q in (-2.4, 2.4)]; A.boya(np.hypot(A.X / 1.3, (A.Y + 6.4) / 1.3) < 1, RUH8[0]); return A.disla()
+@simge('lutuf_goz')
+def _(i):   # soğuk göz: buz irisli, yarık bebekli göz; dış köşesinden kırağı iner
+    A = Alan(22, 22, 11, 11); g = lambda k: np.abs(A.Y - .4) < 6.4 * k * (1 - (np.abs(A.X) / (10 * k)) ** 1.9) - .2; A.boya(g(1), BUZ8[0]); A.boya(g(.84), BUZ8[7]); A.boya(g(.84) & (A.Y > 2.6), BUZ8[4]); h = np.hypot(A.X, A.Y - .4)
+    for r, t in ((4.7, 1), (3.9, 3), (2.7, 4)): A.boya((h < r) & g(.84), BUZ8[t])
+    A.boya((np.abs(A.X) < 1.15 - np.abs(A.Y - .4) * .16) & (np.abs(A.Y - .4) < 4.6) & g(.84), (*CIZGI, 255)); pik(A, BUZ8[7], (1, 2), (2, 2), (2, 1))
+    for x, y in ((-8.4, -3), (7.4, -4.4), (3, -7)): A.boya((np.abs(A.X - x) < .9 - (A.Y - y) * -.12) & (A.Y < y + 1.6) & (A.Y > y - 3.4) & (A.a[..., 3] == 0), BUZ8[5])
+    return A.disla()
+@simge('lutuf_ayin')
+def _(i):   # kara ayin: üç mum, ortada lila alev, üstte kopuk halka
+    T = Y(); [mumcuk(T, x, -9.4, b, 1.9) for x, b in ((-6.4, 5), (6.4, 6.4), (0, 8.6))]; A = ust_(T); B = Alan(22, 22, 11, 11)
+    ates(B, [((-6.4, -3), 92, 6.6, 1.9, 1, 8, 0), ((6.4, -1.6), 88, 6.6, 1.9, 3, 8, 0), ((0, .6), 91, 10, 2.9, 5, 9, 0)], LIL8[2:8], us=1.6); k = B.a[..., 3] > 0; A.a[k] = B.a[k]
+    d = np.hypot(A.X, A.Y - 1.4); A.boya((np.abs(d - 9.3) < .62) & (A.Y > -1.4) & (np.abs(A.X) > 2) & (A.a[..., 3] == 0), LIL8[5]); return A.disla()
+@simge('lutuf_tokat')
+def _(i):   # ağır tokat: aşağı inen demir yumruk, altında yıldız gibi açılan çarpma
+    A = Alan(22, 22, 11, 11); th = np.arctan2(A.Y + 6.4, A.X); r = np.hypot(A.X, (A.Y + 6.4) * 1.25); A.boya((r < 6.4 + 4 * np.abs(np.cos(th * 4))) & (A.Y > -9.8), KOR8[2]); A.boya((r < 4.6 + 3.4 * np.abs(np.cos(th * 4))) & (A.Y > -9.4), KOR8[4]); A.boya((r < 3 + 2.4 * np.abs(np.cos(th * 4))) & (A.Y > -9), KOR8[6]); A.disla()
+    T = Y(); T.kapsul((0, 9.6), (0, 6), 3.2, 3.5, 'demir', 1); T.cokgen([(-5, 7.4), (5, 7.4), (4.4, 4.8), (-4.4, 4.8)], 'altin', 2, 5); plaka(T, [(-6.4, 4.6), (6.4, 4.6), (6.6, -.4), (-6.6, -.4)], 'demir', 4, 1.4, 1)
+    for k, h in enumerate((-3.4, -4.6, -4.4, -3.2)): T.kapsul((-5 + 3.35 * k, .6), (-4.9 + 3.35 * k, h), 1.7, 1.7, 'celik', 7, kay=.05); k and cizik(T, (-6.6 + 3.35 * k, 1.6), (-6.6 + 3.35 * k, h - .6), d=-2, g=0)
+    B = ust_(T); k = B.a[..., 3] > 0; A.a[k] = B.a[k]; return A
+@simge('lutuf_nefes')
+def _(i):   # derin nefes: içinden soluk çıkan yürek
+    A = Alan(22, 22, 11, 11); X, Yy = A.X * 1.02, A.Y + 2.4; y = lambda k: (np.hypot(X + 3.3, Yy - 1.6) < 4.1 * k) | (np.hypot(X - 3.3, Yy - 1.6) < 4.1 * k) | ((np.abs(X) < (Yy + 7) * .82 * k) & (Yy < 1.8) & (Yy > -7 * k)); A.boya(y(1.06), RUH8[1]); A.boya(y(.9), RUH8[3]); A.boya(y(.9) & (X + Yy < -3.4), RUH8[2]); A.boya(np.hypot(X + 3.4, Yy - 2.4) < 1.7, RUH8[6]); pik(A, RUH8[7], (-4, 1))
+    kuyruk(A, [(0, 4), (-2.6, 6.4), (1.6, 7.8), (-1, 10)], [1.5, 1.3, 1., .5], RUH8[5]); kuyruk(A, [(4.4, 5), (6.4, 6.8), (4.6, 8.6), (6, 10)], [1.1, 1., .8, .4], RUH8[4]); kuyruk(A, [(-5, 5), (-7, 6.6), (-5.6, 8.4)], [1.1, .9, .4], RUH8[4]); return A.disla()
 def kucuk(s, p): return np.array([[p.get(c, (0, 0, 0, 0)) for c in l] for l in s], np.uint8), 0, 0   # elle dizilmiş küçük simge
 # ============ KÜÇÜKLER ============
 @simge('kul_ikon')

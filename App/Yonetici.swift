@@ -35,7 +35,7 @@ final class Yonetici {
             if !o.ses.isEmpty { ses.cal(o, ana: h.ses) }
             if o.titresim != .yok { titresim.cal(o.titresim, yuzde: h.titresim, koldan: oyun.kolda) }
         }
-        ses.kare(muzik: h.muzik, etki: h.ses, parca: oyun.muzik, dovus: oyun.dovusSuruyor, ortam: oyun.ortam, kisik: ![.oyun, .baslik, .son].contains(oyun.ekran))
+        ses.kare(muzik: h.muzik, etki: h.ses, parca: oyun.muzik, dovus: oyun.dovusSuruyor, ortam: oyun.ortam, kisik: ![.oyun, .baslik, .son, .lutuf, .kuyuSon].contains(oyun.ekran))
         if oyun.ayarDegisti, oyun.ekran != .duzen { oyun.ayarDegisti = false; kirli = true }
         if kirli, adimNo % 60 == 0 { kirli = false; kaydet(bekle: false) }
     }

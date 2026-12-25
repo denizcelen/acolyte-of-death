@@ -115,6 +115,7 @@ extension Dunya {
             if q.hal == .olu && q.kare > (q.v.boss ? 110 : 40) && q.kare % 4 < 2 { continue }
             let t = q.donma > 0 && q.hal != .saldiri || q.irkil > 0 ? (kare % 2 == 0 ? 1 : -1) : 0        // duraksamada yalnız vurulan titrer
             var c = Cizim.gorsel(dusmanGorsel(q), ex(q.x) + t, ey(q.y), ters: q.yon < 0, parla: q.parla > 0)
+            if let h = q.huy, q.canli { for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { var k = Cizim.gorsel(c.ad, c.x + dx, c.y + dy, ters: c.ters, saydam: 62 + kare / 7 % 4 * 9); k.siluet = true; k.ton = h.renk; l.append(k) } }      // seçkinin çevresi parlar
             if q.durum[1] > 0 { c = c.tonla(0x8cc0ff, 75) } else if q.durum[0] > 0 { c = c.tonla(0xffa060, 30 + kare / 5 % 3 * 12) } else if q.durum[2] > 0 { c = c.tonla(0xe090e0, 32) } else if q.durum[3] > 0 { c = c.tonla(0xffe08c, 40) } else if q.hal == .kukre { c = c.tonla(0xffc080, 40) }
             kisi(c, q.v.govde.y1); savurusCiz(q, &l, ex(q.x), ey(q.y)); bossEtki(q, &l, ex(q.x), ey(q.y))
             if q.koruma > 0 { l.append(.gorsel("kalkanruh_\(kare / 6 % 3)", ex(q.x), ey(q.y) - q.v.govde.y1 / 2, saydam: 45 + q.koruma * 12)) }
@@ -199,6 +200,7 @@ extension Dunya {
             case .sunak: ekle(2, X, Y - 30, 38 + t, 0x70f0f0)
             case .fener where q.durum == 0: ekle(1, X, Y - 24, 30 + t * 2, 0x70e8f0)
             case .mesale: ekle(1, X, Y - 10, 34 + t * 2, tm.isik)
+            case .kapi where q.hedef == KuyuVeri.ilkBolum: ekle(1, X, Y - 26, 42 + t * 2, 0x70e0f0)
             case .kapi: ekle(1, X + q.yon * 8, Y - 30, 26, kapali(q) ? 0xc090ff : 0x9ad0ff)
             case .kul: ekle(1, X, Y - 10, 34 + t * 2, 0x70f0f0)
             case .sandik where q.durum == 1 && q.kare < 60: ekle(1, X, Y - 14, 50 - q.kare / 2, 0x70f0f0)
@@ -226,6 +228,7 @@ extension Dunya {
         for (n, q) in b.nesneler.enumerated() {
             let X = q.x - kx, Y = zy - q.y; guard X > -90, X < EKRAN_G + 90, Y > -20, Y < EKRAN_Y + 230 else { continue }
             switch q.tur {
+            case .kapi where q.hedef == KuyuVeri.ilkBolum: l.append(.gorsel("kuyu_\(kare / 9 % 4)", X, Y))
             case .kapi: l.append(.gorsel("kapi_\(kapali(q) ? 4 : kare / 8 % 4)", X, Y, ters: q.yon < 0))
             case .sunak: l.append(.gorsel("sunak_\(kare / 9 % 4)", X, Y))
             case .sandik: l.append(.gorsel("sandik_\(q.durum == 0 ? 0 : (q.durum == 1 && q.kare < 8 ? 1 : 2))", X, Y))
@@ -318,7 +321,8 @@ extension Dunya {
             }
         }
         if q.hal == .sersem { let g = q.v.boss ? 24 : 15; for i in 0..<3 { let f = (kare * 2 + i * 40) % 120, a = f < 60 ? f : 120 - f; l.append(.kutu(X - g + a * g / 30, ust - 8 + (f < 60 ? 2 : -1), 3, 3, 0xffc850)); l.append(.kutu(X - g + 1 + a * g / 30, ust - 7 + (f < 60 ? 2 : -1), 1, 1, 0xfff0b0)) }; if o.yerde && abs(q.x - o.x) < px(DusmanVeri.infazMenzil + (q.v.boss ? 24 : 0)) && kare / 6 % 2 == 0 { l.append(.gorsel("parilti_1", X, ust - 24)) } }
-        if q.gorunCubuk > 0 && q.tur != .kukla && !q.v.boss {
+        if let h = q.huy { Yazi.yaz(SeckinHuy.adlar[h.rawValue], X, ust - 24 - (q.hal == .saldiri ? 14 : 0), ton: "k", orta: true, &l) }
+        if q.gorunCubuk > 0 && q.tur != .kukla && !q.v.boss || q.huy != nil {
             let g = 26, y = ust - 9; l.append(.kutu(X - g / 2 - 1, y - 1, g + 2, 7, 0x0d0b18)); l.append(.kutu(X - g / 2, y, g * max(0, q.gecikenCan) / q.enCok, 3, 0xf7f0dc)); l.append(.kutu(X - g / 2, y, max(1, g * max(0, q.can) / q.enCok), 3, 0xc494f0))
             l.append(.kutu(X - g / 2, y + 4, g * min(q.v.dengeEnCok, q.denge) / q.v.dengeEnCok, 1, 0xffc850))
         }

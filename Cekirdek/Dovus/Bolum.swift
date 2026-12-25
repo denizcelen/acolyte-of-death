@@ -1,5 +1,5 @@
 // Bölüm: harita üstündeki nesneler, kilitli dövüş alanları, tuzaklar, kapılar, ödüller. Harita verisi: Veri/BolumVeri.swift.
-enum Istek: Equatable { case gecis(Int, Int), dinlen(Int), sonSahne }
+enum Istek: Equatable { case gecis(Int, Int), dinlen(Int), sonSahne, lutuf, kuyuKat }
 /// Ekranın üstünde kısa süre duran yazı: bulunan eşya, açılan yol, yenilen boss
 struct Bildirim { var ad: String, alt: String, ikon: String, kare = 0, buyuk = false }
 
@@ -12,7 +12,8 @@ final class Bolum {
     var adKare = 0                        // bölüm adının göründüğü süre
     var bossAd = "", bossKare = 0
     var kararma = 0                       // düşünce kısa karartma
-    init(_ v: BolumVeri, tur: Int = 0) { var v = v; v.can = v.can * (100 + Kahraman.turCan * tur) / 100; v.hasar = v.hasar * (100 + Kahraman.turHasar * tur) / 100; v.kul = v.kul * (100 + Kahraman.turKul * tur) / 100; self.v = v; harita = Harita(g: v.g, h: v.h, k: v.karo); nesneler = v.nesneler; arenalar = v.arenalar }
+    var can, hasar, kul: Int              // düşmanların yüzdeleri; Dipsiz Kuyu'da her dalgada değişir
+    init(_ v: BolumVeri, tur: Int = 0) { can = v.can * (100 + Kahraman.turCan * tur) / 100; hasar = v.hasar * (100 + Kahraman.turHasar * tur) / 100; kul = v.kul * (100 + Kahraman.turKul * tur) / 100; self.v = v; harita = Harita(g: v.g, h: v.h, k: v.karo); nesneler = v.nesneler; arenalar = v.arenalar }
     func bayrak(_ t: String, _ n: Int) -> String { "\(v.no):\(t)\(n)" }
 }
 
@@ -20,6 +21,7 @@ extension Dunya {
     /// Bölümü kurar: kalıcı bayrakları uygular, düşmanları uyutur, oyuncuyu kapıya ya da sunağa koyar.
     func bolumKur(kapi: Int? = nil, sunak: Int? = nil) {
         guard let b = bolum else { return }
+        if kuyu != nil { kuyuKur(b); return }
         for n in b.nesneler.indices {
             let q = b.nesneler[n]
             switch q.tur {
@@ -50,7 +52,9 @@ extension Dunya {
         if b.adKare > 0 { b.adKare -= 1 }; if b.bossKare > 0 { b.bossKare -= 1 }; if b.kararma > 0 { b.kararma -= 1 }
         if !b.bildirimler.isEmpty { b.bildirimler[0].kare += 1; if b.bildirimler[0].kare > (b.bildirimler[0].buyuk ? 190 : 130) { b.bildirimler.removeFirst() } }
         if o.hal == .olu { olumSayac += 1; if olumSayac == 1 { dustun() }; return }
-        tehlike(b); nesneAdim(b); arenaAdim(b)
+        tehlike(b); nesneAdim(b)
+        if kuyu != nil { kuyuAdim(b); return }
+        arenaAdim(b)
         if kare % 30 == 0 { gezildi() }
     }
     /// Haritada görülen yer: 8 karoluk hücreler
@@ -83,7 +87,10 @@ extension Dunya {
         b.kararma = 20
     }
     var bossta: Bool { arena != nil && bolum?.arenalar.contains { $0.boss && $0.durum == 1 } == true }
-    func dustun() { kah.olum += 1; if bossta { kah.bossOlum[bolum!.v.no] += 1 }; kah.dusenBolum = bolum!.v.no; kah.dusenX = piksel(o.guvenX); kah.dusenY = piksel(o.guvenY); kah.dusenKul = kah.kul + kuller.reduce(0) { $0 + $1.deger }; kah.kul = 0; kahDegisti = true }
+    func dustun() {
+        if kuyu != nil { let k = kuller.reduce(0) { $0 + $1.deger }; kah.kul += k; kuyu!.kul += k; kuller = []; kahDegisti = true; return }      // kuyuda kül düşmez
+        kah.olum += 1; if bossta { kah.bossOlum[bolum!.v.no] += 1 }; kah.dusenBolum = bolum!.v.no; kah.dusenX = piksel(o.guvenX); kah.dusenY = piksel(o.guvenY); kah.dusenKul = kah.kul + kuller.reduce(0) { $0 + $1.deger }; kah.kul = 0; kahDegisti = true
+    }
     func ruzgarHiz(havada: Bool) -> Int {
         guard let b = bolum, !b.v.ruzgarlar.isEmpty else { return 0 }
         let p = piksel(o.x), q = piksel(o.y)
@@ -192,7 +199,7 @@ extension Dunya {
         case "puan": kah.agacPuan += say; ad = "YOL PUANI"; alt = "Sunakta yol ağacına harca."; ikon = "puan"
         default: return
         }
-        nit = Nitelikler(kah); o.can = min(o.can, nit.can); kahDegisti = true
+        nitKur(); o.can = min(o.can, nit.can); kahDegisti = true
         bolum?.bildirimler.append(Bildirim(ad: ad, alt: alt, ikon: ikon, buyuk: ["silah", "beceri", "oz"].contains(a))); ses(["silah", "beceri", "oz", "muhur"].contains(a) ? "odul_buyuk" : "odul")
     }
     /// Kırılabilenler: fener, haç, çatlak duvar. Kutu değen her vuruştan gelir.
@@ -258,7 +265,7 @@ extension Dunya {
         let a = b.arenalar[n]; b.arenalar[n].durum = 2; arena = nil; arenaNo = 0; for i in d.indices { d[i].alan = 0 }
         kah.bayrak.append(b.bayrak(a.boss ? "boss" : "arena", a.no)); kahDegisti = true
         ses(a.boss ? "boss_bitti" : "arena_ac"); titre(.cift); efekt("halka", o.x, o.y + px(24), 1, 5)
-        if a.boss { b.bildirimler.append(Bildirim(ad: "BİÇİLDİ", alt: b.bossAd, ikon: "", buyuk: true)); iyiles(nit.can / 2) } else { iyiles(nit.can / 8); kulSac(o.x, o.y + px(30), 14 * a.dalgalar.reduce(0) { $0 + $1.count } * b.v.kul / 100) }
+        if a.boss { b.bildirimler.append(Bildirim(ad: "BİÇİLDİ", alt: b.bossAd, ikon: "", buyuk: true)); iyiles(nit.can / 2) } else { iyiles(nit.can / 8); kulSac(o.x, o.y + px(30), 14 * a.dalgalar.reduce(0) { $0 + $1.count } * b.kul / 100) }
         for s in a.odul { odulVer(s) }
     }
     func bolumBicildi(_ q: Dusman) { if q.v.boss { parcaSac(q.x, q.y + px(40), 40, .ruh, 0, guc: 3, yukari: 3) } }

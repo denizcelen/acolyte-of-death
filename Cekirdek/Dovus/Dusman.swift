@@ -23,6 +23,7 @@ struct Dusman {
     var koruma = 0, gorunmez = false, sasirma = 0, irkil = 0, carpan = 0, carpHasar = 0, cekKare = 0
     var dalisX = 0, dalisY = 0, uyandi = 0
     var alan = 0                        // bağlı olduğu kilitli dövüş alanı (sıra no + 1), 0 yok
+    var huy: SeckinHuy? = nil           // seçkin düşman
     var v: DusmanSatir { DusmanVeri.dizi[tur.rawValue] }
     var s: DusmanSaldiri { v.saldirilar[sIdx] }
     var gizli: Bool { gorunmez || hal == .dogus || hal == .kukre }      // vurulamaz
@@ -61,7 +62,7 @@ extension Dunya {
         case .dolan:
             if d[i].tur == .kukla { d[i].vx = 0; d[i].salinim = max(0, d[i].salinim - 1); if d[i].salinim == 0 { d[i].can = d[i].enCok; d[i].ardisik = 0 }; return }
             d[i].yon = yone; d[i].ardisik = 0
-            if d[i].bekleme > 0 { d[i].bekleme -= 1 }
+            if d[i].bekleme > 0 { d[i].bekleme -= d[i].huy == .ofkeli ? min(2, d[i].bekleme) : 1 }
             if v.uzak && !ucar(i) && u < 62 && d[i].sicraBekle == 0 && o.hal != .olu && abs(o.y - d[i].y) < px(60) { sicra(i); return }
             // tehdit: aralıkta gidip gelir, boş durmaz
             let a = v.mesafe, faz = (kare + d[i].no * 47) % 170
@@ -109,6 +110,7 @@ extension Dunya {
         case .sicra: if d[i].y <= d[i].zem && d[i].vy <= 0 && d[i].kare > 6 { d[i].vx = 0; if d[i].kare > 28 { gec(i, .dolan); d[i].bekleme = min(d[i].bekleme, 25) } }
         case .olu:
             d[i].vx = d[i].vx * (d[i].y > d[i].zem ? 98 : 84) / 100
+            if d[i].huy == .lanetli && d[i].kare == 4 { patlamaEkle(d[i].x, d[i].zem + px(20), 52, 20, gecikme: 44, ruh: true, denge: 40, dusmanca: true) }
             if v.patlar && d[i].kare == 26 { patlamaEkle(d[i].x, d[i].y + px(12), 46, 16, gecikme: 1, ruh: false, denge: 34, dusmanca: true) }
             if d[i].kare > 34 && d[i].kare % (v.boss ? 2 : 3) == 0 { let g = v.govde.x1 + 6; parcaSac(d[i].x + px(rast.arasi(-g, g)), d[i].y + px(rast.arasi(2, v.boss ? v.govde.y1 / 2 : 8)), 1, .ruh, 0, yavas: true) }
         }
@@ -176,7 +178,7 @@ extension Dunya {
         if yone != 0, let m = harita, d[i].v.ucan == 0, d[i].y <= d[i].zem {      // kenardan kendi düşmez
             if m.zemin(d[i].x + yone * px(d[i].v.govde.x1 + 5), d[i].y + px(17), px(2)) < d[i].y - px(20) || m.deger(.diken, d[i].x + yone * px(16), d[i].y - px(2), px(3), px(8)) { d[i].engel = yone; yone = 0 }
         }
-        d[i].vx = yone * d[i].v.hiz * yuzde / 100
+        d[i].vx = yone * d[i].v.hiz * yuzde / 100; if d[i].huy == .ofkeli { d[i].vx = d[i].vx * SeckinHuy.hiz / 100 }
         if yone != 0 { d[i].yururken = true; d[i].yuruKare += yone == d[i].yon ? 1 : -1 }
     }
     func sicra(_ i: Int) {

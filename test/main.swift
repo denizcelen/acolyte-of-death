@@ -174,6 +174,7 @@ if isle("kayit") { kayitDenetle() }
 if isle("adil") { adilDenetle(); tuzakDenetle() }
 if sec == "tuzak" { tuzakDenetle(true) }
 if isle("boss") { bossDenetle() }
+if isle("kuyu") { kuyuDenetle() }
 if sec == "bosskayit" { bossKayit(CommandLine.arguments.count > 3 ? CommandLine.arguments[3].split(separator: ",").map { Int($0)! } : [1, 2, 3, 4, 5, 6, 7, 8, 9, 11]) }
 if sec == "seferbak" {      // takılan seferin son hâli: test/calistir.sh seferbak <tohum> <usta|orta> [dakika]
     let a = CommandLine.arguments, s = Seferci(AgDepo.hepsi(kok), tohum: Int(a[3])!, dogru: a[4] == "usta" ? 100 : 74); s.oyna(enCok: a.count > 5 ? Int(Double(a[5])! * 3600) : 60 * 60 * 120); let w = s.O.w

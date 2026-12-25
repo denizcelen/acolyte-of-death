@@ -69,6 +69,7 @@ extension Dunya {
         if q.durum[3] > 0 { denge = denge * 150 / 100 }
         if crit { kat(nit.crit); olcum.crit += 1; if etiket == "PUSU" && nit.etki.contains(.sessizAdim) { kat(300 * 100 / nit.crit) } }
         if v.kabuk > 0 && q.hal != .sersem { kat(100 - v.kabuk) }
+        if q.huy == .zirhli && q.hal != .sersem { kat(100 - SeckinHuy.kabuk) }
         if q.hal == .yerde { kat(50) }
         var hasar = max(h.hasar > 0 ? 1 : 0, (h.hasar * yuz + 5000) / 10000)
         if ad == .infaz && q.no == o.infazHedef { olcum.infaz += 1; hasar = v.boss ? max(hasar, q.enCok * 12 / 100) : max(hasar, q.can); if nit.tilsim.contains(.kanTasi) { iyiles(10) } }
@@ -192,7 +193,7 @@ extension Dunya {
         let zirh = d[i].v.malzeme == .zirh
         parcaSac(d[i].x, d[i].y + px(24), s == .sonVurus || boss ? 26 : 12, zirh ? .zirh : .kemik, yone, guc: 3); parcaSac(d[i].x, d[i].y + px(26), 8, .ruh, 0, yavas: true)
         ses("olum_" + d[i].v.gorsel, x: d[i].x)
-        kah.oldurme += 1; ahenkEkle(boss ? 200 : 20)
+        kah.oldurme += 1; if kuyu != nil { kuyu!.bicilen += 1 }; ahenkEkle(boss ? 200 : 20)
         // ağaç
         if nit.guc10 { for j in d.indices where j != i && d[j].canli && abs(d[j].x - d[i].x) < px(90) && abs(d[j].y - d[i].y) < px(50) { d[j].denge = min(d[j].v.dengeEnCok - 1, d[j].denge + 15) } }
         if o.y > o.zem && nit.etki.contains(.ucurumDansi) { o.hak = nit.kacinHak; o.ciftHak = true; o.havaZincir = 0 }
@@ -231,7 +232,7 @@ extension Dunya {
     func saldiriDeger(_ k: Kutu, isaret: Isaret, hasar: Int, agir: Bool, x: Int, sahip: Int?, mermi: Int? = nil, ozel: OzelEtki? = nil) -> Bool {
         if o.hal == .olu || o.kilit > 0 || o.hal == .dinlen { return false }
         let yone = x >= o.x ? 1 : -1       // saldıranın yönü
-        let hasar = hasar * (bolum?.v.hasar ?? 100) / 100
+        let hasar = hasar * (bolum?.hasar ?? 100) / 100
         if o.hal == .kacin && o.kare >= OyuncuVeri.dokunulmazBas && o.kare <= OyuncuVeri.dokunulmazSon + nit.dokunulmazEk {
             let eski = OyuncuVeri.govde.tasi(piksel(o.kacinX), piksel(o.y), o.yon)
             guard k.kesisir(o.govde) || k.kesisir(eski) else { return false }

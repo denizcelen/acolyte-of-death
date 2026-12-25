@@ -182,14 +182,14 @@ extension Dunya {
             }
             kuller[n].x += kuller[n].vx; kuller[n].y += kuller[n].vy
         }
-        if alinan > 0 { kah.kul += alinan; kahDegisti = true; kulParla = 14; if kare - sonKulSes > 3 { sonKulSes = kare; ses("kul", cesit: 3, siddet: 55) } }
+        if alinan > 0 { kah.kul += alinan; if kuyu != nil { kuyu!.kul += alinan }; kahDegisti = true; kulParla = 14; if kare - sonKulSes > 3 { sonKulSes = kare; ses("kul", cesit: 3, siddet: 55) } }
         kuller.removeAll { $0.deger == 0 }
     }
     func bicildi(_ i: Int) {
         let q = d[i], v = q.v
         if let (t, n) = v.bolun { for k in 0..<n { let j = dusmanEkle(t, piksel(q.x) + (k * 2 - 1) * 12, y: piksel(q.y)); d[j].alan = q.alan; d[j].y = q.y + 1; d[j].zem = q.zem; d[j].vy = 760; d[j].vx = (k * 2 - 1) * 430; d[j].bekleme = 40; gec(j, .havada) } }
         guard bolum != nil else { return }
-        kulSac(q.x, q.y + px(20), (v.boss ? v.kul * (100 + Kahraman.turKul * kah.tur) / 100 : max(1, v.tehdit) * 9 * bolum!.v.kul / 100) * nit.kul / 100 * (100 + EtkiVeri.ahenkKul * ahenkSeviye) / 100)
+        kulSac(q.x, q.y + px(20), (v.boss ? kuyu.map { KuyuVeri.bossKul($0.derinlik) } ?? v.kul * (100 + Kahraman.turKul * kah.tur) / 100 : max(1, v.tehdit) * (q.huy == nil ? 9 : 24) * bolum!.kul / 100 + (kuyu == nil ? 0 : 1)) * nit.kul / 100 * (100 + EtkiVeri.ahenkKul * ahenkSeviye) / 100)
         bolumBicildi(q)
     }
 }

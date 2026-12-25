@@ -373,6 +373,22 @@ def _(i):   # sivri kemerli taş geçit: kilit taşı kafatası; 0–3 içinde a
         for t, e in ((1, -.35), (2, .3), (3, .92), (4, 1.62), (5, 2.2)): A.boya(m & (g > e) & (h < 1.06 - .1 * t), SIS[t])
         for x, y, f in ((-7, 8, 0), (6, 14, 1), (-4, 33, 2), (7, 36, 3), (1, 6, 2)): q = (i + f) % 4; q < 3 and A.boya(m & (A.i == x) & ((A.j == y + q * 3) | ((A.j == y + q * 3 + 1) & (q == 1))), SIS[5] if q == 1 else SIS[4])
     k = r.a[..., 3] > 0; A.a[k] = r.a[k]; koy(A, KAFA, KP | ({'q': KP['g']} if i == 4 else {}), 0, 67); return A
+@cizim('nesne', 'kuyu', 4)
+def _(i):   # dipsiz kuyu: kafatası kilitli taş bilezik, ağzında dönen ruh sisi; demir kemerden kuyuya inen zincir ağır ağır salınır
+    T = Tuval(92, 96, 46, 14); f = i * math.pi / 2; q = 1.2 * math.sin(f)
+    for s in (-1, 1): plaka(T, [(s * 25.4, 16), (s * 29.4, 16), (s * 28, 56), (s * 24.6, 56)], 'demir', 1, 1.3, 2); [plaka(T, [(s * 24, y - 1.4), (s * 30.4, y - 1.4), (s * 30.4, y + 1.4), (s * 24, y + 1.4)], 'demir', 2, 1., 2) for y in (30, 46)]; T.elips((s * 26.4, 58), 2.8, 2.8, 'demir', 3, 0, -.1)
+    for p, r in (([(-26.4, 58), (-19, 65), (-9, 69), (0, 70), (9, 69), (19, 65), (26.4, 58)], 1.9),): [T.kapsul(u, v, r, r, 'demir', 1.6, kay=.1) for u, v in zip(p, p[1:])]
+    [T.cokgen([(x - 1.6, y), (x + 1.6, y), (x + s * .8, y + 5.6)], 'demir', 2, 1.4) for x, y, s in ((-15, 67, -1), (15, 67, 1), (0, 71, 0))]
+    zincir(T, [(0, 69), (q * .5, 45), (q, 21)], 'demir', 2.4, 1.9, 3.5, .08)
+    halka(T, (0, 20), 27, 8, 5., 'tas', 6)      # bileziğin üst yüzü
+    for k, (x0, x1) in enumerate(((-25.4, -15), (-15, -5.4), (5.4, 14.4), (14.4, 25.4))): blok(T, x0, 8.6 + abs(x0 + x1) * .02, x1, 16.4 + abs(x0 + x1) * .05, 'tas', 8, 1 + k % 2, (0,) if k == 1 else (), 1.7)
+    for k, (x0, x1) in enumerate(((-23.6, -11.6), (-11.6, 1), (1, 12.4), (12.4, 23.6))): blok(T, x0, -1, x1, 8.6, 'tas', 8.4, 1 + (k + 1) % 2, (1,) if k == 2 else (), 1.7)
+    yosun(T, [(-21, 16, 6), (-17.6, 14.6, 9), (17, 14.4, 5), (20.6, 15.6, 8), (-6, 7, 3)], z=14, sal=1.); [T.elips((x, y), b, 1.2, 'curuk', 13, 0, -.1) for x, y, b in ((-19, 17, 4.4), (19, 17, 3.6), (9, 8.6, 3))]
+    kemik(T, (12, .4), (19, 1), 1., 16); A = tas_(T, -1.6); r = A.a[..., 3] > 0; h = np.hypot(A.X / 22.4, (A.Y - 20.4) / 4.9); m = h < 1; z = np.zeros_like(m); z[:, :] = (np.abs(A.X - q) < 2.6) & (A.Y > 17.4)
+    th = np.arctan2((A.Y - 20.4) * 4, A.X); g = np.sin(2 * th + 6 * h - f) + (1 - h) * 1.6; A.boya(m & ~(z & r), SIS[0])
+    for t, e in ((1, -.5), (2, .2), (3, .8), (4, 1.4), (5, 1.9)): A.boya(m & ~(z & r) & (g > e) & (h < 1.04 - .08 * t), SIS[t])
+    for x, y, k in ((-14, 25, 0), (-7, 30, 2), (9, 27, 1), (15, 24, 3), (4, 36, 0)): u = (i + k) % 4; u < 3 and A.boya((A.i == x) & ((A.j == y + u * 4) | ((A.j == y + u * 4 + 1) & (u == 1))), SIS[5] if u == 1 else SIS[4])
+    koy(A, KAFA, KP, 0, 18.4); return A
 SAAT = ('ccccccccc', '.a.....c.', '..aqqqc..', '...aqc...', '....q....', '...aqc...', '..a...c..', '.a.qqq.c.', 'ccccccccc')
 @cizim('nesne', 'sunak', 4)
 def _(i):   # dinlenme sunağı: kırık basamaklar, kum saati kabartması, tepesi açık kafatasında ruh alevi, ardında biri kırık iki tırpan ağzı

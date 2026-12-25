@@ -85,6 +85,12 @@ enum AgacVeri {
             d("ÖLÜLER SAFI", "Son Vuruş'la biçilen düşmanın hayaleti kısa süre yanında dövüşür.", 5, 2, .olulerSafi),
         ],
     ]
+    /// Davranıştan düğümüne: Dipsiz Kuyu'nun lütufları adını ve açıklamasını buradan alır
+    static let davranis: [DavranisEtki: (yol: Yol, q: Dugum, buyuk: Bool)] = {
+        var r: [DavranisEtki: (yol: Yol, q: Dugum, buyuk: Bool)] = [:]
+        for (y, l) in agac { for q in l { switch q.etki { case .davranis(let e): r[e] = (y, q, false); case .buyuk(let e): r[e] = (y, q, true); case .sayi: break } } }
+        return r
+    }()
     /// "yol:kod" ile düğüm ("0:00"); tanınmayan kod nil
     static func bul(_ k: String) -> Dugum? { let p = k.split(separator: ":"); guard p.count == 2, let y = Int(p[0]).flatMap(Yol.init(rawValue:)) else { return nil }; return agac[y]!.first { $0.kod == p[1] } }
     /// Düğüm açılabilir mi: altındaki açık olmalı; büyük düğümlerden yolda yalnız biri.

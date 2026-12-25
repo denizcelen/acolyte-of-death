@@ -13,13 +13,14 @@ struct Ayarlar: Codable, Equatable {
 /// Eksik ya da bozuk alan varsayılana düşer: yeni sürüm eski kaydı hep açar.
 extension KeyedDecodingContainer { func al<T: Decodable>(_ k: Key, _ v: T) -> T { ((try? decodeIfPresent(T.self, forKey: k)) ?? nil) ?? v } }
 
-enum Ekran: CaseIterable { case baslik, oyun, duraklat, ayar, duzen, tuslar, sunak, seviye, agac, dovme, donanim, yolculuk, harita, son, onay }
+enum Ekran: CaseIterable { case baslik, oyun, duraklat, ayar, duzen, tuslar, sunak, seviye, agac, dovme, donanim, yolculuk, harita, son, onay, kuyu, lutuf, kuyuSon }
 
 final class Oyun {
     var w: Dunya
     var ayar: Ayarlar { didSet { w.ayar = ayar.oyun } }
     var ayarDegisti = false
-    var yigin: [Ekran] = [.oyun] { didSet { if yigin.last != oldValue.last { odak = nil } } }
+    var yigin: [Ekran] = [.oyun] { didSet { if yigin.last != oldValue.last { odak = nil; ekranKare = 0 } } }
+    var ekranKare = 0                                          // üstteki ekran kaç karedir açık
     var ekran: Ekran { yigin.last ?? .oyun }
     var dok = Dokunma(), kolu = Kol(), kolda = false          // kolda: son girdi koldan geldi, dokunma düğmeleri gizli
     var kolBagli = false
@@ -87,7 +88,7 @@ final class Oyun {
     // MARK: kare
     /// Bir kare. Dışarıdan girdi (kayıt, bot) ve kol durumu dokunuşla birleşir.
     func adim(_ ek: Girdi = Girdi(), kol: KolDurum? = nil) -> [Olay] {
-        sayac += 1; if kapanis > 0 { kapanis -= 1 }
+        sayac += 1; ekranKare += 1; if kapanis > 0 { kapanis -= 1 }
         var g = Girdi()
         if let k = kol {
             if k != kolu.once, k != KolDurum() { if !kolda { kolda = true; dok.birak() } }
@@ -118,6 +119,7 @@ final class Oyun {
     }
     private func bolumAkisi(_ g: Girdi) -> Bool {
         if w.o.hal == .olu && gecis == nil && (w.olumSayac > 62 && g.basili != 0 || w.olumSayac > 230) {
+            if w.kuyu != nil { karart { [self] in kuyuBitti() }; return false }
             let hatirlat = w.bossta && w.kah.bossOlum[w.bolum!.v.no] == 5 && ayar.oyun.zorluk != .sakin
             karart { [self] in sonSunaga(); if hatirlat { duyuru = Bildirim(ad: "SAKİN KİP DE VAR", alt: "Duraklat, AYARLAR: vuruşlar daha az acıtır.", ikon: "") } }
         }
@@ -130,6 +132,9 @@ final class Oyun {
         if let i = w.istek {
             w.istek = nil
             switch i {
+            case .gecis(KuyuVeri.ilkBolum, _): kahKaydet(); ac(.kuyu)
+            case .lutuf: dok.birak(); yigin = [.oyun, .lutuf]
+            case .kuyuKat: karart { [self] in kuyuIn() }
             case .gecis(let b, let k): kahKaydet(); karart { [self] in if b >= BolumVeri.hepsi.count { yigin = [.son] } else { bolumeGir(b, kapi: k, tasi: true) } }
             case .dinlen(let s): dinlen(s)
             case .sonSahne: karart { [self] in kahYaz { $0.bitti = true }; yigin = [.son] }
@@ -145,6 +150,19 @@ final class Oyun {
         w.o.can = w.nit.can; w.o.gecikenCan = w.nit.can; w.o.iksir = max(w.o.iksir, w.kah.iksir + (w.kah.nitelik[2] >= 10 ? 1 : 0)); w.d = w.d.filter { $0.tur == .kukla }; w.mermiler = []; w.alanlar = []; w.patlamalar = []; w.yankilar = []
         kahKaydet()
     }
+    // MARK: Dipsiz Kuyu
+    /// İniş hep dolu can ve iksirle başlar; topladığın kül her durumda sende kalır
+    func kuyuyaGir(_ ilk: Int) { kuyuDunya(Kuyu(ilk: ilk, rekor: ayar.kah.kuyuRekor), nil) }
+    private func kuyuIn() { guard var k = w.kuyu else { return }; k.derinlik += 1; k.gecildi = false; kuyuDunya(k, w) }
+    private func kuyuDunya(_ k: Kuyu, _ e: Dunya?) {
+        if e != nil { kahKaydet() }; yeniTohum(); deneme = nil
+        w = Dunya(tohum: tohum, sahne: 100 + KuyuVeri.bolum(k.derinlik), ayar: ayar.oyun, kah: ayar.kah); w.kuyu = k; w.nitKur(); w.o.can = w.nit.can; w.o.hak = w.nit.kacinHak
+        if let e { w.o.can = max(1, min(e.o.can, w.nit.can)); w.o.ruh = e.o.ruh; w.o.iksir = e.o.iksir; w.o.silahlar = e.o.silahlar; w.o.elde = e.o.elde; w.ahenk = e.ahenk; w.ahenkBekle = 200 }
+        w.o.gecikenCan = w.o.can; w.bolumKur(); kayit = Kayit(tohum: tohum, sahne: w.sahne); kapanis = 14; dok.birak(); yigin = [.oyun]
+    }
+    func kuyuBitti() { kahKaydet(); yigin = [.oyun, .kuyuSon] }
+    func lutufSec(_ i: Int) { w.lutufAl(i); cal("seviye", .cift); kahKaydet(); if w.istek == .lutuf { w.istek = nil; ekranKare = 0; odak = nil } else { yigin = [.oyun]; kapanis = 0 } }
+
     /// Sunaktan kalk: dünya yeniden kurulur, biçilenler geri gelir
     func kalk() { cal("geri"); karart { [self] in sonSunaga() } }
     func kapatMenu() { if yigin.contains(.sunak) { kalk() } else { yigin = [.oyun]; cal("geri") } }
@@ -154,7 +172,7 @@ final class Oyun {
         let yeni = k.tus.subtracting(kolu.once.tus)
         if ekran == .oyun {
             if yeni.contains(.menu) { duraklat(); return }
-            if yeni.contains(.harita), w.bolum != nil { ac(.harita); return }
+            if yeni.contains(.harita), w.bolum != nil, w.kuyu == nil { ac(.harita); return }
             g = kolu.girdi(k, duzen: ayar.kolDuzen, yonHareket: ayar.kolYon)
             // menüyü kapatan tuş oyuna sızmaz: bırakılana dek yok sayılır
             if !sizan.isEmpty { sizan.formIntersection(k.tus); for t in sizan { if let b = KolVeri.duzen[ayar.kolDuzen][t] { g.basili &= ~b } } }
@@ -169,7 +187,7 @@ final class Oyun {
     private(set) var sizan = Set<KolTus>()
     private func kolGeri(tam: Bool) {
         switch ekran {
-        case .baslik, .son: break
+        case .baslik, .son, .lutuf, .kuyuSon: break
         case .sunak: kalk()
         case .duraklat: kapatMenu()
         default: if tam && !yigin.contains(.sunak) && yigin.first != .baslik { kapatMenu() } else { if ekran == .duzen { ayarDegisti = true }; geri() }
@@ -225,7 +243,7 @@ final class Oyun {
 extension Dunya {
     /// Menüde değişen gelişimi oynanan dünyaya geçir
     func donat(_ k: Kahraman) {
-        let eskiCan = nit.can; kah = k; nit = Nitelikler(k)
+        let eskiCan = nit.can; kah = k; nitKur()
         let elde = o.silah; o.silahlar = k.takili.compactMap(SilahAd.init(rawValue:)); if o.silahlar.isEmpty { o.silahlar = [.tirpan] }; o.elde = o.silahlar.firstIndex(of: elde) ?? 0
         if nit.can != eskiCan { o.can = o.hal == .dinlen ? nit.can : max(1, min(nit.can, o.can + max(0, nit.can - eskiCan))); o.gecikenCan = o.can }
         o.hak = min(o.hak, nit.kacinHak)

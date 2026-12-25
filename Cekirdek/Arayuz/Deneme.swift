@@ -10,6 +10,7 @@ extension Oyun {
             let W = Dunya(tohum: 7, sahne: sahne, ayar: ay.oyun, kah: op.contains("usta") ? .usta : nil); O.w = W; W.bolumKur(kapi: n("kapi") ?? 1, sunak: n("sunak"))
             if let x = n("x") { W.o.x = px(x * KARO + 8); W.o.y = px((n("y") ?? 0) * KARO); W.o.kilit = 0; W.o.zem = W.zeminAl(W.o.x, W.o.y + px(4), px(7)); W.o.guvenX = W.o.x; W.o.guvenY = W.o.y; for _ in 0..<200 { W.kamAdim() } }
         }
+        if let k = n("kuyu") { if op.contains("usta") { O.ayar.kah = .usta }; O.kuyuyaGir(k) }      // kuyu=derinlik: Dipsiz Kuyu'da iniş
         if O.w.bolum != nil, let s = al("yan") {      // yan=tur@uzaklık/…: oyuncunun yanına düşman
             for q in s.split(separator: "/") { let z = q.split(separator: "@"); if z.count == 2, let u = Int(z[1]), let t = BolumVeri.turAd[String(z[0])] { let i = O.w.dusmanEkle(t, piksel(O.w.o.x) + u, y: piksel(O.w.o.y)); O.w.d[i].bekleme = 12 } }
         }
@@ -43,7 +44,7 @@ extension Oyun {
         var t = Set(w.d.map(\.tur))
         if let b = w.bolum {
             s.formUnion(["bolum_\(b.v.no)", "\(w.tema.on)_gok", "\(w.tema.on)_uzak", "\(w.tema.on)_orta", "\(w.tema.on)_yakin"])
-            t.formUnion(b.v.dusmanlar.map(\.0)); for a in b.v.arenalar { for d in a.dalgalar { t.formUnion(d.map(\.0)) } }
+            t.formUnion(b.v.dusmanlar.map(\.0)); for a in b.arenalar { for d in a.dalgalar { t.formUnion(d.map(\.0)) } }
         } else { s.formUnion(["bolge1_zemin", "bolge1_on", "\(w.tema.on)_gok", "\(w.tema.on)_uzak", "\(w.tema.on)_orta", "\(w.tema.on)_yakin"]); t.formUnion([.ayaklanan, .kalkanli, .okcu, .kukla]) }
         for q in t { let v = DusmanVeri.dizi[q.rawValue]; if let (b, _) = v.bolun { s.insert(DusmanVeri.dizi[b.rawValue].gorsel) }; if v.saldirilar.contains(where: { $0.ozel == .cagir }) { s.insert(DusmanVeri.dizi[DusmanTur.korKafa.rawValue].gorsel) }; s.insert(v.gorsel) }
         return s

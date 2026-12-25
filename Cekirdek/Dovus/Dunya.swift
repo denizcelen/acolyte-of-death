@@ -49,6 +49,7 @@ final class Dunya {
     var bolum: Bolum? = nil
     var kah = Kahraman(), kahDegisti = false       // kalıcı gelişim; kabuk değişince kaydeder
     var arena: Kutu? = nil, arenaNo = 0            // kilitli dövüş alanı (piksel) ve sırası + 1
+    var kuyu: Kuyu? = nil                          // Dipsiz Kuyu'da süren iniş
     var yankilar: [Yanki] = [], patlamalar: [Patlama] = [], alanlar: [Alan] = []
     var ahenk = 0, ahenkBekle = 0, enAhenk = 0     // çeşitli ve kesintisiz dövüş ölçeri
     var sahneKare = 0                              // son vuruşta kararan sahne
@@ -59,7 +60,7 @@ final class Dunya {
     init(tohum: UInt64, sahne: Int, ayar: OyunAyar = OyunAyar(), bos: Bool = false, kah: Kahraman? = nil) {
         rast = Rastgele(tohum); gorselRast = Rastgele(tohum ^ 0xABCD); self.sahne = sahne; self.ayar = ayar; disaridan = bos
         if sahne >= 100 { let b = Bolum(BolumVeri.hepsi[(sahne - 100) % BolumVeri.hepsi.count], tur: kah?.tur ?? 0); bolum = b; harita = b.harita; genislik = b.v.g * KARO } else { genislik = Sahneler.odaGenislik }
-        if let k = kah { self.kah = k; nit = Nitelikler(k); o.silahlar = k.takili.compactMap(SilahAd.init(rawValue:)); o.hak = nit.kacinHak; o.iksir = k.iksir + (k.nitelik[2] >= 10 ? 1 : 0); o.can = nit.can; o.gecikenCan = nit.can }
+        if let k = kah { self.kah = k; nitKur(); o.silahlar = k.takili.compactMap(SilahAd.init(rawValue:)); o.hak = nit.kacinHak; o.iksir = k.iksir + (k.nitelik[2] >= 10 ? 1 : 0); o.can = nit.can; o.gecikenCan = nit.can }
         if bolum != nil { return }                 // bölümü kabuk kurar: bolumKur(kapi:)
         o.x = px(Sahneler.oyuncuX)
         if !bos { if sahne == 0 { dusmanEkle(.kukla, Sahneler.kuklaX) } else { dalgaKur() } }
@@ -69,13 +70,13 @@ final class Dunya {
     var sagSinir: Int { arena?.x1 ?? genislik }
     func zeminAl(_ x: Int, _ y: Int, _ yar: Int = 2048, tek: Bool = true) -> Int { harita?.zemin(x, y, yar, tek: tek) ?? 0 }
 
-    @discardableResult func dusmanEkle(_ t: DusmanTur, _ x: Int, y: Int = 0, dogus: Bool = false, uyku: Bool = false) -> Int {
+    @discardableResult func dusmanEkle(_ t: DusmanTur, _ x: Int, y: Int = 0, dogus: Bool = false, uyku: Bool = false, huy: SeckinHuy? = nil) -> Int {
         sonNo += 1
         let v = DusmanVeri.dizi[t.rawValue]
-        let c = v.canHV * HareketVeri.HV * (bolum?.v.can ?? 100) / 100
+        let c = v.canHV * HareketVeri.HV * (bolum?.can ?? 100) / 100 * (huy.map { SeckinHuy.can[$0.rawValue] } ?? 100) / 100
         var q = Dusman(no: sonNo, tur: t, x: px(x), can: c, enCok: c, gecikenCan: c)
         q.y = px(y); q.zem = harita == nil ? 0 : zeminAl(q.x, q.y + px(4), px(6)); if v.ucan == 0 { if harita != nil { q.y = q.zem } } else { q.y = q.zem + px(v.ucan) }
-        q.evX = q.x; q.uyku = uyku; q.evre = 1
+        q.evX = q.x; q.uyku = uyku; q.evre = 1; q.huy = huy
         q.yon = q.x > o.x ? -1 : 1; q.bekleme = 8 + rast.arasi(0, 24); q.hal = dogus ? .dogus : .dolan
         d.append(q); return d.count - 1
     }

@@ -31,6 +31,7 @@ struct Kahraman: Codable, Equatable {
     var sure = 0, olum = 0, oldurme = 0, enIyiAhenk = 0
     var basladi = false
     var tur = 0, bitti = false                              // kaçıncı yolculuk; kral yenildi mi
+    var kuyuRekor = 0, kuyuEsik = 0                         // Dipsiz Kuyu: geçilen en derin dalga, ödülü alınan son eşik
     var bossOlum = [Int](repeating: 0, count: 12)           // bölüm başına boss'a yenilgi (5. yenilgide Sakin kip bir kez hatırlatılır)
     init() {}
     init(from d: Decoder) throws {
@@ -49,7 +50,7 @@ struct Kahraman: Codable, Equatable {
         beceri = c.al(.beceri, []); bayrak = c.al(.bayrak, []); bolum = sayi(.bolum, 0, 0...bol); sunak = sayi(.sunak, 0, -1...9)
         sunaklar = c.al(.sunaklar, [String]()).filter { let p = $0.split(separator: ".").compactMap { Int($0) }; return p.count == 2 && p[0] >= 0 && p[0] <= bol && p[1] >= 0 && p[1] < 9 }
         dusenBolum = sayi(.dusenBolum, -1, -1...bol); dusenX = sayi(.dusenX, 0, 0...cok); dusenY = sayi(.dusenY, 0, 0...cok); dusenKul = sayi(.dusenKul, 0, 0...cok)
-        gezilen = c.al(.gezilen, [:]); sure = sayi(.sure, 0, 0...cok); olum = sayi(.olum, 0, 0...cok); oldurme = sayi(.oldurme, 0, 0...cok); enIyiAhenk = sayi(.enIyiAhenk, 0, 0...cok); basladi = c.al(.basladi, false); tur = sayi(.tur, 0, 0...9); bitti = c.al(.bitti, false); bossOlum = dizi(.bossOlum, v.bossOlum, 0...9999)
+        gezilen = c.al(.gezilen, [:]); sure = sayi(.sure, 0, 0...cok); olum = sayi(.olum, 0, 0...cok); oldurme = sayi(.oldurme, 0, 0...cok); enIyiAhenk = sayi(.enIyiAhenk, 0, 0...cok); basladi = c.al(.basladi, false); tur = sayi(.tur, 0, 0...9); bitti = c.al(.bitti, false); bossOlum = dizi(.bossOlum, v.bossOlum, 0...9999); kuyuRekor = sayi(.kuyuRekor, 0, 0...9999); kuyuEsik = sayi(.kuyuEsik, 0, 0...9999)
     }
     static func bedel(_ s: Int) -> Int { 40 + 24 * s + 4 * s * s }
     /// Yeni yolculukta (tur) düşmanların canı, hasarı ve külü artar (yüzde ek)
@@ -80,11 +81,24 @@ struct Nitelikler {
                 switch s { case .hasar: hasar += v; case .denge: denge += v; case .can: can += v; case .ruhKazanci: ruh += v; case .karsilamaHasari: karsilik += v; case .havaHasari: hava += v; case .arkaHasari: arka += v; case .kacinDolum: kacinDolum = kacinDolum * (100 - v) / 100; case .durumSuresi: durumSure += v; case .agirHasar: agir += v }
             }
         } }
-        for i in k.takiliTilsim { if let t = TilsimAd(rawValue: i) { tilsim.insert(t) } }
-        if tilsim.contains(.catlakCan) { karsilaEk = 2 }; if tilsim.contains(.kulKesesi) { kul += 25 }; if tilsim.contains(.tuy) { ziplama = 1700 }; if tilsim.contains(.pasliHalka) { siperKesme = 85 }
-        if tilsim.contains(.ayKirigi) { crit += 25 }; if tilsim.contains(.ruzgarDugumu) { kacinDolum = kacinDolum * 70 / 100 }; if tilsim.contains(.agirZincir) { agir += 15 }; if tilsim.contains(.sisSisesi) { iksirHiz = 2 }
-        if tilsim.contains(.golgePelerin) { dokunulmazEk = 3 }; if tilsim.contains(.olumYemini) { hasar += 25; can = can * 75 / 100 }
+        for i in k.takiliTilsim { if let t = TilsimAd(rawValue: i), tilsim.insert(t).inserted { tilsimSay(t) } }
         for i in 0..<7 { silah[i] = 100 + 10 * k.silahSeviye[i]; oz[i] = Oz(rawValue: k.oz[i]); yet2[i] = k.silahSeviye[i] >= 2 }
         duvar = k.beceri.contains("duvar"); cift = k.beceri.contains("cift")
+    }
+    /// Tılsımın sayıları; davranışları dövüşün içinde `tilsim`den okunur
+    mutating func tilsimSay(_ t: TilsimAd) {
+        switch t {
+        case .catlakCan: karsilaEk = 2
+        case .kulKesesi: kul += 25
+        case .tuy: ziplama = 1700
+        case .pasliHalka: siperKesme = 85
+        case .ayKirigi: crit += 25
+        case .ruzgarDugumu: kacinDolum = kacinDolum * 70 / 100
+        case .agirZincir: agir += 15
+        case .sisSisesi: iksirHiz = 2
+        case .golgePelerin: dokunulmazEk = 3
+        case .olumYemini: hasar += 25; can = can * 75 / 100
+        default: break
+        }
     }
 }

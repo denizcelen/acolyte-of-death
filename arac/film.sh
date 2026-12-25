@@ -1,7 +1,7 @@
 #!/bin/bash
 # Yolculuk botunun oynadığı bölümden kareler: arac/film.sh <çıktı.png> <tohum> <doğru %> <bölüm> <adım> [boss|arena|gez]   (SUTUN, KAT, BAS=ilk kare, SAY=kaç kare)
 set -e; cd "$(git rev-parse --show-toplevel)"; mkdir -p yapi/ham
-if [ ! -x yapi/film ] || [ -n "$(find Cekirdek arac/kare test -newer yapi/film -name '*.swift' | head -1)" ]; then arac/derle.sh film arac/kare/ressam.swift arac/kare/film.swift test/botlar.swift test/gezgin.swift test/savasci.swift test/sefer.swift; fi
+if [ ! -x yapi/film ] || [ -n "$(find Cekirdek arac/kare test -newer yapi/film -name '*.swift' | head -1)" ]; then arac/derle.sh film arac/kare/ressam.swift arac/kare/film.swift test/botlar.swift test/gezgin.swift test/savasci.swift test/sefer.swift test/kuyubak.swift test/bossbak.swift; fi
 [ yapi/ham/gorsel.txt -nt Kaynak/gorsel.txt ] || { echo "önce arac/kare.sh ile görselleri aç"; exit 1; }
 T=$(mktemp -p yapi f.XXXX); chroot /opt/sw "$PWD/yapi/film" "$PWD/yapi/ham" "$PWD/$T" "$PWD" "$2" "$3" "$4" "$5" $6
 python3 - "$T" "$1" <<'P'

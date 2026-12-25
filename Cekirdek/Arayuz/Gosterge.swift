@@ -46,6 +46,7 @@ extension Oyun {
                 l.append(.kutu(x, y + 5, g * min(q.v.dengeEnCok, q.denge) / q.v.dengeEnCok, 1, 0xffc850))
             }
         }
+        if let k = w.kuyu { kuyuHud(k, b, &l) }
         // bölüm adı; bildirim varsa onun altında durur
         let bildirim = b.bildirimler.first ?? duyuru, baslikY = bildirim == nil ? 74 : 104
         if b.adKare > 0, b.bossKare == 0, w.o.hal != .olu { let s = min(100, min(b.adKare * 4, (151 - min(150, b.adKare)) * 5)); adYaz(b.v.ad, baslikY, s, &l) }
@@ -59,7 +60,7 @@ extension Oyun {
         if b.kararma > 0 { l.append(.kutu(0, 0, EKRAN_G, EKRAN_Y, 0x0d0b18, saydam: min(100, b.kararma * 9))) }
         if w.o.hal == .olu, w.olumSayac > 26 {
             let s = min(100, (w.olumSayac - 26) * 4); l.append(.kutu(0, 58, EKRAN_G, 46, 0x0d0b18, saydam: s * 7 / 10)); adYaz("BİÇİLDİN", 68, s, &l)
-            if w.olumSayac > 62 { Yazi.yaz(w.kah.dusenKul > 0 ? "KÜLÜN DÜŞTÜĞÜN YERDE BEKLİYOR" : "BİR DAHA", 222, 88, ton: sayac / 20 % 2 == 0 ? "s" : "a", orta: true, &l) }
+            if w.olumSayac > 62 { Yazi.yaz(w.kuyu != nil ? "KÜLÜN SENDE KALDI" : (w.kah.dusenKul > 0 ? "KÜLÜN DÜŞTÜĞÜN YERDE BEKLİYOR" : "BİR DAHA"), 222, 88, ton: sayac / 20 % 2 == 0 ? "s" : "a", orta: true, &l) }
         }
     }
     /// Harfleri aralıklı büyük başlık, altında süs çizgisi

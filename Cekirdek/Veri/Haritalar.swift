@@ -1,4 +1,5 @@
 // Bölüm haritaları (dil: BolumVeri.swift). Sıra = bölüm numarası. Bakmak için: python3 arac/plan.py <no> plan.png · basmak için: python3 arac/bolum.py <no>
+// 12…21 Dipsiz Kuyu: beş kat, her birinin altında boss çukuru; kapısız, tek arenalı, düşmanlarını Dovus/Kuyu.swift seçer
 // 0 sığınak → 1 mezarlık → 2 mahzen → 3 ocak → 4 kor kuyusu → sığınak → 5 avlu → 6 manastır  ·  7 uçurum → 8 sırt  → 3 mühürle 9 saray → 10 aynalı salon → 11 taht
 enum Haritalar {
     static let metin: [String] = [
@@ -23,13 +24,15 @@ enum Haritalar {
         yazi 8 22 DARAĞACI UÇURUMU
         b 76 12 21 5
         b 88 17 9 5
-        p 70 14 4
+        p 72 14 4
         kapi 2 81 17 0 4.2 boss=4
         yazi 84 17 KOR KUYUSU
         kapi 3 94 22 1 5.1
         yazi 90 22 DONUK AVLU
         dusman kukla 36 12 -1
-        dusman kukla 66 12 -1
+        dusman kukla 63 12 -1
+        kapi 5 68 12 0 12.1
+        yazi 65 12 DİPSİZ KUYU: HER DALGADA DAHA DERİN
         s agac 22 12
         s agac2 64 12
         s cit 24 12
@@ -39,8 +42,6 @@ enum Haritalar {
         s heykel 42 13
         s heykel 59 13 -1
         s turbe 50 14
-        s mezar3 69 12
-        s hacbuyuk 73 12
         s ot 20 12
         s ot 30 12
         s ot 62 12
@@ -1528,6 +1529,270 @@ enum Haritalar {
         fener 34 34
         fener 52 50
         fener 58 50
+        """,
+        """
+        boyut 46 26
+        ad MAHZEN KATI
+        tema mahzen
+        o 5 7 36 14
+        i 5 7 36 14 2
+        arena 1 6 40 7 21 : ayaklanan@20,7
+        
+        p 9 11 7
+        p 30 11 7
+        s zincir 8 20
+        s zincir 37 20
+        s avize 23 20
+        s sutun 6 7
+        s sutun 17 7
+        s sutun 28 7
+        s sutun 39 7
+        s tabut 12 7
+        s kemik 22 7
+        s mumluk 34 7
+        s perde 14 20
+        s perde 32 20
+        mesale 11 13
+        mesale 23 11
+        mesale 34 13
+        fener 9 7
+        fener 36 7
+        """,
+        """
+        boyut 46 28
+        ad MEZAR ÇUKURU
+        tema mahzen
+        o 5 7 36 16
+        i 5 7 36 16 1
+        arena 1 6 40 7 23 : ayaklanan@20,7
+        
+        s zincir 9 22
+        s zincir 12 22
+        s zincir 33 22
+        s zincir 36 22
+        s avize 17 22
+        s avize 28 22
+        s tabut 8 7
+        s tabut 14 7
+        s tabut 31 7
+        s tabut 37 7
+        s kemik 20 7
+        s kemik 26 7
+        s mumluk 11 7
+        s mumluk 34 7
+        s sutun 6 7
+        s sutun 39 7
+        mesale 14 13
+        mesale 22 14
+        mesale 31 13
+        """,
+        """
+        boyut 46 26
+        ad OCAK KATI
+        tema ocak
+        o 5 7 36 14
+        i 5 7 36 14 1
+        arena 1 6 40 7 21 : ayaklanan@20,7
+        
+        p 17 11 12
+        alev 11 7 230 0
+        alev 34 7 230 115
+        s zincir 10 20
+        s pota 23 20
+        s zincir 35 20
+        s ors 23 7
+        s kemikyigin 8 7
+        s kazan 37 7
+        s boru 6 7
+        s koruk 20 7
+        s iskele 27 7
+        s kafes 14 20
+        s kafes 31 20
+        mesale 14 13
+        mesale 31 13
+        fener 14 7
+        fener 31 7
+        """,
+        """
+        boyut 46 28
+        ad DÖKÜM ÇUKURU
+        tema ocak
+        o 5 7 36 16
+        i 5 7 36 16 2
+        arena 1 6 40 7 23 : ayaklanan@20,7
+        
+        s pota 12 22
+        s pota 33 22
+        s zincir 8 22
+        s zincir 18 22
+        s zincir 27 22
+        s zincir 37 22
+        s kafes 22 22
+        s kazan 9 7
+        s kazan 36 7
+        s ors 15 7
+        s kemikyigin 30 7
+        s iskele 20 7
+        s boru 39 7
+        s boru 6 7
+        mesale 13 13
+        mesale 23 13
+        mesale 32 13
+        """,
+        """
+        boyut 46 26
+        ad BOĞULMUŞ KAT
+        tema manastir
+        o 5 7 36 14
+        i 5 7 36 14 1
+        arena 1 6 40 7 21 : ayaklanan@20,7
+        
+        z 17 6 12
+        p 8 11 5
+        p 21 11 4
+        p 33 11 5
+        s vitray 12 7
+        s vitray 34 7
+        s sutun 6 7
+        s sutun 17 7
+        s sutun 29 7
+        s sutun 39 7
+        s buhurdan 23 20
+        s yosun 9 20
+        s yosun 37 20
+        s mumlar 10 7
+        s sutunkirik 25 7
+        s heykel 21 7
+        s canak 36 7
+        mesale 20 14
+        mesale 27 14
+        fener 8 7
+        fener 38 7
+        """,
+        """
+        boyut 46 28
+        ad SU ÇUKURU
+        tema manastir
+        o 5 7 36 16
+        i 5 7 36 16 2
+        arena 1 6 40 7 23 : ayaklanan@20,7
+        
+        s vitray 23 7
+        s vitray 13 7
+        s vitray 33 7
+        s sutun 8 7
+        s sutun 18 7
+        s sutun 28 7
+        s sutun 38 7
+        s yosun 10 22
+        s yosun 26 22
+        s yosun 35 22
+        s buhurdan 15 22
+        s buhurdan 31 22
+        s sira 11 7
+        s sira 35 7
+        s sutunkirik 20 7
+        s heykel 26 7
+        mesale 10 13
+        mesale 36 13
+        """,
+        """
+        boyut 46 30
+        ad RÜZGARLI KAT
+        tema ucurum
+        o 5 7 36 19
+        arena 1 6 40 7 25 : ayaklanan@20,7
+        ruzgar 6 40 7 25 45
+        p 13 11 6
+        p 27 11 6
+        s daragaci 10 7
+        s daragaci 35 7 -1
+        s bayrak 7 7
+        s bayrak 38 7
+        s kayasivri 17 7
+        s iskelet 23 7
+        s kutuk 28 7
+        s mezar1 20 7
+        fener 12 7
+        fener 25 7
+        fener 33 7
+        """,
+        """
+        boyut 46 30
+        ad İNFAZ ÇUKURU
+        tema ucurum
+        o 5 7 36 19
+        arena 1 6 40 7 25 : ayaklanan@20,7
+        s daragaci 14 7
+        s daragaci 31 7 -1
+        s bayrak 9 7
+        s bayrak 21 7
+        s bayrak 25 7
+        s bayrak 37 7
+        s kayasivri 7 7
+        s kayasivri 39 7
+        s iskelet 18 7
+        s kutuk 23 7
+        s mezar1 34 7
+        s mezar1 11 7
+        fener 16 7
+        fener 29 7
+        """,
+        """
+        boyut 46 26
+        ad AYNALI KAT
+        tema saray
+        o 5 7 36 14
+        i 5 7 36 14 1
+        arena 1 6 40 7 21 : ayaklanan@20,7
+        
+        balta 23 21 11 190
+        p 7 11 7
+        p 32 11 7
+        s sutun 6 7
+        s sutun 15 7
+        s sutun 31 7
+        s sutun 39 7
+        s ayna 11 7
+        s ayna 35 7
+        s heykel 19 7
+        s heykel 28 7 -1
+        s vazo 21 7
+        s vazo 26 7
+        s perde 9 20
+        s perde 37 20
+        s avize 13 20
+        s avize 33 20
+        mesale 17 12
+        mesale 29 12
+        fener 8 7
+        fener 38 7
+        """,
+        """
+        boyut 46 28
+        ad TAHT ÇUKURU
+        tema saray
+        o 5 7 36 16
+        i 5 7 36 16 2
+        arena 1 6 40 7 23 : ayaklanan@20,7
+        
+        s taht 23 7
+        s vitray 14 7
+        s vitray 32 7
+        s sutun 8 7
+        s sutun 18 7
+        s sutun 28 7
+        s sutun 38 7
+        s heykel 11 7
+        s heykel 35 7 -1
+        s perde 12 22
+        s perde 34 22
+        s avize 20 22
+        s avize 26 22
+        s vazo 16 7
+        s vazo 30 7
+        mesale 10 14
+        mesale 36 14
         """,
     ]
 }
