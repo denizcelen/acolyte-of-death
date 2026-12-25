@@ -82,7 +82,7 @@ enum Yazi {
             case .soz(let t): yaz(t, b + dx, y, ton: ton, saydam: saydam, &l)
             case .resim(let ad, let e):
                 let q = ad.split(separator: "|"), ek = q.count > 1 ? String(q[1]) : "", isaret = q[0].hasPrefix("isaret_")
-                l.append(.gorsel(String(q[0]), b + dx + (isaret ? 9 : 0), y + (isaret ? 7 : 1), saydam: saydam)); if !ek.isEmpty { yaz(ek, b + dx + e - en(ek), y, ton: ton, saydam: saydam, &l) }
+                l.append(.gorsel(String(q[0]), b + dx + (isaret ? 9 : 0), y + (isaret ? 7 : (q[0].hasPrefix("yet_") ? -4 : 1)), saydam: saydam)); if !ek.isEmpty { yaz(ek, b + dx + e - en(ek), y, ton: ton, saydam: saydam, &l) }
             }
         }
     }

@@ -23,7 +23,7 @@ func ol(_ v: Bool, _ s: String) { if !v { print("✗", s) } }
             let boss = w.bossta, arena = w.arena != nil
             if sec == "boss" && !boss || sec == "arena" && (!arena || boss) || sec == "gez" && arena { continue }
             sayac += 1; if sayac % adim != 0 { continue }
-            c.append(contentsOf: R.bas(S.O.ciz())); yaz.append("\(n) kare \(S.toplam) karo \(piksel(w.o.x) / 16),\(piksel(w.o.y) / 16) \(w.o.hal) can \(w.o.can) \(S.O.ekran) çizim \(S.O.ciz().count)"); n += 1
+            c.append(contentsOf: R.bas(S.O.ciz())); yaz.append("\(n) kare \(S.toplam) karo \(piksel(w.o.x) / 16),\(piksel(w.o.y) / 16) \(w.o.hal) can \(w.o.can) \(S.O.ekran) \(S.O.ipucu.map { "ipucu " + $0.satir.kod } ?? "") çizim \(S.O.ciz().count)"); n += 1
         }
         try! c.write(to: URL(fileURLWithPath: a[2])); try! yaz.joined(separator: "\n").write(toFile: a[2] + ".txt", atomically: true, encoding: .utf8)
         if !R.eksik.isEmpty { print("EKSİK GÖRSEL:", R.eksik.sorted()) }; if !S.takildi.isEmpty { print(S.takildi) }

@@ -4,7 +4,7 @@ extension Oyun {
     func sozIkon(_ s: String) -> (String, Int)? {
         if s.hasPrefix("i_") { return ("isaret_\(s.dropFirst(2))_1", 18) }
         guard let e = Eylem(rawValue: s) else { return nil }
-        if !kolda { return ("mini_" + (e == .agir ? "vur" : e.rawValue), 11) }
+        if !kolda { return e == .yetenek ? ("yet_\(w.o.silah.rawValue)_0", 21) : ("mini_" + (e == .agir ? "vur" : e.rawValue), 11) }      // yetenek düğmesinde silahın kendi simgesi durur
         let i = KolVeri.ikon(e, ayar.kolDuzen); return (i, ["tus_lb", "tus_rb", "tus_lt", "tus_rt"].contains(i) ? 17 : 13)
     }
     func panelCiz(_ l: inout [Cizim], _ x: Int, _ y: Int, _ g: Int, _ h: Int, saydam: Int = 82, kose: Bool = false) {
@@ -68,7 +68,8 @@ extension Oyun {
     /// Tabela ve ipucu yazısı
     private func yaziPanel(_ m: String, _ a: Int, _ l: inout [Cizim]) {
         let s = Yazi.sar(m, 236, sozIkon), h = s.count * 14 + 8, en = (s.map { Yazi.satirEn($0) }.max() ?? 0) + 18
-        panelCiz(&l, 215 - en / 2, 46, en, h, saydam: a * 78 / 100); for (i, r) in s.enumerated() { Yazi.yazSatir(r, 215, 50 + i * 14, orta: true, saydam: a, &l) }
+        let pay = !kolda && m.contains("{yetenek}") ? 3 : 0      // silah simgesi satırdan uzun
+        panelCiz(&l, 215 - en / 2, 46 - pay, en, h + pay * 2, saydam: a * 78 / 100); for (i, r) in s.enumerated() { Yazi.yazSatir(r, 215, 50 + i * 14, orta: true, saydam: a, &l) }
     }
     /// Harfleri aralıklı büyük başlık, altında süs çizgisi
     func adYaz(_ s: String, _ y: Int, _ saydam: Int, _ l: inout [Cizim]) {
@@ -107,6 +108,9 @@ extension Oyun {
             case .yetenek: ad = "bos17"; ust = "yet_\(o.silah.rawValue)_0"
             case .degis: ad = "bos17"; ust = "silah_\(o.silahlar.count > 1 ? o.silahlar[1 - o.elde].rawValue : 1)"
             default: break
+            }
+            if !tasi, let i = ipucu, i.satir.dugme == a, i.kare < IpucuVeri.sure - 12 {      // ipucunun düğmesi: genişleyip sönen halka, tam görünür düğme
+                let n = sayac % 40; s = 100; var h = Cizim.gorsel("dugme_bos\(y.r > 21 ? 25 : 17)_1", y.x, y.y, saydam: 90 - n * 2).tonla(0xffc850, 70); h.g = y.r + 2 + n / 5; l.append(h)
             }
             var c = Cizim.gorsel("dugme_\(ad)_\(bas ? 1 : 0)", y.x, y.y, saydam: s); c.g = y.r; l.append(c)       // g: istenen yarıçap (0 = görselin boyu)
             if let u = ust { l.append(.gorsel(u, y.x - 11, y.y - 11, saydam: min(100, s + 14))) }
