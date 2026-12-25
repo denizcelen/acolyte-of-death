@@ -9,7 +9,7 @@ enum IpucuVeri {
         .init(kod: "iksir", metin: "{iksir}: CANINI DOLDURUR, SUNAKTA YENİLENİR", dugme: .iksir, gerek: { let o = $0.w.o; return o.can > 0 && o.can * 100 <= $0.w.nit.can * 45 && o.iksir > 0 && o.hal != .olu }, oldu: { $0.w.o.hal == .iksir }),
         .init(kod: "isaret", metin: "{i_karsila} GÖRÜNCE {karsila} · {i_kac} GÖRÜNCE {kac}", dugme: .karsila, gerek: { O in O.w.yakindaki(130) { $0.hal == .saldiri && $0.kare < $0.s.hazirlik } }, oldu: { $0.w.olcum.karsilama > 0 }),
         .init(kod: "infaz", metin: "SERSEMLEYENE {vur}: İNFAZ", dugme: .saldir, gerek: { $0.w.infazAdayi() != nil }, oldu: { $0.w.olcum.infaz > 0 }),
-        .init(kod: "kalkan", metin: "{agir} BASILI TUT: AĞIR VURUŞ KALKANI AÇAR", dugme: .saldir, gerek: { O in O.w.yakindaki(110) { $0.v.onuKapali && $0.kalkan == 0 } }, oldu: { $0.w.o.hal == .hareket && $0.w.o.h.sinif == .agir }),
+        .init(kod: "kalkan", metin: "{agir} BASILI TUT: AĞIR VURUŞ KALKANI AÇAR", dugme: .saldir, gerek: { O in O.w.yakindaki(110) { $0.v.onuKapali && $0.kalkan == 0 } }, oldu: { $0.w.d.contains { $0.v.onuKapali && $0.kalkan > 0 } }),
         .init(kod: "hasat", metin: "{ruh}: RUHUN DOLU, HASAT ET", dugme: .ruh, gerek: { O in O.w.o.ruh >= 500 && O.w.yakindaki(150) { _ in true } }, oldu: { $0.w.o.hal == .hareket && $0.w.o.ad == .hasat }),
         .init(kod: "yetenek", metin: "{yetenek}: SİLAHININ GÜCÜ, RUH HARCAR", dugme: .yetenek, gerek: { O in O.w.o.ruh >= SilahVeri.tablo[O.w.o.silah.rawValue][HareketAd.yet1.rawValue].bedel && O.w.yakindaki(200) { _ in true } }, oldu: { $0.w.o.hal == .hareket && $0.w.o.ad.yetenek }),
         .init(kod: "in", metin: "ÇUBUK AŞAĞI + {zipla}: PLATFORMDAN İN", dugme: .zipla, gerek: { $0.asagiKare > 24 }, oldu: { $0.w.o.gecZemin > 0 }),

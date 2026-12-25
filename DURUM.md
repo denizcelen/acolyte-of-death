@@ -1,8 +1,8 @@
 # 📍 DURUM (en yeni üstte; kısa tut)
-**Şimdi:** Dipsiz Kuyu Mac derlemesinde (a5ccf8f). Çalışma dalında sonraki derlemeye hazır: ruh emen ve koruyan seçkinler, olay dalgaları (sürü, düello, karanlık); burada denendi. **Deniz'in sözü bekleniyor (25 Ara 13.04): duraklat; talimat gelince** kalan işler → kullanıcı testi için son derleme, **yalnız SE 3 değil bütün iPhone boyutları** (çentik, ada, geniş ekran; düğme düzeni).
+**Şimdi:** kullanıcı testi sürümü (0.3): bütün iPhone boyları, ilk kez oynayana ipuçları, kuyuda iki yeni seçkin ve olay dalgaları. Mac'te dört telefon boyunda deneniyor. Sonra sıradaki: deneyenlerin geri bildirimi.
 
 ## Bekleyen
-- [ ] Deniz: his odası (ilk IPA) ve ikinci prototip üstüne geri bildirim: vuruş hissi, düğmeler, Xbox kolu, zorluk, ses.
+- [ ] Deniz ve deneyenler: geri bildirim (vuruş hissi, düğmeler, zorluk, ses, Xbox kolu). Açılış ekranının sol üstündeki sürüm numarası hangi derleme olduğunu söyler.
 
 ## Ne var
 - **Dünya:** Sığınak + 11 bağlı bölüm, 7 görünüş, sunak (dinlen, seviye, ağaç, donanım, dövme, geçiş), kestirme, geri alınan kül, mühürlü saray kapısı, yeni yolculuk. `docs/BOLUMLER.md`
@@ -11,6 +11,8 @@
 - **Işık:** bütün ışıklar tek listeden; kenar ışığı, ışıktan kaçan gölge, sis, karanlık katmanı. `docs/MIMARI.md`
 - **Dipsiz Kuyu:** sonu olmayan dalga kipi; 5 kat ve 5 boss çukuru, 77 lütuf, seçkin düşman, rekor ve eşik ödülleri. Açılış ekranından da girilir. `docs/BOLUMLER.md`
 - **Kol:** Xbox düzeni ×2, bütün menüler kolla, titreşim, kopunca duraklar.
+- **Telefon boyları:** 16:9 (SE, 8) ve uzun ekran (çentik, ada, Pro Max), iOS 16+. `docs/MIMARI.md` "Telefon boyları"
+- **İlk dakikalar:** ilk bölümün tabelaları + 9 ipucu (gerektiği anda çıkar, düğmesi parlar, yapılınca bir daha gelmez).
 
 ## Denenen ve görülen (25 Ara, bu makinede)
 - Bot bütün oyunu 20 yolculuğun 20'sinde bitirdi (silah ve yol karışık). Her durağa gerçek fizikle gidilebildi.
@@ -22,11 +24,16 @@
 - Kol benzetimle denendi: iki düzende bütün eylemler, 60 menü hâli.
 - Kare kare bakıldı: 12 bölümün girişi, 10 boss'un her saldırısı, 6 yeni silahın hafif, ağır, hava ve iki yeteneği.
 
+- Geniş ekran (542 birim, çentik payıyla): bütün menüler, 11 bölüm, kuyunun katları kare kare; rastgele dokunuş, kol, kuyu ve iki baştan sona yolculuk geçti. SE görünümü değişmedi.
+- Acemi bot, ilk iki bölüm (Çırak): isabet %20 → 2,8 ve 18,8 ölüm · %35 → 0,2 ve 4,5 · %50 → 0 ve 1,3. Sakin kipte %20 isabetle 0,1 ve 1. İkinci bölümün boss'u gerçek sınav; beşinci yenilgide Sakin kip hatırlatılır.
+
 ## Hiç denenmedi
 - Gerçek telefon: dokunma, titreşim, ısınma, pil, gerçek fps. Gerçek Xbox kolu ve titreşimi. Sesler ve müzik **kulakla dinlenmedi**.
 - Telefon araması ya da başka uygulamayla kesilince sesin geri gelmesi.
 
 ## Kararlar
+- 25 Ara · Uzun telefonda 250 satır sabit, manzara yana genişler (Deniz: bütün iPhone boyları): karakter boyu ve dövüş mesafesi her telefonda aynı kalır.
+- 25 Ara · En düşük iOS 17 → 16: iPhone 8 ve X de kurabilsin; kod bunun için yalnız bir satır değişti.
 - 25 Ara · Kapsam (Deniz): bağlı haritalarla en az 10 bölüm, derin dövüş, silaha özgü yetenek, Xbox kolu; grafik tarzı korunur, ışık ve gölge iyileşir; müziğe emek harcanmaz.
 - 25 Ara · Ölünce yalnız kül kaybedilir ve geri alınır; eşya, seviye, açılan kapı kalır.
 - 25 Ara · Dipsiz Kuyu eklendi (Deniz: eğlenceli eklemeler serbest): kısa oturumda dövüş; yolculuğun dengesine dokunmaz, yalnız kül ve birkaç taş verir.
@@ -37,12 +44,12 @@
 - 24 Ara · Görseller Blender yerine kendi numpy çizicimizle. · Büyük Hasat için ayrı Ruh düğmesi. · Dövüş ekranın biraz solunda; altında biri olan düğme solar.
 
 ## Dersler
-- `swiftc -frontend -parse` ad çakışmasını görmez; aynı işlevde iki kez aynı ad 7 dakikalık derlemeyi düşürdü.
+- `swiftc -frontend -parse` ad çakışmasını görmez; aynı işlevde iki kez aynı ad 7 dakikalık derlemeyi düşürdü. App ile Cekirdek arasındaki çift adı `arac/ciftad.py` yakalar (her `test/calistir.sh`'te koşar).
 - SwiftUI: kapanırken solan pencere hemen açılırsa eski `@State` ile dirilir; `.id(numara)` ver.
 - Ekran çekiminde "ilk açılış" gerçekten boş kayıtla ve en başta çekilir.
 - Derleme sürerken `main`'e bir şey gönderilirse süren derleme iptal olur.
 - Ödül listesi elle yazılınca biri eksik, biri iki kez çıktı: `test veri` artık sayıyor.
 
 ## Geçmiş
-- 2026-12-25 · Dipsiz Kuyu. İkinci prototip: bölümler, silahlar, boss'lar, gelişim, kol, ışık.
+- 2026-12-25 · Kullanıcı testi sürümü: telefon boyları, ipuçları, kuyu olayları. Dipsiz Kuyu. İkinci prototip: bölümler, silahlar, boss'lar, gelişim, kol, ışık.
 - 2026-12-24 · Aşama 0 ve 1: çekirdek, his odası + 6 tur, ilk IPA. Araştırma, tasarım ve araçlar.
