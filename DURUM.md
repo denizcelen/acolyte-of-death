@@ -1,5 +1,5 @@
 # 📍 DURUM (en yeni üstte; kısa tut)
-**Şimdi:** kullanıcı testi sürümü (0.3): bütün iPhone boyları, ilk kez oynayana ipuçları, kuyuda iki yeni seçkin ve olay dalgaları. Mac'te dört telefon boyunda deneniyor. Sonra sıradaki: deneyenlerin geri bildirimi.
+**Şimdi:** kullanıcı testi sürümü 0.3 · 117 yayımda: bütün iPhone boyları, ilk kez oynayana ipuçları, Dipsiz Kuyu ve olay dalgaları. Sıradaki: Deniz'in ve deneyenlerin geri bildirimi; gelince her işin önüne geçer. O zamana kadar yeni özellik eklenmez.
 
 ## Bekleyen
 - [ ] Deniz ve deneyenler: geri bildirim (vuruş hissi, düğmeler, zorluk, ses, Xbox kolu). Açılış ekranının sol üstündeki sürüm numarası hangi derleme olduğunu söyler.

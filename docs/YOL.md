@@ -5,7 +5,7 @@ Her aşama bir IPA ile biter. Deniz'e giden mesaj: ne yeni, telefonda bakacağı
 |---|---|
 | **0. İskelet** · **1. Dövüş odası** | bitti (24 Ara) |
 | **2. İkinci prototip** (Deniz, 25 Ara: en az 10 bölüm, bağlı harita, derin dövüş, silaha özgü yetenek, Xbox kolu) | teslim edildi (25 Ara 2026) |
-| **Kullanıcı testi sürümü, 0.3** (Deniz, 25 Ara: yalnız SE 3 değil bütün iPhone'lar): telefon boyları, ilk dakikaların ipuçları, Dipsiz Kuyu | Mac'te deneniyor |
+| **Kullanıcı testi sürümü, 0.3** (Deniz, 25 Ara: yalnız SE 3 değil bütün iPhone'lar): telefon boyları, ilk dakikaların ipuçları, Dipsiz Kuyu | yayımda (0.3 · 117); geri bildirim bekliyor |
 | **3. Deniz'in geri bildirimi** | gelince her işin önüne geçer |
 | **4. Cila** | takılınan yerlerin dengesi, telefonda ısınma ve pil, sesler, soğuk göz incelemesi |
 
@@ -14,4 +14,4 @@ Her aşama bir IPA ile biter. Deniz'e giden mesaj: ne yeni, telefonda bakacağı
 ## Kurallar
 - Yeni silah ve bölge için ayrıca onay beklenmez (Deniz, 25 Ara). Grafik tarzı **korunur**; yalnız ışık, gölge ve cila iyileşir. Müziğe emek harcanmaz; öncelik mekanik ve grafik.
 - Dövüş hissi, 60 fps ve kayıt güvenliği hiçbir şey için kesilmez.
-- Mac derlemesi ~7 dk, dört telefonluk deneme ~20 dk daha sürer, bazen Mac sırası bekler; önce burada dene.
+- Mac derlemesi ~7 dk, dört telefonluk deneme ~18 dk daha sürer (hızlı Mac boşta değilse toplam ~50 dk); önce burada dene.
