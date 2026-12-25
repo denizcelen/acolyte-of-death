@@ -23,9 +23,9 @@
 - Rastgele dokunuş ve kol: 110 oyun × 6 dk, uygulama arada kapanıp açılarak; çökme, sınır dışı sayı, takılan ekran yok.
 - Kol benzetimle denendi: iki düzende bütün eylemler, 60 menü hâli.
 - Kare kare bakıldı: 12 bölümün girişi, 10 boss'un her saldırısı, 6 yeni silahın hafif, ağır, hava ve iki yeteneği.
-
 - Geniş ekran (542 birim, çentik payıyla): bütün menüler, 11 bölüm, kuyunun katları kare kare; rastgele dokunuş, kol, kuyu ve iki baştan sona yolculuk geçti. SE görünümü değişmedi.
 - Acemi bot, ilk iki bölüm (Çırak): isabet %20 → 2,8 ve 18,8 ölüm · %35 → 0,2 ve 4,5 · %50 → 0 ve 1,3. Sakin kipte %20 isabetle 0,1 ve 1. İkinci bölümün boss'u gerçek sınav; beşinci yenilgide Sakin kip hatırlatılır.
+- Mac'in sanal telefonlarında (SE 3, 17 Pro Max, 17 Pro, 16e): açılış, dövüş ve düğme düzeni; tam ekran, ada ve çentik göstergeyi kapatmıyor, pikseller eşit. Kare başına iş 1,1–1,3 ms, bellek 73 MB; bölüm yüklemeleri dahil ortalama 57,6–57,8 fps (sanal makine).
 
 ## Hiç denenmedi
 - Gerçek telefon: dokunma, titreşim, ısınma, pil, gerçek fps. Gerçek Xbox kolu ve titreşimi. Sesler ve müzik **kulakla dinlenmedi**.
@@ -48,6 +48,8 @@
 - SwiftUI: kapanırken solan pencere hemen açılırsa eski `@State` ile dirilir; `.id(numara)` ver.
 - Ekran çekiminde "ilk açılış" gerçekten boş kayıtla ve en başta çekilir.
 - Derleme sürerken `main`'e bir şey gönderilirse süren derleme iptal olur.
+- `SKView` ilk kareye dek açık gri durur ve `contentScaleFactor`'ı dinlemez: açılışı örtü (`ortu`) kapatır, tam kat ayrı yüzey (`perde`) ile sağlanır. İkisi de Mac görüntüsüyle doğrulandı.
+- İki benzetimci aynı anda açıkken Mac denemesi 4 kat yavaşlar; önceki telefon kapatılır.
 - Ödül listesi elle yazılınca biri eksik, biri iki kez çıktı: `test veri` artık sayıyor.
 
 ## Geçmiş
