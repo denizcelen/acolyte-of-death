@@ -80,6 +80,7 @@ extension Oyun {
         d("DİPSİZ KUYU") { [self] in ac(.kuyu) }; if ayar.kah.basladi { d("YENİ YOLCULUK") { [self] in ac(.onay) } }
         u.dugme("HİS ODASI", 239, y, 73, 25) { [self] in cal("menu"); karart { [self] in git(0) } }; u.dugme("AYARLAR", 318, y, 73, 25) { [self] in ac(.ayar) }
         if kolBagli { u.gorsel("tus_a", 12, 214); u.yazi("KOL BAĞLI", 30, 214, "r") }
+        if !surum.isEmpty { u.yazi(surum, 12, 8, "s") }
         if ayar.kah.basladi { let k = ayar.kah; u.yazi("SEVİYE \(k.seviye) · \(Oyun.sureYaz(k.sure))\(k.tur > 0 ? " · YOLCULUK \(k.tur + 1)" : "")", 12, 232, "s") }
     }
     static func sureYaz(_ s: Int) -> String { s >= 3600 ? "\(s / 3600) SA \(s / 60 % 60) DK" : "\(s / 60) DK" }

@@ -23,6 +23,7 @@ final class Yonetici {
         if let s = al("-senaryo") { girdiler = senaryo(s) }
         if let d = al("-dur").flatMap(Int.init) { dur = d }
         kol.degisti = { [weak self] k in guard let s = self else { return }; s.oyun.kolBaglandi(k != nil, bildir: k == nil || s.adimNo > 120); s.titresim.kolBagla(k) }
+        let b = Bundle.main.infoDictionary; oyun.surum = "SÜRÜM \(b?["CFBundleShortVersionString"] ?? "") · \(b?["CFBundleVersion"] ?? "")"
         kol.baslat(); Iz.yaz("yönetici hazır")
     }
     /// Bir benzetim adımı

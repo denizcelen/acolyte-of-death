@@ -52,6 +52,7 @@ final class Oyun {
         w = Dunya(tohum: tohum, sahne: s, ayar: ayar.oyun, kah: s >= 100 ? ayar.kah : nil); kayit = Kayit(tohum: tohum, sahne: s)
         if sahne == nil { baslikKur() } else { w.bolumKur(kapi: 1) }
     }
+    var surum = ""                       // açılış ekranında görünür: deneyen hangi derlemede olduğunu söyleyebilsin
     // ipuçları (Ipucu.swift)
     var ipucu: Ipucu?, ipucuAra = 0, yuruKare = 0, asagiKare = 0
     var kah: Kahraman { deneme ?? ayar.kah }
