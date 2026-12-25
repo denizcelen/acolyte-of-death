@@ -1,5 +1,5 @@
 # Bölüm fırını: harita metni (dil: Cekirdek/Veri/BolumVeri.swift) → tek PNG. Çizim kitaplığı: arac/uret/karo.py
-# Kullanım: python3 arac/bolum.py [no …]  → Kaynak/bolum_<no>.png + gorsel.txt satırı (boş: hepsi) · python3 arac/bolum.py --dosya deneme.txt çıktı.png (yalnız harita alanı)
+# Kullanım: python3 arac/bolum.py [no …]  → Kaynak/bolum_<no>.png + gorsel.txt satırı (boş: hepsi; kucuk: yalnız duraklatma haritaları) · python3 arac/bolum.py --dosya deneme.txt çıktı.png (yalnız harita alanı)
 # Sıra, arkadan öne: arka duvar (i) → süsler (s) → dolu karo → platform, diken, buz → çim, kök, moloz. Sonra ışık pişer: 5 basamak, basamak sınırı 4×4 titreşim. Aynı girdi = aynı çıktı.
 import os, re, struct, sys, time, zlib, numpy as np
 KOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); sys.path.insert(0, KOK + '/arac/uret')
@@ -155,10 +155,24 @@ def haritalar(): return re.findall(r'"""\n(.*?)"""', open(KOK + '/Cekirdek/Veri/
 def bas(no):   # Kaynak/bolum_<no>.png + gorsel.txt satırı: pivot = haritanın sol ALT köşesi (resimde PAY kadar içeride)
     from uret import yaz
     t = time.time(); r, B = firinla(haritalar()[no]); ad = f'bolum_{no}'; y = f'{KOK}/Kaynak/{ad}.png'; png(y, r); h, w = r.shape[:2]; yaz(ad, [f'{ad} {ad} 0 0 {w} {h} {PAY[0] * KP} {h - PAY[3] * KP}']); print(ad, B['ad'], B['tema'], (w, h), f'{time.time() - t:.2f} sn', os.path.getsize(y) // 1024, 'KB', flush=True)
+def kucuk():   # duraklatmadaki harita: karo başına 2×2 piksel, hepsi tek atlasta (haritalar.png), pivot sol üst
+    from uret import yaz
+    r = [oku(m) for m in haritalar()]; G = max(b['g'] for b in r) * 2; A = np.zeros((sum(b['h'] * 2 + 2 for b in r), G, 4), np.uint8); y = 0; satir = []; renk = lambda v: (v >> 16, v >> 8 & 255, v & 255, 255)
+    for no, b in enumerate(r):
+        K, g, h = b['K'], b['g'], b['h']; S = (K == DOLU) | (K == BUZ); ic = np.zeros((h, g), bool)
+        for x, Y, w, k, _ in b['i']: ic[max(0, h - Y - k):h - Y, max(0, x):x + w] = 1
+        a = np.zeros((h, g, 4), np.uint8); a[:] = renk(0x1b1738); a[ic] = renk(0x2a2350); a[S] = renk(0x0f0c1e); a[K == KIRIK] = renk(0x4a4272); a = buyut(a.reshape(h, g, 4)[..., 0], 2)[..., None] * 0 + np.stack([buyut(a[..., i], 2) for i in range(4)], -1)
+        s2 = buyut(S, 2); P = np.pad(s2, 1, mode='edge'); acik = ~P[:-2, 1:-1] | ~P[2:, 1:-1] | ~P[1:-1, :-2] | ~P[1:-1, 2:]; a[s2 & acik] = renk(0x7a70a8); a[s2 & ~P[:-2, 1:-1]] = renk(0xb8acd8)
+        for v, c in ((TEK, 0x9a8ec0), (DIKEN, 0xe07a6a), (BUZ, 0x9ad0f0)):
+            m = np.repeat(np.repeat(K == v, 2, 0), 2, 1); alt = np.zeros_like(m); alt[(1 if v == DIKEN else 0)::2] = 1; a[m & alt] = renk(c)
+        A[y:y + h * 2, :g * 2] = a; satir.append(f'harita_{no} haritalar 0 {y} {g * 2} {h * 2} 0 0'); y += h * 2 + 2
+    png(KOK + '/Kaynak/haritalar.png', A); yaz('haritalar', satir); print('haritalar', A.shape[1::-1], flush=True)
 if __name__ == '__main__':
     a = sys.argv[1:]; t = time.time()
     if a and a[0] == '--dosya': s = []; r, B = firinla(open(a[1]).read(), s); r = r[PAY[2] * KP:-PAY[3] * KP, PAY[0] * KP:-PAY[1] * KP]; png(a[2], r); print(a[2], r.shape[1::-1], f'{time.time() - t:.2f} sn', os.path.getsize(a[2]) // 1024, 'KB', s if os.environ.get('SURE') else '')
-    elif len(is_ := [int(v) for v in a] or list(range(len(haritalar())))) > 1:
+    elif len(is_ := [int(v) for v in a if v != 'kucuk'] or list(range(len(haritalar())))) > 1 and a != ['kucuk']:
         import multiprocessing as mp; from concurrent.futures import ProcessPoolExecutor; mp.set_start_method('fork')
         with ProcessPoolExecutor(4) as p: list(p.map(bas, is_))
-    else: bas(is_[0])
+        kucuk()
+    elif a and a[0] == 'kucuk': kucuk()
+    else: bas(is_[0]); kucuk()

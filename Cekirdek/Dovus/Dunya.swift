@@ -58,7 +58,7 @@ final class Dunya {
 
     init(tohum: UInt64, sahne: Int, ayar: OyunAyar = OyunAyar(), bos: Bool = false, kah: Kahraman? = nil) {
         rast = Rastgele(tohum); gorselRast = Rastgele(tohum ^ 0xABCD); self.sahne = sahne; self.ayar = ayar; disaridan = bos
-        if sahne >= 100 { let b = Bolum(BolumVeri.hepsi[(sahne - 100) % BolumVeri.hepsi.count]); bolum = b; harita = b.harita; genislik = b.v.g * KARO } else { genislik = Sahneler.odaGenislik }
+        if sahne >= 100 { let b = Bolum(BolumVeri.hepsi[(sahne - 100) % BolumVeri.hepsi.count], tur: kah?.tur ?? 0); bolum = b; harita = b.harita; genislik = b.v.g * KARO } else { genislik = Sahneler.odaGenislik }
         if let k = kah { self.kah = k; nit = Nitelikler(k); o.silahlar = k.takili.compactMap(SilahAd.init(rawValue:)); o.hak = nit.kacinHak; o.iksir = k.iksir + (k.nitelik[2] >= 10 ? 1 : 0); o.can = nit.can; o.gecikenCan = nit.can }
         if bolum != nil { return }                 // bölümü kabuk kurar: bolumKur(kapi:)
         o.x = px(Sahneler.oyuncuX)

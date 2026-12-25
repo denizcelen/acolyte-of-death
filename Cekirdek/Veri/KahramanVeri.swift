@@ -30,6 +30,7 @@ struct Kahraman: Codable, Equatable {
     var gezilen: [String: [UInt64]] = [:]
     var sure = 0, olum = 0, oldurme = 0, enIyiAhenk = 0
     var basladi = false
+    var tur = 0, bitti = false                              // kaçıncı yolculuk; kral yenildi mi
     init() {}
     init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self), v = Kahraman()
@@ -42,9 +43,11 @@ struct Kahraman: Codable, Equatable {
         ozler = gecerli(c.al(.ozler, []), 4); tilsimlar = gecerli(c.al(.tilsimlar, []), TilsimAd.allCases.count); takiliTilsim = Array(gecerli(c.al(.takiliTilsim, []), TilsimAd.allCases.count).filter { tilsimlar.contains($0) }.prefix(2))
         beceri = c.al(.beceri, []); bayrak = c.al(.bayrak, []); bolum = c.al(.bolum, 0); sunak = c.al(.sunak, 0); sunaklar = c.al(.sunaklar, [])
         dusenBolum = c.al(.dusenBolum, -1); dusenX = c.al(.dusenX, 0); dusenY = c.al(.dusenY, 0); dusenKul = c.al(.dusenKul, 0)
-        gezilen = c.al(.gezilen, [:]); sure = c.al(.sure, 0); olum = c.al(.olum, 0); oldurme = c.al(.oldurme, 0); enIyiAhenk = c.al(.enIyiAhenk, 0); basladi = c.al(.basladi, false)
+        gezilen = c.al(.gezilen, [:]); sure = c.al(.sure, 0); olum = c.al(.olum, 0); oldurme = c.al(.oldurme, 0); enIyiAhenk = c.al(.enIyiAhenk, 0); basladi = c.al(.basladi, false); tur = min(9, max(0, c.al(.tur, 0))); bitti = c.al(.bitti, false)
     }
     static func bedel(_ s: Int) -> Int { 40 + 22 * s + 3 * s * s }
+    /// Yeni yolculukta (tur) düşmanların canı, hasarı ve külü artar (yüzde ek)
+    static let turCan = 55, turHasar = 22, turKul = 60
     static let enCokSeviye = 40, enCokNitelik = 20, enCokSilah = 5
     /// Silahın bir sonraki seviyesi: (kül, taş)
     static func dovBedeli(_ s: Int) -> (Int, Int) { [(120, 1), (260, 1), (520, 2), (950, 2), (1600, 3)][min(4, s)] }

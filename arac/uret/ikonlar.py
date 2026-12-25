@@ -207,6 +207,21 @@ def yetenek_(A, b):   # yetenek: dört kollu yıldız, göbeğinden tırpan hila
     for u, c in ((1., r1), (.8, r2), (.5, r3)): A.boya(cok(A, [yon(90 + 45 * k, (15.6 if k % 4 == 0 else 13 if k % 2 == 0 else 5.4) * u if k % 2 == 0 else 5.4 * u) for k in range(8)]), c)
     A.boya((np.hypot(A.X, A.Y) < 9.4) & (np.hypot(A.X + 3, A.Y + 3.6) > 9.2), renk('cuppe', 0)); A.cizgi((-7.4, -8), (4.6, 5.4), 2.2, 2.2, renk('cuppe', 0)); A.boya((np.hypot(A.X, A.Y) < 8.6) & (np.hypot(A.X + 3.2, A.Y + 3.8) > 9.6), k3); A.cizgi((-7, -7.6), (4.4, 5.2), 1.1, 1.1, ah); A.cizgi((2.8, 3.4), (5.2, 6), 1.8, 1.8, renk('altin', 2))
 for _a, _r, _f in (('degis', 17, degis_), ('yetenek', 20, yetenek_)): simge('dugme_' + _a, 2)(lambda i, r=_r, f=_f: (lambda A: (A.a, A.kx, A.a.shape[0] - A.ky))(dugme(r, f)[i]))
+def bos_(A, b): pass   # silah simgesi oyunda üstüne konur
+def kullan_(A, b): c, k = renk('kemik', 3), renk('kemik', 1); A.boya((np.abs(A.X) < (9 - A.Y) * .8) & (A.Y > 1) & (A.Y < 9), c); A.boya((np.abs(A.X) < 2.4) & (A.Y <= 1) & (A.Y > -3), c); A.boya((np.abs(A.X) < 8.6) & (A.Y > -9.4) & (A.Y < -6.6) | (np.abs(np.abs(A.X) - 7.4) < 1.3) & (A.Y < -3.4) & (A.Y > -9.4), k)
+for _a, _r, _f in (('bos25', 25, bos_), ('bos17', 17, bos_), ('kullan', 18, kullan_)): simge('dugme_' + _a, 2)(lambda i, r=_r, f=_f: (lambda A: (A.a, A.kx, A.a.shape[0] - A.ky))(dugme(r, f)[i]))
+# yazı içi küçük düğme resimleri: tabeladaki "şu düğmeye bas" tam bu şekli gösterir
+_MINI = dict(vur=('.33333.....', '3322333....', '......333..', '......e.33.', '.....ce..3.', '....cc...3.', '...cc......', '..cc.......', '.cc........', 'cc.........', 'c..........'),
+             kac=('1..3..3....', '11.33.33...', '.11.33.33..', '..11.33.33.', '...11.33.33', '..11.33.33.', '.11.33.33..', '11.33.33...', '1..3..3....'),
+             karsila=('22222333333', '22222333333', '2222rr33333', '222rrrr3333', '222rrrr3333', '2222rr33333', '.2222r3333.', '.222233333.', '..2223333..', '...22333...', '.....3.....'),
+             zipla=('.....3.....', '....333....', '...33333...', '..3333333..', '.333333333.', '....333....', '....333....', '....333....', '...........', '.222222222.', '.222222222.'),
+             ruh=('.....r.....', '....rr.....', '....rrr....', '...rrrrr...', '..rrrtrrr..', '..rrtttrr..', '.rrttttttr.', '.rrttttttr.', '.rrrttttrr.', '..rrrrrrr..', '...rrrrr...'),
+             yetenek=('.....r.....', '.....r.....', '....rtr....', '.r..rtr..r.', '..rrtttrr..', 'rrttt3tttrr', '..rrtttrr..', '.r..rtr..r.', '....rtr....', '.....r.....', '.....r.....'),
+             degis=('...3333....', '..3....3...', '.3......3..', '.3.....333.', '........3..', '...........', '..3........', '.333.....3.', '..3......3.', '...3....3..', '....3333...'),
+             iksir=('....ccc....', '....ccc....', '....333....', '....3.3....', '...33.33...', '..3.....3..', '..3ooooo3..', '..3ooooo3..', '..3ooooo3..', '...3ooo3...', '....333....'),
+             kullan=('.....3.....', '....333....', '...33333...', '..3333333..', '....333....', '....333....', '...........', '2.........2', '2.........2', '22222222222', '22222222222'))
+for _a, _s in _MINI.items():
+    simge('mini_' + _a)(lambda i, s=_s: kucuk(s, KP | {'r': RUH8[3], 't': RUH8[6], 'c': renk('ahsap', 3), 'e': renk('altin', 2), 'o': KOR8[4]}))
 # ============ LOGO: keski yontusu kemik harfler, dişli uçlar; O'nun içinden geçen tırpan yazının üstüne kapanır ============
 HRF = {   # harf: (genişlik, dolu çokgenler, oyuklar) · taban 0, tepe 28; uçlar bilerek taşar
     'A': (28, [[(12, 30), (17, 29), (28, 4), (25, -3), (20, 4), (11, 24)], [(12, 27), (15, 24), (7, 3), (3, -3), (0, 4), (10, 26)], [(4, 29), (12, 31), (17, 29), (14, 24), (10, 27)], [(5, 12), (23, 12), (22, 8), (17, 8), (14, 4), (11, 8), (5, 8)]], []),

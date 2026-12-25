@@ -12,7 +12,7 @@ final class Bolum {
     var adKare = 0                        // bölüm adının göründüğü süre
     var bossAd = "", bossKare = 0
     var kararma = 0                       // düşünce kısa karartma
-    init(_ v: BolumVeri) { self.v = v; harita = Harita(g: v.g, h: v.h, k: v.karo); nesneler = v.nesneler; arenalar = v.arenalar }
+    init(_ v: BolumVeri, tur: Int = 0) { var v = v; v.can = v.can * (100 + Kahraman.turCan * tur) / 100; v.hasar = v.hasar * (100 + Kahraman.turHasar * tur) / 100; v.kul = v.kul * (100 + Kahraman.turKul * tur) / 100; self.v = v; harita = Harita(g: v.g, h: v.h, k: v.karo); nesneler = v.nesneler; arenalar = v.arenalar }
     func bayrak(_ t: String, _ n: Int) -> String { "\(v.no):\(t)\(n)" }
 }
 
@@ -168,6 +168,9 @@ extension Dunya {
     /// Ödül: "silah:hancer" "oz:kor" "tilsim:tuy" "tas:1" "kul:120" "iksir" "beceri:duvar" "muhur:1" "puan:1"
     func odulVer(_ s: String) {
         let q = s.split(separator: ":").map(String.init), a = q[0], v = q.count > 1 ? q[1] : "", say = Int(v) ?? 1
+        // yeni yolculukta zaten elde olan eşya küle döner
+        let elde = a == "silah" && kah.silahlar.contains { "\(SilahAd(rawValue: $0)!)" == v } || a == "oz" && kah.ozler.contains { "\(Oz(rawValue: $0)!)" == v } || a == "tilsim" && kah.tilsimlar.contains { "\(TilsimAd(rawValue: $0)!)" == v } || a == "beceri" && kah.beceri.contains(v)
+        if elde || a == "iksir" && kah.iksir >= 6 { kulSac(o.x, o.y + px(20), 80 + 40 * (bolum?.v.no ?? 0)); ses("odul"); return }
         var ad = "", alt = "", ikon = ""
         switch a {
         case "silah":

@@ -36,15 +36,40 @@ struct Olay: Equatable {
     var titresim = Titresim.yok
 }
 
-/// Piksel yazı: harf adı "h<ton>_<unicode>". Genişlik tablosu görsel dizininden gelir.
+/// Piksel yazı: harf adı "h<ton>_<unicode>". Genişlik tablosu görsel dizininden gelir. Yazı takımında yalnız büyük harf vardır.
 enum Yazi {
     static var genislik: [UInt32: Int] = [:]
+    static let SATIR = 12
     static func en(_ s: String) -> Int { s.unicodeScalars.reduce(0) { $0 + ($1 == " " ? 4 : (genislik[$1.value] ?? 7) - 1) } }
     static func yaz(_ s: String, _ x: Int, _ y: Int, ton: Character = "a", orta: Bool = false, saydam: Int = 100, _ l: inout [Cizim]) {
         var x = orta ? x - en(s) / 2 : x
         for h in s.unicodeScalars {
             if h != " " { l.append(.gorsel("h\(ton)_\(h.value)", x, y, saydam: saydam)) }
             x += h == " " ? 4 : (genislik[h.value] ?? 7) - 1
+        }
+    }
+    /// Türkçe büyük harf: i → İ, ı → I
+    static func buyuk(_ s: String) -> String { var r = ""; for h in s { switch h { case "i": r += "İ"; case "ı": r += "I"; case "’": r += "'"; case "−": r += "-"; default: r += h.uppercased() } }; return r }
+    /// Yazı ve düğme resmi karışık satırlar. {vur} gibi sözler o düğmenin resmine döner; ikon: söz → görsel adı
+    enum Parca { case soz(String), resim(String, Int) }
+    static func parcala(_ s: String, _ ikon: (String) -> (String, Int)?) -> [Parca] {
+        s.split(separator: " ").map { k in if k.hasPrefix("{"), let b = k.firstIndex(of: "}"), let (ad, g) = ikon(String(k[k.index(after: k.startIndex)..<b])) { let son = k[k.index(after: b)...]; return son.isEmpty ? .resim(ad, g) : .resim(ad + "|" + son, g + en(String(son)) + 1) }; return .soz(String(k)) }
+    }
+    static func sar(_ s: String, _ genis: Int, _ ikon: (String) -> (String, Int)? = { _ in nil }) -> [[(Parca, Int)]] {
+        var r: [[(Parca, Int)]] = [[]], x = 0
+        for p in parcala(s, ikon) { let g: Int; switch p { case .soz(let t): g = en(t); case .resim(_, let e): g = e + 1 }; if x > 0 && x + g > genis { r.append([]); x = 0 }; r[r.count - 1].append((p, x)); x += g + 4 }
+        return r
+    }
+    static func satirEn(_ s: [(Parca, Int)]) -> Int { guard let (p, x) = s.last else { return 0 }; switch p { case .soz(let t): return x + en(t); case .resim(_, let e): return x + e } }
+    static func yazSatir(_ s: [(Parca, Int)], _ x: Int, _ y: Int, ton: Character = "a", orta: Bool = false, saydam: Int = 100, _ l: inout [Cizim]) {
+        let b = orta ? x - satirEn(s) / 2 : x
+        for (p, dx) in s {
+            switch p {
+            case .soz(let t): yaz(t, b + dx, y, ton: ton, saydam: saydam, &l)
+            case .resim(let ad, let e):
+                let q = ad.split(separator: "|"), ek = q.count > 1 ? String(q[1]) : "", isaret = q[0].hasPrefix("isaret_")
+                l.append(.gorsel(String(q[0]), b + dx + (isaret ? 9 : 0), y + (isaret ? 7 : 1), saydam: saydam)); if !ek.isEmpty { yaz(ek, b + dx + e - en(ek), y, ton: ton, saydam: saydam, &l) }
+            }
         }
     }
 }

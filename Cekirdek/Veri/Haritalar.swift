@@ -1082,9 +1082,9 @@ enum Haritalar {
         ruzgar 97 127 20 70 -140
         dusman karga 107 38
         dusman karga 116 41
-        p 124 24 4
-        o 128 24 26 8
-        i 128 24 26 8 1
+        o 127 24 27 8
+        i 127 24 27 8 1
+        p 124 24 3
         dusman yigin 140 24
         sandik 1 151 24 tilsim:golgePelerin tas:1
         o 127 34 52 42
@@ -1472,7 +1472,7 @@ enum Haritalar {
         boss 1 62 106 50 68 : kral@94,50 > puan:3 tas:3
         o 110 50 14 10
         i 110 50 14 10 2
-        kapi 2 119 50 1 0.1
+        kapi 2 119 50 1 99.1
         s heykel 9 8
         s sutun 17 8
         s sutun 24 8

@@ -1,149 +1,228 @@
-// Oyun kabuğu: dünya + ayarlar + arayüz. Uygulama yalnız dokunuş verir, çizim listesi ve olay alır.
+// Oyun kabuğu: ekranlar arası akış, girdi birleştirme, bölüm geçişi, ölüm, kayıt. Uygulama yalnız dokunuş ve kol verir; çizim listesi ve olay alır.
+// Oyun içi göstergeler: Gosterge.swift · menüler: Ekranlar.swift
 struct Ayarlar: Codable, Equatable {
-    var surum = 1
+    var surum = 2
     var oyun = OyunAyar()
     var duzen = Duzen()
     var enIyiTur = 0
+    var kah = Kahraman()                 // yolculuk
+    var kolDuzen = 0, kolYon = false     // oyun kolu: tuş düzeni; yön tuşları yürütür mü
     init() {}
-    init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self); surum = c.al(.surum, 1); oyun = c.al(.oyun, OyunAyar()); duzen = c.al(.duzen, Duzen()); enIyiTur = c.al(.enIyiTur, 0) }
+    init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self); surum = 2; oyun = c.al(.oyun, OyunAyar()); duzen = c.al(.duzen, Duzen()); enIyiTur = c.al(.enIyiTur, 0); kah = c.al(.kah, Kahraman()); kolDuzen = min(1, max(0, c.al(.kolDuzen, 0))); kolYon = c.al(.kolYon, false) }
 }
 /// Eksik ya da bozuk alan varsayılana düşer: yeni sürüm eski kaydı hep açar.
 extension KeyedDecodingContainer { func al<T: Decodable>(_ k: Key, _ v: T) -> T { ((try? decodeIfPresent(T.self, forKey: k)) ?? nil) ?? v } }
+
+enum Ekran: CaseIterable { case baslik, oyun, duraklat, ayar, duzen, tuslar, sunak, seviye, agac, dovme, donanim, yolculuk, harita, son, onay }
 
 final class Oyun {
     var w: Dunya
     var ayar: Ayarlar { didSet { w.ayar = ayar.oyun } }
     var ayarDegisti = false
-    var dok = Dokunma()
-    var menu = false, duzenle = false, secili = DugmeAd.saldir, suruklenen: Int? = nil
+    var yigin: [Ekran] = [.oyun] { didSet { if yigin.last != oldValue.last { odak = nil } } }
+    var ekran: Ekran { yigin.last ?? .oyun }
+    var dok = Dokunma(), kolu = Kol(), kolda = false          // kolda: son girdi koldan geldi, dokunma düğmeleri gizli
+    var secili = DugmeAd.saldir, suruklenen: Int? = nil
     var tohum: UInt64
     var kutular = false, kapanis = 0, sayac = 0
     var kayit: Kayit
-    var ekOlay: [Olay] = []
-    /// Dövüş katmanı açık mı: odada canlı düşman varken müzik kalınlaşır.
-    var dovusSuruyor: Bool { !menu && w.o.hal != .olu && w.d.contains { $0.canli && $0.tur != .kukla } }
-    struct Bolge { var k: Kutu; var is_: () -> Void }
-
-    init(ayar: Ayarlar = Ayarlar(), tohum: UInt64 = 1, sahne: Int = 0) {
-        self.ayar = ayar; self.tohum = tohum; w = Dunya(tohum: tohum, sahne: sahne, ayar: ayar.oyun); kayit = Kayit(tohum: tohum, sahne: sahne)
+    var ekOlay: [Olay] = [], duyuru: Bildirim? = nil
+    var gecis: (() -> Void)? = nil, gecisKare = 0
+    var deneme: Kahraman? = nil                                // his odasında takılan donanım; yolculuğa yazılmaz
+    // menü durumu
+    var odak: Int? = nil, secSilah = 0, secYuva = 0, secYol = 0, secDugum = "", secTilsim: Int? = nil, secBolum = 0, basiliBolge: Kutu? = nil
+    /// Dövüş katmanı açık mı: canlı düşman varken müzik kalınlaşır.
+    var dovusSuruyor: Bool { ekran == .oyun && w.o.hal != .olu && (w.arena != nil || w.d.contains { $0.canli && !$0.uyku && $0.tur != .kukla && abs($0.x - w.o.x) < px(300) && abs($0.y - w.o.y) < px(120) }) }
+    /// Çalan parça: sakin katman ve varsa dövüş katmanı
+    var muzik: (String, String?) {
+        if ekran == .baslik || ekran == .son { return ("giris_sakin", nil) }
+        guard let b = w.bolum else { return ("mezarlik_sakin", "mezarlik_dovus") }
+        if b.arenalar.contains(where: { $0.boss && $0.durum == 1 }) { return (b.v.no >= 8 || b.v.no == 4 ? "boss2_dovus" : "boss1_dovus", nil) }
+        return b.v.no == 0 ? ("siginak_sakin", nil) : ("\(b.v.tema)_sakin", "\(b.v.tema)_dovus")
     }
+    var ortam: String? { w.bolum.map { "ortam_\($0.v.tema)" } }
+
+    /// sahne verilmezse açılış ekranı gelir; 0 his odası, 1… tur, 100+ bölüm
+    init(ayar: Ayarlar = Ayarlar(), tohum: UInt64 = 1, sahne: Int? = nil) {
+        self.ayar = ayar; self.tohum = tohum; let s = sahne ?? 100
+        w = Dunya(tohum: tohum, sahne: s, ayar: ayar.oyun, kah: s >= 100 ? ayar.kah : nil); kayit = Kayit(tohum: tohum, sahne: s)
+        if sahne == nil { baslikKur() } else { w.bolumKur(kapi: 1) }
+    }
+    var kah: Kahraman { deneme ?? ayar.kah }
+    /// Gelişimi değiştir: kayda ve oynanan dünyaya birlikte yazılır
+    func kahYaz(_ f: (inout Kahraman) -> Void) {
+        var k = kah; f(&k); if deneme != nil { deneme = k } else { ayar.kah = k; ayarDegisti = true }
+        w.donat(k)
+    }
+    func degis(_ f: (inout Ayarlar) -> Void) { f(&ayar); ayarDegisti = true; cal("menu") }
+    func cal(_ s: String, _ t: Olay.Titresim = .hafif) { ekOlay.append(Olay(ses: s, titresim: t)) }
+    func ac(_ e: Ekran) { yigin.append(e); dok.birak(); cal("menu") }
+    func geri() { if yigin.count > 1 { yigin.removeLast(); cal("geri") } }
+    func yeniTohum() { tohum = tohum &* 6364136223846793005 &+ 1442695040888963407 }
+
+    // MARK: sahneler
+    func baslikKur() {
+        yeniTohum(); w = Dunya(tohum: tohum, sahne: 100, ayar: ayar.oyun, kah: ayar.kah); w.bolumKur(sunak: 0); w.o.hal = .dinlen; w.o.kare = 30; w.bolum!.adKare = 0; deneme = nil; yigin = [.baslik]
+    }
+    /// His odası ve turlar: kalıcı gelişimden ayrı
     func git(_ sahne: Int) {
-        tohum = tohum &* 6364136223846793005 &+ 1442695040888963407
-        w = Dunya(tohum: tohum, sahne: sahne, ayar: ayar.oyun); kayit = Kayit(tohum: tohum, sahne: sahne); kapanis = 10; dok.birak()
+        yeniTohum(); if sahne == 0, deneme == nil { deneme = .usta }
+        w = Dunya(tohum: tohum, sahne: sahne, ayar: ayar.oyun, kah: sahne == 0 ? deneme : (deneme ?? nil)); kayit = Kayit(tohum: tohum, sahne: sahne); kapanis = 14; dok.birak(); yigin = [.oyun]
     }
-    func degis(_ f: (inout Ayarlar) -> Void) { f(&ayar); ayarDegisti = true; ekOlay.append(Olay(ses: "menu", titresim: .hafif)) }
+    /// Bölüme gir. tasi: can, Ruh ve iksir kapıdan geçerken korunur
+    func bolumeGir(_ no: Int, kapi: Int? = nil, sunak: Int? = nil, tasi: Bool) {
+        yeniTohum(); let e = w; deneme = nil
+        w = Dunya(tohum: tohum, sahne: 100 + no, ayar: ayar.oyun, kah: ayar.kah)
+        if tasi, e.bolum != nil { w.o.can = max(1, min(e.o.can, w.nit.can)); w.o.gecikenCan = w.o.can; w.o.ruh = e.o.ruh; w.o.iksir = e.o.iksir; w.o.elde = min(e.o.elde, w.o.silahlar.count - 1); w.ahenk = e.ahenk; w.ahenkBekle = 120 }
+        else if w.nit.irade10 { w.o.ruh = 100 }
+        w.bolumKur(kapi: kapi, sunak: sunak); kayit = Kayit(tohum: tohum, sahne: w.sahne); kapanis = 14; dok.birak(); yigin = [.oyun]
+    }
+    func sonSunaga() { let k = ayar.kah; if k.sunak < 0 { bolumeGir(max(1, k.bolum), kapi: 1, tasi: false) } else { bolumeGir(k.bolum, sunak: k.sunak, tasi: false) } }
+    func yeniYolculuk() { ayar.kah = Kahraman(); ayar.kah.basladi = true; ayar.kah.bolum = 1; ayar.kah.sunak = -1; ayarDegisti = true; karart { [self] in sonSunaga() } }
+    /// Yenilen kraldan sonra: donanım kalır, dünya baştan ve daha sert
+    func yeniTur() { kahYaz { $0.tur += 1; $0.bayrak = $0.bayrak.filter { $0.hasPrefix("*") }; $0.bolum = 1; $0.sunak = -1; $0.sunaklar = []; $0.dusenBolum = -1; $0.dusenKul = 0; $0.bitti = false }; karart { [self] in sonSunaga() } }
+    func karart(_ f: @escaping () -> Void) { if gecis == nil { gecis = f; gecisKare = 0; dok.birak() } }
 
-    func boyut(_ d: Int) { var y = ayar.duzen.al(secili); y.r = sinirla(y.r + d, Duzen.enKucuk(secili), 36); degis { [secili] in $0.duzen.yer[secili.rawValue] = y } }
-
-    /// Bir kare. Dışarıdan girdi verilirse (kayıt, bot, oyun kolu) dokunuşla birleşir.
-    func adim(_ ek: Girdi = Girdi()) -> [Olay] {
+    // MARK: kare
+    /// Bir kare. Dışarıdan girdi (kayıt, bot) ve kol durumu dokunuşla birleşir.
+    func adim(_ ek: Girdi = Girdi(), kol: KolDurum? = nil) -> [Olay] {
         sayac += 1; if kapanis > 0 { kapanis -= 1 }
+        var g = Girdi()
+        if let k = kol {
+            if k != kolu.once, k != KolDurum() { if !kolda { kolda = true; dok.birak() } }
+            if kolda { kolIsle(k, &g) }
+            kolu.once = k
+        }
+        if let d = duyuru { duyuru!.kare += 1; if d.kare > 150 { duyuru = nil } }
+        if let f = gecis { gecisKare += 1; if gecisKare >= 12 { gecis = nil; gecisKare = 0; f() } }
         var e = ekOlay; ekOlay = []
-        if menu { _ = dok.al(); return e }
-        var g = dok.al(); g.basili |= ek.basili; if ek.x != 0 { g.x = ek.x }; if ek.y != 0 { g.y = ek.y }
-        if w.o.hal == .olu && w.olumSayac > 45 && (g.basili & (Girdi.saldir | Girdi.zipla) != 0 || w.olumSayac > 240) { git(w.sahne); return e }
-        if w.turBitti == 110 { let s = w.sahne; if s > ayar.enIyiTur { ayar.enIyiTur = s; ayarDegisti = true }; let can = min(100, w.o.can + 35), r = w.o.ruh, ik = w.o.iksir; git(s + 1); w.o.can = can; w.o.gecikenCan = can; w.o.ruh = r; w.o.iksir = max(1, ik) }
+        switch ekran {
+        case .oyun: break
+        case .baslik, .sunak, .seviye, .agac, .dovme, .yolculuk, .son:      // arkada dünya yaşar, zaman geçmez
+            _ = dok.al(); if yigin.first == .baslik || w.o.hal == .dinlen { w.adim(Girdi()); w.olaylar = []; w.istek = nil }; return e
+        default: _ = dok.al(); return e
+        }
+        let t = dok.al(); g.basili |= t.basili | ek.basili; if t.x != 0 { g.x = t.x }; if t.y != 0 { g.y = t.y }; if ek.x != 0 { g.x = ek.x }; if ek.y != 0 { g.y = ek.y }
+        if gecis != nil { g = Girdi() }
+        if w.bolum == nil { if turAkisi(g) { return e } } else if bolumAkisi(g) { return e }
         if kayit.kareler.count < 60 * 600 { kayit.kareler.append(g) }
         w.adim(g); e += w.olaylar
+        if w.bolum != nil { bolumSonrasi() }
         return e
     }
+    private func turAkisi(_ g: Girdi) -> Bool {
+        if w.o.hal == .olu && w.olumSayac > 45 && (g.basili & (Girdi.saldir | Girdi.zipla) != 0 || w.olumSayac > 240) { git(w.sahne); return true }
+        if w.turBitti == 110 { let s = w.sahne; if s > ayar.enIyiTur { ayar.enIyiTur = s; ayarDegisti = true }; let c = w.nit.can, can = min(c, w.o.can + 35), r = w.o.ruh, ik = w.o.iksir; git(s + 1); w.o.can = can; w.o.gecikenCan = can; w.o.ruh = r; w.o.iksir = max(1, ik) }
+        return false
+    }
+    private func bolumAkisi(_ g: Girdi) -> Bool {
+        if w.o.hal == .olu && gecis == nil && (w.olumSayac > 62 && g.basili != 0 || w.olumSayac > 230) { karart { [self] in sonSunaga() } }
+        if w.o.hal == .dinlen && w.o.kare > 26 && gecis == nil { yigin = [.oyun, .sunak]; return true }
+        return false
+    }
+    private func bolumSonrasi() {
+        if w.kare % 60 == 0 { w.kah.sure += 1 }
+        if w.enAhenk > w.kah.enIyiAhenk { w.kah.enIyiAhenk = w.enAhenk; w.kahDegisti = true }
+        if let i = w.istek {
+            w.istek = nil
+            switch i {
+            case .gecis(let b, let k): kahKaydet(); karart { [self] in if b >= BolumVeri.hepsi.count { yigin = [.son] } else { bolumeGir(b, kapi: k, tasi: true) } }
+            case .dinlen(let s): dinlen(s)
+            case .sonSahne: karart { [self] in kahYaz { $0.bitti = true }; yigin = [.son] }
+            }
+        }
+        if w.kahDegisti { kahKaydet() }
+    }
+    func kahKaydet() { w.kahDegisti = false; if deneme == nil { ayar.kah = w.kah; ayarDegisti = true } }
+    /// Sunakta otur: can, iksir dolar; burası yeni başlangıç olur
+    func dinlen(_ s: Int) {
+        let no = w.bolum!.v.no, ad = "\(no).\(s)"
+        w.kah.bolum = no; w.kah.sunak = s; if !w.kah.sunaklar.contains(ad) { w.kah.sunaklar.append(ad); w.kah.sunaklar.sort { a, b in let p = a.split(separator: ".").compactMap { Int($0) }, q = b.split(separator: ".").compactMap { Int($0) }; return p[0] != q[0] ? p[0] < q[0] : p[1] < q[1] } }
+        w.o.can = w.nit.can; w.o.gecikenCan = w.nit.can; w.o.iksir = max(w.o.iksir, w.kah.iksir + (w.kah.nitelik[2] >= 10 ? 1 : 0)); w.d = w.d.filter { $0.tur == .kukla }; w.mermiler = []; w.alanlar = []; w.patlamalar = []; w.yankilar = []
+        kahKaydet()
+    }
+    /// Sunaktan kalk: dünya yeniden kurulur, biçilenler geri gelir
+    func kalk() { cal("geri"); karart { [self] in sonSunaga() } }
+    func kapatMenu() { if yigin.contains(.sunak) { kalk() } else { yigin = [.oyun]; cal("geri") } }
+
+    // MARK: kol
+    private func kolIsle(_ k: KolDurum, _ g: inout Girdi) {
+        let yeni = k.tus.subtracting(kolu.once.tus)
+        if ekran == .oyun {
+            if yeni.contains(.menu) { duraklat(); return }
+            if yeni.contains(.harita), w.bolum != nil { ac(.harita); return }
+            g = kolu.girdi(k, duzen: ayar.kolDuzen, yonHareket: ayar.kolYon)
+            // menüyü kapatan tuş oyuna sızmaz: bırakılana dek yok sayılır
+            if !sizan.isEmpty { sizan.formIntersection(k.tus); for t in sizan { if let b = KolVeri.duzen[ayar.kolDuzen][t] { g.basili &= ~b } } }
+            return
+        }
+        let (x, y, t) = kolu.menu(k)
+        if x != 0 || y != 0 { odakTasi(x, y) }
+        if t.contains(.a) { sizan = k.tus; let b = bolgeler(); if b.isEmpty { return }; let i = min(odak ?? b.firstIndex { $0.ilk } ?? 0, b.count - 1); if b[i].acik { b[i].eylem() } else { cal("bos") } }
+        else if t.contains(.b) || t.contains(.menu) && yigin.first != .baslik || t.contains(.harita) && ekran == .harita { sizan = k.tus; kolGeri(tam: t.contains(.menu)) }
+        else if t.contains(.lb) || t.contains(.rb) { sekme(t.contains(.rb) ? 1 : -1) }
+    }
+    private(set) var sizan = Set<KolTus>()
+    private func kolGeri(tam: Bool) {
+        switch ekran {
+        case .baslik, .son: break
+        case .sunak: kalk()
+        case .duraklat: kapatMenu()
+        default: if tam && !yigin.contains(.sunak) && yigin.first != .baslik { kapatMenu() } else { if ekran == .duzen { ayarDegisti = true }; geri() }
+        }
+    }
+    private func sekme(_ d: Int) {
+        switch ekran {
+        case .agac: secYol = (secYol + d + 3) % 3; secDugum = ""; cal("menu")
+        case .dovme: let s = kah.silahlar.sorted(); secSilah = s[((s.firstIndex(of: secSilah) ?? 0) + d + s.count) % s.count]; cal("menu")
+        case .donanim: secYuva = 1 - secYuva; cal("menu")
+        default: break
+        }
+    }
+    /// Odağı o yöndeki en yakın düğmeye taşır
+    func odakTasi(_ dx: Int, _ dy: Int) {
+        let b = bolgeler(); guard !b.isEmpty else { return }
+        guard let o = odak, o < b.count else { odak = b.firstIndex { $0.ilk } ?? 0; cal("tak"); return }
+        let k = b[o].k; var en: Int? = nil, puan = Int.max
+        for (i, q) in b.enumerated() where i != o {
+            let ux = q.k.ortaX - k.ortaX, uy = k.ortaY - q.k.ortaY, ileri = dx != 0 ? ux * dx : uy * dy
+            let yan = dx != 0 ? max(0, max(q.k.y0 - k.y1, k.y0 - q.k.y1)) * 3 + abs(uy) / 2 : max(0, max(q.k.x0 - k.x1, k.x0 - q.k.x1)) * 3 + abs(ux) / 2
+            guard ileri > 3, dx != 0 ? (dx > 0 ? q.k.x1 > k.x1 : q.k.x0 < k.x0) : (dy > 0 ? q.k.y0 < k.y0 : q.k.y1 > k.y1) else { continue }
+            if ileri + yan < puan { puan = ileri + yan; en = i }
+        }
+        if let i = en { odak = i; cal("tak") }
+    }
+    func duraklat() { guard ekran == .oyun, gecis == nil, w.o.hal != .olu || w.bolum == nil else { return }; ac(.duraklat) }
 
     // MARK: dokunuş
     func basla(_ id: Int, _ x: Int, _ y: Int) {
-        if duzenle, y > 40 { if let b = DugmeAd.allCases.min(by: { uz($0, x, y) < uz($1, x, y) }), uz(b, x, y) < 40 * 40 { secili = b; suruklenen = id }; return }
-        for b in bolgeler().reversed() where b.k.x0 <= x && x <= b.k.x1 && b.k.y0 <= y && y <= b.k.y1 { b.is_(); return }
-        if menu { return }
-        if ayar.duzen.bul(x, y) == .dur { menu = true; dok.birak(); ekOlay.append(Olay(ses: "menu")); return }
+        if kolda { kolda = false }
+        guard gecis == nil else { return }
+        if ekran == .duzen, y > 40 { if let b = DugmeAd.allCases.min(by: { uz($0, x, y) < uz($1, x, y) }), uz(b, x, y) < 40 * 40 { secili = b; suruklenen = id }; return }
+        for b in bolgeler().reversed() where b.k.x0 - 2 <= x && x <= b.k.x1 + 2 && b.k.y0 - 2 <= y && y <= b.k.y1 + 2 { odak = nil; if b.acik { b.eylem() } else { cal("bos") }; return }
+        guard ekran == .oyun else { return }
+        dok.gizli = gizliDugmeler
+        if ayar.duzen.bul(x, y, gizli: dok.gizli) == .dur { duraklat(); return }
         dok.basla(id, x, y, ayar.duzen)
     }
+    /// O an işe yaramayan düğme ekranda durmaz
+    var gizliDugmeler: Set<DugmeAd> { var s = Set<DugmeAd>(); if w.bolum?.yakin == nil { s.insert(.kullan) }; if w.o.silahlar.count < 2 { s.insert(.degis) }; return s }
     func uz(_ a: DugmeAd, _ x: Int, _ y: Int) -> Int { let b = ayar.duzen.al(a); return (b.x - x) * (b.x - x) + (b.y - y) * (b.y - y) }
     func sur(_ id: Int, _ x: Int, _ y: Int) {
-        if duzenle { if suruklenen == id { let r = ayar.duzen.al(secili).r; ayar.duzen.yer[secili.rawValue] = DugmeYeri(x: sinirla(x, r, EKRAN_G - r), y: sinirla(y, r, EKRAN_Y - r), r: r) }; return }
-        if !menu { dok.sur(id, x, y, ayar.duzen) }
+        if ekran == .duzen { if suruklenen == id { let r = ayar.duzen.al(secili).r; ayar.duzen.yer[secili.rawValue] = DugmeYeri(x: sinirla(x, r, EKRAN_G - r), y: sinirla(y, r, EKRAN_Y - r), r: r) }; return }
+        if ekran == .oyun { dok.sur(id, x, y, ayar.duzen) }
     }
     func bitir(_ id: Int) { if suruklenen == id { suruklenen = nil; ayarDegisti = true }; dok.bitir(id) }
-    func arkaPlan() { dok.birak(); if w.sahne > 0 { menu = true } }
+    func arkaPlan() { dok.birak(); if ekran == .oyun, w.sahne > 0, w.o.hal != .dinlen { duraklat() }; if w.bolum != nil, deneme == nil, ekran != .baslik, w.o.hal != .olu { kahKaydet() } }
+    func kolBaglandi(_ v: Bool) { duyuru = Bildirim(ad: v ? "KOL BAĞLANDI" : "KOL AYRILDI", alt: v ? "Tuşlar: duraklat, sonra TUŞLAR." : "Dokunma düğmeleri açık.", ikon: ""); if !v { kolda = false; duraklat() } }
+}
 
-    // MARK: menü
-    /// Dokunulan yerler ve çizimleri aynı listeden gelir; görünen ile basılan ayrışmaz.
-    func bolgeler(_ ciz: ((String, Kutu, Bool) -> Void)? = nil, _ yazi: ((String, Int, Int, Character) -> Void)? = nil) -> [Bolge] {
-        var r: [Bolge] = []
-        func dg(_ s: String, _ x: Int, _ y: Int, _ g: Int, _ h: Int = 25, sec: Bool = false, _ f: @escaping () -> Void) { let k = Kutu(x, y, x + g, y + h); r.append(Bolge(k: k, is_: f)); ciz?(s, k, sec) }
-        if duzenle {
-            dg("-", 8, 8, 30) { [self] in boyut(-2) }
-            dg("+", 42, 8, 30) { [self] in boyut(2) }
-            dg("SAYDAMLIK \(ayar.duzen.saydamlik)", 78, 8, 100) { [self] in degis { $0.duzen.saydamlik = $0.duzen.saydamlik >= 100 ? 30 : $0.duzen.saydamlik + 14 } }
-            dg("SIFIRLA", 184, 8, 66) { [self] in degis { $0.duzen.yer = Duzen.varsayilan } }
-            dg("TAMAM", 256, 8, 66, sec: true) { [self] in duzenle = false; ayarDegisti = true; ekOlay.append(Olay(ses: "menu")) }
-            return r
-        }
-        if menu {
-            yazi?("VURUŞ HİSSİ", 20, 34, "r")
-            for h in HisAyar.Hazir.allCases { dg(HisAyar.adlar[h.rawValue], 20 + h.rawValue * 64, 50, 60, sec: ayar.oyun.his.hazir == h) { [self] in degis { $0.oyun.his.hazir = h } } }
-            for (i, (ad, yol)) in [("DURAKSAMA", \HisAyar.duraksama), ("SARSINTI", \HisAyar.sarsinti), ("TİTREŞİM", \HisAyar.titresim), ("SES", \HisAyar.ses), ("MÜZİK", \HisAyar.muzik)].enumerated() {
-                let y = 81 + i * 26; yazi?(ad, 20, y + 6, "a"); yazi?("%\(ayar.oyun.his[keyPath: yol])", 122, y + 6, "k")
-                dg("-", 88, y, 28, 24) { [self] in degis { $0.oyun.his[keyPath: yol] = max(0, $0.oyun.his[keyPath: yol] - 25) } }
-                dg("+", 156, y, 28, 24) { [self] in degis { $0.oyun.his[keyPath: yol] = min(150, $0.oyun.his[keyPath: yol] + 25) } }
-            }
-            yazi?("ZORLUK", 232, 34, "r")
-            for z in Zorluk.allCases { dg(Zorluk.adlar[z.rawValue], 232 + z.rawValue * 64, 50, 60, sec: ayar.oyun.zorluk == z) { [self] in degis { $0.oyun.zorluk = z } } }
-            dg("YUMUŞAK NİŞAN: \(ayar.oyun.yumusakNisan ? "AÇIK" : "KAPALI")", 232, 84, 188) { [self] in degis { $0.oyun.yumusakNisan.toggle() } }
-            dg("OTOMATİK VURUŞ: \(ayar.oyun.otoVurus ? "AÇIK" : "KAPALI")", 232, 115, 188) { [self] in degis { $0.oyun.otoVurus.toggle() } }
-            dg("ÇUBUK: \(ayar.duzen.sabitCubuk ? "SABİT" : "PARMAĞIN DEĞDİĞİ YER")", 232, 146, 188) { [self] in degis { $0.duzen.sabitCubuk.toggle() } }
-            dg("DÜĞMELERİ TAŞI", 232, 177, 188) { [self] in duzenle = true; ekOlay.append(Olay(ses: "menu")) }
-            dg("DEVAM", 20, 214, 128, 28, sec: true) { [self] in menu = false; ekOlay.append(Olay(ses: "menu")) }
-            dg(w.sahne == 0 ? "DÖVÜŞE GİT" : "HİS ODASI", 158, 214, 128, 28) { [self] in menu = false; git(w.sahne == 0 ? 1 : 0) }
-            dg("YENİDEN BAŞLA", 296, 214, 124, 28) { [self] in menu = false; git(w.sahne) }
-            return r
-        }
-        if w.sahne == 0 && w.kare > 1 {
-            for h in HisAyar.Hazir.allCases { dg(HisAyar.adlar[h.rawValue], 126 + h.rawValue * 62, 32, 58, 24, sec: ayar.oyun.his.hazir == h) { [self] in degis { $0.oyun.his.hazir = h } } }
-            dg("DÖVÜŞ >", 316, 32, 62, 24) { [self] in git(1) }
-        }
-        return r
-    }
-
-    // MARK: çizim
-    func ciz() -> [Cizim] {
-        var l: [Cizim] = []; l.reserveCapacity(260)
-        w.ciz(&l, kutular: kutular)
-        hud(&l)
-        if menu && !duzenle { l.append(.kutu(0, 0, EKRAN_G, EKRAN_Y, 0x0d0b18, saydam: 82)); Yazi.yaz("ACOLYTE OF DEATH", 222, 10, ton: "a", orta: true, &l) }
-        if !menu || duzenle { dugmeler(&l) }
-        _ = bolgeler({ s, k, sec in
-            l.append(.kutu(k.x0, k.y0, k.x1 - k.x0, k.y1 - k.y0, sec ? 0x9af6ee : 0x5a5284)); l.append(.kutu(k.x0 + 1, k.y0 + 1, k.x1 - k.x0 - 2, k.y1 - k.y0 - 2, sec ? 0x1f4a5c : 0x231c46))
-            if sec { l.append(.kutu(k.x0 + 1, k.y1 - 4, k.x1 - k.x0 - 2, 3, 0x58e0e0)) }
-            Yazi.yaz(s, k.ortaX, k.ortaY - 7, ton: sec ? "r" : "a", orta: true, &l)
-        }, { s, x, y, t in Yazi.yaz(s, x, y, ton: t, &l) })
-        if kapanis > 0 { l.append(.kutu(0, 0, EKRAN_G, EKRAN_Y, 0x0d0b18, saydam: kapanis * 10)) }
-        return l
-    }
-    func hud(_ l: inout [Cizim]) {
-        let o = w.o, g = 104
-        l.append(.kutu(9, 9, g + 4, 11, 0x0d0b18)); l.append(.kutu(10, 10, g + 2, 9, 0x5a5284)); l.append(.kutu(11, 11, g, 7, 0x1b1636))
-        l.append(.kutu(11, 11, g * o.gecikenCan / 100, 7, 0xf7f0dc)); if o.can > 0 { l.append(.kutu(11, 11, max(1, g * o.can / 100), 7, 0x8a78c8)); l.append(.kutu(11, 11, max(1, g * o.can / 100), 2, 0xc494f0)) }
-        if o.siperDenge < 100 { l.append(.kutu(11, 20, g * o.siperDenge / 100, 2, 0xffc850)) }
-        for i in 0..<5 { let dolu = o.ruh >= (i + 1) * 100; l.append(.gorsel("ruh_\(dolu ? 1 : 0)", 17 + i * 14, 31 + (o.ruh >= 500 && (sayac / 6 + i) % 5 == 0 ? -1 : 0))); if !dolu && o.ruh > i * 100 { let k = (o.ruh - i * 100) / 14; l.append(.kutu(14 + i * 14, 36 - k, 7, k, 0x2aa6b4)) } }
-        for i in 0..<OyuncuVeri.kacinHak { l.append(.kutu(90 + i * 9, 27, 7, 3, 0x0d0b18)); l.append(.kutu(90 + i * 9, 27, i < o.hak ? 7 : (i == o.hak ? 7 * (OyuncuVeri.kacinDolum - o.hakDolum) / OyuncuVeri.kacinDolum : 0), 3, i < o.hak ? 0xf7f0dc : 0x7e8cb0)) }
-        if w.sahne > 0 { Yazi.yaz("TUR \(w.sahne)", 222, 6, ton: "s", orta: true, &l) } else { Yazi.yaz("HİS ODASI", 252, 14, ton: "s", orta: true, &l) }
-        if w.sahne > 0 && w.turSayac < 70 { Yazi.yaz("TUR \(w.sahne)", 222, 70, ton: "a", orta: true, &l) }
-        if w.turBitti > 24 { Yazi.yaz("TEMİZ", 222, 66, ton: "r", orta: true, &l); Yazi.yaz("SIRADAKİ GELİYOR", 222, 82, ton: "s", orta: true, &l) }
-        if w.o.hal == .olu && w.olumSayac > 36 || w.o.hal == .olu && w.sahne == 0 { Yazi.yaz("BİÇİLDİN", 222, 64, ton: "a", orta: true, &l); if w.olumSayac > 45 { Yazi.yaz("SALDIR: BİR DAHA", 222, 82, ton: sayac / 20 % 2 == 0 ? "k" : "a", orta: true, &l) } }
-    }
-    func dugmeler(_ l: inout [Cizim]) {
-        let z = ayar.duzen, b = dok.parmak.values
-        if let c = b.first(where: \.cubuk) { let dx = sinirla(c.x - dok.cx, -26, 26), dy = sinirla(c.y - dok.cy, -26, 26); l.append(.gorsel("cubuk_0", dok.cx, dok.cy, saydam: z.saydamlik)); l.append(.gorsel("cubuk_top_0", dok.cx + dx, dok.cy + dy, saydam: z.saydamlik)) }
-        else { l.append(.gorsel("cubuk_0", Duzen.cubukX, Duzen.cubukY, saydam: z.saydamlik / 2)); l.append(.gorsel("cubuk_top_0", Duzen.cubukX, Duzen.cubukY, saydam: z.saydamlik / 2)) }
-        for a in DugmeAd.allCases {
-            let y = z.al(a), bas = b.contains { $0.dugme == a }
-            var s = bas ? 100 : z.saydamlik
-            if (a == .ruh && w.o.ruh < 100) || (a == .iksir && w.o.iksir == 0) || (a == .kacin && w.o.hak == 0) { s = s * 45 / 100 }
-            // altında dövüşen varsa düğme solar: işaret ve vuruş görünür kalır
-            if !bas && !duzenle && !menu && w.ekranda(y.x, y.y, y.r) { s = s * 45 / 100 }
-            var c = Cizim.gorsel("dugme_\(a.rawValue)_\(bas ? 1 : 0)", y.x, y.y, saydam: s); c.g = y.r; l.append(c)       // g: istenen yarıçap (0 = görselin boyu)
-            if a == .iksir { Yazi.yaz("\(w.o.iksir)", y.x + 9, y.y + 2, ton: "k", &l) }
-            if a == .ruh && w.o.ruh >= 500 { l.append(.gorsel("parilti_\(sayac / 8 % 3)", y.x + 11, y.y - 11)) }
-            if duzenle && a == secili { for q in [(-1, -1), (1, -1), (-1, 1), (1, 1)] { l.append(.kutu(y.x + q.0 * y.r - 2, y.y + q.1 * y.r - 2, 5, 5, 0xffc850)) } }
-        }
+extension Dunya {
+    /// Menüde değişen gelişimi oynanan dünyaya geçir
+    func donat(_ k: Kahraman) {
+        let eskiCan = nit.can; kah = k; nit = Nitelikler(k)
+        let elde = o.silah; o.silahlar = k.takili.compactMap(SilahAd.init(rawValue:)); if o.silahlar.isEmpty { o.silahlar = [.tirpan] }; o.elde = o.silahlar.firstIndex(of: elde) ?? 0
+        if nit.can != eskiCan { o.can = o.hal == .dinlen ? nit.can : max(1, min(nit.can, o.can + max(0, nit.can - eskiCan))); o.gecikenCan = o.can }
+        o.hak = min(o.hak, nit.kacinHak)
     }
 }
