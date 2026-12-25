@@ -65,13 +65,9 @@ final class Sahne: SKScene {
     private var spritelar: [SKSpriteNode] = [], kutular: [SKSpriteNode] = []
     private var son: TimeInterval = 0, birikim: TimeInterval = 0
     private let parlak = SKShader(source: "void main() { vec4 c = texture2D(u_texture, v_tex_coord); gl_FragColor = vec4(mix(c.rgb, vec3(0.977, 0.977, 0.941) * c.a, 0.55), c.a) * v_color_mix.a; }")
-    private var siluetler: [UInt32: SKShader] = [:]
-    /// Görselin biçimi tek renkte: kenar ışığı. Renk gölgelendiriciye yazılır; birkaç renk vardır, her biri bir kez derlenir
-    private func siluet(_ r: UInt32) -> SKShader {
-        if let k = siluetler[r] { return k }
-        func o(_ k: UInt32) -> String { String(format: "%.4f", locale: Locale(identifier: "en_US_POSIX"), Double(r >> k & 255) / 255) }
-        let k = SKShader(source: "void main() { float a = texture2D(u_texture, v_tex_coord).a * v_color_mix.a; gl_FragColor = vec4(\(o(16)) * a, \(o(8)) * a, \(o(0)) * a, a); }"); siluetler[r] = k; return k
-    }
+    /// Görselin biçimi tek renkte: kenar ışığı. Renk düğümün kendi renginden gelir: her ışık renginde yeniden derlenmez
+    private let siluet = SKShader(source: "void main() { gl_FragColor = v_color_mix * texture2D(u_texture, v_tex_coord).a; }")
+    private var isinma: [SKSpriteNode] = []
     private var olcer = Olcer(), renkler: [UInt32: UIColor] = [:], donanim = ""
     init(yonetici: Yonetici, olcu: Olcu) {
         self.yonetici = yonetici; kaydir = olcu.kaydir
@@ -89,8 +85,12 @@ final class Sahne: SKScene {
         for _ in 0..<n { yonetici.adim() }
         dunyaHazirla()
         if n > 0 || spritelar.isEmpty { bas(yonetici.oyun.ciz()) }
-        if basildi != nil { basilan += 1; if basilan == 3 { basildi?(); basildi = nil } }      // iki kare ekrana gitti
+        if basildi != nil { if basilan == 0 { isit() }; basilan += 1; if basilan == 3 { basildi?(); basildi = nil; isinma.forEach { $0.removeFromParent() } } }      // iki kare ekrana gitti
         if yonetici.olc { olcer.ekle(dt, CACurrentMediaTime() - t0, dugum: spritelar.count + kutular.count, benzetim: yonetici.adimNo) }
+    }
+    /// Gölgelendiriciler açılış örtüsünün altında derlenir: ilk vuruşun parlaması kare düşürmesin
+    private func isit() {
+        for g in [parlak, siluet] { let n = SKSpriteNode(texture: spritelar.first?.texture, size: CGSize(width: 1, height: 1)); n.shader = g; n.alpha = 0.02; n.zPosition = -1; addChild(n); isinma.append(n) }
     }
     /// Yeni bölüm ya da yeni silah: gereken atlaslar karanlıkta yüklenir, eskiler bellekten düşer
     private func dunyaHazirla() {
@@ -120,9 +120,9 @@ final class Sahne: SKScene {
                 n.size = CGSize(width: CGFloat(g.g) * o, height: CGFloat(g.h) * o)
                 n.xScale = c.ters ? -1 : 1
                 n.position = CGPoint(x: X + (c.ters ? CGFloat(c.x + g.px) : CGFloat(c.x) - CGFloat(g.px) * o), y: H - CGFloat(c.y) - CGFloat(g.h - g.py) * o)
-                n.shader = c.siluet ? siluet(c.ton) : (c.parla ? parlak : nil)
+                n.shader = c.siluet ? siluet : (c.parla ? parlak : nil)
                 n.blendMode = c.ekle ? .add : .alpha      // ışık altındakine eklenir
-                if c.tonGuc > 0 && !c.siluet { n.color = renk(c.ton); n.colorBlendFactor = CGFloat(c.tonGuc) / 100 } else { n.colorBlendFactor = 0 }
+                if c.siluet || c.tonGuc > 0 { n.color = renk(c.ton); n.colorBlendFactor = c.siluet ? 1 : CGFloat(c.tonGuc) / 100 } else { n.colorBlendFactor = 0 }
             }
             n.alpha = CGFloat(c.saydam) / 100; n.zPosition = CGFloat(z); n.isHidden = false
         }
