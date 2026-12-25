@@ -65,10 +65,10 @@ enum Haritalar {
         carpan 100 100 100
         o 3 20 45 32
         kapi 1 5 20 -1 0.1
-        yazi 9 20 {vur}: ÜST ÜSTE BAS, ZİNCİR OLUR
-        hac 12 20
-        hac 14 20
-        yazi 17 20 {zipla}: BASILI TUT, DAHA YÜKSEK SIÇRA
+        hac 11 20
+        yazi 13 20 {vur}: ÜST ÜSTE BAS, ZİNCİR OLUR
+        hac 15 20
+        yazi 18 20 {zipla}: BASILI TUT, DAHA YÜKSEK SIÇRA
         b 20 20 12 1
         b 22 21 8 1
         sunak 0 26 22
@@ -83,7 +83,7 @@ enum Haritalar {
         p 67 17 3
         yazi 46 20 {kac}: HAVADA DA ATILIRSIN
         o 70 20 32 32
-        yazi 71 20 {i_karsila} GÖRÜNCE {karsila}   {i_kac} GÖRÜNCE {kac}
+        yazi 71 20 {i_karsila} GÖRÜNCE {karsila} · {i_kac} GÖRÜNCE {kac}
         arena 1 74 98 20 34 : ayaklanan@88,20 ayaklanan@93,20 | tazi@94,20 tazi@80,20 > silah:hancer tas:1
         o 102 20 42 32
         yazi 103 20 {degis}: SİLAH DEĞİŞTİR. DÖVÜŞÜRKEN BASARSAN GEÇİŞ VURUŞU

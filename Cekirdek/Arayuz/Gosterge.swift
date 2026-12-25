@@ -57,15 +57,18 @@ extension Oyun {
         if b.bossKare > 0 { let s = min(100, min(b.bossKare * 4, (170 - b.bossKare) * 6)); adYaz(b.bossAd, baslikY, s, &l) }
         // bildirim: bulunan eşya, açılan yol
         if let q = bildirim { bildirimCiz(q, &l) }
-        else if b.yaziKare > 0, !b.yazi.isEmpty, b.adKare < 20 || b.v.no != 0 {
-            let s = Yazi.sar(b.yazi, 236, sozIkon), h = s.count * 14 + 8, en = (s.map { Yazi.satirEn($0) }.max() ?? 0) + 18, a = b.yaziKare * 100 / 12
-            panelCiz(&l, 215 - en / 2, 46, en, h, saydam: a * 78 / 100); for (i, r) in s.enumerated() { Yazi.yazSatir(r, 215, 50 + i * 14, orta: true, saydam: a, &l) }
-        }
+        else if b.yaziKare > 0, !b.yazi.isEmpty, b.adKare < 20 || b.v.no != 0 { yaziPanel(b.yazi, b.yaziKare * 100 / 12, &l) }
+        else if let i = ipucu, b.adKare < 20 { yaziPanel(i.satir.metin, min(12, i.kare, IpucuVeri.sure - i.kare) * 100 / 12, &l) }
         if b.kararma > 0 { l.append(.kutu(-Yerlesim.orta, 0, EKRAN_G, EKRAN_Y, 0x0d0b18, saydam: min(100, b.kararma * 9))) }
         if w.o.hal == .olu, w.olumSayac > 26 {
             let s = min(100, (w.olumSayac - 26) * 4); l.append(.kutu(-Yerlesim.orta, 58, EKRAN_G, 46, 0x0d0b18, saydam: s * 7 / 10)); adYaz("BİÇİLDİN", 68, s, &l)
             if w.olumSayac > 62 { Yazi.yaz(w.kuyu != nil ? "KÜLÜN SENDE KALDI" : (w.kah.dusenKul > 0 ? "KÜLÜN DÜŞTÜĞÜN YERDE BEKLİYOR" : "BİR DAHA"), 222, 88, ton: sayac / 20 % 2 == 0 ? "s" : "a", orta: true, &l) }
         }
+    }
+    /// Tabela ve ipucu yazısı
+    private func yaziPanel(_ m: String, _ a: Int, _ l: inout [Cizim]) {
+        let s = Yazi.sar(m, 236, sozIkon), h = s.count * 14 + 8, en = (s.map { Yazi.satirEn($0) }.max() ?? 0) + 18
+        panelCiz(&l, 215 - en / 2, 46, en, h, saydam: a * 78 / 100); for (i, r) in s.enumerated() { Yazi.yazSatir(r, 215, 50 + i * 14, orta: true, saydam: a, &l) }
     }
     /// Harfleri aralıklı büyük başlık, altında süs çizgisi
     func adYaz(_ s: String, _ y: Int, _ saydam: Int, _ l: inout [Cizim]) {

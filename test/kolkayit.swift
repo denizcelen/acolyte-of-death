@@ -80,3 +80,18 @@ func kayitDenetle() {
     }
     ol(hatir == [5] && ay.kah.bossOlum[1] == 7, "aynı boss'ta 7 yenilgi sayıldı, Sakin kip yalnız 5. yenilgide hatırlatıldı \(hatir) \(ay.kah.bossOlum[1])")
 }
+/// İpuçları: gerektiğinde çıkar, yapılınca söner, yapılmazsa en çok iki kez gelir, kayıtta kalır.
+func ipucuDenetle() {
+    print("İPUCU")
+    let O = Oyun(tohum: 3); O.yeniYolculuk(); func gec(_ n: Int, _ g: Girdi = Girdi()) { for _ in 0..<n { _ = O.adim(g) } }
+    func kod() -> String { O.ipucu?.satir.kod ?? "-" }; func saga() -> Girdi { var g = Girdi(); g.x = 1; return g }; func tus(_ b: UInt16) -> Girdi { var g = Girdi(); g.basili = b; return g }
+    var cikti: [String] = []; for _ in 0..<2400 { gec(1); if let i = O.ipucu, i.kare == 0 { cikti.append(i.satir.kod) } }
+    ol(cikti == ["yuru", "yuru"], "duran oyuncuya yürüme ipucu en çok iki kez: \(cikti)")
+    gec(60, saga()); ol(O.ayar.ipucu["yuru"] == IpucuVeri.bitti, "yürüyünce kapanır: \(O.ayar.ipucu)")
+    // tabeladan uzakta, tek tek durumlar
+    O.w.o.x = px(30 * KARO); O.w.o.y = px(20 * KARO); O.w.o.zem = O.w.o.y; O.w.d = []; gec(700)
+    O.w.o.can = 20; gec(40); ol(kod() == "iksir", "can azalınca iksir: \(kod())"); gec(2, tus(Girdi.iksir)); gec(20); ol(O.ayar.ipucu["iksir"] == IpucuVeri.bitti && O.ipucu == nil, "içince söner")
+    gec(IpucuVeri.ara + 60); O.ayar.kah.kul = 500; O.w.kah.kul = 500; gec(30); ol(kod() == "kul", "kül yetince sunak: \(kod())")
+    let m = try! JSONEncoder().encode(O.ayar), y = try! JSONDecoder().decode(Ayarlar.self, from: m); ol(y.ipucu == O.ayar.ipucu && y.ipucu.count >= 3, "kayıtta kalır")
+    for q in IpucuVeri.hepsi { let s = Yazi.sar(q.metin, 236, O.sozIkon); ol(s.count == 1, "\(q.kod) tek satır") }
+}

@@ -172,7 +172,7 @@ if isle("iskence") {
 if isle("maymun") { maymunDenetle(kok, Int(ProcessInfo.processInfo.environment["KEZ"] ?? "") ?? 24) }
 if isle("ekran") { ekranDenetle(kok) }
 if isle("kol") { kolDenetle() }
-if isle("kayit") { kayitDenetle() }
+if isle("kayit") { kayitDenetle(); ipucuDenetle() }
 if isle("adil") { adilDenetle(); tuzakDenetle() }
 if sec == "tuzak" { tuzakDenetle(true) }
 if isle("boss") { bossDenetle() }

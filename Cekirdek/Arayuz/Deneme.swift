@@ -1,6 +1,6 @@
 // Deneme sahneleri: kare aracı ve Mac çekimi aynı seçeneklerle aynı ekranı kurar. Oyunun akışı bunu kullanmaz.
 extension Oyun {
-    /// sahne: 0 his odası, 1… tur, 100+no bölüm. Seçenekler: kutu,ruh,sakin,vahsi,keskin,baslik,ekran=sunak/agac,kol,zengin,d=tazi@260/muhafiz@300,sal=saldırı,s=tokmak/yay,odak=n,yol=n,dugum=kod,tilsim=n,silah=n · bölümde kapi=n,sunak=n,x=karo,y=karo,usta
+    /// sahne: 0 his odası, 1… tur, 100+no bölüm. Seçenekler: kutu,ruh,sakin,vahsi,keskin,baslik,ekran=sunak/agac,kol,zengin,d=tazi@260/muhafiz@300,sal=saldırı,s=tokmak/yay,odak=n,yol=n,dugum=kod,tilsim=n,silah=n,ipucu=kod · bölümde kapi=n,sunak=n,x=karo,y=karo,usta
     static func deneme(sahne: Int, _ op: [String]) -> Oyun {
         func al(_ k: String) -> String? { op.first { $0.hasPrefix(k + "=") }.map { String($0.dropFirst(k.count + 1)) } }
         func n(_ k: String) -> Int? { al(k).flatMap { Int($0) } }
@@ -27,6 +27,7 @@ extension Oyun {
             for q in s.split(separator: "/") { let z = q.split(separator: "@"); guard z.count == 2, let x = Int(z[1].split(separator: "*")[0]), let t = ["a": .ayaklanan, "k": .kalkanli, "o": .okcu, "m": .kukla][String(z[0])] ?? BolumVeri.turAd[String(z[0])] else { continue }; let i = O.w.dusmanEkle(t, x, huy: z[1].split(separator: "*").dropFirst().first.flatMap { Int($0) }.flatMap(SeckinHuy.init(rawValue:))); O.w.d[i].bekleme = 12 }      // tazi@260*3: üçüncü huylu seçkin
             if let g = al("sal") { for i in O.w.d.indices { if let k = O.w.d[i].v.saldirilar.firstIndex(where: { $0.gorsel == g }) { O.w.d[i].evre = 2; O.w.d[i].sIdx = k; O.w.saldiriBasla(i) } } }
         }
+        if let s = al("ipucu"), let q = IpucuVeri.hepsi.first(where: { $0.kod == s }) { O.ipucu = Ipucu(satir: q, kare: 12); O.w.bolum?.adKare = 0 }
         if let s = al("s") { let l = s.split(separator: "/").compactMap { a in SilahAd.allCases.first { "\($0)" == a } }; if !l.isEmpty { O.w.o.silahlar = l; O.w.o.elde = 0 } }
         if op.contains("ruh") { O.w.o.ruh = 500 }
         if op.contains("zengin") {

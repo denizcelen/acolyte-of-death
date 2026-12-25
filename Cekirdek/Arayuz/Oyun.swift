@@ -7,8 +7,9 @@ struct Ayarlar: Codable, Equatable {
     var enIyiTur = 0
     var kah = Kahraman()                 // yolculuk
     var kolDuzen = 0, kolYon = false     // oyun kolu: tuş düzeni; yön tuşları yürütür mü
+    var ipucu: [String: Int] = [:]       // ipucu kodu → kaç kez çıktı (IpucuVeri.bitti: yapıldı)
     init() {}
-    init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self); surum = 2; oyun = c.al(.oyun, OyunAyar()); duzen = c.al(.duzen, Duzen()); enIyiTur = c.al(.enIyiTur, 0); kah = c.al(.kah, Kahraman()); kolDuzen = min(1, max(0, c.al(.kolDuzen, 0))); kolYon = c.al(.kolYon, false) }
+    init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self); surum = 2; oyun = c.al(.oyun, OyunAyar()); duzen = c.al(.duzen, Duzen()); enIyiTur = c.al(.enIyiTur, 0); kah = c.al(.kah, Kahraman()); kolDuzen = min(1, max(0, c.al(.kolDuzen, 0))); kolYon = c.al(.kolYon, false); ipucu = c.al(.ipucu, [:]) }
 }
 /// Eksik ya da bozuk alan varsayılana düşer: yeni sürüm eski kaydı hep açar.
 extension KeyedDecodingContainer { func al<T: Decodable>(_ k: Key, _ v: T) -> T { ((try? decodeIfPresent(T.self, forKey: k)) ?? nil) ?? v } }
@@ -51,6 +52,8 @@ final class Oyun {
         w = Dunya(tohum: tohum, sahne: s, ayar: ayar.oyun, kah: s >= 100 ? ayar.kah : nil); kayit = Kayit(tohum: tohum, sahne: s)
         if sahne == nil { baslikKur() } else { w.bolumKur(kapi: 1) }
     }
+    // ipuçları (Ipucu.swift)
+    var ipucu: Ipucu?, ipucuAra = 0, yuruKare = 0, asagiKare = 0
     var kah: Kahraman { deneme ?? ayar.kah }
     /// Gelişimi değiştir: kayda ve oynanan dünyaya birlikte yazılır
     func kahYaz(_ f: (inout Kahraman) -> Void) {
@@ -110,7 +113,7 @@ final class Oyun {
         if gecis != nil { g = Girdi() }
         if w.bolum == nil { if turAkisi(g) { return e } } else if bolumAkisi(g) { return e }
         if kayit.kareler.count < 60 * 600 { kayit.kareler.append(g) }
-        w.adim(g); e += w.olaylar
+        w.adim(g); e += w.olaylar; ipucuAdim(g)
         if w.bolum != nil { bolumSonrasi() }
         return e
     }
