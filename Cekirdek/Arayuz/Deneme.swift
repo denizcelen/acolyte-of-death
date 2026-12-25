@@ -24,7 +24,7 @@ extension Oyun {
         }
         if let s = al("d") {
             O.w = Dunya(tohum: 7, sahne: sahne, ayar: ay.oyun, bos: true); O.w.disaridan = !op.contains("sakin")
-            for q in s.split(separator: "/") { let z = q.split(separator: "@"); guard z.count == 2, let x = Int(z[1]), let t = ["a": .ayaklanan, "k": .kalkanli, "o": .okcu, "m": .kukla][String(z[0])] ?? BolumVeri.turAd[String(z[0])] else { continue }; let i = O.w.dusmanEkle(t, x); O.w.d[i].bekleme = 12 }
+            for q in s.split(separator: "/") { let z = q.split(separator: "@"); guard z.count == 2, let x = Int(z[1].split(separator: "*")[0]), let t = ["a": .ayaklanan, "k": .kalkanli, "o": .okcu, "m": .kukla][String(z[0])] ?? BolumVeri.turAd[String(z[0])] else { continue }; let i = O.w.dusmanEkle(t, x, huy: z[1].split(separator: "*").dropFirst().first.flatMap { Int($0) }.flatMap(SeckinHuy.init(rawValue:))); O.w.d[i].bekleme = 12 }      // tazi@260*3: üçüncü huylu seçkin
             if let g = al("sal") { for i in O.w.d.indices { if let k = O.w.d[i].v.saldirilar.firstIndex(where: { $0.gorsel == g }) { O.w.d[i].evre = 2; O.w.d[i].sIdx = k; O.w.saldiriBasla(i) } } }
         }
         if let s = al("s") { let l = s.split(separator: "/").compactMap { a in SilahAd.allCases.first { "\($0)" == a } }; if !l.isEmpty { O.w.o.silahlar = l; O.w.o.elde = 0 } }

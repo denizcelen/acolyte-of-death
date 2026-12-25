@@ -61,7 +61,8 @@ extension Dunya {
         // seçkinler: ağır ve uçan dışında, son parçada
         if d >= KuyuVeri.seckinIlk { for _ in 0..<(d > 20 ? 2 : 1) where rast.yuzde(min(90, KuyuVeri.seckinPay + d * 2)) {
             let n = r.count - 1, l = r[n].indices.filter { let v = DusmanVeri.dizi[r[n][$0].tur.rawValue]; return v.sinif != .agir && v.ucan == 0 && !v.patlar && r[n][$0].huy == nil }
-            if !l.isEmpty { r[n][l[rast.arasi(0, l.count - 1)]].huy = SeckinHuy.allCases[rast.arasi(0, 2)] }
+            let h = SeckinHuy.allCases.filter { SeckinHuy.ilk[$0.rawValue] <= d && ($0 != .koruyan || r[n].count > 1 && !r[n].contains { $0.huy != nil }) }      // koruyanın koruyacağı biri olmalı
+            if !l.isEmpty { r[n][l[rast.arasi(0, l.count - 1)]].huy = h[rast.arasi(0, h.count - 1)] }
         } }
         return r
     }
@@ -89,6 +90,14 @@ extension Dunya {
     private func bossUyandir(_ b: Bolum) {
         for i in d.indices where d[i].v.boss && d[i].canli { d[i].uyku = false; d[i].bekleme = 30; d[i].yon = o.x >= d[i].x ? 1 : -1; gec(i, .kukre); d[i].kare = -20 }
         b.arenalar[0].boss = true; b.bossKare = 170; ses("arena_kapan"); titre(.orta)
+    }
+    /// Yakınında ayakta bir koruyan varken düşman daha az hasar alır
+    func koruyan(_ q: Dusman) -> Dusman? { q.huy == .koruyan ? nil : d.first { $0.huy == .koruyan && $0.canli && abs($0.x - q.x) < px(SeckinHuy.korumaUzak) && abs($0.y - q.y) < px(100) } }
+    /// Ruh emen isabet edince iyileşir, bir parça Ruh'unu alır
+    func ruhEm(_ i: Int) {
+        guard d[i].huy == .emen, d[i].canli else { return }
+        d[i].can = min(d[i].enCok, d[i].can + d[i].enCok * SeckinHuy.emme / 100); d[i].gecikenCan = max(d[i].gecikenCan, d[i].can); o.ruh = max(0, o.ruh - SeckinHuy.emilenRuh)
+        efekt("halka", d[i].x, d[i].y + px(24), 1, 4); parcaSac(o.x, o.y + px(26), 14, .ruh, d[i].x > o.x ? 1 : -1, guc: 4, yukari: 1); ses("iyiles", siddet: 60, x: d[i].x)
     }
     func kuyuAdim(_ b: Bolum) {
         kuyu!.kare += 1; kuyu!.sure += 1; let k = kuyu!

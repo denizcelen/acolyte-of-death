@@ -43,6 +43,7 @@ func kuyuKural() {
         for d in 1...100 {
             let l = w.kuyuDalga(d), n = l.map(\.count).max() ?? 0; if l.isEmpty || l.contains(where: \.isEmpty) { kotu.append("boş dalga \(d)") }; if n > max(2, KuyuVeri.ayniAnda(d)) { kotu.append("\(d): aynı anda \(n)") }
             for q in l.flatMap({ $0 }) { dalga.insert(q.tur); let v = DusmanVeri.dizi[q.tur.rawValue]; if q.huy != nil { seckin += 1; if v.sinif == .agir || v.boss || d < KuyuVeri.seckinIlk { kotu.append("seçkin \(q.tur) \(d)") } }; if v.boss != KuyuVeri.bossMu(d) { kotu.append("\(d): \(q.tur)") } }
+            for p in l { if p.contains(where: { $0.huy == .koruyan }) && (p.count < 2 || p.filter { $0.huy == .koruyan }.count > 1) { kotu.append("koruyan yalnız") }; for q in p { if let h = q.huy, SeckinHuy.ilk[h.rawValue] > d { kotu.append("\(h) erken") } } }
             if l.flatMap({ $0 }).reduce(0, { $0 + max(1, DusmanVeri.dizi[$1.tur.rawValue].tehdit) }) > KuyuVeri.butce(d), !KuyuVeri.bossMu(d) { kotu.append("\(d): bütçe aşıldı") }
         }
         for k in 0..<90 {

@@ -70,6 +70,7 @@ extension Dunya {
         if crit { kat(nit.crit); olcum.crit += 1; if etiket == "PUSU" && nit.etki.contains(.sessizAdim) { kat(300 * 100 / nit.crit) } }
         if v.kabuk > 0 && q.hal != .sersem { kat(100 - v.kabuk) }
         if q.huy == .zirhli && q.hal != .sersem { kat(100 - SeckinHuy.kabuk) }
+        if koruyan(q) != nil { kat(100 - SeckinHuy.koruma); if etiket.isEmpty, q.canSayac == 0 { etiket = "KORUNUYOR" } }
         if q.hal == .yerde { kat(50) }
         var hasar = max(h.hasar > 0 ? 1 : 0, (h.hasar * yuz + 5000) / 10000)
         if ad == .infaz && q.no == o.infazHedef { olcum.infaz += 1; hasar = v.boss ? max(hasar, q.enCok * 12 / 100) : max(hasar, q.can); if nit.tilsim.contains(.kanTasi) { iyiles(10) } }
@@ -263,7 +264,7 @@ extension Dunya {
         ahenk = ahenk / 2; o.parla = 2
         if zirhli {
             if !o.h.zirh { o.zirhHak = false }
-            o.dokunulmaz = 14; o.donma = ayar.his.dondur(3); efekt("kiv_oyuncu", o.x + yone * px(6), o.y + px(26), -yone, 2); ses("yaralan", cesit: 2, siddet: 70); titre(.orta); sars(1, -yone, 0); canAl(hasar); return true
+            o.dokunulmaz = 14; o.donma = ayar.his.dondur(3); efekt("kiv_oyuncu", o.x + yone * px(6), o.y + px(26), -yone, 2); ses("yaralan", cesit: 2, siddet: 70); titre(.orta); sars(1, -yone, 0); canAl(hasar); if let i = sahip { ruhEm(i) }; return true
         }
         if hasarTut { hasarKaydi.append((sahip.map { "\(d[$0].tur).\(d[$0].s.gorsel)#\(d[$0].kare)" } ?? mermi.map { "mermi.\(mermiler[$0].tur)#\(mermiler[$0].kare)@\(mermiler[$0].no)" } ?? "alan") + " \(isaret) | \(o.hal)\(o.hal == .hareket ? ".\(o.ad)" : "")#\(o.kare) hak\(o.hak) yön\(o.yon == yone ? "✓" : "✗")") }
         // yedin
@@ -271,7 +272,7 @@ extension Dunya {
         o.donma = ayar.his.dondur(6)
         o.dokunulmaz = OyuncuVeri.dokunulmazYara; o.zincir = 0; o.zincirSayac = 0; o.yon = yone; o.ardKarsila = 0
         efekt("kiv_oyuncu", o.x + yone * px(6), o.y + px(26), -yone, 3); parcaSac(o.x, o.y + px(26), 8, .lila, -yone, guc: 2); sars(agir ? 3 : 2, -yone, 0)
-        ses("yaralan", cesit: 2); ses("bas", siddet: 60); titre(agir ? .guclu : .orta); canAl(hasar)
+        ses("yaralan", cesit: 2); ses("bas", siddet: 60); titre(agir ? .guclu : .orta); canAl(hasar); if let i = sahip { ruhEm(i) }
         switch ozel {
         case .cek: o.vx = yone * 1500; o.yarali_(26); ses("zincir_cek")
         case .yavaslat: o.yavas = 150

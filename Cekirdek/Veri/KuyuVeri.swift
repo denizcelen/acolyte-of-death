@@ -33,12 +33,15 @@ enum KuyuVeri {
     /// Derinden başlama: o katın boss'u ve bir sonraki kat geçilmişse açılır; atlanan kat başına iki lütuf
     static func baslar(_ rekor: Int) -> [Int] { [1] + stride(from: 6, through: max(1, rekor - 4), by: kat).filter { $0 > 1 } }
 }
-enum SeckinHuy: Int, CaseIterable { case zirhli, ofkeli, lanetli
-    static let adlar = ["ZIRHLI", "ÖFKELİ", "LANETLİ"]
-    var renk: UInt32 { [0xc8d4f0, 0xff9040, 0xc070ff][rawValue] }
-    static let can = [170, 150, 160]              // yüzde
+enum SeckinHuy: Int, CaseIterable { case zirhli, ofkeli, lanetli, emen, koruyan
+    static let adlar = ["ZIRHLI", "ÖFKELİ", "LANETLİ", "RUH EMEN", "KORUYAN"]
+    var renk: UInt32 { [0xc8d4f0, 0xff9040, 0xc070ff, 0xff78b8, 0xffd870][rawValue] }
+    static let can = [170, 150, 160, 150, 130]    // yüzde
+    static let ilk = [3, 3, 3, 6, 8]              // görüldüğü ilk derinlik
     static let kabuk = 45                         // zırhlı: dengesi kırılana dek hasarın kesilen yüzdesi
     static let hiz = 135                          // öfkeli: yürüyüş (yüzde); iki saldırı arasını da yarı sürede bekler
+    static let emme = 22, emilenRuh = 60          // ruh emen: isabetinde dolan canı (yüzde) ve senden aldığı Ruh (100 = bir damla)
+    static let koruma = 55, korumaUzak = 130      // koruyan: yakınındakilerin aldığı hasardan kesilen yüzde ve erişimi (piksel)
 }
 /// Kuyu boyunca süren güç. Ağaç davranışı, tılsım ve öz yolculuktakiyle aynı kuralı kullanır.
 enum Lutuf: Hashable {
