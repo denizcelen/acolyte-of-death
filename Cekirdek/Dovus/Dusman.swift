@@ -245,10 +245,10 @@ extension Dunya {
         if !s.ek.isEmpty { for (n, f) in s.ek.enumerated() { let once = (n == 0 ? s.hazirlik : s.ek[n - 1]) + s.etkin; if k == once { don(); if f - k > 10 { ses("uyari_son", siddet: 45, x: d[i].x) } } } }
         if k == s.hazirlik - 8 { ses("uyari_son", siddet: 45, x: d[i].x) }
         if k == s.hazirlik {
-            if s.isaret != .karsila && s.kutu.x1 > 0 && v.ucan == 0 { let u = s.sicra != nil ? 0 : min(60, s.kutu.x1 - 24); efekt("dalga", d[i].x + d[i].yon * px(u), d[i].y, d[i].yon, 3); efekt("toz_buyuk", d[i].x + d[i].yon * px(u), d[i].y, d[i].yon, 4); sars(v.boss ? 3 : 2, 0, -1); ses("yer_vur", x: d[i].x) }
+            if s.isaret != .karsila && s.kutu.x1 > 0 && v.ucan == 0 { let u = s.sicra != nil ? 0 : min(60, s.kutu.x1 - 24); efekt(s.isaret == .kac ? "dalga_kac" : "dalga_zipla", d[i].x + d[i].yon * px(u), d[i].y, d[i].yon, 3); efekt("toz_buyuk", d[i].x + d[i].yon * px(u), d[i].y, d[i].yon, 4); sars(v.boss ? 3 : 2, 0, -1); ses("yer_vur", x: d[i].x); if v.boss && s.sicra != nil { efekt(s.isaret == .kac ? "halka_kac" : "halka_yer", d[i].x, d[i].y, 1, 3) } }
             if s.mermi == nil { if s.kutu.x1 > 0 { ses(v.sinif == .hafif || d[i].tur == .buzSov ? "savur_orta" : "savur_agir", cesit: 2, siddet: 70, x: d[i].x) } }
             if let m = s.mermi { mermiAt(i, MermiAt(kare: k, tur: m)) }
-            if s.yerDalgasi { for y in [-1, 1] { var m = Mermi(tur: .dalga, x: d[i].x + y * px(s.sicra != nil ? 30 : 24) + (s.sicra != nil ? 0 : d[i].yon * px(24)), y: d[i].y, vx: y * MermiSatir.dizi[Mermi.Tur.dalga.rawValue].hiz, vy: 0, yon: y, hasar: min(18, s.hasar * 2 / 3), omur: v.boss ? 90 : 34, sahip: d[i].no); m.kare = 1; mermiler.append(m) } }
+            if s.yerDalgasi { for y in [-1, 1] { var m = Mermi(tur: .dalga, x: d[i].x + y * px(s.sicra != nil ? 30 : 24) + (s.sicra != nil ? 0 : d[i].yon * px(24)), y: d[i].y, vx: y * MermiSatir.dizi[Mermi.Tur.dalga.rawValue].hiz, vy: 0, yon: y, hasar: min(18, s.hasar * 2 / 3), omur: v.boss ? 90 : 34, sahip: d[i].no); m.kare = 1; m.sarsinti = true; mermiler.append(m) } }
             if let z = s.ozel { ozelEtki(i, z) }
         }
         for m in s.mermiler where m.kare == k { mermiAt(i, m) }

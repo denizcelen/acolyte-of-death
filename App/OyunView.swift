@@ -36,6 +36,13 @@ final class Sahne: SKScene {
     private var spritelar: [SKSpriteNode] = [], kutular: [SKSpriteNode] = []
     private var son: TimeInterval = 0, birikim: TimeInterval = 0
     private let parlak = SKShader(source: "void main() { vec4 c = texture2D(u_texture, v_tex_coord); gl_FragColor = vec4(mix(c.rgb, vec3(0.977, 0.977, 0.941) * c.a, 0.55), c.a) * v_color_mix.a; }")
+    private var siluetler: [UInt32: SKShader] = [:]
+    /// Görselin biçimi tek renkte: kenar ışığı. Renk gölgelendiriciye yazılır; birkaç renk vardır, her biri bir kez derlenir
+    private func siluet(_ r: UInt32) -> SKShader {
+        if let k = siluetler[r] { return k }
+        func o(_ k: UInt32) -> String { String(format: "%.4f", locale: Locale(identifier: "en_US_POSIX"), Double(r >> k & 255) / 255) }
+        let k = SKShader(source: "void main() { float a = texture2D(u_texture, v_tex_coord).a * v_color_mix.a; gl_FragColor = vec4(\(o(16)) * a, \(o(8)) * a, \(o(0)) * a, a); }"); siluetler[r] = k; return k
+    }
     private var olcer = Olcer(), renkler: [UInt32: UIColor] = [:], donanim = ""
     init(yonetici: Yonetici, gorunum: CGSize, olcek: CGFloat) {
         self.yonetici = yonetici; self.gorunum = gorunum
@@ -87,9 +94,9 @@ final class Sahne: SKScene {
                 n.size = CGSize(width: CGFloat(g.g) * o, height: CGFloat(g.h) * o)
                 n.xScale = c.ters ? -1 : 1
                 n.position = CGPoint(x: X + (c.ters ? CGFloat(c.x + g.px) : CGFloat(c.x) - CGFloat(g.px) * o), y: H - CGFloat(c.y) - CGFloat(g.h - g.py) * o)
-                n.shader = c.parla ? parlak : nil
+                n.shader = c.siluet ? siluet(c.ton) : (c.parla ? parlak : nil)
                 n.blendMode = c.ekle ? .add : .alpha      // ışık altındakine eklenir
-                if c.tonGuc > 0 { n.color = renk(c.ton); n.colorBlendFactor = CGFloat(c.tonGuc) / 100 } else { n.colorBlendFactor = 0 }
+                if c.tonGuc > 0 && !c.siluet { n.color = renk(c.ton); n.colorBlendFactor = CGFloat(c.tonGuc) / 100 } else { n.colorBlendFactor = 0 }
             }
             n.alpha = CGFloat(c.saydam) / 100; n.zPosition = CGFloat(z); n.isHidden = false
         }

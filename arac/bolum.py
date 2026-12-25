@@ -139,7 +139,7 @@ def firinla(metin, sure=None):   # -> (rgba, bölüm); resim haritadan PAY kadar
     for x, y in B['mesale']: isik.append((x * KP + 8, H - y * KP - 14, 6, 'sicak', 2.3))
     for x, y, r in B['isik']: isik.append((x * KP + 8, H - y * KP - 8, r, 'tema', 2.))
     for x, y in B['sunak']: isik.append((x * KP + 8, H - y * KP - 30, 5, 'tema', 1.5))
-    for x, y in B['fener']: isik.append((x * KP + 8, H - y * KP - 24, 4, 'sicak', 1.7))
+    for x, y in B['fener']: isik.append((x * KP + 8, H - y * KP - 24, 4, 'tema', 1.7))
     for x, y in B['kapi']: isik.append((x * KP + 8, H - y * KP - 28, 3, 'tema', 1.1))
     # 1 · dolu kütle: her taş kendi derinliğinin tonunda
     D = derinlik(S); z('derinlik'); dis = karo.ic_doku(karo.STIL[tm][0]); sd = karo.SD; dx, dy, yuz, ras = [np.tile(a, (H // sd + 1, W // sd + 1))[:H, :W] for a in dis]

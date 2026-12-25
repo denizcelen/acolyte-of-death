@@ -40,7 +40,7 @@ enum AgacVeri {
             s("GÖMÜCÜ", "Hasar +%5.", 4, 2, .hasar, 5),
             d("CENAZE ÇANI", "Art arda üçüncü karşılama ekrandaki herkesi sersemletir.", 5, 0, .cenazeCani),
             d("ÖLÜMSÜZ DURUŞ", "Oda başına bir kez ölümcül vuruş 1 canla durur ve karşılanmış sayılır.", 5, 1, .olumsuzDurus),
-            d("MEZAR TAŞI", "Tam basılı ağır vuruş yere taş diker, taş saldırı çeker ve patlar.", 5, 2, .mezarTasi),
+            d("MEZAR TAŞI", "Tam basılı ağır vuruş önüne mezar taşı diker, taş az sonra patlar.", 5, 2, .mezarTasi),
         ],
         .golge: [
             // sütun 0: kaçınma · 1: hava · 2: arkadan

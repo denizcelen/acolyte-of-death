@@ -205,7 +205,7 @@ final class Dunya {
         return (sarsX * g * i, sarsY * g * i)
     }
     func efekt(_ ad: String, _ x: Int, _ y: Int, _ yon: Int, _ tut: Int) { if efektler.count < 90 { efektler.append(Efekt(ad: ad, x: x, y: y, yon: yon, tut: tut, son: Dunya.efektBoy[ad] ?? 4)) } }
-    static let efektBoy = ["halka": 5, "halka_yer": 5, "toz": 5, "toz_buyuk": 5, "dalga": 5, "parilti": 5, "patlama": 6, "patlama_ruh": 6, "patlama_buz": 6]
+    static let efektBoy = ["halka": 5, "halka_yer": 5, "toz": 5, "toz_buyuk": 5, "dalga": 5, "dalga_kac": 5, "dalga_zipla": 5, "halka_kac": 5, "parilti": 5, "patlama": 6, "patlama_ruh": 6, "patlama_buz": 6]
     func golge() { golgeler.append(Golge(gorsel: oyuncuGorsel(), x: o.x, y: o.y, yon: o.yon)) }
     func izKopar() { if var i = iz, i.bagli { i.bagli = false; i.x = o.x; i.y = o.y; i.yon = o.yon; iz = i } }
     func izAdim() {

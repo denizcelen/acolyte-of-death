@@ -26,7 +26,7 @@ final class Ressam {
             let tr = Int(c.ton >> 16 & 255), tg = Int(c.ton >> 8 & 255), tb = Int(c.ton & 255), tk = c.tonGuc
             for y in max(0, -ust)..<max(max(0, -ust), min(q.h, EKRAN_Y - ust)) { for X in max(0, sol)..<max(max(0, sol), min(EKRAN_G, sol + q.g)) {
                 let x = c.ters ? c.x + q.px - 1 - X : X - sol, i = ((q.y + y) * a.g + q.x + x) * 4, al = Int(a.p[i + 3]); if al == 0 { continue }
-                var r = Int(a.p[i]), g = Int(a.p[i + 1]), m = Int(a.p[i + 2]); if c.parla { r = r * 45 / 100 + 137; g = g * 45 / 100 + 137; m = m * 45 / 100 + 132 }
+                var r = Int(a.p[i]), g = Int(a.p[i + 1]), m = Int(a.p[i + 2]); if c.parla { r = r * 45 / 100 + 137; g = g * 45 / 100 + 137; m = m * 45 / 100 + 132 }; if c.siluet { r = tr; g = tg; m = tb }
                 if tk > 0 { r = r * (255 * (100 - tk) + tr * tk) / 25500; g = g * (255 * (100 - tk) + tg * tk) / 25500; m = m * (255 * (100 - tk) + tb * tk) / 25500 }
                 if c.ekle { let j = ((ust + y) * EKRAN_G + X) * 3, s = c.saydam * al / 255; b[j] = UInt8(min(255, Int(b[j]) + r * s / 100)); b[j + 1] = UInt8(min(255, Int(b[j + 1]) + g * s / 100)); b[j + 2] = UInt8(min(255, Int(b[j + 2]) + m * s / 100)) }
                 else { nokta(X, ust + y, r, g, m, al == 255 ? c.saydam : c.saydam * al / 255) } } }

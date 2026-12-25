@@ -53,14 +53,14 @@ def toz(n, R, yay, sey):
             c = (x * y, z * (1 + f) * .9 + 2); h = np.hypot(A.X - c[0], A.Y - c[1]) ; g = h < R * r * o; g &= ~(np.hypot(A.X - c[0] - 1, A.Y - c[1] - 1.2) < R * r * o * k); A.boya(g & (A.Y > 0), TOZ[0]); A.boya(g & (A.Y > 0) & (A.Y > c[1]), TOZ[1])
         ks.append(A)
     return ks
-def dalga():   # ağır ve çakma: yer çatlağı ve fışkıran toprak
+def dalga(ton=(renk('ruh', 0), RUH, ACIK)):   # ağır ve çakma: yer çatlağı ve fışkıran toprak; ton: koyu, orta, açık
     ks = []
     for f, (w, h) in enumerate(((16, 14), (30, 22), (42, 17), (50, 9), (54, 4))):
         A = Alan(150, 60, 75, 12)
         for i in range(9):
-            x = w * (i / 4 - 1); b = h * (.45 + .55 * abs(math.sin(i * 2.4 + 1))) * (.5 + .5 * abs(i / 4 - 1)); A.cizgi((x, 0), (x * 1.12, b), 2.6 - f * .4, .3, renk('ruh', 0) if f < 3 else TOZ[0]); 
-            if f < 3: A.cizgi((x, 0), (x * 1.08, b * .7), 1.6 - f * .3, .2, ACIK if f < 2 else RUH)
-        A.boya((A.Y < 0) & (A.Y > -2.2) & (np.abs(A.X) < w) & ((A.i * 7 % 5) > f - 1), renk('ruh', 1 if f < 3 else 0)); ks.append(A)
+            x = w * (i / 4 - 1); b = h * (.45 + .55 * abs(math.sin(i * 2.4 + 1))) * (.5 + .5 * abs(i / 4 - 1)); A.cizgi((x, 0), (x * 1.12, b), 2.6 - f * .4, .3, ton[0] if f < 3 else TOZ[0]); 
+            if f < 3: A.cizgi((x, 0), (x * 1.08, b * .7), 1.6 - f * .3, .2, ton[2] if f < 2 else ton[1])
+        A.boya((A.Y < 0) & (A.Y > -2.2) & (np.abs(A.X) < w) & ((A.i * 7 % 5) > f - 1), ton[1 if f < 3 else 0]); ks.append(A)
     return ks
 def isaret(tip):   # ◆ karşıla · ✖ kaç · ▼ zıpla: şekil başlı başına anlatır; 3 kare (büyür, durur, söner)
     ks = []
@@ -115,7 +115,7 @@ def topla():
     koy('iz_cakma', duz_iz()); koy('kiv_hafif', kivilcim(6, 15, 4, 2.4, SOG, 20)); koy('kiv_orta', kivilcim(8, 24, 6, 3.4, SOG, 12)); koy('kiv_agir', kivilcim(10, 36, 9, 4.6, SOG, 8, (0, 5)))
     koy('kiv_crit', kivilcim(8, 30, 7, 4.2, SIC, 45, (0, 4))); koy('kiv_engel', kivilcim(5, 15, 3, 2.2, SIC, 30)); koy('kiv_oyuncu', kivilcim(6, 22, 6, 3.4, LIL, 0)); koy('kiv_son', kivilcim(4, 46, 9, 5.4, SOG, 24, (0, 2)))
     koy('halka', halka(((10, 6), (22, 7), (33, 5), (41, 3), (46, 1.6)), dis=8)); koy('halka_yer', halka(((14, 7), (32, 8), (48, 6), (60, 4), (68, 2)), .3)); koy('kirik', halka(((8, 8), (17, 7), (25, 4), (31, 2)), 1, SIC, 6))
-    koy('toz', toz(4, 5, 9, 1)); koy('toz_buyuk', toz(9, 7, 26, 2)); koy('dalga', dalga()); koy('ok', ok(LIL)); koy('ok_geri', ok(SOG)); koy('parilti', parilti())
+    koy('toz', toz(4, 5, 9, 1)); koy('toz_buyuk', toz(9, 7, 26, 2)); koy('dalga', dalga()); koy('dalga_kac', dalga(SIC)); koy('dalga_zipla', dalga(LIL)); koy('halka_kac', halka(((14, 7), (32, 8), (48, 6), (60, 4), (68, 2)), .3, SIC)); koy('ok', ok(LIL)); koy('ok_geri', ok(SOG)); koy('parilti', parilti())
     for t in ('karsila', 'kac', 'zipla'): koy('isaret_' + t, isaret(t))
     for a, R in (('saldir', 25), ('kacin', 20), ('karsila', 20), ('zipla', 20), ('ruh', 17), ('iksir', 14), ('dur', 12)): koy('dugme_' + a, dugme(R, _ic(a)))
     A = Alan(80, 80, 40, 40); h = np.hypot(A.X, A.Y); A.boya((h < 30) & (h > 28.4) & ((A.i + A.j) % 2 == 0), renk('kemik', 1)); koy('cubuk', A); A = Alan(32, 32, 16, 16); h = np.hypot(A.X, A.Y); A.boya(h < 12, renk('cuppe', 0)); A.boya(h < 11, renk('kemik', 2)); A.boya(h < 9.4, renk('cuppe', 2)); koy('cubuk_top', A)

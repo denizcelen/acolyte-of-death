@@ -47,7 +47,7 @@ extension Oyun {
             }
         }
         // bölüm adı
-        if b.adKare > 0, w.o.hal != .olu { let s = min(100, min(b.adKare * 4, (151 - min(150, b.adKare)) * 5)); adYaz(b.v.ad, 74, s, &l) }
+        if b.adKare > 0, b.bossKare == 0, w.o.hal != .olu { let s = min(100, min(b.adKare * 4, (151 - min(150, b.adKare)) * 5)); adYaz(b.v.ad, 74, s, &l) }
         if b.bossKare > 0 { let s = min(100, min(b.bossKare * 4, (170 - b.bossKare) * 6)); adYaz(b.bossAd, 74, s, &l) }
         // bildirim: bulunan eşya, açılan yol
         if let q = b.bildirimler.first ?? duyuru { bildirimCiz(q, &l) }

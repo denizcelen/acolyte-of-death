@@ -147,8 +147,8 @@ enum SilahVeri {
         .infaz: h("infaz", .uzun, 12, 4, 20, Kutu(-20, 0, 70, 60), 60, 0, .sonVurus, .orta, ilerle: [(9, 13, 900)], ara: 28),
         .hasat: h("hasat", .uzun, 24, 6, 28, Kutu(-60, 0, 120, 84), 74, 100, .sonVurus, .orta, firlat: 700, ilerle: [(20, 30, 1500)], ara: 24, itme: 60, zirh: true),
         .gecis: h("gecis", .kisa, 5, 4, 14, Kutu(-6, 4, 46, 52), 14, 22, .ucuncu, .orta, ilerle: [(0, 8, 1500)], ara: 24),
-        .yet1: h("yet1", .cok, 8, 48, 18, Kutu(-4, 6, 46, 56), 7, 9, .hafif, .orta, ilerle: [(8, 50, 160)], ara: 24, itme: 0, tekrar: 6, zirh: true, bedel: 100),
-        .yet2: h("yet2", .uzun, 10, 4, 22, Kutu(-6, 0, 44, 56), 26, 40, .agir, .yukari, ara: 22, itme: 80, bedel: 100),
+        .yet1: h("yet1", .cok, 8, 48, 18, Kutu(-4, 6, 46, 56), 7, 9, .hafif, .orta, ilerle: [(2, 7, 2100), (8, 50, 200)], ara: 24, itme: 0, tekrar: 6, zirh: true, bedel: 100),
+        .yet2: h("yet2", .uzun, 10, 4, 22, Kutu(-6, 0, 44, 56), 26, 40, .agir, .yukari, ilerle: [(2, 9, 1700)], ara: 22, itme: 80, bedel: 100),
     ]
     static let kaynak: [[HareketAd: Hareket]] = [HareketVeri.tirpan, hancer, tokmak, mizrak, zincir, yay, yumruk]
     /// [silah][hareket]: sözlük araması kare başına onlarca kez yapılmasın

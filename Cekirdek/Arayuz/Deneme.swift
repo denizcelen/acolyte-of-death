@@ -1,6 +1,6 @@
 // Deneme sahneleri: kare aracı ve Mac çekimi aynı seçeneklerle aynı ekranı kurar. Oyunun akışı bunu kullanmaz.
 extension Oyun {
-    /// sahne: 0 his odası, 1… tur, 100+no bölüm. Seçenekler: kutu,ruh,sakin,vahsi,keskin,baslik,ekran=sunak/agac,kol,zengin,d=tazi@260/muhafiz@300,s=tokmak/yay,odak=n,yol=n,dugum=kod,tilsim=n,silah=n · bölümde kapi=n,sunak=n,x=karo,y=karo,usta
+    /// sahne: 0 his odası, 1… tur, 100+no bölüm. Seçenekler: kutu,ruh,sakin,vahsi,keskin,baslik,ekran=sunak/agac,kol,zengin,d=tazi@260/muhafiz@300,sal=saldırı,s=tokmak/yay,odak=n,yol=n,dugum=kod,tilsim=n,silah=n · bölümde kapi=n,sunak=n,x=karo,y=karo,usta
     static func deneme(sahne: Int, _ op: [String]) -> Oyun {
         func al(_ k: String) -> String? { op.first { $0.hasPrefix(k + "=") }.map { String($0.dropFirst(k.count + 1)) } }
         func n(_ k: String) -> Int? { al(k).flatMap { Int($0) } }
@@ -10,10 +10,20 @@ extension Oyun {
             let W = Dunya(tohum: 7, sahne: sahne, ayar: ay.oyun, kah: op.contains("usta") ? .usta : nil); O.w = W; W.bolumKur(kapi: n("kapi") ?? 1, sunak: n("sunak"))
             if let x = n("x") { W.o.x = px(x * KARO + 8); W.o.y = px((n("y") ?? 0) * KARO); W.o.kilit = 0; W.o.zem = W.zeminAl(W.o.x, W.o.y + px(4), px(7)); W.o.guvenX = W.o.x; W.o.guvenY = W.o.y; for _ in 0..<200 { W.kamAdim() } }
         }
+        if O.w.bolum != nil, let s = al("yan") {      // yan=tur@uzaklık/…: oyuncunun yanına düşman
+            for q in s.split(separator: "/") { let z = q.split(separator: "@"); if z.count == 2, let u = Int(z[1]), let t = BolumVeri.turAd[String(z[0])] { let i = O.w.dusmanEkle(t, piksel(O.w.o.x) + u, y: piksel(O.w.o.y)); O.w.d[i].bekleme = 12 } }
+        }
         O.kutular = op.contains("kutu")
+        if let g = al("boss"), O.w.bolum != nil {      // boss=saldırı,uzak=piksel: arenaya girer, tanıtım biter bitmez boss o saldırıyı yapar
+            let z = O.w, l = z.d.indices.filter { z.d[$0].v.boss }; let i = l.first { z.d[$0].v.saldirilar.contains { $0.gorsel == g } } ?? l[0], no = z.d[i].no
+            z.o.x = z.d[i].x - px(n("uzak") ?? 90); z.o.y = z.d[i].y; z.o.zem = z.o.y; z.o.kilit = 0; z.o.yon = 1; z.o.guvenX = z.o.x; z.o.guvenY = z.o.y
+            for _ in 0..<900 { z.o.can = max(z.o.can, 400); z.adim(Girdi()); if z.arena != nil, z.sahneKare == 0, let j = z.d.firstIndex(where: { $0.no == no }), z.d[j].hal == .dolan || z.d[j].hal == .yaklas { break } }
+            if let j = z.d.firstIndex(where: { $0.no == no }), let k = z.d[j].v.saldirilar.firstIndex(where: { $0.gorsel == g }) { z.d[j].evre = 2; z.d[j].sIdx = k; z.o.x = z.d[j].x - px(n("uzak") ?? 90); z.saldiriBasla(j); z.bolum!.adKare = 0; z.bolum!.bossKare = 0; for _ in 0..<900 { z.kamAdim() } }
+        }
         if let s = al("d") {
             O.w = Dunya(tohum: 7, sahne: sahne, ayar: ay.oyun, bos: true); O.w.disaridan = !op.contains("sakin")
             for q in s.split(separator: "/") { let z = q.split(separator: "@"); guard z.count == 2, let x = Int(z[1]), let t = ["a": .ayaklanan, "k": .kalkanli, "o": .okcu, "m": .kukla][String(z[0])] ?? BolumVeri.turAd[String(z[0])] else { continue }; let i = O.w.dusmanEkle(t, x); O.w.d[i].bekleme = 12 }
+            if let g = al("sal") { for i in O.w.d.indices { if let k = O.w.d[i].v.saldirilar.firstIndex(where: { $0.gorsel == g }) { O.w.d[i].evre = 2; O.w.d[i].sIdx = k; O.w.saldiriBasla(i) } } }
         }
         if let s = al("s") { let l = s.split(separator: "/").compactMap { a in SilahAd.allCases.first { "\($0)" == a } }; if !l.isEmpty { O.w.o.silahlar = l; O.w.o.elde = 0 } }
         if op.contains("ruh") { O.w.o.ruh = 500 }
@@ -28,7 +38,7 @@ extension Oyun {
     }
     /// Bu dünyada ekrana gelebilecek görsel atlasları: geçiş karanlığında yüklenir, gerisi bellekten atılır
     var atlaslar: Set<String> {
-        var s: Set<String> = ["efekt", "ikon", "simge", "yazi", "isik", "karanlik", "nesne", "mermi", "cevre", "acik", "oyuncu", "tirpan2"]
+        var s: Set<String> = ["efekt", "izd", "ikon", "simge", "yazi", "isik", "karanlik", "nesne", "mermi", "cevre", "acik", "oyuncu", "tirpan2"]
         for a in Set(w.o.silahlar + kah.takili.compactMap(SilahAd.init(rawValue:))) where a != .tirpan { s.insert("silah_" + a.on) }
         var t = Set(w.d.map(\.tur))
         if let b = w.bolum {

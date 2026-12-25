@@ -259,7 +259,7 @@ extension Dunya {
         }
         if o.kalkan { o.kalkan = false; o.dokunulmaz = 30; efekt("kirik", o.x, o.y + px(26), 1, 3); ses("kalkan_ac"); titre(.orta); parcaSac(o.x, o.y + px(26), 12, .kemik, -yone, guc: 2); return true }
         // zırhlı hareket: acıtır ama bozmaz
-        let zirhli = o.hal == .hareket && o.kare < o.h.hazirlik + o.h.etkin && !agir && (o.h.zirh || (o.zirhHak && o.ad == .agir && nit.etki.contains(.zirhliAgir)))
+        let zirhli = o.hal == .hareket && o.kare < o.h.hazirlik + o.h.etkin && !agir && (o.h.zirh || (o.zirhHak && (o.ad == .agir || o.ad == .agir2) && nit.etki.contains(.zirhliAgir)))
         if let i = sahip { d[i].donma = ayar.his.dondur(5); if !d[i].ekranda { olcum.gorulmeden += 1 } }
         ahenk = ahenk / 2; o.parla = 2
         if zirhli {

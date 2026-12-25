@@ -12,6 +12,7 @@ struct Cizim {
     var saydam = 100          // yüzde
     var ekle = false          // ışık: altındakine eklenir
     var ton: UInt32 = 0xffffff, tonGuc = 0      // görselin rengini bu tonla çarpar (yüzde)
+    var siluet = false       // yalnız biçimi, düz `ton` renginde (kenar ışığı)
     static func gorsel(_ ad: String, _ x: Int, _ y: Int, ters: Bool = false, parla: Bool = false, saydam: Int = 100) -> Cizim {
         Cizim(tur: .gorsel, ad: ad, x: x, y: y, ters: ters, parla: parla, saydam: saydam)
     }

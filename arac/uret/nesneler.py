@@ -162,6 +162,22 @@ def _(i):   # yerde sağa koşan soğuk dalga: kıvrılan köpük, içinde akan 
     for k in range(5): x = -13 + 6.4 * k + (i * 1.6) % 3; A.boya((np.abs(A.X - x) < 1.6) & (A.j == 0), S[3]); A.boya((np.abs(A.X - x) < .9) & (A.j == 1), S[2])
     for x, y in (((14, 17), (-7, 13), (3, 21)), ((15, 13), (-4, 16), (7, 22)), ((15, 9), (0, 19), (11, 21)), ((13, 19), (-8, 11), (-1, 20)))[i]: A.boya((A.i == x) & ((A.j == y) | (A.j == y - 1)), S[3])
     return A.disla()
+@cizim('mermi', 'yersars', 4)
+def _(i):   # ağır düşmanın yere vuruşundan koşan sarsıntı: aynı dalga, taş gövde ve kor ağız
+    A = CIZ['mermi'][f'yerdalga_{i}'][0](i); K = np.array([renk('su', t)[:3] for t in range(4)]); Y = [renk('tas', 0), renk('tas', 1), renk('kor', 1), renk('kor', 3)]; a = A.a.copy()
+    for k in range(4): A.a[(a[..., :3] == K[k]).all(-1) & (a[..., 3] > 0)] = Y[k]
+    return A
+# --- düşman savuruşunun izi (yalnız gri: rengini oyunda işaretinden alır). y yatay, u üstten, a yerden süpürme, s saplama; sayı: erişim
+def _izd():
+    import silahlar as si
+    G = {si.MOR[:3]: 74, si.KOYU[:3]: 128, si.RUH[:3]: 196, si.ACIK[:3]: 236, si.BEYAZ[:3]: 255}; r = {}
+    for R in (46, 62, 80, 100, 118):
+        for t, ks in (('y', si.hilal(2, 0, R, R * .3, 156, -40, .56, 10)), ('u', si.hilal(-2, 0, R, R * .3, 132, -30, 1.02)), ('a', si.yerden(si.hilal(0, 11, R, R * .26, 196, -24, .2))), ('s', si.durt((6, 0), (R + 4, 0), R * .2 + 3, 1.5, 9))):
+            for i, A in enumerate(ks):
+                a = A.a; o = a.copy()
+                for c, g in G.items(): a[(o[..., :3] == c).all(-1) & (o[..., 3] > 0)] = (g, g, g, 255)
+                r[f'izd_{t}{R}_{i}'] = (a, A.kx, a.shape[0] - A.ky)
+    return r
 # --- oyuncunun mermileri: koyu çizgi yok; mor kenar, camgöbeği gövde, ak çekirdek (vuruş izleriyle aynı aile)
 MORK, RT = renk('cuppe', 2), (RUH8[2], RUH8[4], RUH8[6], RUH8[7])
 def ruhok(A, S, uz, bas, en, sap_, faz=0.):   # ruh oku: geniş kanatlı uç, ışık sap, geride iki telek ve kopan ışık
@@ -497,7 +513,11 @@ def basamak(D, bay, sert):   # sürekli düzey -> tam basamak; yalnız sınır k
 @cizim('isik', 'isik', 3)
 def _(i):   # yalnız ak: altı saydamlık basamağı, kenarda sert kesik yok
     R = (26, 58, 100)[i]; y, x = np.mgrid[0:2 * R, 0:2 * R]; h = np.hypot(x + .5 - R, y + .5 - R) / R; d = basamak(np.minimum(6.4 * np.maximum(1 - h * (.955, .93, .932)[i], 0) ** 1.12, 6), BAY2, (1.5, 2., 2.4)[i]); a = np.full((2 * R, 2 * R, 4), 255, np.uint8); a[..., 3] = np.array([0, 10, 26, 48, 76, 110, 150])[np.clip(d, 0, 6)]; a[a[..., 3] == 0] = 0; return a, R, R
+@cizim('isik', 'sis')
+def _(i):   # yatay kayan sis şeridi: 640 pikselde döner; üstü ve altı söner, ince ince titreşir (yalnız ak, tonu oyunda verilir)
+    h, w = 84, 640; n = .55 * tirtik(h, w, 11, 21, 80) + .3 * tirtik(h, w, 12, 12, 40) + .15 * tirtik(h, w, 13, 6, 20); y = (np.arange(h) + .5)[:, None] / h; z = np.clip(np.sin(np.pi * y ** .8), 0, 1) ** .8
+    d = basamak(np.clip((n - .3) * 2.1, 0, 1) * z * 6, BAY4, 1.7); a = np.full((h, w, 4), 255, np.uint8); a[..., 3] = np.array([0, 28, 60, 96, 134, 172, 206])[np.clip(d, 0, 6)]; a[a[..., 3] == 0] = 0; a[0, 0] = a[-1, -1] = (255, 255, 255, 2); return a, 0, h // 2
 def karanlik_():   # oyuncunun çevresini açık bırakan örtü: ortası tam saydam, yedi basamakta tam koyu, yatık elips
     y, x = np.mgrid[0:560, 0:940]; h = np.hypot((x + .5 - 470) / 1.12, (y + .5 - 280) / .92); d = basamak(np.clip((h - 95) / 20 + .5, 0, 7), BAY4, 1.6); a = np.zeros((560, 940, 4), np.uint8); a[..., :3] = (0x07, 0x06, 0x0f); a[..., 3] = np.array([0, 22, 52, 90, 132, 176, 218, 255])[np.clip(d, 0, 7)]; return {'karanlik_0': (a, 470, 280)}
 DUZ = {'karanlik': karanlik_}
-ATLAS = {a: functools.partial(lambda a: {k: son(f(i)) for k, (f, i) in CIZ[a].items()}, a) for a in CIZ}
+ATLAS = {'izd': _izd} | {a: functools.partial(lambda a: {k: son(f(i)) for k, (f, i) in CIZ[a].items()}, a) for a in CIZ}

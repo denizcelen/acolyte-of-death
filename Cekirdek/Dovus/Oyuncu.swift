@@ -205,7 +205,7 @@ extension Dunya {
         izKopar()
         let hucum = o.hal == .kacin
         o.hal = .hareket; o.ad = ad; o.kare = 0; o.kosuKare = 0; o.isabet = false; o.vurulanlar = []; o.hareketNo += 1
-        o.crit = false; o.agirDolu = false; o.agirSayac = 0; o.cakmaDus = false; o.nisanKalan = 0; o.karsilaAni = 0; o.parlamaSayac = -1; o.cekKare = 0; o.doluSayac = 0
+        o.crit = false; o.agirDolu = false; o.agirSayac = 0; o.cakmaDus = false; o.nisanKalan = 0; o.karsilaAni = 0; o.parlamaSayac = -1; o.cekKare = 0; o.doluSayac = 0; o.zirhHak = true
         o.agirTut = (ad.hafif || ad == .agir) && o.basili & o.agirDugme != 0
         o.karsilikVurus = o.karsilik > 0; o.karsilik = 0
         if o.critHazir > 0 { o.crit = true; o.critHazir = 0 } else if o.gecisCrit > 0 && ad != .gecis && !ad.yetenek { o.crit = true; o.gecisCrit = 0 }

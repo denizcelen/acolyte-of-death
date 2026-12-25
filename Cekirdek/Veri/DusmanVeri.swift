@@ -111,7 +111,7 @@ struct Mermi {
     var bizim = false          // oyuncunun ya da karşılanıp geri dönen
     var omur = 240
     var sahip: Int
-    var kare = 0, bekle = 0, crit = false, no = 0
+    var kare = 0, bekle = 0, crit = false, no = 0, sarsinti = false      // sarsinti: ağır düşmanın yere vuruşundan koşan dalga
     var vurulan: [Int] = []
     var ad = HareketAd.hafif1, silah = SilahAd.tirpan, yuzde = 100, firlat = 0, dolu = true, karsilik = false, havadan = false
     var ozel: OzelEtki? = nil
