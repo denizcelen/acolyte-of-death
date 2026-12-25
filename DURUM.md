@@ -1,42 +1,44 @@
 # 📍 DURUM (en yeni üstte; kısa tut)
-**Şimdi:** Aşama 0 kapısı geçildi, Aşama 1 (dövüş odası) Deniz'in denemesine hazır. **Sıradaki:** Deniz'in geri bildirimi; o gelene kadar ses, araç, görsel hattı, bölge taslakları, ağaç verisi. Yeni silah ve bölge "dövüş olmuş" sözünden sonra.
+**Şimdi:** İkinci prototip yazıldı ve burada denendi (12 bölüm, 7 silah, 22 düşman türü, 10 boss dövüşü, Xbox kolu). Mac derlemesi sürüyor. **Sıradaki:** Mac görüntüleri ve ölçümleri → IPA Deniz'e → geri bildirim her işin önüne geçer.
 
 ## Bekleyen
-- [ ] Deniz: telefonda his ayarı, düğmeler, karşılama zamanı, tur 4–6 zorluğu, ses ve titreşim.
+- [ ] Deniz: his odası (ilk IPA) ve ikinci prototip üstüne geri bildirim: vuruş hissi, düğmeler, Xbox kolu, zorluk, ses.
 
 ## Ne var
-- Dövüş: tırpanın 12 hareketi, saklama ve iptal, karşılama, kaçınma, Son Vuruş, Büyük Hasat, Ruh, iksir, 3 zorluk. Düşman: Ayaklanan, Kalkanlı, Kemik Okçu, kukla. His odası + 6 tur, ölünce tur başı.
-- Hazır bekleyen veri (oyuna bağlı değil): 3 yol ağacı (`Veri/AgacVeri`), 5 bölgenin 74 oda taslağı (`Veri/BolgeVeri`; yalnız kuralları denetlendi, hiçbiri oynanmadı; 2–5. bölge tehdit puanları benim önerim).
-- `test/calistir.sh` (tekrar, 5 bot, zorluk, işkence, hız) · `arac/kare.sh` (PNG/GIF) · `arac/uret/` (görsel, ses, müzik).
+- **Dünya:** Sığınak + 11 bağlı bölüm, 7 görünüş, sunak (dinlen, seviye, ağaç, donanım, dövme, geçiş), kestirme, geri alınan kül, mühürlü saray kapısı, yeni yolculuk. `docs/BOLUMLER.md`
+- **Dövüş:** 7 silah × 16 hareket (2 özel yetenek dahil), geçiş vuruşu, Ruh İptali, Büyük Hasat, Son Vuruş, karşılık, ahenk, 4 öz ve durum birleşimleri, duvar ve çift zıplama. `docs/DOVUS.md`
+- **Düşman:** 22 tür, 10 boss dövüşü (11 boss). `docs/DUSMANLAR.md` · **Gelişim:** 40 seviye, 54 düğüm, 18 tılsım. `docs/GELISIM.md`
+- **Işık:** bütün ışıklar tek listeden; kenar ışığı, ışıktan kaçan gölge, sis, karanlık katmanı. `docs/MIMARI.md`
+- **Kol:** Xbox düzeni ×2, bütün menüler kolla, titreşim, kopunca duraklar.
 
-## Denenen ve görülen (24 Ara)
-- Burada: 30 kayıt × 3000 kare birebir aynı. Bot ölçütleri (§9) tırpanla geçti: usta karşılama %85, hasarı basanın %11'i, süresi %56'sı; tepkisiz vuruş 0, görülmeden hasar 0, sonsuz kombo 0/60. Orta bot tur 4/5/6 ölme %11/%9/%15; kipler Sakin %1 < Çırak %8 < Usta %13 (tur 4–6, dolu canla). Rastgele düğmeyle 216.000 karede sınır dışı durum 0; eski ve eksik kayıt açıldı.
-- Tırpanın her vuruşuna ve üç düşmanın saldırılarına kare kare bakıldı; hafif ile ağır gri tonda ayrılıyor.
-- Mac (2. derleme, yayımlanan IPA): SONUC PASS, çökme yok, benzetimde 60 fps, 870 karede uzun kare 0, kare başına 0,20 ms; 6 ekrana bakıldı, beyaz açılış ekranı düzeldi. IPA indirilip açıldı: kimlik, yatay yön ve 88 ses dosyası yerinde.
-- Açılışta donma yok: 3. derlemede 960 ekran karesine 964 benzetim karesi düştü (tur 6, benzetim).
-
-## Kararlar
-- 24 Ara · Ad (Deniz): Acolyte of Death. Odak: dövüş, vuruş hissi, düşman, bölüm, hafif zorluk; hikâye sonra.
-- 24 Ara · Yan görünüm, silah kuralları, bölge ve düşman listesi: Fletcher'ın önerisi, denge için serbestçe ayarlanır.
-- 24 Ara · Görseller Blender yerine kendi numpy çizicimizle: kurulum yok, bütün set 7 sn.
-- 24 Ara · Büyük Hasat için ayrı Ruh düğmesi: kaydırmayla karışmasın.
-- 24 Ara · Ayaklanan 8, Kalkanlı 11, Okçu 5 HV; Ayaklanan'a çift pençe, Kalkanlı'ya çakma eklendi: yalnız Saldır'a basan bot fazla rahattı.
-- 24 Ara · Usta bot süresi, düşman 80 piksel içindeyken geçen karelerle ölçülür (yürüme ve dalga bekleme sayılmaz). Ölçütün tanımını ben seçtim.
-- 24 Ara · Müzik erken yapıldı (Aşama 2'deydi): beklerken izin verilen ses işi.
-- 24 Ara · Dövüş ekranın biraz solunda; altında biri olan düğme solar: sağdaki düşman düğme altında kalıyordu.
-- 24 Ara · Kaçınmadan çıkan vuruş, çubuk ileri basılı olsa da yakındaki düşmana döner: içinden geçtiğin düşmana karşı saldırı boşa gitmesin.
+## Denenen ve görülen (25 Ara, bu makinede)
+- Bot bütün oyunu 20 yolculuğun 20'sinde bitirdi (silah ve yol karışık). Her durağa gerçek fizikle gidilebildi.
+- 301 saldırı ve uzaklıkta kaçış penceresi en az 7 kare, ortalama 15; 16 tuzağın hepsi iki yönden geçilir.
+- Boss, orta bot kazanma %: 100 · 95 · 83 · 95 · 90 · 95 · 97 · 92 · 92 · son 80; usta bot hepsinde 100. Süre 42–130 sn. Silah süresi farkı 88–115 (ortalama 100).
+- Dövüş ölçütleri, 216.000 karelik rastgele düğme, 30 kaydın birebir tekrarı, 218 ekran hâli, 224 eksik + 300 bozuk kayıt: hepsi geçti.
+- Kol benzetimle denendi: iki düzende bütün eylemler, 56 menü hâli.
+- Kare kare bakıldı: 12 bölümün girişi, 10 boss'un her saldırısı, 6 yeni silahın hafif, ağır, hava ve iki yeteneği.
 
 ## Hiç denenmedi
-- Gerçek telefon: dokunma hissi, titreşim, ısınma, pil, gerçek fps. Sesler ve müzik **kulakla dinlenmedi**, yalnız sayıyla bakıldı.
+- Gerçek telefon: dokunma, titreşim, ısınma, pil, gerçek fps. Gerçek Xbox kolu ve titreşimi. Sesler ve müzik **kulakla dinlenmedi**.
 - Telefon araması ya da başka uygulamayla kesilince sesin geri gelmesi.
 
-## Dersler (önceki oyundan)
+## Kararlar
+- 25 Ara · Kapsam (Deniz): bağlı haritalarla en az 10 bölüm, derin dövüş, silaha özgü yetenek, Xbox kolu; grafik tarzı korunur, ışık ve gölge iyileşir; müziğe emek harcanmaz.
+- 25 Ara · Ölünce yalnız kül kaybedilir ve geri alınır; eşya, seviye, açılan kapı kalır.
+- 25 Ara · İkinci yetenek dövme +2'de açılır: her silaha dönmek için neden olsun.
+- 25 Ara · İşaret dili renkle de konuşur (kemik beyazı ◆, turuncu ✖, lila ▼), ama şekil hep yanında: kırmızı-yeşile dayanmaz.
+- 25 Ara · Mac derlemesi iki makine türünde birden sıraya girer: Apple Mac'lerde yer bulunamayınca derleme hiç başlamadı.
+- 24 Ara · Ad (Deniz): Acolyte of Death. Hikâye sonra.
+- 24 Ara · Görseller Blender yerine kendi numpy çizicimizle. · Büyük Hasat için ayrı Ruh düğmesi. · Dövüş ekranın biraz solunda; altında biri olan düğme solar.
+
+## Dersler
 - `swiftc -frontend -parse` ad çakışmasını görmez; aynı işlevde iki kez aynı ad 7 dakikalık derlemeyi düşürdü.
 - SwiftUI: kapanırken solan pencere hemen açılırsa eski `@State` ile dirilir; `.id(numara)` ver.
 - Ekran çekiminde "ilk açılış" gerçekten boş kayıtla ve en başta çekilir.
-- Sonraki bölgenin görseli ve müziği önceden arka planda yüklenir.
-- Pencere açıkken oyun sahnesi çizimi durur.
+- Derleme sürerken `main`'e bir şey gönderilirse süren derleme iptal olur.
+- Ödül listesi elle yazılınca biri eksik, biri iki kez çıktı: `test veri` artık sayıyor.
 
 ## Geçmiş
-- 2026-12-24 · Aşama 0 ve 1 yazıldı: çekirdek, 3 düşman, görsel + ses + müzik üretimi, uygulama, botlar.
-- 2026-12-24 · Araştırma, tasarım ve araçlar kondu. Denendi: `arac/piksel.py` (36 kare; başlıklı çırak, tırpan + mızrak + balta).
+- 2026-12-25 · İkinci prototip: bölümler, silahlar, boss'lar, gelişim, kol, ışık.
+- 2026-12-24 · Aşama 0 ve 1: çekirdek, his odası + 6 tur, ilk IPA. Araştırma, tasarım ve araçlar.

@@ -20,7 +20,21 @@ Her sayı **başlangıç değeridir**; botla ve Deniz'in parmağıyla ayarlanır
 - Sağ başparmak kaldırılmadan bir düğmeden ötekine **kayarak** da basılabilir.
 - **Yumuşak nişan:** saldırı başında en yakın uygun düşmana döner, en çok 14 piksel yaklaşır. Kapatılabilir.
 - **Seçenek: Otomatik hafif saldırı** (yakındaysa vurur; gerisi elle) (K). Varsayılan kapalı.
-- Ekran kenarı hareketleri ertelenir (`preferredScreenEdgesDeferringSystemGestures`), çoklu dokunuş açık. Oyun kolu desteği aşama 5.
+- Ekran kenarı hareketleri ertelenir (`preferredScreenEdgesDeferringSystemGestures`), çoklu dokunuş açık. 
+- Dokunma düğmeleri: Saldır (tut: ağır) · Kaçın · Karşıla (tut: siper) · Zıpla · Yetenek (yukarı/aşağı ile ikinci) · Ruh · Silah · İksir · Kullan (yalnız yakında bir şey varken).
+
+**Xbox kolu** (Bluetooth; bağlanınca dokunma düğmeleri gizlenir, menüler de kolla gezilir). Sayılar `Arayuz/Kol.swift`.
+| Tuş | İş | Tuş | İş |
+|---|---|---|---|
+| Sol çubuk | yürü, yön | A | zıpla, duvardan sıçra |
+| X | hafif | Y | ağır (yukarı: kaldır, aşağı: çak) |
+| B | kaçın | LB | karşıla, tut: siper |
+| RB | yetenek (yukarı: ikinci) | LT | silah değiştir |
+| RT | Ruh İptali / Büyük Hasat | yön yukarı ya da R3 | iksir (yön aşağı: ikinci yetenek, yanlar: silah) |
+| | Kullan: çubuk yukarı | | |
+| Görünüm | harita | Menü | duraklat |
+Ayarlar'da ikinci düzen (omuz tuşlarıyla vur) ve yön tuşuyla yürüme seçeneği.
+
 
 ## 3. Hareketin anatomisi
 Hazırlık → etkin → toparlanma. Her hareket veri satırıdır: kare sayıları, vuruş kutuları, hasar, denge hasarı, itme, vuruş duraksaması, iptal pencereleri, ses, sarsıntı.
@@ -51,18 +65,24 @@ Dayanıklılık (stamina) çubuğu **yok**; sınırlayan şey harekete bağlanma
 
 **İki silah:** her an iki silah takılı. Kombo ortasında değiştirmek **Geçiş Vuruşu** yapar ve yeni silahın crit koşulunu hazırlar. En derin oyun burada: 7 silahtan 21 çift.
 
+**Ahenk (0–5: Ağıt, Çan, Cenaze, Hasat, Kıyamet):** çeşitli ve kesintisiz dövüş yükseltir, tekrar ve hasar düşürür; her basamak +%8 Ruh, +%10 kül.
+
+**Karşılık:** karşılamadan sonraki 45 karede ilk vuruş daha sert; ağır ve yetenek komboyu buradan açar.
+
+**Hareket becerileri:** Duvar Tırnağı (tutun, sıçra) ve Ruh Kanadı (çift zıplama) dövüşte de çalışır; düşman duvara çarpınca ek hasar ve sersemlik.
+
 ## 6. Silahlar: her birinin kendi kuralı
 Öldürme süresi hedefi, denk sıradan düşman (K): yakın ve riskli ~1 sn · normal ~2 sn · uzak ve güvenli ~4 sn.
-| Silah | His | Crit koşulu |
-|---|---|---|
-| 🗡️ Çırak Tırpanı | dengeli | 3. vuruşu parlama anında bas (8 kare) |
-| 🔪 Çift Hançer | çok hızlı, kısa | arkadan ya da kıl payından sonra |
-| 🔨 Tokmak | yavaş, denge kırar | düşman duvara ya da başka düşmana çarparsa |
-| 🔱 Mızrak | mesafe | tam ucuyla değerse (son 10 piksel) |
-| ⛓️ Zincirli Tırpan | çeker, toplar | tek savuruşta 2+ düşman |
-| 🏹 Yay | uzak | tam gerilip parlama anında bırakılırsa |
-| 🥊 Kemik Yumruk | karşılama ustası | karşılamadan sonraki 40 kare |
-Her silah: 3'lü hafif zincir, 2 ağır, kaldırma, hava zinciri, yere çakma, koşu vuruşu, geçiş vuruşu, Büyük Hasat.
+| Silah | His | Crit koşulu | 1. yetenek (1 Ruh) | 2. yetenek (1–2 Ruh; +2 dövmede açılır) |
+|---|---|---|---|---|
+| Çırak Tırpanı | dengeli | parlarken üçüncü vuruş (8 kare) | Hilal: delen ruh ayı | Ruh Çarkı: gider, döner |
+| Çift Hançer | çok hızlı, kısa | arkadan ya da kıl payından sonra | Bin Kesik: içlerinden geçer | Gölge Adımı: arkada belirir |
+| Tokmak | yavaş, denge kırar | duvara ya da başkasına çarptırınca | Deprem: yer yarılır | Meteor: yüksekten iner |
+| Mızrak | mesafe | tam ucuyla | Yıldırım Hamlesi | Kazıklar |
+| Zincirli Tırpan | çeker, toplar | tek savuruşta 2+ düşman | Girdap | Kanca |
+| Kemik Yay | uzak, sabırlı | ağır atışı parlayınca bırak | Ok Yağmuru | Delici Ok |
+| Kemik Yumruk | karşılama ustası | karşılamadan sonra | Yüz Yumruk | Fırlatma |
+Her silah: 3'lü hafif zincir, 2 ağır (düz ve zincir içi dönüş), kaldırma, hava zinciri, yere çakma, koşu vuruşu, geçiş vuruşu, Büyük Hasat.
 
 ## 7. Düşman kuralları (türler: `DUSMANLAR.md`)
 - **Okunurluk:** hazırlık ≥26 kare (433 ms), ağır saldırıda ≥42; tepki süresi ~250 ms (K) + dokunma payı. İşaret **şekil + ses**: ◆ karşılanır (ince ses) · ✖ karşılanmaz, kaç (tok ses) · ▼ yere çakma, zıpla.

@@ -116,7 +116,10 @@ final class Oyun {
         return false
     }
     private func bolumAkisi(_ g: Girdi) -> Bool {
-        if w.o.hal == .olu && gecis == nil && (w.olumSayac > 62 && g.basili != 0 || w.olumSayac > 230) { karart { [self] in sonSunaga() } }
+        if w.o.hal == .olu && gecis == nil && (w.olumSayac > 62 && g.basili != 0 || w.olumSayac > 230) {
+            let hatirlat = w.bossta && w.kah.bossOlum[w.bolum!.v.no] == 5 && ayar.oyun.zorluk != .sakin
+            karart { [self] in sonSunaga(); if hatirlat { duyuru = Bildirim(ad: "SAKİN KİP DE VAR", alt: "Duraklat, AYARLAR: vuruşlar daha az acıtır.", ikon: "") } }
+        }
         if w.o.hal == .dinlen && w.o.kare > 26 && gecis == nil { yigin = [.oyun, .sunak]; return true }
         return false
     }

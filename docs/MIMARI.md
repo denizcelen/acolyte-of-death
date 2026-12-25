@@ -7,14 +7,23 @@
 **Neden:** Bu makinede iPhone benzetimi yok, Mac derlemesi ~11 dk bekletir. Çizim listesi sayesinde dövüş burada kare kare **görülür**, botlar binlerce dövüş oynar, her dövüş girdi kaydından birebir tekrarlanır (hata = kayıt dosyası).
 Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci.
 
+| Klasör | İçinde |
+|---|---|
+| `Cekirdek/Dovus` | `Dunya` (kare döngüsü) · `Oyuncu` · `Dusman` · `Vurus` · `Mermiler` · `Etki` (durum, gölge vuruş, ahenk) · `Bolum` (karo, tuzak, arena, ödül) · `Harita` |
+| `Cekirdek/Veri` | bütün sayılar: hareket, silah, düşman, boss, his, ağaç, kahraman, haritalar |
+| `Cekirdek/Arayuz` | `Oyun` (ekran akışı, kayıt) · `DunyaCiz` (sahne, ışık) · `Gosterge` · `Ekranlar` · `Kol` (Xbox) · `Deneme` (test sahneleri) |
+| `App` | `OyunView` (SpriteKit) · `Yonetici` (döngü, ses, titreşim) · `KolOkuyucu` (GameController) · `SesCalar` · `Titrestirici` |
+
 ## Çizim
 - Sahne 1334/3 × 250 birim, görünüm tam 3 fiziksel piksele büyütür. Bütün dokular `.nearest`; her konum çizimden önce tam piksele yuvarlanır.
 - `SKEmitterNode` kullanma: parçacık dokusunda `.nearest` etkisiz kalıyor (K). Kendi kare parçacık havuzun olsun.
 - Vuruş kutusu ve durum açıkken çizen deneme kipi ilk günden bulunur.
+- **Işık:** her kare görünen ışıklar bir kez toplanır (meşale, fener, mermi, patlama…). Toplamalı hale + karanlık katmanı + en güçlü ışığın yönünde 1 piksel kenar ışığı (`Cizim.siluet`) ve ters yöne uzayan gölge. Bölüm teması sis rengini, ortam tonunu ve ay yönünü verir (`Tema`).
+- **Doku yükleme:** yalnız o bölümün düşmanı, arka planı ve haritası; sıradaki bölüm arka planda ısıtılır.
 - Yön: yalnız yatay (sol ve sağ). Başka telefonda oran bozulmaz, kenarda manzara genişler.
 
 ## Görsel üretim: 2,5B iskelet → piksel (oyunda kullanılan)
-`python3 arac/uret/uret.py` bütün kareleri ~7 sn'de basar (Blender yok; numpy). `cizer.py` parça gövde + eklem açısı + 3 ton + dış çizgi · `oyuncu.py`, `dusmanlar.py` poz satırları · `efekt.py` silah izi ve kıvılcım · `dunya.py` arka plan · `yazi.py` Türkçe piksel yazı · `ses.py` vuruş sesleri · `muzik.py` iki katmanlı müzik. Çıktı `Kaynak/`. İlk yöntem örneği `arac/piksel.py` (Blender) yalnız kaynak olarak durur.
+`python3 arac/uret/uret.py` bütün kareleri ~7 sn'de basar (Blender yok; numpy). `cizer.py` parça gövde + eklem açısı + 3 ton + dış çizgi · `oyuncu.py`, `dusmanlar.py` poz satırları · `efekt.py` silah izi ve kıvılcım · `dunya.py` arka plan · `yazi.py` Türkçe piksel yazı · `ses.py` vuruş sesleri · `muzik.py` iki katmanlı müzik. Çıktı `Kaynak/`. İkinci prototip: `silahlar.py` + `silah_poz.py` (7 silah) · `yenidusman.py` · `bosslar.py` · `temalar.py` + `karo.py` (7 bölge) · `nesneler.py` · `ikonlar.py` · `ses2.py`; bölüm görselleri `arac/bolum.py`.
 - Zırh ve düşman = aynı iskelete başka parça. Yeni hareket = yeni poz satırı.
 - Eklem pozları ana kareler; ara kareler vuruşun hızına göre eklenir. Hazırlık ve bitiş uzun tutulur, etkin an 1–2 kare + çizilmiş silah izi.
 - Bilinen sorunlar: ara karelerde **titreyen piksel** (kök ve başı tam piksele kilitle, kareleri 2–5 benzetim karesi tut, elle düzeltme haritası) · uzun silah yere bakan pozda kareden taşar: silaha kendi pozu gerekir · yüz çizilmezse boş durur.
@@ -30,7 +39,21 @@ Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci
 | IPA | ≤80 MB |
 | Isınma | 20 dk oyunda telefon ısınmaz (yalnız Deniz ölçebilir) |
 
+## Denetim (`test/calistir.sh [grup…]`)
+| Grup | Neye bakar |
+|---|---|
+| `veri` | süreler, görseller, haritalar, ağaç, ödüllerin bir kez bulunması |
+| `harita` | her durağa gerçek fizikle gidilir |
+| `tekrar` `iskence` | belirlenimcilik; rastgele düğme |
+| `dovus` `zorluk` `adil` | §9 ölçütleri, her saldırıdan kaçılabilirlik |
+| `boss` | 7 silah × 6 tohum, süre ve kazanma |
+| `ekran` `kol` `kayit` | bütün menü hâlleri, Xbox tuşları, bozuk ve eski kayıt |
+| `sefer [usta] 1,2,3` | bot bütün oyunu oynar |
+
+## Mac derlemesi
+`main`'e `[ipa]`'lı push iki Mac türünde (Apple ve Intel) birden sıraya girer, ilk biten yayımlar. Derleme sürerken `main`'e bir şey gönderme: süreni iptal eder.
+
 ## Kayıt
-Sürüm numaralı JSON, önce yeni dosyaya yazıp yer değiştirir, son 2 yedek durur. Bozuk kayıtta yedekten açılır.
+Sürüm numaralı JSON, önce yeni dosyaya yazıp yer değiştirir, son 2 yedek durur. Bozuk kayıtta yedekten açılır; tek tek bozuk değer varsayılana ya da sınırına çekilir.
 ## Ses
 Kod ile üretilen ya da CC0. Karşılama çanı oyunun imzasıdır, en çok emek ona. Kullanıcının müziği çalıyorsa oyun müziği susar.

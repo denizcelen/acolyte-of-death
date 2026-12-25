@@ -82,7 +82,8 @@ extension Dunya {
         if o.hal != .olu { o.hal = .yer; o.kare = 0; o.dokunulmaz = 70 }
         b.kararma = 20
     }
-    func dustun() { kah.olum += 1; kah.dusenBolum = bolum!.v.no; kah.dusenX = piksel(o.guvenX); kah.dusenY = piksel(o.guvenY); kah.dusenKul = kah.kul + kuller.reduce(0) { $0 + $1.deger }; kah.kul = 0; kahDegisti = true }
+    var bossta: Bool { arena != nil && bolum?.arenalar.contains { $0.boss && $0.durum == 1 } == true }
+    func dustun() { kah.olum += 1; if bossta { kah.bossOlum[bolum!.v.no] += 1 }; kah.dusenBolum = bolum!.v.no; kah.dusenX = piksel(o.guvenX); kah.dusenY = piksel(o.guvenY); kah.dusenKul = kah.kul + kuller.reduce(0) { $0 + $1.deger }; kah.kul = 0; kahDegisti = true }
     func ruzgarHiz(havada: Bool) -> Int {
         guard let b = bolum, !b.v.ruzgarlar.isEmpty else { return 0 }
         let p = piksel(o.x), q = piksel(o.y)

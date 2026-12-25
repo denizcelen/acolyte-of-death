@@ -8,39 +8,45 @@ Sayılar başlangıç değeridir. **Her tür oyuncuya tek bir soru sorar**; soru
 - **Uyum:** aynı hareketi 4 kez üst üste yiyen orta/ağır düşman beşincide siper alır ya da geri çekilir. Çeşitlilik ödüllenir, ezber değil.
 - **Seçkin hâl** (bölge 2'den sonra, oda başına en çok 1): *Kabuklu* (önce denge kırılmalı) · *Öfkeli* (canı azalınca hızlanır) · *Bağlı* (yanındakini korur, önce o) · *Patlayan* (ölünce 40 kare sonra patlar; düşmanlara da zarar).
 
-## Bölge 1: ayrıntılı (aşama 1–2)
-| Düşman | Sorusu | Sınıf, can | Saldırılar (hazırlık kare · işaret) | Tehdit |
-|---|---|---|---|---|
-| **Ayaklanan** | Kombo yapabiliyor musun? | hafif, 5 HV | pençe 28 ◆ · atılma 34 ◆ | 1 |
-| **Kalkanlı** | Önden vurmak yerine ne yapıyorsun? | orta, 8 HV, önü kapalı | kalkan itme 30 ◆ · kılıç 32 ◆. Karşılama, ağır ya da arkadan açılır | 2 |
-| **Kemik Okçu** | Önce kimi öldüreceksin? | hafif, 4 HV | düz ok 36 ◆ (geri döner) · yay atışı 44 ▼ · yaklaşınca geri sıçrar | 2 |
-| **Mezar Tazısı** | Tepkin hızlı mı? | hafif, 3 HV, çift gelir | alçak atılma 26 ◆ · çevrende tur | 1 |
-| **Kazmacı** | Ne zaman vurmaman gerektiğini biliyor musun? | ağır, 14 HV | yere çakma 48 ✖▼ · savurma 42 ◆. Hazırlıkta sendelemez | 4 |
-| **Ağıtçı** | Kalabalıkta hedefe ulaşabiliyor musun? | hafif, 6 HV, havada | yanındakine kalkan 60 (kesilebilir) · ruh topu 40 ◆ | 3 |
+## Düşmanlar (22 tür + kukla; sayılar `Veri/DusmanVeri.swift`, `YeniDusmanVeri.swift`)
+Hazırlık karesi ve işaret: ◆ karşılanır · ✖ kaç · ▼ zıpla. Düşmanın silah izi aynı dili konuşur: kemik beyazı ◆, turuncu ✖, lila ▼.
+| Yurdu | Düşman · can (HV) | Sorusu | Saldırılar |
+|---|---|---|---|
+| Mezarlık | **Ayaklanan** 8 | Kombo yapabiliyor musun? | pençe 28◆ · çift pençe 30◆ · atılma 34◆ |
+| | **Kalkanlı** 11, önü kapalı | Önden vurmak yerine ne yapıyorsun? | itme 30◆ · kılıç 32◆ · çakma 46✖ |
+| | **Kemik Okçu** 5 | Önce kimi öldüreceksin? | düz ok 36◆ · yerden ok 44▼ |
+| | **Mezar Tazısı** 4, çift gelir | Tepkin hızlı mı? | atılma 26◆ · ısırma 26◆ |
+| | **Kazmacı** 15, ağır | Ne zaman vurmaman gerektiğini biliyor musun? | indirme 48✖ · savurma 42◆ |
+| | **Ağıtçı** 6, uçar | Kalabalıkta hedefe ulaşabiliyor musun? | ruh topu 40◆ · dostuna kalkan 60 |
+| Ocak | **Kor Kafa** 3, uçar | Yukarı bakıyor musun? | dalış 30◆ |
+| | **Örs Taşıyan** 15, ağır | Denge kırabiliyor musun? | indirme 46✖ · savurma 40◆ · tepme 30◆ |
+| | **Zincirci** 9 | Çekilince ne yapıyorsun? | çekme 38◆ · kesme 28◆ |
+| | **Kemik Yığını** 9, ikiye bölünür | Alan silahın hazır mı? | yuvarlanma 32◆ · kusma 38◆ |
+| Manastır | **Boğulmuş Rahip** 8 | Zıplama zamanın doğru mu? | dalga 42▼ · dua 44✖ |
+| | **Buz Şövalyesi** 13, donuk kalkan | Kalkanı ağırla kırıyor musun? | kılıç 32◆ · saplama 36◆ · çakma 46✖ |
+| | **Zıpkıncı** 7 | Uzağı susturabiliyor musun? | zıpkın 40◆ · dürtme 28◆ |
+| | **Çan Taşıyan** 16, ağır | Halkanın üstünden atlıyor musun? | çan 50▼ · savurma 42◆ |
+| Uçurum | **Karga** 2, sürü | Hava kombon var mı? | dalış 28◆ |
+| | **İkiz Cellat** 13 | İki ritmi birlikte okuyor musun? | balta 38◆ · ikili 34◆ · indirme 48✖ |
+| | **Avcı** 7 | Nişan çizgisini görüyor musun? | nişan 52◆ · tepme 28◆ |
+| Saray | **Saray Muhafızı** 15 | Sabırlı mısın? | saplama 34◆ · süpürme 40▼ · ikili 34◆ |
+| | **Düellocu** 11 | Kaçmadan karşılayabiliyor musun? | üçlü 28◆ · hamle 36◆ |
+| | **Aynalı Büyücü** 8 | Kaybolanı bekliyor musun? | ruh topu 38◆ · kaybolma 54◆ |
+| | **Çürümüş Çırak** 14 | Kendi silahını okuyabiliyor musun? | üçlü 28◆ · koşu 30◆ · ağır 46✖ |
 
-**Ara boss: Mezar Bekçisi** (80 HV, 2 evre): fener savurma ◆ 34 · fener çakma ▼ 46 · üçlü savurma ◆◆✖ (ritim öğretir) · 2. evre: feneri fırlatır, eli boşken daha hızlı.
-**Boss: Ölmeyen Kont** (150 HV, 3 evre)
-| Evre | Hareketler | Öğrettiği |
+## Boss'lar (`Veri/BossVeri.swift`; evre canın yüzdesiyle, her saldırıdan usta bot hasarsız çıkabilir)
+| Boss · can (HV) | Öğrettiği | Saldırılar |
 |---|---|---|
-| 1 | kılıç üçlüsü ◆◆◆ (30/18/24) · atılma ✖ 40 · geri adım + kesik ◆ 32 | karşılama zinciri |
-| 2 (%65) | + pelerin kaybolma, arkadan çıkış ◆ 36 (sesle önceden) · kan mızrağı ▼ 44 | dinleme, konum |
-| 3 (%30) | + sahte hazırlık (18 kare duraklar, sonra vurur) · 1. evre üçlüsü hızlı ama aynı ritim | sabır |
-Her evre geçişinde 2 sn nefes. Son Vuruş özel sahne, en çok 3 sn.
-
-## Bölge 2–5: her biri 6 yeni tür (eskiler karışarak döner)
-| Bölge | Türler ve soruları |
-|---|---|
-| **2 Kemik Ocağı** | *Duvar Eli* zeminden çıkan pençe: yere bakıyor musun · *Örs Taşıyan* zırhlı: denge kırabiliyor musun · *Kemik Yığını* ölünce iki küçüğe bölünür: alan silahın hazır mı · *Zincirci* seni çeker: çekilirken karşılıyor musun · *Kor Kafa* yanıp patlar: itebiliyor musun · *Taşıyıcı* ölüleri diriltir: öncelik |
-| **3 Batık Manastır** | *Boğulmuş Rahip* yavaşlatan dalga: kaçış hakkını saklıyor musun · *Buz Şövalyesi* donuk kalkan, ağırla kırılır · *Çan Taşıyan* vuruşu geniş halka: zıplama zamanı · *Yansı* senin son hareketini taklit eder: kendi açığını biliyor musun · *Buz Zıpkıncısı* uzun düz hat: hat değiştir · *Sis* yalnız saldırırken görünür: sesi dinle |
-| **4 Darağacı Uçurumu** | *Karga Sürüsü* havadan dalış: hava kombosu · *İp Cambazı* tavandan iner · *Rüzgâr Cadısı* iter: kenar bilinci · *İkiz Cellatlar* sırayla vurur: iki ritim · *Kanatlı Kalkan* altı açık: kaldırma · *Avcı* seni kovalayan nişan çizgisi: hareket hâlinde vur |
-| **5 Ölümsüzler Sarayı** | *Saray Muhafızı* senin karşılamanı bekler: aldatma · *Düellocu* kaçışını cezalandırır: karşılama · *Ruh Dokuyan* düşmanları bağlar · *Dev Zırh* iki aşamalı: önce parça kır · *Aynalı Büyücü* mermi döndürür · *Çürümüş Çırak* senin silahlarını kullanır: kendi derslerin |
-
-| Boss | Bölge | Fikir |
-|---|---|---|
-| Örs Kardeşler / **Ocak Anası** | 2 | iki kişilik sıra / arenayı daraltan kor |
-| Zangoç / **Boğulmuş Başrahip** | 3 | halka ritmi / su yükselir, zemin değişir |
-| Celladın Gölgesi / **Fırtına Atlısı** | 4 | sahte hazırlık / yarısı havada |
-| Eski Çırak / **Ölümsüz Kral** | 5 | aynı silahlarla düello / öğrenilen her şeyin sınavı, 3 evre |
+| **Mezar Bekçisi** 95 | ritim | savurma 34◆ · çakma 46▼ · üçlü 34◆ · fener fırlatma 40◆ · atılma 34◆ |
+| **Ölmeyen Kont** 155 | karşılama zinciri, dinleme, sabır | üçlü 30◆ · atılma 40✖ · geri kesik 32◆ · kaybolma 60◆ · mızrak 44▼ · sahte 58◆ |
+| **Örs Kardeşler** 88 + 62 | iki kişilik sıra | abi: indirme 48✖ · savurma 38◆ · atlama 60✖; kardeş: çekme 38◆ · kesme 28◆ · kor 42✖ |
+| **Ocak Anası** 150 | daralan arena | el 46✖ · süpürme 42▼ · kusma 44✖ · nefes 50✖ · çağırma 46 · kor 44✖ |
+| **Zangoç** 215 | halka ritmi | çan 44▼ · savurma 36◆ · ikili 34◆ · atlama 58✖ |
+| **Boğulmuş Başrahip** 235 | su, buz, bekleme | asa 34◆ · dalga 42▼ · buz 44✖ · kaybolma 58◆ · top 40◆ · ikili 32◆ |
+| **Celladın Gölgesi** 300 | sahte hazırlık | balta 36◆ · sahte 62◆ · ikili 34◆ · indirme 48✖ · kaybolma 62✖ |
+| **Fırtına Atlısı** 265 | yarısı havada | mızrak 34◆ · hücum 44◆ · şimşek 46✖ · atlama 64✖ · fırtına 46✖ |
+| **Eski Çırak** 370 | senin silahınla düello | üçlü 28◆ · koşu 30◆ · ağır 46✖ · hilal 36◆ · çakma 54▼ · gölge 50◆ · hasat 56✖ |
+| **Ölümsüz Kral** 690, 3 evre | hepsinin sınavı | üçlü 32◆ · indirme 48✖ · süpürme 40▼ · mızraklar 42▼ · kaybolma 60◆ · yağmur 46 · sahte 64◆ · hüküm 60✖ |
 
 ## Yeni tür kapısı
 1. Tek başına, 2'li ve bir Kalkanlı'yla denenir. 2. Usta bot hasarsız yenebilir (adil). 3. Basan bot en az bir kez vurulur (tehdit). 4. Gri tonda, 3 kat boyda silüeti ötekilerden ayrılır. 5. GIF'te hazırlığı sesi kapalıyken okunur.

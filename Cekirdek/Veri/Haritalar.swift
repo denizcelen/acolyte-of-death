@@ -687,7 +687,7 @@ enum Haritalar {
         p 173 31 3
         p 170 34 3
         p 173 37 3
-        sandik 1 164 14 tas:1 kul:120
+        sandik 1 164 14 oz:buz tas:1
         o 155 42 62 20
         p 170 41 6
         sunak 1 162 42
@@ -836,7 +836,7 @@ enum Haritalar {
         sunak 1 100 10
         o 106 10 38 16
         i 106 10 38 16 2
-        boss 1 108 142 10 25 : basrahip@132,10 > muhur:1 iksir puan:1
+        boss 1 108 142 10 25 : basrahip@132,10 > muhur:1 tas:2 puan:1
         o 144 10 12 8
         i 144 10 12 8
         kapi 2 152 10 1 0.3
@@ -961,7 +961,7 @@ enum Haritalar {
         i 118 12 38 9 1
         dusman tazi 98 12
         dusman tazi 104 12
-        sandik 1 88 12 iksir
+        sandik 1 88 12 tas:2 kul:160
         o 124 10 7 2
         i 124 10 7 2
         d 124 10 7
@@ -1216,7 +1216,7 @@ enum Haritalar {
         k 96 11 1 4 1
         o 86 11 10 4
         i 86 11 10 4
-        sandik 2 89 11 iksir kul:200
+        sandik 2 89 11 tas:2 kul:260
         o 164 12 11 9
         i 164 12 11 9
         sunak 1 169 12
@@ -1321,7 +1321,7 @@ enum Haritalar {
         p 75 18 7
         p 98 18 7
         z 84 13 12
-        arena 2 75 105 14 30 : buzSov@96,14 rahip@102,14 | canTas@90,14 zipkinci@79,18 zipkinci@101,18 > tas:1 tilsim:ruzgarDugumu
+        arena 2 75 105 14 30 : buzSov@96,14 rahip@102,14 | canTas@90,14 zipkinci@79,18 zipkinci@101,18 > tas:1 kul:260
         o 107 14 15 9
         i 107 14 15 9 2
         sunak 1 114 14
@@ -1455,7 +1455,7 @@ enum Haritalar {
         dusman cirak 54 34
         dusman muhafiz 40 34
         dusman avci 30 34
-        sandik 1 26 34 tas:2 iksir
+        sandik 1 26 34 tas:3 kul:400
         o 24 34 7 24
         i 24 47 7 11
         p 24 36 3

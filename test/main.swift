@@ -52,6 +52,12 @@ if isle("veri") {
     for t in DusmanTur.allCases { let v = DusmanVeri.dizi[t.rawValue]; for s in v.saldirilar { let acik = s.boy - s.sonTemas - s.etkin; if s.tut.reduce(0, +) != s.boy || s.hazirlik < (s.agir ? 40 : 26) || acik < 26 || (s.sira?.count ?? s.tut.count) != s.tut.count { ol(false, "\(t) \(s.gorsel): süre \(s.tut.reduce(0, +))/\(s.boy), hazırlık \(s.hazirlik), açık \(acik)") }; for i in s.sira ?? Array(s.tut.indices) where gor["\(v.gorsel)_\(s.gorsel)_\(i)"] == nil { yok.insert("\(v.gorsel)_\(s.gorsel)_\(i)") } } }
     ol(yok.isEmpty, "7 silah ve \(DusmanTur.allCases.count) düşman: süre, hazırlık, açık ve görseller tam; eksik \(yok.count) \(yok.sorted().prefix(12))")
     for b in BolumVeri.hepsi { ol(b.hatalar.isEmpty, "bölüm \(b.no) \(b.ad): harita okundu \(b.hatalar)") }
+    // ödüller: her silah, tılsım, öz ve beceri bütün dünyada tam bir kez bulunur
+    var odul: [String: Int] = [:]
+    for b in BolumVeri.hepsi { for p in b.nesneler.filter({ $0.tur == .sandik }).flatMap({ $0.metin.split(separator: " ").map(String.init) }) + b.arenalar.flatMap(\.odul) { odul[p, default: 0] += 1 } }
+    let tek = SilahAd.allCases.dropFirst().map { "silah:\($0)" } + TilsimAd.allCases.map { "tilsim:\($0)" } + Oz.allCases.map { "oz:\($0)" } + ["beceri:duvar", "beceri:cift"]
+    let kotu = tek.filter { odul[$0] != 1 } + odul.keys.filter { a in ["silah:", "tilsim:", "oz:", "beceri:"].contains { a.hasPrefix($0) } && !tek.contains(a) }
+    ol(kotu.isEmpty && odul["iksir"] == 3 && (odul["muhur:1"] ?? 0) >= 3, "ödüller: \(tek.count) tekil parçanın her biri dünyada bir kez \(kotu); iksir \(odul["iksir"] ?? 0), mühür \(odul["muhur:1"] ?? 0)")
     // yol ağaçları (docs/GELISIM.md)
     var kullanilan = Set<DavranisEtki>()
     for y in Yol.allCases {

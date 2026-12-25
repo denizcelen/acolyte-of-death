@@ -31,6 +31,7 @@ struct Kahraman: Codable, Equatable {
     var sure = 0, olum = 0, oldurme = 0, enIyiAhenk = 0
     var basladi = false
     var tur = 0, bitti = false                              // kaçıncı yolculuk; kral yenildi mi
+    var bossOlum = [Int](repeating: 0, count: 12)           // bölüm başına boss'a yenilgi (5. yenilgide Sakin kip bir kez hatırlatılır)
     init() {}
     init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self), v = Kahraman()
@@ -48,7 +49,7 @@ struct Kahraman: Codable, Equatable {
         beceri = c.al(.beceri, []); bayrak = c.al(.bayrak, []); bolum = sayi(.bolum, 0, 0...bol); sunak = sayi(.sunak, 0, -1...9)
         sunaklar = c.al(.sunaklar, [String]()).filter { let p = $0.split(separator: ".").compactMap { Int($0) }; return p.count == 2 && p[0] >= 0 && p[0] <= bol && p[1] >= 0 && p[1] < 9 }
         dusenBolum = sayi(.dusenBolum, -1, -1...bol); dusenX = sayi(.dusenX, 0, 0...cok); dusenY = sayi(.dusenY, 0, 0...cok); dusenKul = sayi(.dusenKul, 0, 0...cok)
-        gezilen = c.al(.gezilen, [:]); sure = sayi(.sure, 0, 0...cok); olum = sayi(.olum, 0, 0...cok); oldurme = sayi(.oldurme, 0, 0...cok); enIyiAhenk = sayi(.enIyiAhenk, 0, 0...cok); basladi = c.al(.basladi, false); tur = sayi(.tur, 0, 0...9); bitti = c.al(.bitti, false)
+        gezilen = c.al(.gezilen, [:]); sure = sayi(.sure, 0, 0...cok); olum = sayi(.olum, 0, 0...cok); oldurme = sayi(.oldurme, 0, 0...cok); enIyiAhenk = sayi(.enIyiAhenk, 0, 0...cok); basladi = c.al(.basladi, false); tur = sayi(.tur, 0, 0...9); bitti = c.al(.bitti, false); bossOlum = dizi(.bossOlum, v.bossOlum, 0...9999)
     }
     static func bedel(_ s: Int) -> Int { 40 + 24 * s + 4 * s * s }
     /// Yeni yolculukta (tur) düşmanların canı, hasarı ve külü artar (yüzde ek)

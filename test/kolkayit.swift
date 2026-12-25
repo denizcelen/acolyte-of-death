@@ -70,4 +70,13 @@ func kayitDenetle() {
         oynanan += 1
     }
     ol(oynanan == 300, "300 rastgele bozulmuş kayıtla oyun açılıp oynanır, bütün ekranlar çizilir")
+    // aynı boss'ta 5. yenilgi: Sakin kip bir kez hatırlatılır, öncesinde ve sonrasında susar
+    var hatir: [Int] = []; var ay = Ayarlar(); ay.kah.basladi = true; ay.kah.bolum = 1; ay.kah.sunak = 1
+    for i in 1...7 {
+        let O = Oyun(ayar: ay, tohum: UInt64(i), sahne: 101), w = O.w, n = w.bolum!.arenalar.firstIndex { $0.boss }!, a = w.bolum!.arenalar[n].k
+        w.o.x = px(a.x0 + 60); w.o.y = px(w.bolum!.arenalar[n].dalgalar[0][0].2); w.o.kilit = 0; w.o.can = 1
+        for _ in 0..<2400 where O.duyuru == nil && !(O.w !== w && O.gecis == nil) { _ = O.adim(); if w.arena != nil { w.o.can = min(w.o.can, 1) } }
+        if O.duyuru != nil { hatir.append(i) }; ay = O.ayar
+    }
+    ol(hatir == [5] && ay.kah.bossOlum[1] == 7, "aynı boss'ta 7 yenilgi sayıldı, Sakin kip yalnız 5. yenilgide hatırlatıldı \(hatir) \(ay.kah.bossOlum[1])")
 }
