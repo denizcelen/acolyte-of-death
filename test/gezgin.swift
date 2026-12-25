@@ -92,9 +92,9 @@ func beceriler(_ no: Int) -> [String] { no >= 5 ? ["duvar", "cift"] : (no >= 3 ?
 func haritaDenetle() {
     print("HARİTA: her bölüm gerçek fizikle dolaşılır")
     // arena kamerası her telefon boyunda bölümün dışını, normal gezintiden fazla göstermez
-    let eskiG = EKRAN_G; var tasan: [String] = []
-    for g in [445, 541, 544, Yerlesim.enCok] { EKRAN_G = g; for v in BolumVeri.hepsi { for a in v.arenalar { let i = a.k.x0 - Sahneler.kamSol, j = a.k.x1 - g + Sahneler.kamSag, k = i > j ? (i + j) / 2 : i, m = i > j ? k : j; if k < -Sahneler.kamSol || m + g > v.g * KARO + Sahneler.kamSag { tasan.append("\(g): bölüm \(v.no) arena \(a.no) sol \(k) sağ \(m + g - v.g * KARO)") } } } }
-    EKRAN_G = eskiG; ol(tasan.isEmpty, "arena kamerası 445–560 genişlikte bölüm kenarını aşmaz \(tasan)")
+    let eskiG = EKRAN_G, eskiK = KENAR; var tasan: [String] = []
+    for (g, n) in [(445, 0), (541, 26), (544, 32), (Yerlesim.enCok, 60)] { EKRAN_G = g; KENAR = n; for v in BolumVeri.hepsi { for a in v.arenalar { let i = a.k.x0 - Sahneler.kamSol, j = a.k.x1 - g + Sahneler.kamSag, k = i > j ? (i + j) / 2 : i, m = i > j ? k : j; if k < -Sahneler.kamSol || m + g > v.g * KARO + Sahneler.kamSag { tasan.append("\(g): bölüm \(v.no) arena \(a.no) sol \(k) sağ \(m + g - v.g * KARO)") } } } }
+    EKRAN_G = eskiG; KENAR = eskiK; ol(tasan.isEmpty, "arena kamerası 445–560 genişlikte bölüm kenarını aşmaz \(tasan)")
     // bölümler yan yana koşar
     let hepsi = BolumVeri.hepsi.filter { $0.no < KuyuVeri.ilkBolum }; _ = (DusmanVeri.dizi, SilahVeri.tablo, AgacVeri.agac); let kilit = NSLock(); var satir = [(Bool, String)](repeating: (false, ""), count: hepsi.count)
     DispatchQueue.concurrentPerform(iterations: hepsi.count) { n in

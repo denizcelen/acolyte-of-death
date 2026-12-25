@@ -25,7 +25,7 @@ def oku(metin):
         elif a == 'isik': B[a].append(n[:3])
         elif a in ('sunak', 'kapi'): B[a].append(n[1:3])
     B.update(g=g, h=h, K=K[::-1].copy()); return B   # K artık resim düzeninde: 0. satır en üst
-PAY = 3, 7, 3, 3   # sol, sağ, üst, alt karo: kamera haritanın dışına taşar (Sahneler.kamSol 34, kamSag 96 px; dikeyde ~32 px; sarsıntı 4 px), orada arka katman değil kaya görünsün
+PAY = 5, 9, 3, 3   # sol, sağ, üst, alt karo: kamera haritanın dışına taşar (Sahneler.kamSol en çok 64, kamSag en çok 136 px; dikeyde ~32 px; sarsıntı 4 px), orada arka katman değil kaya görünsün
 def genislet(B):   # kenar karoları dışarı uzatır: dolu dolu kalır, açık açık; kenara değen arka duvar da uzar
     L, R, U, A = PAY; K, g, h = B['K'], B['g'], B['h']; P = np.pad(np.where((K == BOS) | (K == TEK) | (K == DIKEN), BOS, DOLU).astype(np.uint8), ((U, A), (L, R)), mode='edge'); P[U:U + h, L:L + g] = K; r = []
     for x, y, w, k, n in B['i']: x0, x1, y0, y1 = -L if x <= 0 else x, g + R if x + w >= g else x + w, -A if y <= 0 else y, h + U if y + k >= h else y + k; r.append((x0 + L, y0 + A, x1 - x0, y1 - y0, n))

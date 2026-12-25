@@ -169,6 +169,9 @@ enum Sahneler {
         [[(.kalkanli, 430), (.okcu, 560)], [(.okcu, 60), (.kalkanli, 480), (.ayaklanan, 540)], [(.okcu, 560), (.okcu, 60), (.kalkanli, 430), (.ayaklanan, 520)]],
         [[(.kalkanli, 420), (.okcu, 560), (.ayaklanan, 90)], [(.kalkanli, 90), (.kalkanli, 520), (.okcu, 570)], [(.okcu, 60), (.kalkanli, 520), (.ayaklanan, 90), (.ayaklanan, 480)]],
     ]
-    static let kamKayma = 24, kamSol = 34, kamSag = 96
+    static let kamKayma = 24
+    /// Bölüm ve arena kenarında kameranın dışarı taşması: sağda düğmeler, solda çubuk; çentikli telefonda düğmeler içeri kaydığı kadar artar. Bölüm resminin payı (arac/bolum.py PAY) bundan geniş olmalı
+    static var kamSol: Int { 34 + min(KENAR, 30) }
+    static var kamSag: Int { 96 + min(KENAR, 40) }
     static let odaGenislik = 640, oyuncuX = 250, kuklaX = 340
 }
