@@ -15,12 +15,20 @@ Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci
 | `App` | `OyunView` (SpriteKit) · `Yonetici` (döngü, ses, titreşim) · `KolOkuyucu` (GameController) · `SesCalar` · `Titrestirici` |
 
 ## Çizim
-- Sahne 1334/3 × 250 birim, görünüm tam 3 fiziksel piksele büyütür. Bütün dokular `.nearest`; her konum çizimden önce tam piksele yuvarlanır.
+- Bütün dokular `.nearest`; her konum çizimden önce tam piksele yuvarlanır.
 - `SKEmitterNode` kullanma: parçacık dokusunda `.nearest` etkisiz kalıyor (K). Kendi kare parçacık havuzun olsun.
 - Vuruş kutusu ve durum açıkken çizen deneme kipi ilk günden bulunur.
 - **Işık:** her kare görünen ışıklar bir kez toplanır (meşale, fener, mermi, patlama…). Toplamalı hale + karanlık katmanı + en güçlü ışığın yönünde 1 piksel kenar ışığı (`Cizim.siluet`) ve ters yöne uzayan gölge. Bölüm teması sis rengini, ortam tonunu ve ay yönünü verir (`Tema`).
 - **Doku yükleme:** yalnız o bölümün düşmanı, arka planı ve haritası; sıradaki bölüm arka planda ısıtılır.
-- Yön: yalnız yatay (sol ve sağ). Başka telefonda oran bozulmaz, kenarda manzara genişler.
+- Yön: yalnız yatay (sol ve sağ).
+
+## Telefon boyları
+- Her telefonda **250 satır** görünür; yalnız genişlik değişir: 16:9 → 445, uzun ekran → 541–544 birim (`EKRAN_G`, uygulama açılırken `Olcu` yazar). Düşman menzili, kamera ve arka plan bu genişliğe göre çalışır.
+- Göstergeler ve menüler 445'lik tasarımda yazılır, `Yerlesim` taşır: can ve Ruh sola, kül ve ahenk sağa, menü ve boss canı ortaya. `KENAR` = çentik ya da ada payı, iki yanda eşit.
+- Düğme yerleri kayıtta tasarım birimiyle durur, kendi yarısının kenarına yaslanır: kayıt başka telefonda da doğru açılır.
+- Oyun birim başına tam kat pikselle çizilir (`contentScaleFactor`), ekranın gerçek boyuna katman ölçekler: SE'de ölçekleme yok, ötekilerde pikseller eşit kalır.
+- Gökler 560 geniş (ortadaki 445 asıl çizim, yanlar ayna). Burada denemek: `GENIS=542 KENAR=32` ile `arac/kare.sh`, `arac/film.sh`, `test/calistir.sh`.
+- İpuçları (`IpucuVeri`): gerektiği anda çıkar, yapılınca söner, yapılmazsa en çok iki kez; hangileri görüldüğü kayıtta.
 
 ## Görsel üretim: 2,5B iskelet → piksel (oyunda kullanılan)
 `python3 arac/uret/uret.py` bütün kareleri ~7 sn'de basar (Blender yok; numpy). `cizer.py` parça gövde + eklem açısı + 3 ton + dış çizgi · `oyuncu.py`, `dusmanlar.py` poz satırları · `efekt.py` silah izi ve kıvılcım · `dunya.py` arka plan · `yazi.py` Türkçe piksel yazı · `ses.py` vuruş sesleri · `muzik.py` iki katmanlı müzik. Çıktı `Kaynak/`. İkinci prototip: `silahlar.py` + `silah_poz.py` (7 silah) · `yenidusman.py` · `bosslar.py` · `temalar.py` + `karo.py` (7 bölge) · `nesneler.py` · `ikonlar.py` · `ses2.py`; bölüm görselleri `arac/bolum.py`.
@@ -46,6 +54,7 @@ Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci
 | `harita` | her durağa gerçek fizikle gidilir |
 | `tekrar` `iskence` | belirlenimcilik; rastgele düğme |
 | `maymun` | bütün oyun: rastgele dokunuş, kol, kapatıp açma (`KEZ=110` uzun hâli) |
+| `acemi [0-2]` | düşük isabetli bot ilk iki bölümde kaç kez düşer (tek başına çalıştırılır) |
 | `kuyu` | Dipsiz Kuyu: kurallar, kabuğuyla uçtan uca, altı bot iniş dağılımı |
 | `dovus` `zorluk` `adil` | §9 ölçütleri, her saldırıdan kaçılabilirlik |
 | `boss` | 7 silah × 6 tohum, süre ve kazanma |
@@ -53,7 +62,7 @@ Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci
 | `sefer [usta] 1,2,3` | bot bütün oyunu oynar |
 
 ## Mac derlemesi
-`main`'e `[ipa]`'lı push iki Mac türünde (Apple ve Intel) birden sıraya girer, ilk biten yayımlar. Derleme sürerken `main`'e bir şey gönderme: süreni iptal eder.
+`main`'e `[ipa]`'lı push iki Mac türünde (Apple ve Intel) birden sıraya girer, ilk biten yayımlar. Dört iPhone boyunda (SE 3, ada, büyük, çentik) ilk açılış, dövüş ve düğme düzeni çekilir; açılışın zaman çizgisi `gunluk.txt`'de. Derleme sürerken `main`'e bir şey gönderme: süreni iptal eder.
 
 ## Kayıt
 Sürüm numaralı JSON, önce yeni dosyaya yazıp yer değiştirir, son 2 yedek durur. Bozuk kayıtta yedekten açılır; tek tek bozuk değer varsayılana ya da sınırına çekilir.

@@ -1,5 +1,5 @@
 # 💀 Acolyte of Death
-iPhone SE 3 için yatay, piksel sanat, dövüş odaklı rol yapma oyunu. Swift, SpriteKit, çevrimdışı.
+iPhone için yatay, piksel sanat, dövüş odaklı rol yapma oyunu (iOS 16+, bütün boylar). Swift, SpriteKit, çevrimdışı.
 
 | Yer | Ne |
 |---|---|
