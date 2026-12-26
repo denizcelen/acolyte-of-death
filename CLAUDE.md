@@ -3,7 +3,7 @@ iPhone için yatay, piksel sanat, dövüş odaklı rol yapma oyunu; tamamen Swif
 **Öncelik sırası:** 1. dövüş mekaniği ve vuruş hissi · 2. düşman çeşitleri · 3. bölümler · 4. hafif zorlayıcı denge · 5. gelişim. **Hikâye şimdilik yok** (yalnız ad ve tema). Çelişkide üstteki kazanır.
 
 **Önce oku:** `DURUM.md` (neredeyiz, sıradaki) · `docs/YOL.md` (aşamalar ve geçiş ölçütleri). Sonra işe göre: `docs/DOVUS.md` (his §8) · `docs/DUSMANLAR.md` · `docs/BOLUMLER.md` · `docs/GELISIM.md` · `docs/MIMARI.md` · `docs/DESIGN.md` (görünen iş) · `docs/ARASTIRMA.md` (neden böyle).
-**Yeni makine:** `arac/kur.sh` (Swift, ~2,5 dk) · piksel görsel basılacaksa `arac/kur.sh --model` (numpy, pillow, scipy).
+**Yeni makine:** `arac/kur.sh` (Swift, ~2,5 dk) · piksel görsel basılacaksa `arac/kur.sh --model` (numpy, pillow, scipy) · Android APK'sı için `arac/kur.sh --android`.
 
 ## Kendi başına yürü
 - Belgelerde yazan her şey onaylı kapsamdır: sormadan yap, aşamayı bitirince sıradakine geç. Belirsizse kendin seç, nedenini `DURUM.md` "Kararlar"a tek satır yaz.

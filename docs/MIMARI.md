@@ -64,6 +64,14 @@ Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci
 ## Mac derlemesi
 `main`'e `[ipa]`'lı push iki Mac türünde (Apple ve Intel) birden sıraya girer, ilk biten yayımlar. Dört iPhone boyunda (SE 3, ada, büyük, çentik) ilk açılış, dövüş ve düğme düzeni çekilir; açılışın zaman çizgisi `gunluk.txt`'de. Uzun sürdüğü için ara sonuç hemen yayıma gider (`ara-arm64.txt`, `ara-x86_64.txt`, çekimler, `AcolyteOfDeath-aday.ipa`); telefona giden `AcolyteOfDeath.ipa` yalnız `SONUC: PASS`'ten sonra değişir. Dönmeyen benzetimci çağrısı süresinde kesilir, o telefon atlanır. İlk kareyi çizmeyen telefon `DENENEMEDİ` satırında yazar. İletiye `[ipa] [deneme]` yazılırsa aynı kod yeniden denenir, yayımdaki IPA değişmez. Derleme sürerken `main`'e bir şey gönderme: süreni iptal eder.
 
+## Android (`Android/`)
+`Cekirdek/` aynen derlenir (`Sources/Acolyte/Cekirdek` bağı); kabuk yalnız `App/`'in karşılığıdır.
+- `Kopru.swift`: ekran ölçüsü (`Olcu` ile aynı hesap), çizim listesi → üçgen, olaylar, dokunuş, kol. `CJni/jni.c` yalnız tür çevirir. `java/`: `Oyun` (pencere, dokunuş, kol) · `Cizer` (döngü, OpenGL ES 3) · `Ses` (SoundPool) · `Kol`.
+- Çizim 1 birim = 1 piksel yüzeye yapılır, ekrana keskin kenarlı büyütülür: üst üste boyama (10–12 kat) küçük yüzeyde kalır. Işık aynı karıştırma kipinde (çıktı saydamlığı 0), küme yalnız atlas değişince bölünür.
+- Ses dengesi `App/SesCalar.swift`'teki tablodan derlerken üretilir; tek kaynak orası.
+- Basmak: `arac/kur.sh --android` (~1 dk), `Android/derle.sh [arm64-v8a x86_64]` (~1,5–2,5 dk) → `Android/yapi/AcolyteOfDeath.apk`. Kalıcı imza `ANAHTAR` ve `SIFRE` ile verilir.
+- Denemek: sanal cihaz KVM'siz makinede `ANDROID_I_WANT_MY_TCG=yes emulator -accel off -gpu swiftshader_indirect` ile ~8 dakikada açılır (`aosp_atd` Android 12, x86_64).
+
 ## Kayıt
 Sürüm numaralı JSON, önce yeni dosyaya yazıp yer değiştirir, son 2 yedek durur. Bozuk kayıtta yedekten açılır; tek tek bozuk değer varsayılana ya da sınırına çekilir.
 ## Ses
