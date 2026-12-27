@@ -33,7 +33,7 @@ final class Cizer implements GLSurfaceView.Renderer {
     private final float[] olcu = new float[6];
     private int dunya, ekran, vbo, fbo, yuzeyDoku, en, boy; private long son; private double birikim;
     // ölçüm: 10 saniyede bir günlüğe ve açılış ekranına
-    private int kareler, uzun, tepe; private double sure, is;
+    private int kareler, uzun, tepe, tepeKume; private double sure, is;
     Cizer(Oyun o) {
         oyun = o; varlik = o.getAssets(); ses = new Ses(varlik); muzik = new Muzik(varlik); titresim = new Titresim(o); String v = "";
         try { v = o.getPackageManager().getPackageInfo(o.getPackageName(), 0).versionName; } catch (android.content.pm.PackageManager.NameNotFoundException e) { Log.e("Acolyte", "sürüm", e); }
@@ -84,7 +84,7 @@ final class Cizer implements GLSurfaceView.Renderer {
             for (int a : l) al(a); kareler = uzun = 0; sure = is = 0;
         }
         int k = Cekirdek.ciz(kose, KAP, kume, KUME * 3); if (k == 0) return;
-        int say = kumeler.get(k * 3 - 2) + kumeler.get(k * 3 - 1); tepe = Math.max(tepe, say / 6);
+        int say = kumeler.get(k * 3 - 2) + kumeler.get(k * 3 - 1); tepe = Math.max(tepe, say / 6); tepeKume = Math.max(tepeKume, k);
         glBindBuffer(GL_ARRAY_BUFFER, vbo); kose.position(0); glBufferData(GL_ARRAY_BUFFER, say * KOSE * 4, kose, GL_STREAM_DRAW);
         glBindFramebuffer(GL_FRAMEBUFFER, fbo); glViewport(0, 0, (int) olcu[1], (int) olcu[2]); glClearColor(0.05f, 0.043f, 0.094f, 1); glClear(GL_COLOR_BUFFER_BIT);
         glUseProgram(dunya); glEnable(GL_BLEND); glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA); glUniform2f(glGetUniformLocation(dunya, "alan"), olcu[1], olcu[2]); int b = glGetUniformLocation(dunya, "boy");
@@ -107,8 +107,8 @@ final class Cizer implements GLSurfaceView.Renderer {
     private String ad(int s) { String a = sesAd.get(s); if (a == null) sesAd.put(s, a = Cekirdek.ad(1, s)); return a; }
     private void olcum(double dt, double ms) {
         if (++kareler < 30) return; sure += dt; is += ms; if (dt > 0.025) uzun++;
-        if (sure < 10) return; int k = kareler - 29; String s = String.format(Locale.US, "%.0f FPS · GEÇ %d/%d · İŞ %.1f MS", k / sure, uzun, k, is / k);
-        Log.i("Acolyte", s + " · en çok parça " + tepe); Cekirdek.surum(surum + " · " + s); kareler = uzun = 0; sure = is = 0;
+        if (sure < 10) return; int k = kareler - 29; String s = String.format(Locale.US, "%.0f FPS · GEÇ %d/%d", k / sure, uzun, k);
+        Log.i("Acolyte", s + String.format(Locale.US, " · iş %.1f ms · en çok parça %d küme %d", is / k, tepe, tepeKume)); Cekirdek.surum(surum + " · " + s); kareler = uzun = 0; sure = is = 0;
     }
     private static void suz(int f) { glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, f); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, f); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE); }
     private String metin(String ad) { try (InputStream s = varlik.open(ad)) { ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[65536]; for (int n; (n = s.read(b)) > 0; ) o.write(b, 0, n); return o.toString("UTF-8"); } catch (IOException e) { throw new RuntimeException(e); } }

@@ -37,23 +37,29 @@ final class Muzik {
     synchronized void baslat() { if (is != null) return; calisiyor = true; is = new Thread(this::dongu, "muzik"); is.start(); }
     synchronized void durdur() { calisiyor = false; if (is != null) { try { is.join(500); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } is = null; } }
     private void dongu() {
-        Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO);
+        Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO); float[] s = new float[BLOK];
+        // sistemin ses hizmeti düşerse (yeniden başlar) akış baştan kurulur
+        while (calisiyor) { AudioTrack t = ac(); if (t != null) { cal(t, s); t.release(); } if (calisiyor) try { Thread.sleep(300); } catch (InterruptedException e) { return; } }
+    }
+    private static AudioTrack ac() {
         int en = AudioTrack.getMinBufferSize(HIZ, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_FLOAT);
-        AudioTrack t; try {
-            t = new AudioTrack.Builder().setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+        try {
+            AudioTrack t = new AudioTrack.Builder().setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
                 .setAudioFormat(new AudioFormat.Builder().setSampleRate(HIZ).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setEncoding(AudioFormat.ENCODING_PCM_FLOAT).build()).setBufferSizeInBytes(Math.max(en, BLOK * 4 * 8)).build();
-            t.play();
-        } catch (RuntimeException e) { android.util.Log.e("Acolyte", "müzik açılmadı", e); return; }
-        float[] s = new float[BLOK]; Parca once = null; a = b = c = 0;
+            t.play(); return t;
+        } catch (RuntimeException e) { android.util.Log.w("Acolyte", "müzik kanalı açılmadı, yine denenecek", e); return null; }
+    }
+    private void cal(AudioTrack t, float[] s) {
+        Parca once = null; a = b = c = 0;
         while (calisiyor) {
             Arrays.fill(s, 0); Parca p = sakin, q = dovus, r = ortam; float x = m0, y = m1, z = o0;
             if (p != null) { double ad = p.hiz * perde / HIZ; kat(s, p, yer, ad, a, x); if (q != null) kat(s, q, yer, ad, b, y); yer = (yer + ad * BLOK) % p.d.length; a = x; b = y; }
             if (r != once) { once = r; ortamYer = 0; c = 0; }
             if (r != null) { double ad = r.hiz / HIZ; kat(s, r, ortamYer, ad, c, z); ortamYer = (ortamYer + ad * BLOK) % r.d.length; c = z; }
             for (int i = 0; i < BLOK; i++) s[i] = Math.max(-1, Math.min(1, s[i]));
-            if (t.write(s, 0, BLOK, AudioTrack.WRITE_BLOCKING) < 0) break;
+            if (t.write(s, 0, BLOK, AudioTrack.WRITE_BLOCKING) < 0) return;
         }
-        try { t.pause(); t.flush(); } catch (IllegalStateException e) { android.util.Log.w("Acolyte", "müzik", e); } t.release();
+        try { t.pause(); t.flush(); } catch (IllegalStateException e) { android.util.Log.w("Acolyte", "müzik", e); }
     }
     /** Döngüyü istenen hızda okur (doğrusal ara değer), düzey blok boyunca yumuşak kayar */
     private static void kat(float[] s, Parca p, double yer, double ad, float d0, float d1) {

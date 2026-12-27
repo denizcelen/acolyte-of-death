@@ -67,13 +67,16 @@ Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci
 
 ## Android (`Android/`)
 `Cekirdek/` aynen derlenir (`Sources/Acolyte/Cekirdek` bağı); kabuk yalnız `App/`'in karşılığıdır.
-- `Kopru.swift`: ekran ölçüsü (`Olcu` ile aynı hesap), çizim listesi → üçgen, olaylar, dokunuş, kol. `CJni/jni.c` yalnız tür çevirir. `java/`: `Oyun` (pencere, dokunuş, kol) · `Cizer` (döngü, OpenGL ES 3) · `Ses` (SoundPool) · `Kol`.
+- `Kopru.swift`: ekran ölçüsü (`Olcu` ile aynı hesap), çizim listesi → üçgen, olaylar, dokunuş, kol. `CJni/jni.c` yalnız tür çevirir. `java/`: `Oyun` (pencere, dokunuş, kol) · `Cizer` (döngü, OpenGL ES 3) · `Ses` (kısa sesler, SoundPool) · `Muzik` (iki katman ve ortam, tek akışta karıştırılır) · `Titresim` · `Kol`.
 - Çizim 1 birim = 1 piksel yüzeye yapılır, ekrana keskin kenarlı büyütülür: üst üste boyama (10–12 kat) küçük yüzeyde kalır. Işık aynı karıştırma kipinde (çıktı saydamlığı 0), küme yalnız atlas değişince bölünür.
-- Ses dengesi `App/SesCalar.swift`'teki tablodan derlerken üretilir; tek kaynak orası.
+- İki kabuğun ortak yanı bir yerde durur: ses dengesi ve müzik akışı `Cekirdek/Arayuz/SesDengesi.swift`, kayıt dosyası `App/Depo.swift` (Android'e bağla girer).
+- Tablet (kısa kenarı 600 dp ve üstü): `TABLET` açılır, düğme yerleri ve parmak yolu `Duzen.swift`'te küçülür.
+- Paylaşılan her APK'da `Android/derle.sh` içindeki `SAYI` bir artar; sürüm adı iPhone'unkiyle ortak (`MARKETING_VERSION`).
 - Basmak: `arac/kur.sh --android` (~1 dk), `Android/derle.sh [arm64-v8a x86_64]` (~1,5–2,5 dk) → `Android/yapi/AcolyteOfDeath.apk`. Kalıcı imza `ANAHTAR` ve `SIFRE` ile verilir.
 - Denemek: sanal cihaz KVM'siz makinede `ANDROID_I_WANT_MY_TCG=yes emulator -accel off -gpu swiftshader_indirect` ile ~8 dakikada açılır (`aosp_atd` Android 12, x86_64).
 
 ## Kayıt
 Sürüm numaralı JSON, önce yeni dosyaya yazıp yer değiştirir, son 2 yedek durur. Bozuk kayıtta yedekten açılır; tek tek bozuk değer varsayılana ya da sınırına çekilir.
+**Aktarma** (`KayitAktar.swift`): kayıt `[AOD1 <base64> <denetim>]` metnine çevrilir, oyuncu kendine yollar, öbür cihaz panodan okur. Denetim sayısı tutmazsa hiç açılmaz; onaydan önce bir şey değişmez.
 ## Ses
 Kod ile üretilen ya da CC0. Karşılama çanı oyunun imzasıdır, en çok emek ona. Kullanıcının müziği çalıyorsa oyun müziği susar.

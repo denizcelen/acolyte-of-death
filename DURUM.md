@@ -1,6 +1,7 @@
 # 📍 DURUM (en yeni üstte; kısa tut)
 **Şimdi:** 0.4 · 122 yayımda (yeni ışık, kayıt aktarma). Önceki 0.3 · 117: bütün iPhone boyları, ilk kez oynayana ipuçları, Dipsiz Kuyu ve olay dalgaları. Sıradaki: Deniz'in ve deneyenlerin geri bildirimi; gelince her işin önüne geçer. O zamana kadar yeni özellik eklenmez.
-**Android (Deniz istedi):** deneme APK'sı A1 hazır: açılış ekranı ve his odası, dokunma, Xbox kolu, vuruş sesleri. Tam sürüme Deniz karar verince geçilir; o sürümde iPhone'daki her işlev olacak. `docs/MIMARI.md` "Android"
+**Android tam sürüm A2 (27 Ara, Deniz istedi):** iPhone'daki her işlev tablette: yolculuk, kuyu, kayıt, müzik, ortam sesi, titreşim, Xbox kolu, yeni ışık. Düğmeler tablette köşeye doğru dörtte bir küçülür. `docs/MIMARI.md` "Android"
+**Kayıt aktarma:** AYARLAR, KAYIT AKTAR: kayıt kendine yollanan bir mesaj olur, öbür cihaz panodan okur (Android'de "Paylaş" ile de). İki yönde, ağ yok. iPhone'da 0.4 eskisinin ÜSTÜNE kurulmalı: uygulama silinirse kayıt gider.
 
 **Işık güncellemesi (27 Ara, Deniz istedi: Replaced'in ışık ve piksel birleşimi):** var olan görsellere dokunulmadı; ışık demetleri, zemin kenar ışığı, yansıma, bölgeye göre yağmur, kar, kor, toz, parlama, iki renk kenar ışığı ve vinyet eklendi. `docs/MIMARI.md` "Hava katmanları"
 - Görüldü: 13 bölge karesi önce/sonra, dört bölgede dövüş, altı bölümde bot yolculuğu, uzun ekran. Çizim sayısı 445 genişlikte en çok 263, uzun ekranda 457 (bütçe 500).
@@ -32,15 +33,19 @@
 - Acemi bot, ilk iki bölüm (Çırak): isabet %20 → 2,8 ve 18,8 ölüm · %35 → 0,2 ve 4,5 · %50 → 0 ve 1,3. Sakin kipte %20 isabetle 0,1 ve 1. İkinci bölümün boss'u gerçek sınav; beşinci yenilgide Sakin kip hatırlatılır.
 - Mac'in sanal telefonlarında (SE 3, 17 Pro Max, 17 Pro, 16e): açılış, dövüş ve düğme düzeni; tam ekran, ada ve çentik göstergeyi kapatmıyor, pikseller eşit. Kare başına iş 1,1–1,3 ms, bellek 73 MB; bölüm yüklemeleri dahil ortalama 57,6–57,8 fps (sanal makine).
 
-## Android A1: denenen (26 Ara, sanal Android 12, 2000×1200)
-- Açılış ve his odası iPhone'dakiyle aynı görünüyor; dokunarak vuruş, 12 kol tuşu, silah değiştirme, 1. tur, geri tuşu, arkaya alıp dönme; 70 sn rastgele dokunuşta çökme yok.
-- **Yok:** kayıt (oyun kapanınca ilerleme gider), müzik, ortam sesi, titreşim. **Denenmedi:** gerçek tablet, gerçek kol, fps, sesin kendisi ve gecikmesi (sanal cihaz ~10 fps, ölçüsü anlamsız).
+## Android A2: denenen (27 Ara, sanal Android 12, 2000×1200)
+- Örnek iPhone kaydı mesajla geldi, DEVAM ET bölüm 5'ten sürdü; tabletten geri gönderilen mesaj okundu. Boş pano, başka yazı, yarım mesaj söylenir. 400 bozuk mesajın hiçbiri yanlış kayıt vermedi.
+- A1 üstüne kurulum, kapatıp açma, arkaya alma; bozuk kayıt yedekten açılır. 900 rastgele dokunuş: çökme yok, bellek ~47 MB. Sistemin ses hizmeti düşürülünce müzik kendiliğinden döndü.
+- Müzik karışımı bilgisayarda ölçüldü: döngü dikişsiz, taşma yok. iPhone'un ses hesabı ortak dosyaya taşındı, 2 milyon adımda eskisiyle birebir.
+- Yeni ışık dört bölümde bakıldı: kare başına en çok 318 parça, 45 küme (sınır 2400 ve 600).
+- **Denenmedi:** A2 gerçek tablette, gerçek kol ve titreşimi, gerçek fps, sesler kulakla, iPhone'da paylaşma penceresi (sanal telefonda yalnız ekranı görüldü).
 
 ## Hiç denenmedi
 - Gerçek telefon: dokunma, titreşim, ısınma, pil, gerçek fps. Gerçek Xbox kolu ve titreşimi. Sesler ve müzik **kulakla dinlenmedi**.
 - Telefon araması ya da başka uygulamayla kesilince sesin geri gelmesi.
 
 ## Kararlar
+- 27 Ara · Kayıt aktarma mesajla: oyun ağ kullanmıyor, hesap istemiyor; iPhone ile Android arasında ortak yol pano ve mesaj. Düğme yerleri ve ses ayarı cihazda kalır, yolculuk ve zorluk taşınır.
 - 27 Ara · Işık iyileştirmesi gölgelendiriciyle değil çizim listesiyle: iPhone, Android ve buradaki kare aracı aynı görüntüyü verir.
 - 26 Ara · Android kabuğu Kotlin değil Java, Gradle yok: ek araç inmez, `Android/derle.sh` tek betikle basar. iPhone uygulaması tamamen Swift kalır.
 - 26 Ara · APK imza anahtarı depoda durmaz (depo açık): projenin özel dosyalarında; başka anahtarla basılan APK eskisinin üstüne kurulmaz.
