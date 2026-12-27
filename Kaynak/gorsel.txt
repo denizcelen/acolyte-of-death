@@ -3883,3 +3883,16 @@ harita_18 haritalar 0 1932 92 60 0 0
 harita_19 haritalar 0 1994 92 60 0 0
 harita_20 haritalar 0 2056 92 52 0 0
 harita_21 haritalar 0 2110 92 56 0 0
+vinyet_0 vinyet 0 0 560 250 0 0
+hale_0 hava 1 1 293 293 146 147
+hale_1 hava 627 1 137 137 68 69
+hale_2 hava 765 1 39 39 20 19
+huzme_0 hava 295 1 185 176 34 0
+huzme_1 hava 481 1 145 176 34 0
+isikkenar_0 hava 844 1 8 9 0 0
+isikkenar_1 hava 853 1 16 9 0 0
+yansi_0 hava 805 1 26 30 13 0
+cizik_0 hava 832 1 6 15 2 7
+cizik_1 hava 839 1 4 10 1 4
+cizik_2 hava 872 1 3 5 1 2
+cizik_3 hava 870 1 1 7 0 3

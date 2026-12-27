@@ -12,7 +12,7 @@ struct Tema { var on: String, karanlik: Int, isik: UInt32, parca: String, adim: 
     ]
 }
 /// Bir ışık kaynağı, ekran biriminde. boy: 0 küçük, 1 orta, 2 büyük
-struct IsikYeri { var x: Int, y: Int, boy: Int, guc: Int, renk: UInt32
+struct IsikYeri { var x: Int, y: Int, boy: Int, guc: Int, renk: UInt32, etki = false      // etki: vuruşun bir anlık ışığı
     static let yaricap = [26, 58, 100]
 }
 extension Dunya {
@@ -84,6 +84,7 @@ extension Dunya {
         arkaPlan(&l, tm, sx, sy)
         if let b = bolum {
             l.append(.gorsel("bolum_\(b.v.no)", -kx, zy))
+            huzmeCiz(&l, kx, zy)
             nesneCiz(b, &l, ex, ey, kx, zy)
         } else {
             var x = (-kx % 384) - 384; while x < EKRAN_G { if x + 384 > 0 { l.append(.gorsel("bolge1_zemin", x, zy - 6)) }; x += 384 }
@@ -92,6 +93,7 @@ extension Dunya {
         }
         // gölgeler
         let isiklar = isikTopla(ex, ey, tm)
+        zeminIsik(&l, isiklar, kx, zy); havaCiz(&l, isiklar, kx, zy, on: false)
         // gölge ışığın tersine uzar, yükseldikçe daralır
         func golgeCiz(_ x: Int, _ y: Int, _ zem: Int, _ g: Int) {
             guard y - zem < px(150), y >= zem - px(4) else { return }
@@ -100,7 +102,8 @@ extension Dunya {
         }
         /// Kişi: arkasında ışığın geldiği yanda bir piksel kenar ışığı, üstünde bölgenin havası
         func kisi(_ c: Cizim, _ boy: Int, hava: Bool = true) {
-            if !c.parla, c.saydam == 100, let v = Dunya.isikVuran(c.x, c.y - boy / 2, isiklar, tm) { var k = Cizim.gorsel(c.ad, c.x + v.dx, c.y + v.dy, ters: c.ters, saydam: v.guc); k.siluet = true; k.ton = v.renk; l.append(k) }
+            if !c.parla, c.saydam == 100, let v = Dunya.isikVuran(c.x, c.y - boy / 2, isiklar, tm) { var k = Cizim.gorsel(c.ad, c.x + v.dx, c.y + v.dy, ters: c.ters, saydam: v.guc); k.siluet = true; k.ton = v.renk; l.append(k)
+                if let u = Dunya.karsiIsik(c.x, c.y - boy / 2, v.dx, isiklar, tm) { var k = Cizim.gorsel(c.ad, c.x - v.dx, c.y, ters: c.ters, saydam: u.guc); k.siluet = true; k.ton = u.renk; l.append(k) } }      // öbür yanda ikinci, sönük ışık
             l.append(hava && c.tonGuc == 0 && !c.parla && bolum != nil ? c.tonla(tm.ort, 45) : c)
         }
         for q in d where q.hal != .dogus && !q.gorunmez && gor(q.x, q.y) { golgeCiz(q.x, q.y, q.zem, max(16, q.v.govde.x1 * 2 + 8)) }
@@ -132,7 +135,7 @@ extension Dunya {
         var oc = Cizim.gorsel(oyuncuGorsel(), ex(o.x), oy, ters: o.yon < 0, parla: o.parla > 0, saydam: yanip ? 45 : 100); if o.yavas > 0 { oc = oc.tonla(0x9cc8ff, 55) }
         kisi(oc, 50, hava: false)
         if o.kalkan { l.append(.gorsel("kalkanruh_\(kare / 6 % 3)", ex(o.x), oy - 24, saydam: 55).tonla(0xf7e8c0, 80)) }
-        if let i = iz, let g = Dunya.izGorsel(i.ad, i.kare) { l.append(.gorsel(g, ex(i.x), i.bagli ? oy : ey(i.y), ters: i.yon < 0)) }
+        if let i = iz, let g = Dunya.izGorsel(i.ad, i.kare) { var c = Cizim.gorsel(g, ex(i.x), i.bagli ? oy : ey(i.y), ters: i.yon < 0); l.append(c); c.ekle = true; c.saydam = IsikHavasi.izParlama; l.append(c) }      // iz kendi ışığıyla parlar
         if o.hal == .hareket && o.h.dalis && o.cakmaDus { l.append(.gorsel("iz_\(o.silah == .tirpan ? "" : o.silah.on + "_")cakma_\(kare / 2 % 2)", ex(o.x), oy + 4, ters: o.yon < 0)) }
         if o.hal == .hareket && o.ad == .hafif2 && o.parlamaSayac >= OyuncuVeri.parlamaBasla && o.parlamaSayac < OyuncuVeri.parlamaBasla + 10 { l.append(.gorsel("parilti_\(min(4, (o.parlamaSayac - 3) / 2))", ex(o.x) + o.yon * 14, oy - 64)) }
         if o.critHazir > 0 || o.gecisCrit > 0, kare % 8 < 4 { l.append(.gorsel("parilti_\(kare / 8 % 2)", ex(o.x) + o.yon * 10, oy - 50)) }
@@ -141,7 +144,9 @@ extension Dunya {
         isikCiz(&l, isiklar, ex, ey)
         for p in parcalar { let b = p.omur < 6 ? 1 : p.boy; l.append(.kutu(ex(p.x), ey(p.y) - b, b, b, p.renk)) }
         for p in kuller { let X = ex(p.x), Y = ey(p.y); l.append(.kutu(X - 1, Y - 1, 2, 2, 0xf7f0dc)); l.append(.kutu(X - piksel(p.vx) / 2, Y + piksel(p.vy) / 2, 1, 1, 0x9af6ee)) }
+        havaCiz(&l, isiklar, kx, zy, on: true)
         if bolum != nil { karanlikCiz(&l, ex, oy, tm) }
+        parlamaCiz(&l, isiklar, ex(o.x)); vinyetCiz(&l)
         for q in d where q.canli && !q.gorunmez && !q.uyku && gor(q.x, q.y, 60) && (q.tur != .kukla || q.gorunCubuk > 0) { ustCiz(q, &l, ex(q.x), ey(q.y) - q.v.govde.y1) }
         for s in sayilar {
             let y = ey(s.y) - (s.kare < 6 ? s.kare * 3 : 18 + (s.kare - 6) / 4)
@@ -155,12 +160,14 @@ extension Dunya {
     /// Gök ve kayan katmanlar
     func arkaPlan(_ l: inout [Cizim], _ tm: Tema, _ sx: Int, _ sy: Int) {
         l.append(.gorsel("\(tm.on)_gok", (EKRAN_G - Yerlesim.enCok) / 2, 0))
+        gokHale(&l, tm, 100)
         let dikey = bolum == nil ? 0 : sinirla(piksel(kamY) - 100, -160, 420)
         let ilkel = tm.on == "bolge1"      // eski mezarlık katmanları 190 px; yeniler yukarı ve aşağı taşar
         for (ad, bol, en, y) in ilkel ? [("uzak", 6, 640, -8), ("orta", 3, 640, -4), ("yakin", 2, 800, -1)] : [("uzak", 6, 640, -50), ("orta", 3, 640, -80), ("yakin", 2, 800, -110)] {
             let kay = bolum == nil ? 0 : dikey / (bol * 2)
             var x = -(piksel(kamX) / bol + (bol == 2 ? 120 : 60)) % en; if x > 0 { x -= en }
             while x < EKRAN_G { if x + en > 0 { l.append(.gorsel("\(tm.on)_\(ad)", x + (bol == 2 ? sx : 0), y + kay + (bol == 2 ? sy : 0))) }; x += en }
+            if bol == 3 { gokHale(&l, tm, 40) }      // ışık orta katmanın kenarlarına taşar
             // katmanların arasında ağır ağır kayan sis: yakın ile uzağı ayırır
             if bolum != nil, bol < 6 { let e = 640; var x = -(piksel(kamX) / bol + kare / (bol == 2 ? 7 : -11)) % e; if x > 0 { x -= e }; while x < EKRAN_G { l.append(.gorsel("sis_0", x, (bol == 2 ? 196 : 166) + kay, saydam: tm.sisGuc).tonla(tm.sis, 100)); x += e } }
         }
@@ -187,6 +194,8 @@ extension Dunya {
             default: break
             }
         }
+        if let i = iz, i.kare >= 0, i.kare < 6 { ekle(1, ex(i.x) + i.yon * 26, ey(i.y) - 28, IsikHavasi.izHale - i.kare * 3, 0x80d8ff) }      // savuruş çevresini aydınlatır
+        for i in r.indices { r[i].etki = true }
         for m in mermiler where m.bekle == 0 {
             switch m.tur {
             case .alev, .kor, .mum: ekle(0, ex(m.x), ey(m.y) - (m.tur == .kor ? 20 : 0), 40, 0xff9040)
@@ -223,6 +232,14 @@ extension Dunya {
     func isikCiz(_ l: inout [Cizim], _ I: [IsikYeri], _ ex: (Int) -> Int, _ ey: (Int) -> Int) {
         l.append(.isik("isik_1", ex(o.x), ey(o.y) - 26, saydam: 14, ton: 0x80c0ff))
         for i in I { l.append(.isik("isik_\(i.boy)", i.x, i.y, saydam: i.guc, ton: i.renk)) }
+    }
+    /// Ana ışığın karşı yanından gelen ikinci ışık: kişi arkadan iki renkle ayrılır
+    static func karsiIsik(_ x: Int, _ y: Int, _ yon: Int, _ I: [IsikYeri], _ tm: Tema) -> (guc: Int, renk: UInt32)? {
+        guard yon != 0 else { return nil }; var en = 0, r: UInt32 = 0
+        for i in I where (i.x - x) * yon < -9 { let R = IsikYeri.yaricap[i.boy] * 2, u = abs(i.x - x) + abs(i.y - y) / 2; if u < R { let g = i.guc * (R - u) / R; if g > en { en = g; r = i.renk } } }
+        if en > 5 { return (min(70, 20 + en * 2), r) }
+        if let a = tm.ay, (a.x + Yerlesim.orta - x) * yon < 0 { return (30, a.renk) }
+        return nil
     }
     /// Kişiye en çok vuran ışık: yakındaki kaynak, yoksa gökteki ay. yon: ışığın geldiği taraf
     static func isikVuran(_ x: Int, _ y: Int, _ I: [IsikYeri], _ tm: Tema) -> (dx: Int, dy: Int, kay: Int, guc: Int, renk: UInt32)? {

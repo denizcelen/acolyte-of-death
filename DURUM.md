@@ -2,6 +2,10 @@
 **Şimdi:** kullanıcı testi sürümü 0.3 · 117 yayımda: bütün iPhone boyları, ilk kez oynayana ipuçları, Dipsiz Kuyu ve olay dalgaları. Sıradaki: Deniz'in ve deneyenlerin geri bildirimi; gelince her işin önüne geçer. O zamana kadar yeni özellik eklenmez.
 **Android (Deniz istedi):** deneme APK'sı A1 hazır: açılış ekranı ve his odası, dokunma, Xbox kolu, vuruş sesleri. Tam sürüme Deniz karar verince geçilir; o sürümde iPhone'daki her işlev olacak. `docs/MIMARI.md` "Android"
 
+**Işık güncellemesi (27 Ara, Deniz istedi: Replaced'in ışık ve piksel birleşimi):** var olan görsellere dokunulmadı; ışık demetleri, zemin kenar ışığı, yansıma, bölgeye göre yağmur, kar, kor, toz, parlama, iki renk kenar ışığı ve vinyet eklendi. `docs/MIMARI.md` "Hava katmanları"
+- Görüldü: 13 bölge karesi önce/sonra, dört bölgede dövüş, altı bölümde bot yolculuğu, uzun ekran. Çizim sayısı 445 genişlikte en çok 263, uzun ekranda 457 (bütçe 500).
+- Denetim: `sefer` tohum 5 kaldı (bölüm 10'da bot ikinci arenayı geçemiyor); ışıktan önceki kodda da birebir aynı kalıyor. Gerisi geçti. **Denenmedi:** gerçek telefonda fps ve ısınma.
+
 ## Bekleyen
 - [ ] Deniz ve deneyenler: geri bildirim (vuruş hissi, düğmeler, zorluk, ses, Xbox kolu). Açılış ekranının sol üstündeki sürüm numarası hangi derleme olduğunu söyler.
 
@@ -37,6 +41,7 @@
 - Telefon araması ya da başka uygulamayla kesilince sesin geri gelmesi.
 
 ## Kararlar
+- 27 Ara · Işık iyileştirmesi gölgelendiriciyle değil çizim listesiyle: iPhone, Android ve buradaki kare aracı aynı görüntüyü verir.
 - 26 Ara · Android kabuğu Kotlin değil Java, Gradle yok: ek araç inmez, `Android/derle.sh` tek betikle basar. iPhone uygulaması tamamen Swift kalır.
 - 26 Ara · APK imza anahtarı depoda durmaz (depo açık): projenin özel dosyalarında; başka anahtarla basılan APK eskisinin üstüne kurulmaz.
 - 25 Ara · Uzun telefonda 250 satır sabit, manzara yana genişler (Deniz: bütün iPhone boyları): karakter boyu ve dövüş mesafesi her telefonda aynı kalır.

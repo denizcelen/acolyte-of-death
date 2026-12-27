@@ -19,6 +19,7 @@ Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci
 - `SKEmitterNode` kullanma: parçacık dokusunda `.nearest` etkisiz kalıyor (K). Kendi kare parçacık havuzun olsun.
 - Vuruş kutusu ve durum açıkken çizen deneme kipi ilk günden bulunur.
 - **Işık:** her kare görünen ışıklar bir kez toplanır (meşale, fener, mermi, patlama…). Toplamalı hale + karanlık katmanı + en güçlü ışığın yönünde 1 piksel kenar ışığı (`Cizim.siluet`) ve ters yöne uzayan gölge. Bölüm teması sis rengini, ortam tonunu ve ay yönünü verir (`Tema`).
+- **Hava katmanları** (`IsikCiz.swift`, sayılar `Veri/IsikVeri.swift`, görseller `hava` atlası ve `vinyet`): tavandan inen ışık demeti, ayın halesi, zemin kenarına düşen ışık ve yansıması, bölgenin yağmuru, karı, koru ya da tozu, karanlığın üstünde kalan parlama, savuruşun kendi ışığı, kişinin iki yanında iki renk kenar ışığı. Hepsi çizim listesinde: gölgelendirici ya da tam ekran geçişi yok, her kabukta aynı çıkar. Oyuncuya yakın kaynağın parlaması kısılır ki dövüş örtülmesin.
 - **Doku yükleme:** yalnız o bölümün düşmanı, arka planı ve haritası; sıradaki bölüm arka planda ısıtılır.
 - Yön: yalnız yatay (sol ve sağ).
 
@@ -31,7 +32,7 @@ Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci
 - İpuçları (`IpucuVeri`): gerektiği anda çıkar, yapılınca söner, yapılmazsa en çok iki kez; hangileri görüldüğü kayıtta.
 
 ## Görsel üretim: 2,5B iskelet → piksel (oyunda kullanılan)
-`python3 arac/uret/uret.py` bütün kareleri ~7 sn'de basar (Blender yok; numpy). `cizer.py` parça gövde + eklem açısı + 3 ton + dış çizgi · `oyuncu.py`, `dusmanlar.py` poz satırları · `efekt.py` silah izi ve kıvılcım · `dunya.py` arka plan · `yazi.py` Türkçe piksel yazı · `ses.py` vuruş sesleri · `muzik.py` iki katmanlı müzik. Çıktı `Kaynak/`. İkinci prototip: `silahlar.py` + `silah_poz.py` (7 silah) · `yenidusman.py` · `bosslar.py` · `temalar.py` + `karo.py` (7 bölge) · `nesneler.py` · `ikonlar.py` · `ses2.py`; bölüm görselleri `arac/bolum.py`.
+`python3 arac/uret/uret.py` bütün kareleri ~7 sn'de basar (Blender yok; numpy). `cizer.py` parça gövde + eklem açısı + 3 ton + dış çizgi · `oyuncu.py`, `dusmanlar.py` poz satırları · `efekt.py` silah izi ve kıvılcım · `dunya.py` arka plan · `yazi.py` Türkçe piksel yazı · `ses.py` vuruş sesleri · `muzik.py` iki katmanlı müzik. Çıktı `Kaynak/`. İkinci prototip: `silahlar.py` + `silah_poz.py` (7 silah) · `yenidusman.py` · `bosslar.py` · `temalar.py` + `karo.py` (7 bölge) · `nesneler.py` · `hava.py` (ışık ve hava) · `ikonlar.py` · `ses2.py`; bölüm görselleri `arac/bolum.py`.
 - Zırh ve düşman = aynı iskelete başka parça. Yeni hareket = yeni poz satırı.
 - Eklem pozları ana kareler; ara kareler vuruşun hızına göre eklenir. Hazırlık ve bitiş uzun tutulur, etkin an 1–2 kare + çizilmiş silah izi.
 - Bilinen sorunlar: ara karelerde **titreyen piksel** (kök ve başı tam piksele kilitle, kareleri 2–5 benzetim karesi tut, elle düzeltme haritası) · uzun silah yere bakan pozda kareden taşar: silaha kendi pozu gerekir · yüz çizilmezse boş durur.
