@@ -67,6 +67,7 @@ extension Oyun {
         case .kuyu: kuyuEkrani(u)
         case .lutuf: lutufEkrani(u)
         case .kuyuSon: kuyuSonEkrani(u)
+        case .kayit: kayitEkrani(u)
         }
     }
     private func geriDugme(_ u: Ui, _ x: Int = 12, _ y: Int = 220) { u.dugme("< GERİ", x, y, 64) { [self] in geri() } }
@@ -79,9 +80,10 @@ extension Oyun {
         if ayar.kah.basladi { d("DEVAM ET", ilk: true) { [self] in cal("basla", .orta); karart { [self] in sonSunaga() } } } else { d("YOLCULUĞA BAŞLA", ilk: true) { [self] in cal("basla", .orta); yeniYolculuk() } }
         d("DİPSİZ KUYU") { [self] in ac(.kuyu) }; if ayar.kah.basladi { d("YENİ YOLCULUK") { [self] in ac(.onay) } }
         u.dugme("HİS ODASI", 239, y, 73, 25) { [self] in cal("menu"); karart { [self] in git(0) } }; u.dugme("AYARLAR", 318, y, 73, 25) { [self] in ac(.ayar) }
+        if !ayar.kah.basladi { y += 31; d("KAYDINI GETİR") { [self] in gelenKayit = nil; kayitNot = ""; ac(.kayit) } }
         if kolBagli { u.gorsel("tus_a", 12, 214); u.yazi("KOL BAĞLI", 30, 214, "r") }
         if !surum.isEmpty { u.yazi(surum, 12, 8, "s") }
-        if ayar.kah.basladi { let k = ayar.kah; u.yazi("SEVİYE \(k.seviye) · \(Oyun.sureYaz(k.sure))\(k.tur > 0 ? " · YOLCULUK \(k.tur + 1)" : "")", 12, 232, "s") }
+        if ayar.kah.basladi { let k = ayar.kah; u.yazi(Oyun.ozet(k), 12, 232, "s") }
     }
     static func sureYaz(_ s: Int) -> String { s >= 3600 ? "\(s / 3600) SA \(s / 60 % 60) DK" : "\(s / 60) DK" }
     private func onayEkrani(_ u: Ui) {
@@ -139,7 +141,7 @@ extension Oyun {
         d("DÜĞMELERİ TAŞI") { [self] in ac(.duzen) }
         d("KOL: \(KolVeri.duzenAd[ayar.kolDuzen])") { [self] in degis { $0.kolDuzen = 1 - $0.kolDuzen } }
         d("KOL YÖN TUŞU: \(ayar.kolYon ? "YÜRÜTÜR" : "KISAYOL")") { [self] in degis { $0.kolYon.toggle() } }
-        geriDugme(u, 20, 214)
+        geriDugme(u, 20, 214); u.dugme("KAYIT AKTAR", 92, 214, 108) { [self] in gelenKayit = nil; kayitNot = ""; ac(.kayit) }
     }
     private func duzenEkrani(_ u: Ui) {
         u.dugme("-", 8, 8, 30) { [self] in boyut(-2) }; u.dugme("+", 42, 8, 30) { [self] in boyut(2) }

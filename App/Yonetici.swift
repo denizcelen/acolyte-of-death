@@ -36,13 +36,32 @@ final class Yonetici {
             if !o.ses.isEmpty { ses.cal(o, ana: h.ses) }
             if o.titresim != .yok { titresim.cal(o.titresim, yuzde: h.titresim, koldan: oyun.kolda) }
         }
-        ses.kare(muzik: h.muzik, etki: h.ses, parca: oyun.muzik, dovus: oyun.dovusSuruyor, ortam: oyun.ortam, kisik: ![.oyun, .baslik, .son, .lutuf, .kuyuSon].contains(oyun.ekran))
+        ses.kare(muzik: h.muzik, etki: h.ses, parca: oyun.muzik, dovus: oyun.dovusSuruyor, ortam: oyun.ortam, kisik: oyun.muzikKisik)
+        if let i = oyun.kabukIstek { oyun.kabukIstek = nil; aktar(i) }
         if oyun.ayarDegisti, oyun.ekran != .duzen { oyun.ayarDegisti = false; kirli = true }
         if kirli, adimNo % 60 == 0 { kirli = false; kaydet(bekle: false) }
     }
     private func kaydet(bekle: Bool) {
         if deneme { return }; let a = oyun.ayar
         if bekle { Depo.sira.sync { Depo.yaz(a) } } else { Depo.sira.async { Depo.yaz(a) } }
+    }
+    /// Kayıt aktarma: gönderirken sistemin paylaşma penceresi, alırken pano (iOS yapıştırma iznini kendisi sorar)
+    private func aktar(_ i: KabukIstek) {
+        switch i {
+        case .panoOku:
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                let m = UIPasteboard.general.string
+                DispatchQueue.main.async { self?.oyun.kayitGeldi(m) { Depo.coz(Data($0)) } }
+            }
+        case .kayitPaylas:
+            guard let d = Depo.bayt(oyun.ayar) else { return }; let metin = oyun.paylasMetni([UInt8](d))
+            DispatchQueue.main.async {
+                guard let k = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.windows.first?.rootViewController }).first, k.presentedViewController == nil else { return }
+                let p = UIActivityViewController(activityItems: [metin], applicationActivities: nil)
+                p.popoverPresentationController?.sourceView = k.view; p.popoverPresentationController?.sourceRect = CGRect(x: k.view.bounds.midX, y: k.view.bounds.midY, width: 1, height: 1)
+                k.present(p, animated: true)
+            }
+        }
     }
     func evreDegisti(_ a: Bool) {
         AcilisIzi.yaz("evre \(a ? "etkin" : "arkada")"); etkin = a; UIApplication.shared.isIdleTimerDisabled = a      // kolla oynarken ekrana dokunulmaz, telefon kendini kilitlemesin
@@ -58,25 +77,5 @@ enum AcilisIzi {
         guard let b = bas else { return }
         satir.append("\(Int((Date().timeIntervalSince1970 - b) * 1000)) ms  \(s())")
         try? satir.joined(separator: "\n").write(to: URL.documentsDirectory.appending(path: "iz.txt"), atomically: true, encoding: .utf8)
-    }
-}
-
-/// Kayıt: önce yeni dosyaya yazar, sonra yer değiştirir; son iki sağlam kopya durur.
-enum Depo {
-    static let sira = DispatchQueue(label: "kayit", qos: .utility)      // diske yazmak kareyi bekletmez
-    static var kok: URL { let k = URL.applicationSupportDirectory; try? FileManager.default.createDirectory(at: k, withIntermediateDirectories: true); return k }
-    static func dosya(_ i: Int) -> URL { kok.appending(path: i == 0 ? "kayit.json" : "kayit.\(i).json") }
-    static func oku() -> Ayarlar {
-        for i in 0...2 { if let d = try? Data(contentsOf: dosya(i)), let a = try? JSONDecoder().decode(Ayarlar.self, from: d) { return a } }
-        return Ayarlar()
-    }
-    static func yaz(_ a: Ayarlar) {
-        guard let d = try? JSONEncoder().encode(a) else { return }
-        let f = FileManager.default
-        if let eski = try? Data(contentsOf: dosya(0)) {
-            if eski == d { return }
-            if (try? JSONDecoder().decode(Ayarlar.self, from: eski)) != nil { try? f.removeItem(at: dosya(2)); try? f.moveItem(at: dosya(1), to: dosya(2)); try? f.copyItem(at: dosya(0), to: dosya(1)) }
-        }
-        try? d.write(to: dosya(0), options: .atomic)
     }
 }

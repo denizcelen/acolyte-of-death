@@ -14,7 +14,7 @@ struct Ayarlar: Codable, Equatable {
 /// Eksik ya da bozuk alan varsayılana düşer: yeni sürüm eski kaydı hep açar.
 extension KeyedDecodingContainer { func al<T: Decodable>(_ k: Key, _ v: T) -> T { ((try? decodeIfPresent(T.self, forKey: k)) ?? nil) ?? v } }
 
-enum Ekran: CaseIterable { case baslik, oyun, duraklat, ayar, duzen, tuslar, sunak, seviye, agac, dovme, donanim, yolculuk, harita, son, onay, kuyu, lutuf, kuyuSon }
+enum Ekran: CaseIterable { case baslik, oyun, duraklat, ayar, duzen, tuslar, sunak, seviye, agac, dovme, donanim, yolculuk, harita, son, onay, kuyu, lutuf, kuyuSon, kayit }
 
 final class Oyun {
     var w: Dunya
@@ -33,6 +33,8 @@ final class Oyun {
     var ekOlay: [Olay] = [], duyuru: Bildirim? = nil
     var gecis: (() -> Void)? = nil, gecisKare = 0
     var deneme: Kahraman? = nil                                // his odasında takılan donanım; yolculuğa yazılmaz
+    // kayıt aktarma (KayitAktar.swift)
+    var kabukIstek: KabukIstek? = nil, gelenKayit: Ayarlar? = nil, kayitNot = ""
     // menü durumu
     var odak: Int? = nil, secSilah = 0, secYuva = 0, secYol = 0, secDugum = "", secTilsim: Int? = nil, secBolum = 0, basiliBolge: Kutu? = nil
     /// Dövüş katmanı açık mı: canlı düşman varken müzik kalınlaşır.

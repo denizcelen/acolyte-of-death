@@ -92,8 +92,8 @@ extension Oyun {
     }
     func dugmeler(_ l: inout [Cizim]) {
         let z = ayar.duzen, b = dok.parmak.values, tasi = ekran == .duzen, gizli = tasi ? [] : gizliDugmeler, o = w.o
-        if let c = b.first(where: \.cubuk) { let dx = sinirla(c.x - dok.cx, -26, 26), dy = sinirla(c.y - dok.cy, -26, 26); l.append(.gorsel("cubuk_0", dok.cx, dok.cy, saydam: z.saydamlik)); l.append(.gorsel("cubuk_top_0", dok.cx + dx, dok.cy + dy, saydam: z.saydamlik)) }
-        else { l.append(.gorsel("cubuk_0", Duzen.cubukX, Duzen.cubukY, saydam: z.saydamlik / 2)); l.append(.gorsel("cubuk_top_0", Duzen.cubukX, Duzen.cubukY, saydam: z.saydamlik / 2)) }
+        func cubuk(_ x: Int, _ y: Int, _ dx: Int, _ dy: Int, _ s: Int) { for (ad, u, v, r) in [("cubuk_0", x, y, 30), ("cubuk_top_0", x + dx, y + dy, 12)] { var c = Cizim.gorsel(ad, u, v, saydam: s); if TABLET { c.g = r * 3 / 4 }; l.append(c) } }
+        if let c = b.first(where: \.cubuk) { let e = Dokunma.enUzak; cubuk(dok.cx, dok.cy, sinirla(c.x - dok.cx, -e, e), sinirla(c.y - dok.cy, -e, e), z.saydamlik) } else { cubuk(Duzen.cubukX, Duzen.cubukY, 0, 0, z.saydamlik / 2) }
         for a in DugmeAd.allCases where !gizli.contains(a) {
             let y = z.al(a), bas = b.contains { $0.dugme == a }
             var s = bas ? 100 : z.saydamlik

@@ -1,5 +1,6 @@
 package app.acolyteofdeath.oyun;
 import android.app.Activity;
+import android.content.*;
 import android.hardware.input.InputManager;
 import android.opengl.GLSurfaceView;
 import android.os.Bundle;
@@ -17,10 +18,11 @@ public final class Oyun extends Activity implements InputManager.InputDeviceList
         };
         yuzey.setEGLContextClientVersion(3); yuzey.setEGLConfigChooser(8, 8, 8, 0, 0, 0); yuzey.setPreserveEGLContextOnPause(true); yuzey.setRenderer(cizer);
         yuzey.setFocusable(true); yuzey.setFocusableInTouchMode(true); setContentView(yuzey); yuzey.requestFocus();
-        girdi = getSystemService(InputManager.class); girdi.registerInputDeviceListener(this, null); kolAra();
+        girdi = getSystemService(InputManager.class); girdi.registerInputDeviceListener(this, null); kolAra(); paylasilan(getIntent());
     }
-    @Override protected void onResume() { super.onResume(); yuzey.onResume(); cizer.ses.baslat(); }
-    @Override protected void onPause() { yuzey.queueEvent(cizer::arka); yuzey.onPause(); cizer.ses.durdur(); super.onPause(); }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); paylasilan(i); }
+    @Override protected void onResume() { super.onResume(); yuzey.onResume(); cizer.ses.baslat(); cizer.muzik.baslat(); }
+    @Override protected void onPause() { yuzey.queueEvent(cizer::arka); yuzey.onPause(); cizer.ses.durdur(); cizer.muzik.durdur(); super.onPause(); }
     @Override protected void onDestroy() { girdi.unregisterInputDeviceListener(this); super.onDestroy(); }
     @SuppressWarnings("deprecation") @Override public void onWindowFocusChanged(boolean v) {
         super.onWindowFocusChanged(v);
@@ -32,12 +34,17 @@ public final class Oyun extends Activity implements InputManager.InputDeviceList
         if (a == MotionEvent.ACTION_DOWN || a == MotionEvent.ACTION_POINTER_DOWN) yolla(0, e, e.getActionIndex());
         else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_POINTER_UP) yolla(2, e, e.getActionIndex());
     }
-    private void yolla(int tur, MotionEvent e, int i) { int id = e.getPointerId(i) + 1; float x = e.getX(i), y = e.getY(i); yuzey.queueEvent(() -> Cekirdek.dokun(tur, id, x, y)); }
+    private void yolla(int tur, MotionEvent e, int i) { int id = e.getPointerId(i) + 1; float x = e.getX(i), y = e.getY(i); yuzey.queueEvent(() -> { if (Cizer.hazir()) Cekirdek.dokun(tur, id, x, y); }); }
+
+    // Kayıt aktarma: gönderirken sistemin paylaşma penceresi, alırken pano ya da başka uygulamadan "Paylaş"
+    void paylas(String metin) { try { startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, metin), "Kaydı gönder")); } catch (ActivityNotFoundException e) { android.util.Log.e("Acolyte", "paylaş", e); } }
+    void panoOku() { ClipData c = getSystemService(ClipboardManager.class).getPrimaryClip(); CharSequence s = c == null || c.getItemCount() == 0 ? null : c.getItemAt(0).coerceToText(this); cizer.kayitGeldi(s == null ? "" : s.toString()); }
+    private void paylasilan(Intent i) { if (i != null && Intent.ACTION_SEND.equals(i.getAction())) { CharSequence s = i.getCharSequenceExtra(Intent.EXTRA_TEXT); i.setAction(Intent.ACTION_MAIN); if (s != null) cizer.kayitGeldi(s.toString()); } }
 
     // Oyun kolu (Xbox düzeni). Bit sırası Kol.swift KolTus ile aynı: a b x y lb rb lt rt l3 r3 menu harita
     private static final int[] TUS = {KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y, KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_BUTTON_THUMBL, KeyEvent.KEYCODE_BUTTON_THUMBR, KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_BUTTON_SELECT};
     private static boolean kolMu(InputDevice d) { return d != null && !d.isVirtual() && (d.getSources() & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD && (d.getSources() & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK; }
-    private void kolAra() { boolean v = false; for (int i : InputDevice.getDeviceIds()) v |= kolMu(InputDevice.getDevice(i)); cizer.kol.bagla(v); }
+    @SuppressWarnings("deprecation") private void kolAra() { InputDevice k = null; for (int i : InputDevice.getDeviceIds()) { InputDevice d = InputDevice.getDevice(i); if (kolMu(d)) k = d; } cizer.kol.bagla(k != null); cizer.titresim.kolBagla(k == null ? null : k.getVibrator()); }
     @Override public void onInputDeviceAdded(int i) { kolAra(); }
     @Override public void onInputDeviceRemoved(int i) { kolAra(); }
     @Override public void onInputDeviceChanged(int i) { kolAra(); }
@@ -50,7 +57,7 @@ public final class Oyun extends Activity implements InputManager.InputDeviceList
             case KeyEvent.KEYCODE_DPAD_UP: cizer.kol.yon(0, 1, bas); return true;
             case KeyEvent.KEYCODE_DPAD_DOWN: cizer.kol.yon(0, -1, bas); return true;
         }
-        if (k == KeyEvent.KEYCODE_BACK) { if (!bas) yuzey.queueEvent(() -> { if (Cekirdek.geri() == 0) runOnUiThread(() -> moveTaskToBack(true)); }); return true; }
+        if (k == KeyEvent.KEYCODE_BACK) { if (!bas) yuzey.queueEvent(() -> { if (!Cizer.hazir() || Cekirdek.geri() == 0) runOnUiThread(() -> moveTaskToBack(true)); }); return true; }
         return super.dispatchKeyEvent(e);
     }
     @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {

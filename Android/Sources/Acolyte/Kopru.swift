@@ -1,4 +1,5 @@
 import CJni
+import FoundationEssentials
 
 /// Android kabuğunun gördüğü yüz: App/OyunView.swift + App/Yonetici.swift'in karşılığı. Oyun kuralı içermez; çizim listesini hazır üçgenlere çevirir.
 private struct Yer { let atlas: Int, x: Float, y: Float, g: Int, h: Int, px: Int, py: Int }
@@ -6,9 +7,11 @@ private final class Kabuk {
     let oyun: Oyun
     var yer: [String: Yer] = [:], atlasAd: [String] = [], atlasNo: [String: Int] = [:], sesAd: [String] = [], sesNo: [String: Int] = [:]
     var kol: KolDurum?, liste: [Cizim] = [], donanim = "", gereken: [Int] = [], metin: [Int32: UnsafeMutablePointer<CChar>] = [:]
+    var denge = SesDengesi(), adimNo = 0, kirli = false
     // Olcu (App/OyunView.swift) ile aynı hesap: 250 satır görünür, dar ekranda genişlik belirler
     var birim: Float = 1, kayX = 0, kayY = 0
-    init(_ g: String, _ surum: String, _ tohum: UInt64) {
+    init(_ g: String, _ surum: String, _ tohum: UInt64, _ klasor: String) {
+        Depo.kok = URL(filePath: klasor, directoryHint: .isDirectory)
         for s in g.split(separator: "\n") {
             let q = s.split(separator: " "), v = q.dropFirst(2).compactMap { Int($0) }; guard q.count > 7, v.count >= 6 else { continue }
             let ad = String(q[0]), a = String(q[1])
@@ -16,13 +19,15 @@ private final class Kabuk {
             yer[ad] = Yer(atlas: atlasNo[a]!, x: Float(v[0]), y: Float(v[1]), g: v[2], h: v[3], px: v[4], py: v[5])
             if ad.hasPrefix("ha_"), let h = UInt32(ad.dropFirst(3)) { Yazi.genislik[h] = v[2] }
         }
-        oyun = Oyun(ayar: Ayarlar(), tohum: tohum); oyun.surum = surum
+        oyun = Oyun(ayar: Depo.oku(), tohum: tohum); oyun.surum = surum
     }
+    func kaydet(bekle: Bool) { let a = oyun.ayar; if bekle { Depo.sira.sync { Depo.yaz(a) } } else { Depo.sira.async { Depo.yaz(a) } } }
     func ses(_ s: String) -> Int { if let n = sesNo[s] { return n }; sesNo[s] = sesAd.count; sesAd.append(s); return sesAd.count - 1 }
 }
 nonisolated(unsafe) private var K: Kabuk!
 
-@_cdecl("ac_baslat") func acBaslat(_ g: UnsafePointer<CChar>, _ s: UnsafePointer<CChar>, _ tohum: Int64) { K = Kabuk(String(cString: g), String(cString: s), UInt64(bitPattern: tohum)) }
+/// tablet: bir çizim birimi yarım milimetreye yakınsa düğmeler ve parmak yolu küçülür (Duzen.swift). Kayıttan önce bilinmeli
+@_cdecl("ac_baslat") func acBaslat(_ g: UnsafePointer<CChar>, _ s: UnsafePointer<CChar>, _ klasor: UnsafePointer<CChar>, _ tohum: Int64, _ tablet: Int32) { TABLET = tablet != 0; K = Kabuk(String(cString: g), String(cString: s), UInt64(bitPattern: tohum), String(cString: klasor)) }
 
 /// cikti: birim (piksel), alan en, alan boy, kaydırma x, kaydırma y, görünen genişlik
 @_cdecl("ac_olc") func acOlc(_ en: Int32, _ boy: Int32, _ kenar: Int32, _ c: UnsafeMutablePointer<Float>) {
@@ -32,14 +37,33 @@ nonisolated(unsafe) private var K: Kabuk!
     c[0] = b; c[1] = Float(g); c[2] = Float(h); c[3] = Float(K.kayX); c[4] = Float(K.kayY); c[5] = Float(EKRAN_G)
 }
 
-/// Bir benzetim adımı. Olay başına 6 sayı: ses, çeşit, perde (yüzde), düzey (binde), yer, titreşim (ses -1: yok). SES_DUZEY: derle.sh App/SesCalar.swift'ten üretir
+/// Bir benzetim adımı (App/Yonetici.swift adim'in karşılığı). Olay başına 6 sayı: ses, çeşit, perde (yüzde), düzey (binde), yer, titreşim (0 yok). ses -1: ses yok, -2: sessizlik başlar.
+/// Dönen: olay sayısı; +1000 paylaşma penceresi istendi, +2000 pano istendi
 @_cdecl("ac_adim") func acAdim(_ o: UnsafeMutablePointer<Int32>, _ kap: Int32) -> Int32 {
-    var n = 0
-    for e in K.oyun.adim(kol: K.kol) where n + 6 <= Int(kap) {
-        o[n] = e.ses.isEmpty ? -1 : Int32(K.ses(e.ses)); o[n + 1] = Int32(e.cesit); o[n + 2] = Int32(e.perde); o[n + 3] = Int32((SES_DUZEY[e.ses] ?? 0.8) * Float(e.siddet * K.oyun.ayar.oyun.his.ses) / 10); o[n + 4] = Int32(e.x); o[n + 5] = Int32(e.titresim.rawValue); n += 6
+    var n = 0; let q = K.oyun, olay = q.adim(kol: K.kol), ana = q.ayar.oyun.his.ses; K.adimNo += 1
+    for e in olay where n + 6 <= Int(kap) {
+        let sus = e.ses == "_sus"; if sus { K.denge.sustur(e.siddet) }
+        o[n] = e.ses.isEmpty ? -1 : (sus ? -2 : Int32(K.ses(e.ses))); o[n + 1] = Int32(e.cesit); o[n + 2] = Int32(e.perde); o[n + 3] = Int32(SesDengesi.etki(e, ana: ana) * SesDengesi.toplam * 1000); o[n + 4] = Int32(e.x); o[n + 5] = Int32(e.titresim.rawValue); n += 6
     }
-    return Int32(n / 6)
+    if q.ayarDegisti, q.ekran != .duzen { q.ayarDegisti = false; K.kirli = true }
+    if K.kirli, K.adimNo % 60 == 0 { K.kirli = false; K.kaydet(bekle: false) }
+    let i = q.kabukIstek; q.kabukIstek = nil
+    return Int32(n / 6) + (i == .kayitPaylas ? 1000 : (i == .panoOku ? 2000 : 0))
 }
+/// Adımdan sonra kabuğun bileceği sayılar: müzik düzeyi ×2, müzik hızı, ortam düzeyi, etkilerin genel düzeyi (sessizlikte kısık), titreşim yüzdesi, girdi koldan mı. Dönen: ortam döngüsü değiştiyse ses no, sustuysa -2, değişmediyse -1
+@_cdecl("ac_ses") func acSes(_ c: UnsafeMutablePointer<Float>) -> Int32 {
+    let q = K.oyun, h = q.ayar.oyun.his; _ = K.denge.susAdim()
+    let y = K.denge.kare(muzik: h.muzik, etki: h.ses, parca: q.muzik, dovus: q.dovusSuruyor, ortam: q.ortam, kisik: q.muzikKisik), t = SesDengesi.toplam
+    c[0] = K.denge.muzik[0] * t; c[1] = K.denge.muzik[1] * t; c[2] = K.denge.hiz; c[3] = K.denge.ortam * t; c[4] = K.denge.sus > 0 ? SesDengesi.susDuzey : 1; c[5] = Float(min(100, h.titresim)); c[6] = q.kolda ? 1 : 0
+    guard y, let a = K.denge.ortamAd else { return -1 }; return a.isEmpty ? -2 : Int32(K.ses(a))
+}
+/// Kendine yollanacak mesaj (kayıt aktarma). Gösterge bir sonraki çağrıya dek geçerli
+@_cdecl("ac_kayit_metni") func acKayitMetni() -> UnsafePointer<CChar> {
+    let d = Depo.bayt(K.oyun.ayar) ?? Data(), u = Array(K.oyun.paylasMetni([UInt8](d)).utf8CString), p = UnsafeMutablePointer<CChar>.allocate(capacity: u.count)
+    p.initialize(from: u, count: u.count); K.metin[-1]?.deallocate(); K.metin[-1] = p; return UnsafePointer(p)
+}
+/// Panodan ya da başka uygulamanın paylaşmasından gelen yazı; boşsa pano boş
+@_cdecl("ac_kayit_geldi") func acKayitGeldi(_ s: UnsafePointer<CChar>) { K.oyun.kayitGeldi(String(cString: s)) { Depo.coz(Data($0)) } }
 
 /// Köşe başına 9 sayı: x y · u v (atlas pikseli) · r g b saydamlık · kip. Kip: 0 görsel, 1 parlak, 2 siluet, 3 kutu; +4 ışık (altındakine eklenir).
 /// Küme: atlas, ilk köşe, köşe sayısı. Kutu bulunduğu kümeye katılır, atlas değişince yeni küme açılır.
@@ -98,7 +122,8 @@ nonisolated(unsafe) private var K: Kabuk!
 }
 /// Açılış ekranının sol üstünde görünür: sürüm ve son ölçülen hız
 @_cdecl("ac_surum") func acSurum(_ s: UnsafePointer<CChar>) { K.oyun.surum = String(cString: s) }
-@_cdecl("ac_arka") func acArka() { K.oyun.arkaPlan() }
+/// Uygulama arkaya gidiyor: oyun durur, kayıt diske yazılmadan dönmez
+@_cdecl("ac_arka") func acArka() { K.oyun.arkaPlan(); K.kaydet(bekle: true); K.denge.basla() }
 /// Android geri tuşu: menüde bir geri, oyunda duraklat. Açılışta 0: uygulama arkaya gider
 @_cdecl("ac_geri") func acGeri() -> Int32 {
     let o = K.oyun; if o.yigin.count > 1 { o.geri(); return 1 }; if o.ekran == .oyun { o.duraklat(); return 1 }; return 0

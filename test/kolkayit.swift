@@ -80,6 +80,49 @@ func kayitDenetle() {
     }
     ol(hatir == [5] && ay.kah.bossOlum[1] == 7, "aynı boss'ta 7 yenilgi sayıldı, Sakin kip yalnız 5. yenilgide hatırlatıldı \(hatir) \(ay.kah.bossOlum[1])")
 }
+/// Kayıt aktarma: metin mesajdan nasıl gelirse gelsin aynı kayıt çıkar ya da hiç çıkmaz; onaylanmadan bir şey değişmez.
+func aktarDenetle() {
+    print("KAYIT AKTARMA")
+    var r = Rastgele(41), hata = 0
+    for n in [1, 2, 3, 4, 5, 61, 62, 63, 5000] { let b = (0..<n).map { _ in UInt8(r.arasi(0, 255)) }; if KayitMetni.oku(KayitMetni.yaz(b)) != b { hata += 1 } }; ol(hata == 0, "her boyda bayt aynen döner")
+    func ac(_ b: [UInt8]) -> Ayarlar? { try? JSONDecoder().decode(Ayarlar.self, from: Data(b)) }; func bayt(_ a: Ayarlar) -> [UInt8] { [UInt8](try! JSONEncoder().encode(a)) }
+    let E = Oyun.deneme(sahne: 100, ["zengin"]); E.ayar.oyun.zorluk = .usta; E.ayar.enIyiTur = 5; E.ayar.ipucu = ["yuru": IpucuVeri.bitti]; E.ayar.duzen.saydamlik = 88; E.ayar.oyun.his.muzik = 25
+    E.w.kah.kul = 777; E.yigin = [.oyun, .duraklat, .ayar, .kayit]; E.kayitGonder(); ol(E.kabukIstek == .kayitPaylas && E.ayar.kah.kul == 777, "gönderilen kayıt o anki hâl")
+    let m = E.paylasMetni(bayt(E.ayar)); ol(m.utf8.count < 12_000 && !m.contains("*") && !m.contains("_") && !m.contains("~"), "mesaj \(m.utf8.count) bayt, biçimlendirme işareti yok")
+    let i = m.firstIndex(of: "[")!, govde = String(m[i...]); var satirli = ""; for (n, h) in m.enumerated() { satirli.append(h); if n % 61 == 60 { satirli += "\r\n" } }
+    for (ad, s) in [("aynen", m), ("yalnız kod", govde), ("satırlara bölünmüş", satirli), ("alıntı içinde", "> 26.12 21:04 Deniz: " + m + "\n\niPhone'umdan gönderildi"), ("iki kez yapıştırılmış", m + m), ("önce yarım, sonra bütün", String(m.prefix(900)) + m)] { ol(KayitMetni.oku(s).flatMap(ac) == E.ayar, ad) }
+    var bozuk = 0; let u = Array(m.utf8), bas = u.firstIndex(of: 91)! + 6
+    for _ in 0..<400 { var k = u; let j = r.arasi(bas, k.count - 2); switch r.arasi(0, 2) { case 0: k[j] = k[j] == 65 ? 66 : 65; case 1: k.remove(at: j); default: k.removeSubrange(j...) }; if let b = KayitMetni.oku(String(decoding: k, as: UTF8.self)), b != bayt(E.ayar), ac(b) != E.ayar { bozuk += 1 } }
+    ol(bozuk == 0, "400 bozuk mesajın hiçbiri yanlış kayıt vermedi"); ol(KayitMetni.oku("") == nil && KayitMetni.oku("[AOD1") == nil && KayitMetni.oku("[AOD1]") == nil && KayitMetni.oku("[AOD1 şğ 00000000]") == nil && KayitMetni.oku(String(repeating: "[AOD1 ", count: 9000)) == nil, "başka yazı kayıt sayılmaz")
+    // alan taraf: his odasında, bölümün ortasında, açılışta
+    for (ad, sahne, op) in [("açılışta", 100, ["baslik"]), ("bölümde", 101, ["usta"]), ("his odasında", 0, [])] as [(String, Int, [String])] {
+        let O = Oyun.deneme(sahne: sahne, op); O.ayar.kah.basladi = true; O.ayar.kah.seviye = 3; let once = O.ayar; func bas(_ n: Int) { for _ in 0..<n { _ = O.adim(); _ = O.ciz() } }; bas(20)
+        O.kayitGeldi(nil, ac); ol(O.ekran == .kayit && !O.kayitNot.isEmpty && O.gelenKayit == nil, "\(ad): boş pano söylenir"); O.kayitGeldi("merhaba", ac); ol(!O.kayitNot.isEmpty && O.gelenKayit == nil, "\(ad): başka yazı söylenir")
+        O.kayitGeldi(m, ac); bas(5); ol(O.gelenKayit == E.ayar && O.kayitNot.isEmpty && O.ayar.kah.seviye == once.kah.seviye, "\(ad): gelen kayıt onay bekler, bir şey değişmedi")
+        O.kayitKullan(); bas(40); let a = O.ayar; ol(O.ekran == .baslik && a.kah == E.ayar.kah && a.oyun.zorluk == .usta && a.enIyiTur == 5 && a.ipucu == E.ayar.ipucu && a.duzen == once.duzen && a.oyun.his == once.oyun.his && O.ayarDegisti, "\(ad): yolculuk ve zorluk geldi, düğmeler ve ses bu cihazınki")
+        O.sonSunaga(); bas(120); ol(O.w.bolum?.v.no == E.ayar.kah.bolum || E.ayar.kah.sunak < 0, "\(ad): DEVAM ET kaldığı yerden")
+    }
+    // telefonda oynanan bölümde yarım kalan iş: gönderip vazgeçince oyun sürer
+    let D = Oyun.deneme(sahne: 101, ["usta"]); D.duraklat(); D.ac(.kayit); D.kayitGonder(); D.geri(); D.geri(); ol(D.ekran == .oyun, "gönderdikten sonra oyuna dönülür")
+}
+/// Ses dengesi: katmanlar, bölge geçişi, sessizlik, ortam döngüsü
+func sesDenetle() {
+    print("SES DENGESİ")
+    var d = SesDengesi(); func git(_ n: Int, _ p: (String, String?), dovus: Bool = false, ortam: String? = "ortam_mezarlik", kisik: Bool = false) -> Int { var k = 0; for _ in 0..<n { _ = d.susAdim(); if d.kare(muzik: 100, etki: 100, parca: p, dovus: dovus, ortam: ortam, kisik: kisik) { k += 1 } }; return k }
+    let ilk = git(300, ("mezarlik_sakin", "mezarlik_dovus")); ol(ilk == 1 && abs(d.muzik[0] - 0.5) < 0.01 && d.muzik[1] < 0.01 && d.ortamAd == "ortam_mezarlik" && abs(d.ortam - 0.55) < 0.01, "sakin katman ve ortam açılır")
+    _ = git(60, ("mezarlik_sakin", "mezarlik_dovus"), dovus: true); ol(d.muzik[1] > 0.5, "dövüş katmanı bir saniyede açılır"); d.sustur(20); _ = git(10, ("mezarlik_sakin", "mezarlik_dovus"), dovus: true); ol(d.muzik[1] < 0.1, "son vuruşta susar")
+    let g = git(600, ("ocak_sakin", "ocak_dovus"), ortam: "ortam_ocak"); ol(g == 1 && d.hiz == 1.0595 && d.ortamAd == "ortam_ocak" && abs(d.muzik[0] - 0.5) < 0.01, "bölge değişince perde ve ortam bir kez değişir"); _ = git(300, ("ocak_sakin", nil), kisik: true); ol(abs(d.muzik[0] - 0.2) < 0.01, "menüde kısılır")
+}
+/// Tablet düğmeleri: üst üste binmez, ekrandan taşmaz, başparmağın yetiştiği yayda kalır
+func tabletDenetle() {
+    print("TABLET DÜĞMELERİ")
+    let g = EKRAN_G; TABLET = true; defer { TABLET = false; EKRAN_G = g }
+    for en in [445, 500] { EKRAN_G = en; let z = Duzen(), l = DugmeAd.allCases.map { ($0, z.al($0)) }; var kotu: [String] = []
+        for (i, a) in l.enumerated() { if a.1.x + a.1.r > en || a.1.y + a.1.r > EKRAN_Y || a.1.r < Duzen.enKucuk(a.0) { kotu.append("\(a.0)") }; for b in l[(i + 1)...] { let dx = a.1.x - b.1.x, dy = a.1.y - b.1.y, r = a.1.r + b.1.r + 3; if dx * dx + dy * dy < r * r { kotu.append("\(a.0)-\(b.0)") } }; if z.bul(a.1.x, a.1.y) != a.0 { kotu.append("\(a.0) bulunmadı") } }
+        let uzak = l.filter { $0.1.y > 60 }.map { (en - $0.1.x) * (en - $0.1.x) + (EKRAN_Y - $0.1.y) * (EKRAN_Y - $0.1.y) }.max()!; ol(kotu.isEmpty && uzak < 130 * 130, "genişlik \(en): \(l.count) düğme, köşeye en uzağı \(Int(Double(uzak).squareRoot())) birim \(kotu)") }
+    let j = try! JSONEncoder().encode(Ayarlar()); ol((try? JSONDecoder().decode(Ayarlar.self, from: j)) == Ayarlar(), "tablet düzeni kayıttan aynen döner")
+    var D = Dokunma(); let z = Duzen(); D.basla(1, 60, 190, z); D.sur(1, 66, 190, z); ol(D.al().x == 1, "çubuk küçük harekette yürür"); let v = z.al(.saldir); D.basla(2, v.x, v.y, z); D.sur(2, v.x, v.y - 10, z); ol(D.al().basili & Girdi.kaldir != 0, "yukarı kaydırma kısa yolda anlaşılır")
+}
 /// İpuçları: gerektiğinde çıkar, yapılınca söner, yapılmazsa en çok iki kez gelir, kayıtta kalır.
 func ipucuDenetle() {
     print("İPUCU")

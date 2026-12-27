@@ -1,4 +1,6 @@
 // Düğme düzeni ve dokunuş → girdi. Yerler 445×250 tasarımda saklanır, uzun ekranda kendi kenarına yaslanır; 1 birim ≈ 1,5 nokta.
+/// Büyük ekran (Android tablet): kabuk açılışta söyler; iPhone'da hep kapalı
+nonisolated(unsafe) var TABLET = false
 enum DugmeAd: String, Codable, CaseIterable { case saldir, kacin, karsila, zipla, ruh, iksir, dur, yetenek, degis, kullan
     var bit: UInt16 { switch self { case .saldir: return Girdi.saldir; case .kacin: return Girdi.kacin; case .karsila: return Girdi.karsila; case .zipla: return Girdi.zipla; case .ruh: return Girdi.ruh; case .iksir: return Girdi.iksir; case .degis: return Girdi.degis; case .kullan: return Girdi.kullan; case .yetenek, .dur: return 0 } }
 }
@@ -11,7 +13,10 @@ struct Duzen: Codable, Equatable {
     init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self); yer = c.al(.yer, Duzen.varsayilan); if yer == Duzen.ilkYerler { yer = Duzen.varsayilan }; saydamlik = c.al(.saydamlik, 62); sabitCubuk = c.al(.sabitCubuk, false) }
     /// Saldır çevresinde iki yay. İç: kaçın, karşıla, zıpla. Dış: yetenek, ruh, silah değiştir. Kullan yalnız gerekince görünür.
     /// Saldır ≥72 nokta (r 24+), çevresi ≥58 (r 19,5+), dış yay ≥48 (r 16+); araları ≥10 nokta
-    static let varsayilan: [String: DugmeYeri] = ["saldir": .init(x: 402, y: 206, r: 25), "kacin": .init(x: 348, y: 213, r: 20), "karsila": .init(x: 365, y: 166, r: 20), "zipla": .init(x: 412, y: 153, r: 20), "yetenek": .init(x: 318, y: 173, r: 17), "ruh": .init(x: 376, y: 118, r: 17), "degis": .init(x: 421, y: 108, r: 17), "kullan": .init(x: 324, y: 128, r: 18), "iksir": .init(x: 393, y: 18, r: 14), "dur": .init(x: 426, y: 16, r: 12)]
+    static var varsayilan: [String: DugmeYeri] { TABLET ? tabletYer : telefonYer }
+    static let telefonYer: [String: DugmeYeri] = ["saldir": .init(x: 402, y: 206, r: 25), "kacin": .init(x: 348, y: 213, r: 20), "karsila": .init(x: 365, y: 166, r: 20), "zipla": .init(x: 412, y: 153, r: 20), "yetenek": .init(x: 318, y: 173, r: 17), "ruh": .init(x: 376, y: 118, r: 17), "degis": .init(x: 421, y: 108, r: 17), "kullan": .init(x: 324, y: 128, r: 18), "iksir": .init(x: 393, y: 18, r: 14), "dur": .init(x: 426, y: 16, r: 12)]
+    /// Tablette bir birim telefondakinin iki katı yer tutar: aynı yay sağ alt köşeye doğru dörtte bir küçülür, başparmak hepsine yetişir
+    static let tabletYer: [String: DugmeYeri] = telefonYer.mapValues { y in y.y < 60 ? y : DugmeYeri(x: Yerlesim.tasarim - (Yerlesim.tasarim - y.x) * 3 / 4, y: EKRAN_Y - (EKRAN_Y - y.y) * 3 / 4, r: y.r * 3 / 4) }
     /// İlk prototipin yerleri: değiştirilmemişse yeni yerleşime geçilir
     static let ilkYerler: [String: DugmeYeri] = ["saldir": .init(x: 396, y: 201, r: 25), "kacin": .init(x: 341, y: 215, r: 20), "karsila": .init(x: 352, y: 162, r: 20), "zipla": .init(x: 405, y: 147, r: 20), "ruh": .init(x: 361, y: 111, r: 17), "iksir": .init(x: 393, y: 18, r: 14), "dur": .init(x: 426, y: 16, r: 12)]
     static let cubukY = 196
@@ -28,7 +33,8 @@ struct Duzen: Codable, Equatable {
         for a in DugmeAd.allCases where !gizli.contains(a) { let b = al(a), u = (x - b.x) * (x - b.x) + (y - b.y) * (y - b.y), r = b.r * 6 / 5; if u <= r * r, u * 100 / (r * r) < puan { puan = u * 100 / (r * r); en = a } }
         return en
     }
-    static func enKucuk(_ a: DugmeAd) -> Int { switch a { case .saldir: return 24; case .iksir, .dur: return 11; case .ruh, .yetenek, .degis, .kullan: return 16; default: return 20 } }
+    static func enKucuk(_ a: DugmeAd) -> Int { let r = enKucukTelefon(a); return TABLET ? r * 2 / 3 : r }
+    private static func enKucukTelefon(_ a: DugmeAd) -> Int { switch a { case .saldir: return 24; case .iksir, .dur: return 11; case .ruh, .yetenek, .degis, .kullan: return 16; default: return 20 } }
 }
 
 /// Çoklu dokunuşu kare girdisine çevirir. İki kare arasında basılıp bırakılan düğme kaybolmaz.
@@ -38,7 +44,9 @@ struct Dokunma {
     var kenar: UInt16 = 0
     var cx = Duzen.cubukX, cy = Duzen.cubukY
     var gizli = Set<DugmeAd>()              // o an ekranda olmayan düğmeler
-    static let olu = 7, enUzak = 26, kaydirma = 13, basiliYetenek = 11
+    /// Parmağın gittiği yol (birim); tablette birim büyük, aynı hareket daha az birim eder
+    static var olu: Int { TABLET ? 4 : 7 }; static var enUzak: Int { TABLET ? 18 : 26 }; static var kaydirma: Int { TABLET ? 8 : 13 }; static var dikey: Int { TABLET ? 11 : 17 }
+    static let basiliYetenek = 11
     mutating func basla(_ id: Int, _ x: Int, _ y: Int, _ z: Duzen) {
         if let b = z.bul(x, y, gizli: gizli) { parmak[id] = Parmak(bx: x, by: y, x: x, y: y, dugme: b, cubuk: false); kenar |= b.bit; return }
         guard x < EKRAN_G / 2, !parmak.values.contains(where: \.cubuk) else { return }
@@ -62,7 +70,7 @@ struct Dokunma {
         for (i, p) in parmak where p.dugme == .yetenek && !p.kaydi { parmak[i]!.kare += 1; if p.kare >= Dokunma.basiliYetenek { parmak[i]!.kaydi = true; kenar |= Girdi.yet1 } }
         var g = Girdi(); g.basili = kenar; kenar = 0
         for p in parmak.values {
-            if p.cubuk { let dx = p.x - cx, dy = cy - p.y; if abs(dx) > Dokunma.olu { g.x = isaretli(dx) }; if abs(dy) > 17 && abs(dy) > abs(dx) { g.y = isaretli(dy) } }
+            if p.cubuk { let dx = p.x - cx, dy = cy - p.y; if abs(dx) > Dokunma.olu { g.x = isaretli(dx) }; if abs(dy) > Dokunma.dikey && abs(dy) > abs(dx) { g.y = isaretli(dy) } }
             else if let b = p.dugme, !(p.kaydi && b == .saldir) { g.basili |= b.bit }
         }
         return g
