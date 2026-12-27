@@ -1,10 +1,10 @@
 # 📍 DURUM (en yeni üstte; kısa tut)
-**Şimdi:** kullanıcı testi sürümü 0.3 · 117 yayımda: bütün iPhone boyları, ilk kez oynayana ipuçları, Dipsiz Kuyu ve olay dalgaları. Sıradaki: Deniz'in ve deneyenlerin geri bildirimi; gelince her işin önüne geçer. O zamana kadar yeni özellik eklenmez.
+**Şimdi:** 0.4 · 122 yayımda (yeni ışık, kayıt aktarma). Önceki 0.3 · 117: bütün iPhone boyları, ilk kez oynayana ipuçları, Dipsiz Kuyu ve olay dalgaları. Sıradaki: Deniz'in ve deneyenlerin geri bildirimi; gelince her işin önüne geçer. O zamana kadar yeni özellik eklenmez.
 **Android (Deniz istedi):** deneme APK'sı A1 hazır: açılış ekranı ve his odası, dokunma, Xbox kolu, vuruş sesleri. Tam sürüme Deniz karar verince geçilir; o sürümde iPhone'daki her işlev olacak. `docs/MIMARI.md` "Android"
 
 **Işık güncellemesi (27 Ara, Deniz istedi: Replaced'in ışık ve piksel birleşimi):** var olan görsellere dokunulmadı; ışık demetleri, zemin kenar ışığı, yansıma, bölgeye göre yağmur, kar, kor, toz, parlama, iki renk kenar ışığı ve vinyet eklendi. `docs/MIMARI.md` "Hava katmanları"
 - Görüldü: 13 bölge karesi önce/sonra, dört bölgede dövüş, altı bölümde bot yolculuğu, uzun ekran. Çizim sayısı 445 genişlikte en çok 263, uzun ekranda 457 (bütçe 500).
-- Denetim: `sefer` tohum 5 kaldı (bölüm 10'da bot ikinci arenayı geçemiyor); ışıktan önceki kodda da birebir aynı kalıyor. Gerisi geçti. **Denenmedi:** gerçek telefonda fps ve ısınma.
+- Denetim: `sefer` tohum 5 kaldı (bölüm 10'da bot ikinci arenayı geçemiyor); ışıktan önceki kodda da birebir aynı kalıyor. Gerisi geçti. Mac'te 0.4 · 122: SE 3, 17 Pro Max ve 17 Pro görüldü; 58,0 ve 56,6 fps (117'de 57,6–57,8), bellek 71–74 MB. 16e'ye süre yetmedi. **Denenmedi:** gerçek telefonda fps ve ısınma, paylaşma penceresi ve yapıştırma izni.
 
 ## Bekleyen
 - [ ] Deniz ve deneyenler: geri bildirim (vuruş hissi, düğmeler, zorluk, ses, Xbox kolu). Açılış ekranının sol üstündeki sürüm numarası hangi derleme olduğunu söyler.
