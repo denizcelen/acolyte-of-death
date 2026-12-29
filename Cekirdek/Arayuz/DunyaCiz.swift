@@ -132,7 +132,7 @@ extension Dunya {
             if q.koruma > 0 { l.append(.gorsel("kalkanruh_\(kare / 6 % 3)", ex(q.x), ey(q.y) - q.v.govde.y1 / 2, saydam: 45 + q.koruma * 12)) }
             if q.hal == .saldiri, q.s.ozel == .bekle, q.kare < q.s.hazirlik, q.kare > 8 { let y = ey(q.y) - 30, X = ex(q.x) + q.yon * 14, en = 300; l.append(.kutu(q.yon > 0 ? X : X - en, y, en, 1, 0xffc850, saydam: q.s.hazirlik - q.kare < 10 ? 90 : 35)) }      // nişan çizgisi
         }
-        mermiCiz(&l, ex, ey); hayaletCiz(&l, ex, ey)
+        mermiCiz(&l, ex, ey); hayaletCiz(&l, ex, ey); yoldasCiz(&l, ex, ey)
         // oyuncu ve silah izi
         let yanip = o.dokunulmaz > 0 && o.karsilaAni == 0 && o.hal != .karsila && o.hal != .yarali && kare % 6 < 2, oy = ey(o.y - o.kayY)
         var oc = Cizim.gorsel(oyuncuGorsel(), ex(o.x), oy, ters: o.yon < 0, parla: o.parla > 0, saydam: yanip ? 45 : 100); if o.yavas > 0 { oc = oc.tonla(0x9cc8ff, 55) }

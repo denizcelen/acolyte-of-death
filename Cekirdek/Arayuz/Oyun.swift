@@ -16,7 +16,7 @@ struct Ayarlar: Codable, Equatable {
 /// Eksik ya da bozuk alan varsayılana düşer: yeni sürüm eski kaydı hep açar.
 extension KeyedDecodingContainer { func al<T: Decodable>(_ k: Key, _ v: T) -> T { ((try? decodeIfPresent(T.self, forKey: k)) ?? nil) ?? v } }
 
-enum Ekran: CaseIterable { case baslik, oyun, duraklat, ayar, duzen, tuslar, sunak, seviye, agac, dovme, donanim, yolculuk, harita, son, onay, kuyu, lutuf, kuyuSon, kayit, test }
+enum Ekran: CaseIterable { case baslik, oyun, duraklat, ayar, duzen, tuslar, sunak, seviye, agac, dovme, donanim, yolculuk, harita, son, onay, kuyu, lutuf, kuyuSon, kayit, test, iade }
 
 final class Oyun {
     var w: Dunya
@@ -122,6 +122,7 @@ final class Oyun {
         if kayit.kareler.count < 60 * 600 { kayit.kareler.append(g) }
         w.adim(g); e += w.olaylar; ipucuAdim(g)
         if w.bolum != nil { bolumSonrasi() }
+        if !w.kah.iadeSoz.isEmpty, w.kuyu == nil, w.test == nil, let b = w.bolum, b.adKare == 0, w.arena == nil, w.o.yerde, w.o.hal == .yer, !w.dovuste, gecis == nil { ac(.iade) }      // eski kayda geri verilenler bir kez söylenir
         return e
     }
     private func turAkisi(_ g: Girdi) -> Bool {
@@ -169,7 +170,7 @@ final class Oyun {
     func dinlen(_ s: Int) {
         let no = w.bolum!.v.no, ad = "\(no).\(s)"; if w.test != nil { testDonus = (no, s) }
         w.kah.bolum = no; w.kah.sunak = s; if !w.kah.sunaklar.contains(ad) { w.kah.sunaklar.append(ad); w.kah.sunaklar.sort { a, b in let p = a.split(separator: ".").compactMap { Int($0) }, q = b.split(separator: ".").compactMap { Int($0) }; return p[0] != q[0] ? p[0] < q[0] : p[1] < q[1] } }
-        w.o.can = w.nit.can; w.o.gecikenCan = w.nit.can; w.o.iksir = max(w.o.iksir, w.kah.iksir + (w.kah.nitelik[2] >= 10 ? 1 : 0)); w.d = w.d.filter { $0.tur == .kukla }; w.mermiler = []; w.alanlar = []; w.patlamalar = []; w.yankilar = []
+        w.o.can = w.nit.can; w.o.gecikenCan = w.nit.can; w.o.iksir = max(w.o.iksir, w.kah.iksir + (w.kah.nitelik[2] >= 10 ? 1 : 0)); w.d = w.d.filter { $0.tur == .kukla }; w.mermiler = []; w.alanlar = []; w.patlamalar = []; w.yankilar = []; w.yoldaslar = []
         kahKaydet()
     }
     // MARK: Dipsiz Kuyu
@@ -212,6 +213,7 @@ final class Oyun {
     private func kolGeri(tam: Bool) {
         switch ekran {
         case .baslik, .son, .lutuf, .kuyuSon: break
+        case .iade: iadeKapat()
         case .sunak: kalk()
         case .duraklat: kapatMenu()
         default: if tam && !yigin.contains(.sunak) && yigin.first != .baslik { kapatMenu() } else { if ekran == .duzen { ayarDegisti = true }; geri() }

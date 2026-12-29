@@ -17,6 +17,8 @@ enum IpucuVeri {
         .init(kod: "kalkan", metin: "{agir} BASILI TUT: AĞIR VURUŞ KALKANI AÇAR", dugme: .saldir, gerek: { O in O.w.yakindaki(110) { $0.v.onuKapali && $0.kalkan == 0 } }, oldu: { $0.w.d.contains { $0.v.onuKapali && $0.kalkan > 0 } }),
         .init(kod: "hasat", metin: "{ruh}: RUHUN DOLU, HASAT ET", dugme: .ruh, gerek: { O in O.w.o.ruh >= 500 && O.w.yakindaki(150) { _ in true } }, oldu: { $0.w.o.hal == .hareket && $0.w.o.ad == .hasat }),
         .init(kod: "yetenek", metin: "{yetenek}: SİLAHININ GÜCÜ, RUH HARCAR", dugme: .yetenek, gerek: { O in O.w.o.ruh >= SilahVeri.tablo[O.w.o.silah.rawValue][HareketAd.yet1.rawValue].bedel && O.w.yakindaki(200) { _ in true } }, oldu: { $0.w.o.hal == .hareket && $0.w.o.ad.yetenek }),
+        .init(kod: "adak", metin: "BOŞTAYKEN {ruh}: CAN VER, BİR RUH AL", dugme: .ruh, gerek: { O in O.w.adakVar && O.w.o.ruh < 200 && O.w.adakOlur && O.w.yakindaki(220) { _ in true } }, oldu: { $0.w.o.adakBekle > 0 }),
+        .init(kod: "yanki", metin: "DÖVÜŞÜRKEN {degis}: +3 SİLAH SON KEZ VURUR", dugme: .degis, gerek: { O in O.w.o.silahlar.count > 1 && O.w.hal(O.w.o.silah).yanki && O.w.yakindaki(90) { _ in true } }, oldu: { !$0.w.yankilar.isEmpty }),
         .init(kod: "in", metin: "ÇUBUK AŞAĞI + {zipla}: PLATFORMDAN İN", dugme: .zipla, gerek: { $0.asagiKare > 24 }, oldu: { $0.w.o.gecZemin > 0 }),
         .init(kod: "kul", metin: "KÜLÜN YETİYOR: SUNAKTA SEVİYE ATLA", gerek: { O in O.w.kuyu == nil && O.w.arena == nil && O.kah.kul >= Kahraman.bedel(O.kah.seviye) && !O.w.yakindaki(240) { _ in true } }, oldu: { $0.kah.seviye > 1 }),
     ]

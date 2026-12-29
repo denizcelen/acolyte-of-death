@@ -74,7 +74,7 @@ extension Kahraman {
     static func beklenen(_ no: Int, _ silah: Int, _ tohum: Int = 0) -> Kahraman {
         let no = sinirla(no, 0, 11); var k = Kahraman(); k.basladi = true; let sv = [0, 1, 4, 7, 10, 13, 15, 17, 19, 21, 24, 27][no], up = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5][no]
         k.seviye = 1 + sv; for i in 0..<sv { k.nitelik[[0, 2, 0, 2, 1, 3][i % 6]] += 1 }; k.silahlar = SilahAd.allCases.map(\.rawValue); k.takili = [silah, silah == 0 ? 1 : 0]; k.silahSeviye = k.silahSeviye.map { _ in up }; k.bicim = k.bicim.map { _ in tohum % 2 }; k.gelisim = k.gelisim.map { _ in tohum / 2 % 2 }; k.beceri = beceriler(no); k.iksir = 3 + (no > 3 ? 1 : 0) + (no > 6 ? 1 : 0) + (no > 9 ? 1 : 0)
-        let z = Yol(rawValue: tohum % 3)!; var p = sv; while p > 0, let q = AgacVeri.agac[z]!.first(where: { AgacVeri.acilir(z, $0, Set(k.agac.map { String($0.dropFirst(2)) })) }) { k.agac.append("\(z.rawValue):\(q.kod)"); p -= 1 }
+        let z = Yol(rawValue: tohum % 3)!; var p = k.seviye / puanSeviye + max(0, no - 1); while p > 0, let q = AgacVeri.agac[z]!.first(where: { AgacVeri.acilir(z, $0, Set(k.agac.map { String($0.dropFirst(2)) })) }) { k.agac.append("\(z.rawValue):\(q.kod)"); p -= 1 }
         k.tilsimlar = no > 1 ? [tohum % 18, (tohum * 5 + 3) % 18].filter { $0 != TilsimAd.olumYemini.rawValue } : []; k.takiliTilsim = Array(Set(k.tilsimlar)).sorted(); if no >= 4 { k.ozler = [tohum % 4]; k.oz = k.oz.map { _ in tohum % 4 } }
         return k
     }

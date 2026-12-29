@@ -34,7 +34,7 @@ enum KuyuVeri {
     static let bekle = 54, temiz = 44, inis = 50  // kare
     static func yenileBedel(_ kez: Int, _ d: Int) -> Int { (10 + 4 * d) << min(5, kez) }
     /// İlk kez inilen derinliğin kalıcı ödülü
-    static let esik: [(Int, String)] = [(5, "tas:1"), (10, "tas:2"), (15, "silah:testere puan:1"), (20, "tas:3"), (25, "puan:1"), (30, "tas:3"), (40, "puan:2"), (50, "puan:3")]
+    static let esik: [(Int, String)] = [(5, "tas:1"), (10, "tas:2"), (15, "silah:testere puan:1"), (20, "tas:3"), (25, "puan:1"), (30, "tas:3"), (40, "puan:1 tas:3"), (50, "puan:1 tas:5")]
     /// Derinden başlama: o katın boss'u ve bir sonraki kat geçilmişse açılır; atlanan kat başına iki lütuf
     static func baslar(_ rekor: Int) -> [Int] { [1] + stride(from: 6, through: max(1, rekor - 4), by: kat).filter { $0 > 1 } }
 }
@@ -63,14 +63,20 @@ enum Lutuf: Hashable {
         ("SOĞUK GÖZ", "Crit hasarı +%35.", "lutuf_goz", 4), ("ÇEVİK AYAK", "Bir kaçınma hakkı daha.", "nitelik_1", 2), ("KARA AYİN", "Yetenek hasarı +%35.", "lutuf_ayin", 3),
         ("AĞIR TOKAT", "Denge hasarı +%25.", "lutuf_tokat", 3), ("DERİN NEFES", "Canının yarısı hemen dolar.", "lutuf_nefes", 99), ("DOLU ŞİŞE", "İki iksir.", "iksir", 99),
     ]
+    /// Ağaçta altındakine dayanan güçler kuyuda tek başına gelebilir: kaynağını da getirir, sözü buna göredir
+    static let tekBasina: [DavranisEtki: String] = [
+        .kanBorcu: "Boştayken Ruh düğmesi: can ver, Ruh al. Verdiğin can altı saniye içinde vurdukça geri gelir.",
+        .hayaletPatlar: "Son Vuruş hayalet kaldırır. Büyük Hasat bütün hayaletlerini patlatır.",
+        .olulerSafi: "Son Vuruş hayalet kaldırır, beşe dek kalırlar. Üçüncü vuruşunda hepsi birden vurur.",
+    ]
     var ad: String {
-        switch self { case .yol(let e): return AgacVeri.davranis[e]!.q.ad; case .tilsim(let t): return TilsimAd.adlar[t.rawValue]; case .oz(let o): return Oz.adlar[o.rawValue]; case .silah(let s): return SilahVeri.bilgi[s.rawValue].ad; case .sayi(let g): return Lutuf.gucler[g.rawValue].ad }
+        switch self { case .yol(let e): return AgacVeri.davranis[e]!.ad; case .tilsim(let t): return TilsimAd.adlar[t.rawValue]; case .oz(let o): return Oz.adlar[o.rawValue]; case .silah(let s): return SilahVeri.bilgi[s.rawValue].ad; case .sayi(let g): return Lutuf.gucler[g.rawValue].ad }
     }
     var acik: String {
-        switch self { case .yol(let e): return AgacVeri.davranis[e]!.q.acik; case .tilsim(let t): return TilsimAd.aciklar[t.rawValue]; case .oz(let o): return "Bütün silahların taşır. " + Oz.aciklar[o.rawValue] + "."; case .silah(let s): return "Öbür elindekinin yerine. " + SilahVeri.bilgi[s.rawValue].acik; case .sayi(let g): return Lutuf.gucler[g.rawValue].acik }
+        switch self { case .yol(let e): return Lutuf.tekBasina[e] ?? AgacVeri.davranis[e]!.acik; case .tilsim(let t): return TilsimAd.aciklar[t.rawValue]; case .oz(let o): return "Bütün silahların taşır. " + Oz.aciklar[o.rawValue] + "."; case .silah(let s): return "Öbür elindekinin yerine. " + SilahVeri.bilgi[s.rawValue].acik; case .sayi(let g): return Lutuf.gucler[g.rawValue].acik }
     }
     var ikon: String {
-        switch self { case .yol(let e): return "yol_\(AgacVeri.davranis[e]!.yol.rawValue)"; case .tilsim(let t): return "tilsim_\(t.rawValue)"; case .oz(let o): return "oz_\(o.rawValue)"; case .silah(let s): return "silah_\(s.rawValue)"; case .sayi(let g): return Lutuf.gucler[g.rawValue].ikon }
+        switch self { case .yol(let e): return AgacVeri.davranis[e]!.ikon; case .tilsim(let t): return "tilsim_\(t.rawValue)"; case .oz(let o): return "oz_\(o.rawValue)"; case .silah(let s): return "silah_\(s.rawValue)"; case .sayi(let g): return Lutuf.gucler[g.rawValue].ikon }
     }
     var tur: String {
         switch self { case .yol(let e): let q = AgacVeri.davranis[e]!; return q.buyuk ? "BÜYÜK GÜÇ" : Yol.adlar[q.yol.rawValue] + " YOLU"; case .tilsim: return "TILSIM"; case .oz: return "ÖZ"; case .silah: return "SİLAH"; case .sayi(let g): return g == .nefes || g == .sise ? "DERMAN" : "GÜÇ" }
@@ -78,6 +84,8 @@ enum Lutuf: Hashable {
     var renk: UInt32 {
         switch self { case .yol(let e): return AgacVeri.davranis[e]!.buyuk ? 0xffc850 : 0x58e0e0; case .tilsim: return 0xc494f0; case .oz(let o): return o.renk; case .silah: return 0xc8d4f0; case .sayi(let g): return g == .nefes || g == .sise ? 0x9af6ee : 0xb0a4d8 }
     }
+    /// Eski ağacın gücü yeni ağaçtaki karşılığına döner: yarım kalan iniş eksilmez
+    static let eski: [String: String] = ["yol:iptalTekrar": "yol:hayaletCagir", "yol:ruhPatlamasi": "yol:hayaletPatlar", "yol:hasatIyilestirir": "yol:esikte", "yol:silahYankisi": "yol:sarsilmaz", "yol:borcluIksir": "yol:adak", "yol:ruhBagi": "yol:hayaletKalkar", "yol:cagrilanTirpan": "yol:tasanRuh", "yol:soguyanKan": "yol:kanlaOde", "yol:sonNefes": "yol:tasKabuk", "yol:durumTasi": "sayi:0", "yol:ruhFirtinasi": "yol:kanBorcu", "yol:cifteHasat": "yol:buyukYangin", "yol:sabitDur": "yol:siperdenItme", "yol:duvardanSek": "yol:havadaKacin"]
     /// Bir an için etki eden; listede yer tutmaz
     var anlik: Bool { switch self { case .silah, .sayi(.nefes), .sayi(.sise): return true; default: return false } }
 }

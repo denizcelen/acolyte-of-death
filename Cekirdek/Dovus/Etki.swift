@@ -5,6 +5,7 @@ enum EtkiVeri {
     static let sure = [180, 150, 300, 240]                  // yanık, don, kanama, sarsıntı (kare)
     static let yanikAra = 30, yanikHasar = 3, yanikEnCok = 8
     static let kanDolu = 6, kanPatlama = 10, kanPatlamaBoss = 3      // yüzde can
+    static let sicrama = 90, sicrayan = 60, canRuh = 50     // ölünce: yanığın sıçradığı uzaklık (piksel) ve birikimi, sarsıntıdan gelen Ruh
     static let ahenkEsik = [0, 80, 180, 300, 440, 600], ahenkEnCok = 700
     static let ahenkAd = ["", "AĞIT", "ÇAN", "CENAZE", "HASAT", "KIYAMET"]
     static let ahenkRuh = 8, ahenkKul = 10                  // her basamakta yüzde
@@ -115,7 +116,9 @@ extension Dunya {
         let k = z.rawValue; d[i].birikim[k] = 0; d[i].durum[k] = EtkiVeri.sure[k] * nit.durumSure / 100; d[i].durumSay += 1; olcum.durum += 1
         if z == .kan { d[i].kanYigin = 1 }
         ses(["yan", "don", "kana", "can"][k], siddet: 80, x: d[i].x); parcaSac(d[i].x, d[i].y + px(26), 10, [.kor, .buz, .lila, .zirh][k], 0, guc: 2)
-        if nit.etki.contains(.ruhFirtinasi), d[i].durum.filter({ $0 > 0 }).count >= 3 {
+        // üç ayrı durum bir arada: fırtına çıkar, etkiler yayılır
+        if !firtinada, d[i].durum.filter({ $0 > 0 }).count >= 3 {
+            firtinada = true; defer { firtinada = false }
             for n in 0..<3 { patlamaEkle(d[i].x + px((n - 1) * 46), d[i].y + px(24), 48, 18, gecikme: 6 + n * 9, ruh: true, denge: 20) }
             durumYay(i, uzak: 130); d[i].durum = [0, 0, 0, 0]
         }
@@ -150,14 +153,6 @@ extension Dunya {
         if d[i].tur == .kukla { d[i].can = max(1, d[i].can) }
         if h > 2 { sayiEkle(h, d[i].x + px(gorselRast.arasi(-8, 8)), d[i].y + px(d[i].v.govde.y1), crit: !etiket.isEmpty, etiket) }
         if d[i].can <= 0 { oldur(i, d[i].x >= o.x ? 1 : -1, .hafif, firlat: 0) }
-    }
-    /// Ruh bağı: son vurulan iki düşman birbirinin dengesini de yer
-    func bagla(_ i: Int, _ denge: Int) {
-        guard nit.etki.contains(.ruhBagi) else { return }
-        let no = d[i].no
-        if sonVurulan.last != no { sonVurulan.append(no); if sonVurulan.count > 2 { sonVurulan.removeFirst() } }
-        guard denge > 0, let on = sonVurulan.first(where: { $0 != no }), let j = d.firstIndex(where: { $0.no == on && $0.canli }), abs(d[j].x - d[i].x) < px(280), d[j].hal != .sersem, d[j].tur != .kukla else { return }
-        d[j].denge += denge / 2; d[j].dengeSayac = 0; d[j].gorunCubuk = 120; if d[j].denge >= d[j].v.dengeEnCok { dengeKir(j, d[j].x >= o.x ? 1 : -1) }
     }
 
     // MARK: ahenk

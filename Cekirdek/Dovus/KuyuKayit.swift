@@ -14,7 +14,7 @@ struct KuyuKayit: Codable, Equatable {
     }
     init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self); func s(_ k: CodingKeys, _ o: Int, _ a: Int, _ b: Int) -> Int { sinirla(c.al(k, o), a, b) }; let cok = 1_000_000_000
-        derinlik = s(.derinlik, 1, 1, 999); ilk = s(.ilk, 1, 1, 999); lutuflar = c.al(.lutuflar, [String]()).filter { Lutuf(kod: $0) != nil }; secenek = c.al(.secenek, [String]()).filter { Lutuf(kod: $0) != nil }; secim = s(.secim, 0, 0, 99); buyuk = c.al(.buyuk, false); gecildi = c.al(.gecildi, false) && secim > 0
+        derinlik = s(.derinlik, 1, 1, 999); ilk = s(.ilk, 1, 1, 999); lutuflar = c.al(.lutuflar, [String]()).filter { Lutuf(kod: $0) != nil }; secenek = c.al(.secenek, [String]()); if secenek.contains(where: { Lutuf(kod: $0) == nil || Lutuf.eski[$0] != nil }) { secenek = [] }; secim = s(.secim, 0, 0, 99); buyuk = c.al(.buyuk, false); gecildi = c.al(.gecildi, false) && secim > 0
         bicilen = s(.bicilen, 0, 0, cok); kul = s(.kul, 0, 0, cok); sure = s(.sure, 0, 0, cok); yenile = s(.yenile, 0, 0, 99); kusursuz = s(.kusursuz, 0, 0, cok); eskiRekor = s(.eskiRekor, 0, 0, 9999)
         can = s(.can, 1, 1, 9999); ruh = s(.ruh, 0, 0, OyuncuVeri.ruhEnCok); iksir = s(.iksir, 0, 0, 9); var g: [Int] = []; for x in c.al(.silahlar, [0]) where SilahAd(rawValue: x) != nil && !g.contains(x) { g.append(x) }
         silahlar = g.isEmpty ? [0] : Array(g.prefix(2)); elde = s(.elde, 0, 0, silahlar.count - 1); tohum = c.al(.tohum, 0)
@@ -28,7 +28,7 @@ extension Lutuf {
     /// Kayıttaki adı: davranış kendi koduyla, ötekiler sıra numarasıyla (yeni gelen sona eklenir)
     var kod: String { switch self { case .yol(let e): return "yol:" + e.rawValue; case .tilsim(let t): return "tilsim:\(t.rawValue)"; case .oz(let o): return "oz:\(o.rawValue)"; case .silah(let s): return "silah:\(s.rawValue)"; case .sayi(let g): return "sayi:\(g.rawValue)" } }
     init?(kod: String) {
-        let p = kod.split(separator: ":").map(String.init); guard p.count == 2 else { return nil }; let n = Int(p[1]) ?? -1
+        let p = (Lutuf.eski[kod] ?? kod).split(separator: ":").map(String.init); guard p.count == 2 else { return nil }; let n = Int(p[1]) ?? -1
         switch p[0] {
         case "yol": guard let e = DavranisEtki(rawValue: p[1]), AgacVeri.davranis[e] != nil else { return nil }; self = .yol(e)
         case "tilsim": guard let t = TilsimAd(rawValue: n) else { return nil }; self = .tilsim(t)

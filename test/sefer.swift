@@ -79,8 +79,8 @@ final class Seferci {
             for i in k.takili where k.oz[i] < 0 { if let z = k.ozler.first { k.oz[i] = z } }
             while true {
                 let s = k.takili[0], (kb, tb) = Kahraman.dovBedeli(k.silahSeviye[s]), b = Kahraman.bedel(k.seviye)
-                if k.silahSeviye[s] < Kahraman.enCokSilah, k.tas >= tb, k.kul >= kb { k.kul -= kb; k.tas -= tb; k.silahSeviye[s] += 1; if k.silahSeviye[s] == 3 { k.bicim[s] = tohum % 2 }; if k.silahSeviye[s] == 4 { k.gelisim[s] = tohum / 2 % 2 } }
-                else if k.kul >= b, k.seviye < Kahraman.enCokSeviye { k.kul -= b; k.nitelik[[0, 2, 0, 2, 1, 3][k.seviye % 6]] += 1; k.seviye += 1; k.agacPuan += 1 } else { break }
+                if k.silahSeviye[s] < Kahraman.enCokSilah, k.tas >= tb, k.kul >= kb { k.dov(s); if k.silahSeviye[s] == 3 { k.bicim[s] = tohum % 2 }; if k.silahSeviye[s] == 4 { k.gelisim[s] = tohum / 2 % 2 } }
+                else if k.kul >= b, k.seviye < Kahraman.enCokSeviye { k.seviyeAtla([0, 2, 0, 2, 1, 3][k.seviye % 6]) } else { break }
             }
             let y = Yol(rawValue: tohum % 3)!; for z in [y, Yol(rawValue: (tohum + 1) % 3)!] { while k.agacPuan > 0, let q = AgacVeri.agac[z]!.first(where: { AgacVeri.acilir(z, $0, Set(k.agac.filter { $0.hasPrefix("\(z.rawValue):") }.map { String($0.dropFirst(2)) })) }) { k.agac.append("\(z.rawValue):\(q.kod)"); k.agacPuan -= 1 } }
         }

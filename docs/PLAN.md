@@ -19,7 +19,7 @@
 ### Aşama 4 · Düşmanlar
 - [x] 22 imza · [x] 10 yeni tür · [x] yolculukta seçkin düşman (bölüm 4–11) · [x] kuyu havuzları (hepsi 29 Ara; derlendi, denenmedi; ölçütler son turda)
 ### Aşama 5 · Yol ağacı
-- [ ] 36 davranış düğümü · [ ] Adak, Çağıran, Biriktiren · [ ] eski kayda puan ve taş iadesi · [ ] kuyu güçleri
+- [x] 36 davranış düğümü · [x] Adak, Çağıran, Biriktiren · [x] eski kayda puan ve taş iadesi · [x] kuyu güçleri kümelenir (hepsi 29 Ara; derlendi, denenmedi; ölçütler son turda)
 ### Aşama 6 · Haritalar
 - [ ] yollar %20 uzar · [ ] silah kapıları · [ ] iki isteğe bağlı alan · [ ] dört mühür · [ ] Yeni Yolculuk +
 ### Aşama 7 · Toparlama

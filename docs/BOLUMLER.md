@@ -30,7 +30,8 @@ Sıra: 0→1→2→3→4→0; Sığınak'tan 5–6 ve 7–8 kolları **istenen s
 
 ## Dipsiz Kuyu (sonu olmayan kip; `Veri/KuyuVeri.swift`, `Dovus/Kuyu.swift`)
 Sığınaktaki kuyudan ya da açılış ekranından girilir. Dalga → üç lütuftan biri → dalga; her 5. dalga boss çukuru, sonra yeni kat (Mahzen, Ocak, Boğulmuş, Rüzgarlı, Aynalı; sonra baştan, karışık düşman ve boss'larla).
-- **Lütuf** (81 tane): yol ağacı davranışı, tılsım, öz, silah ya da güç. Yalnız o iniş boyunca sürer. Boss'tan sonra büyük güç. Kül verip üç seçeneği değiştirebilirsin.
+- **Lütuf** (78 tane): yol ağacı davranışı, tılsım, öz, silah ya da güç. Yalnız o iniş boyunca sürer. Boss'tan sonra büyük güç. Kül verip üç seçeneği değiştirebilirsin.
+- **Küme:** her güç ağacın dokuz sütunundan birine ya da öze bağlıdır (`KumeVeri`). Kümede ikinci güçten başlayarak her yenisi **bütün kümeyi %35 büyütür** ve kümenin kendi sayısını artırır (Hava: havadaki hasar, Kaçış: kaçınma dolumu…). Ağaçtan düğümü ya da takılı tılsımı olan küme bir önde başlar; seçenekler yarıdan biraz çok başlanmış kümeden gelir. Kart altta kümeyi ve kaçıncı olduğunu gösterir. Kaynağı olmayan üst güç (Son Görev, Ölüler Safı, Kan Borcu) kaynağını da getirir.
 - **Olay dalgası:** her katın üçüncüsü, derinde bazen dördüncüsü de: **sürü** (çok ve ince; külü iki kat) · **düello** (tek ve sert; ödülü büyük güç) · **karanlık** (yalnız fenerin; ödülü iksir). Üstteki sayaçta altın renkli.
 - **Seçkin** düşman 3. derinlikten sonra, beş huy (`docs/DUSMANLAR.md`). Bölgesel türler kendi katlarının havuzunda (uşak 3., körükçü 7., madenci 8., nöbetçi 12., dipteki 13., ipteki 17., yıldırımcı 18., sancaktar 22., yansıma ve soytarı 23. derinlikten sonra). Hiç yara almadan geçilen dalga bir Ruh ve çift kül verir.
 - Düşünce sonuç ekranı gelir; **toplanan kül kalır**. İlk kez inilen 5, 10, 15, 20, 25, 30, 40 ve 50. derinlik kalıcı ödül verir; geçilen katın altından başlanabilir, atlanan kat başına iki lütuf.

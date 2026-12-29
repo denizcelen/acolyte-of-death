@@ -63,21 +63,6 @@ if isle("veri") {
     let tek = SilahAd.allCases.dropFirst().map { "silah:\($0)" } + TilsimAd.allCases.map { "tilsim:\($0)" } + Oz.allCases.map { "oz:\($0)" } + ["beceri:duvar", "beceri:cift"]
     let kotu = tek.filter { odul[$0] != 1 } + odul.keys.filter { a in ["silah:", "tilsim:", "oz:", "beceri:"].contains { a.hasPrefix($0) } && !tek.contains(a) }
     ol(kotu.isEmpty && odul["iksir"] == 3 && (odul["muhur:1"] ?? 0) >= 3, "ödüller: \(tek.count) tekil parçanın her biri dünyada bir kez \(kotu); iksir \(odul["iksir"] ?? 0), mühür \(odul["muhur:1"] ?? 0)")
-    // yol ağaçları (docs/GELISIM.md)
-    var kullanilan = Set<DavranisEtki>()
-    for y in Yol.allCases {
-        let g = AgacVeri.agac[y]!, kod = Set(g.map(\.kod)); var dav = 0, buyuk = 0, hata = g.count == 18 && kod.count == 18 ? 0 : 1
-        for q in g {
-            switch q.etki {
-            case .sayi(_, let v): let ust = (q.sira + 1..<AgacVeri.siraSayisi).contains { r in g.contains { $0.sutun == q.sutun && $0.sira == r && { if case .sayi = $0.etki { return false }; return true }($0) } }; if v > AgacVeri.enCokSayi || !ust { hata += 1 }
-            case .davranis(let e): dav += 1; if !kullanilan.insert(e).inserted { hata += 1 }
-            case .buyuk(let e): dav += 1; buyuk += 1; if !kullanilan.insert(e).inserted { hata += 1 }
-            }
-        }
-        var acik = Set<String>(); while let q = g.first(where: { AgacVeri.acilir(y, $0, acik) }) { acik.insert(q.kod) }
-        ol(hata == 0 && dav >= 12 && buyuk == 3 && acik.count == 16, "\(Yol.adlar[y.rawValue]) ağacı: 18 düğüm, \(dav) davranış, \(buyuk) büyük; sırayla en çok \(acik.count) açılır")
-    }
-    ol(kullanilan.count == DavranisEtki.allCases.count, "her davranış tam bir düğümde: \(kullanilan.count)/\(DavranisEtki.allCases.count)")
     // düğmeler: nokta = birim × 1,5
     let z = Duzen(); for a in DugmeAd.allCases { for b in DugmeAd.allCases where a.rawValue < b.rawValue { let p = z.al(a), q = z.al(b), u = Double((p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y)).squareRoot() - Double(p.r + q.r); if u * 1.5 < 9.9 { ol(false, "düğme arası \(a)-\(b): \(u * 1.5) nokta") } } }
     ol(z.al(.saldir).r * 3 >= 72 && z.al(.kacin).r * 3 >= 58 && z.al(.karsila).r * 3 >= 58 && z.al(.zipla).r * 3 >= 58 && z.al(.ruh).r * 3 >= 48, "düğme boyları: saldır \(z.al(.saldir).r * 3), çevre \(z.al(.kacin).r * 3), üst \(z.al(.ruh).r * 3) nokta")
@@ -182,6 +167,7 @@ if isle("adil") { isaretDenetle(); adilDenetle(); tuzakDenetle() }
 if sec == "tuzak" { tuzakDenetle(true) }
 if isle("imza") { dusmanDenetle() }
 if isle("boss") { bossDenetle() }
+if isle("agac") { agacDenetle(kok) }
 if isle("kuyu") { kuyuKural(); kuyuKabuk(kok); kuyuDenetle() }
 if sec == "bosskayit" { bossKayit(CommandLine.arguments.count > 3 ? CommandLine.arguments[3].split(separator: ",").map { Int($0)! } : bossBolumleri) }
 if sec == "seferbak" {      // takılan seferin son hâli: test/calistir.sh seferbak <tohum> <usta|orta> [dakika]

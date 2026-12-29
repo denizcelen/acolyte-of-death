@@ -22,6 +22,12 @@ extension Oyun {
         let o = w.o, g = min(160, 104 * w.nit.can / 100), en = max(1, w.nit.can)
         l.append(.kutu(9, 9, g + 4, 11, 0x0d0b18)); l.append(.kutu(10, 10, g + 2, 9, 0x5a5284)); l.append(.kutu(11, 11, g, 7, 0x1b1636))
         l.append(.kutu(11, 11, g * min(en, o.gecikenCan) / en, 7, 0xf7f0dc)); if o.can > 0 { let k = max(1, g * min(en, o.can) / en), az = o.can * 100 / en <= 28 && sayac / 10 % 2 == 0; l.append(.kutu(11, 11, k, 7, az ? 0xb06a9c : 0x8a78c8)); l.append(.kutu(11, 11, k, 2, 0xc494f0)) }
+        // Ruh yolu: geri gelebilecek can, eşik çizgisi, tutulan yangın, taşan Ruh, hayaletler
+        if o.adakBorc > 0 { let a = max(0, g * o.can / en), k = min(g - a, max(1, g * o.adakBorc / en)); l.append(.kutu(11 + a, 11, k, 7, sayac / 8 % 2 == 0 ? 0xd05068 : 0x8a3048)) }
+        if w.nit.etki.contains(.esikte) { l.append(.kutu(11 + g / 2, 9, 1, 11, w.esikte ? 0xffc850 : 0x9a90c0)) }
+        if o.yangin > 0 { l.append(.kutu(10, 41, 70, 2, 0x0d0b18)); l.append(.kutu(10, 41, 70 * o.yangin / RuhVeri.yangin, 2, o.yangin == RuhVeri.yangin && sayac / 8 % 2 == 0 ? 0xfff0c0 : 0xff9040)) }
+        if o.tasan > 0, o.ruh >= OyuncuVeri.ruhEnCok { l.append(.kutu(10, 39, 70 * min(o.tasan, RuhVeri.tasma) / RuhVeri.tasma, 1, 0x9af6ee)) }
+        for (n, y) in w.yoldaslar.enumerated() { l.append(.kutu(90 + n * 9, 33, 7, 5, 0x0d0b18)); l.append(.kutu(91 + n * 9, 34, 5, 3, y.omur < 120 && sayac / 6 % 2 == 0 ? 0x2a6a76 : 0x60e8e8)) }
         if o.siperDenge < 100 { l.append(.kutu(11, 20, g * o.siperDenge / 100, 2, 0xffc850)) }
         for i in 0..<5 { let dolu = o.ruh >= (i + 1) * 100; l.append(.gorsel("ruh_\(dolu ? 1 : 0)", 17 + i * 14, 31 + (o.ruh >= 500 && (sayac / 6 + i) % 5 == 0 ? -1 : 0))); if !dolu && o.ruh > i * 100 { let k = (o.ruh - i * 100) / 14; l.append(.kutu(14 + i * 14, 36 - k, 7, k, 0x2aa6b4)) } }
         for i in 0..<w.nit.kacinHak { l.append(.kutu(90 + i * 9, 27, 7, 3, 0x0d0b18)); l.append(.kutu(90 + i * 9, 27, i < o.hak ? 7 : (i == o.hak ? 7 * (w.nit.kacinDolum - o.hakDolum) / max(1, w.nit.kacinDolum) : 0), 3, i < o.hak ? 0xf7f0dc : 0x7e8cb0)) }
@@ -36,7 +42,7 @@ extension Oyun {
     private func kolGosterge(_ l: inout [Cizim]) {
         let o = w.o, s = o.silah.rawValue
         l.append(.gorsel("silah_\(s)", 12, 42)); if o.silahlar.count > 1 { l.append(.gorsel("silah_\(o.silahlar[1 - o.elde].rawValue)", 38, 42, saydam: 40)); l.append(.gorsel(KolVeri.ikon(.degis, ayar.kolDuzen), 40, 62, saydam: 70)) }
-        let h = SilahVeri.tablo[s][HareketAd.yet1.rawValue]; l.append(.gorsel("yet_\(s)_0", 68, 42, saydam: o.ruh >= h.bedel ? 100 : 35)); l.append(.gorsel(KolVeri.ikon(.yetenek, ayar.kolDuzen), 69, 62, saydam: 70))
+        let h = SilahVeri.tablo[s][HareketAd.yet1.rawValue]; l.append(.gorsel("yet_\(s)_0", 68, 42, saydam: w.kanBedel(h.bedel) != nil ? 100 : 35)); l.append(.gorsel(KolVeri.ikon(.yetenek, ayar.kolDuzen), 69, 62, saydam: 70))
         l.append(.gorsel("iksir", 96, 42, saydam: o.iksir > 0 ? 100 : 35)); Yazi.yaz("\(o.iksir)", 112, 50, ton: "k", &l); l.append(.gorsel(KolVeri.ikon(.iksir, ayar.kolDuzen), 100, 63, saydam: 70))
     }
     private func bolumHud(_ b: Bolum, _ l: inout [Cizim]) {
@@ -92,7 +98,7 @@ extension Oyun {
             let y = z.al(a), bas = b.contains { $0.dugme == a }
             var s = bas ? 100 : z.saydamlik
             let yet = SilahVeri.tablo[o.silah.rawValue][HareketAd.yet1.rawValue]
-            if (a == .ruh && o.ruh < 100) || (a == .yetenek && o.ruh < yet.bedel) || (a == .iksir && o.iksir == 0) || (a == .kacin && o.hak == 0) { s = s * 45 / 100 }
+            if (a == .ruh && o.ruh < 100 && !w.adakOlur) || (a == .yetenek && w.kanBedel(yet.bedel) == nil) || (a == .iksir && o.iksir == 0) || (a == .kacin && o.hak == 0) { s = s * 45 / 100 }
             // altında dövüşen varsa düğme solar: işaret ve vuruş görünür kalır
             if !bas && !tasi && w.ekranda(y.x, y.y, y.r) { s = s * 45 / 100 }
             if a == .kullan && !tasi { s = 80 + sayac / 8 % 3 * 10 }

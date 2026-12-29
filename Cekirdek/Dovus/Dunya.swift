@@ -61,7 +61,8 @@ final class Dunya {
     var imz = ImzaDunya()                          // düşman imzalarının ortak hâli (Imza.swift)
     var karartma = 0                               // karanlık dalgada ek karanlık, yavaşça iner kalkar
     var sahneKare = 0                              // son vuruşta kararan sahne
-    var sonVurulan: [Int] = []                     // ruh bağı
+    var yoldaslar: [Yoldas] = [], sonOlen: DusmanTur? = nil      // çağrılan hayaletler (RuhYolu.swift), İptal'in çağıracağı
+    var firtinada = false                          // üç durumun fırtınası sürüyor: yayılan etki yenisini açmaz
     var istek: Istek? = nil                        // kabuktan istenen (kapıdan geçiş, dinlenme…)
     // test odası (TestAdim.swift): kural yoksa hiçbiri çalışmaz
     var test: TestKural? = nil, olcer = TestOlcer()
@@ -119,7 +120,7 @@ final class Dunya {
         if sahneKare > 0 { sahneKare -= 1 }
         if o.silah == .can { ritimAdim() }             // tempo gerçek zamanda akar: duraksama da yavaşlama da bozmaz
         if hepsi {
-            bossSahneAdim(); imzaSahne(); kuralAdim()
+            bossSahneAdim(); imzaSahne(); kuralAdim(); ruhYoluAdim()
             if o.donma > 0 { o.donma -= 1 } else { oyuncuAdim(); izAdim() }
         }
         if hepsi && dus { jetonDagit() }
@@ -258,7 +259,10 @@ final class Dunya {
     var ozet: UInt64 {
         var h: UInt64 = 0xcbf2_9ce4_8422_2325
         func e(_ v: Int) { h = (h ^ UInt64(bitPattern: Int64(v))) &* 0x100_0000_01b3 }
-        for v in [kare, o.x, o.y, o.vx, o.vy, o.yon, o.hal.rawValue, o.kare, o.can, o.ruh, o.donma, o.zincir, o.hak, o.elde, o.gecisBekle, kamX, kamY, yavasDusman, jetonBekle, sahne, dalga, ahenk, bs?.sure ?? 0, bs?.su ?? 0, bs?.sira ?? 0, zeminler.count, kah.kul, o.ritim, o.uc, o.nabiz, o.isi, o.sakli, o.bagSayac, hayalet?.x ?? 0, hayalet?.kare ?? 0, imz.duello, imz.calinti, imz.olenler.count, yankilar.count, patlamalar.count, alanlar.count, Int(truncatingIfNeeded: rast.durum)] { e(v) }
+        let a: [Int] = [kare, o.x, o.y, o.vx, o.vy, o.yon, o.hal.rawValue, o.kare, o.can, o.ruh, o.donma, o.zincir, o.hak, o.elde, o.gecisBekle, kamX, kamY, yavasDusman, jetonBekle, sahne, dalga, ahenk, zeminler.count, kah.kul]
+        let b: [Int] = [bs?.sure ?? 0, bs?.su ?? 0, bs?.sira ?? 0, hayalet?.x ?? 0, hayalet?.kare ?? 0, yoldaslar.first?.x ?? 0]
+        let c: [Int] = [o.ritim, o.uc, o.nabiz, o.isi, o.sakli, o.bagSayac, imz.duello, imz.calinti, imz.olenler.count, yankilar.count, patlamalar.count, alanlar.count, yoldaslar.count, o.adakBorc, o.tasan, o.yangin, Int(truncatingIfNeeded: rast.durum)]
+        for v in a { e(v) }; for v in b { e(v) }; for v in c { e(v) }
         for q in d { for v in [q.no, q.x, q.y, q.vx, q.vy, q.can, q.hal.rawValue, q.kare, q.denge, q.donma, q.bekleme, q.evre, q.bh.hx, q.bh.ard, q.bh.borc, q.bh.taraf, q.iz, q.dikis, q.ok, q.im.sayac, q.im.alt, q.im.zirh, q.im.sapma, q.durum[0], q.durum[1], q.durum[2], q.durum[3]] { e(v) } }
         for m in mermiler { e(m.x); e(m.y); e(m.omur) }
         return h

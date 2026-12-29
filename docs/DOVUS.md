@@ -60,10 +60,11 @@ Dayanıklılık (stamina) çubuğu **yok**; sınırlayan şey harekete bağlanma
 **Denge (düşmanda):** her vuruş, en çok da karşılama ve ağır saldırı doldurur; dolunca tok kırılma sesi, 90 kare sersemlik ve **Son Vuruş** (küçükte infaz, boss'ta %12 can + evre kilidi). Baskı kesilirse 2 sn sonra boşalır: atak ödüllenir.
 
 **Ruh (0–5):** karşılama, kıl payı ve **çeşitli** vuruşla dolar; aynı hareketi üst üste yapmak gittikçe az verir. Harcama:
+- Ruh yolunun üç biçimi bu üçlüyü değiştirir (can verip Ruh almak, hayalet çağırmak, harcamadan taşımak): `GELISIM.md`
 - 1 Ruh: **Ruh İptali** = her hareketin herhangi bir karesini kes, 6 kare zaman yavaşlat, komboyu sürdür
 - 1–2 Ruh: yetenek; **doğru işarete kullanılırsa yarısı geri döner** (◯'yi bozan, ✖ ve ⛓'den kurtaran) · 5 Ruh: **Büyük Hasat** (silaha özgü final)
 
-**İki silah:** her an iki silah takılı. Kombo ortasında değiştirmek **Geçiş Vuruşu** yapar ve yeni silahın crit koşulunu hazırlar. En derin oyun burada: 11 silahtan 55 çift.
+**İki silah:** her an iki silah takılı. Kombo ortasında değiştirmek **Geçiş Vuruşu** yapar ve yeni silahın crit koşulunu hazırlar. +3 dövülmüş silah elden çıkarken bir kez daha vurur (%60). En derin oyun burada: 11 silahtan 55 çift.
 
 **Ahenk (0–5: Ağıt, Çan, Cenaze, Hasat, Kıyamet):** çeşitli ve kesintisiz dövüş yükseltir, tekrar ve hasar düşürür; her basamak +%8 Ruh, +%10 kül.
 
@@ -94,7 +95,7 @@ Her silah: 3'lü hafif zincir, 2 ağır (düz ve zincir içi dönüş), kaldırm
 - **Okunurluk:** hazırlık ≥26 kare (433 ms), ağır saldırıda ≥42; tepki süresi ~250 ms (K) + dokunma payı. İşaret **şekil + ses**: ◆ karşılanır (ince ses) · ✖ karşılanmaz, kaç (tok ses) · ▼ yere çakma, zıpla · ◯ **boz**: hazırlık boyunca dolan halka; dolmadan 30 denge hasarı (Ağıtçı 24, Ocak Anası 70) ya da bozan yetenek kırar ve düşman açık kalır, dolarsa sert sonuç · ⛓ **tut**: değerse 46 kare tutar, hasarı sonunda verir; silah değiştirmek kurtarır ve Geçiş Vuruşu yapar. Tek silahı olana ⛓ gelmez. Siper ✖, ◯ ve ⛓'yi durdurmaz. Bozan yetenekler: Deprem, Girdap, Yüz Yumruk.
 - **Sıra jetonu (K):** aynı anda en çok 1 yakın + 1 uzak saldıran (Usta'da 2 + 1). Beklerken dolanır, tehdit eder, boş durmaz. Ekran dışındaki düşman saldırı başlatmaz.
 - Havada tutma sınırlı: her ek vuruş sersemliği %12 kısaltır; sonsuz kombo yok.
-- **Durumlar (4):** Yanık (zaman hasarı) · Don (yavaşlık) · Kanama (vurdukça) · Sarsıntı (denge). Üç birleşim: Don+ağır = Kırılma · Yanık+Sarsıntı = patlama · Kanama+Büyük Hasat = can çalma. Her durumun kendi simgesi ve vücut üstünde şekli var.
+- **Durumlar (4):** Yanık (zaman hasarı) · Don (yavaşlık) · Kanama (vurdukça) · Sarsıntı (denge). Üç birleşim: Don+ağır = Kırılma · Yanık+Sarsıntı = patlama · Kanama+Büyük Hasat = can çalma. Özü olan herkeste: yanan ölünce ateş sıçrar · kanayan ölünce kanı yerde kalır · sarsılan ölünce Ruh bırakır · Geçiş Vuruşu etkiyi yakındakilere taşır · üç durum bir arada fırtına çıkarır. Her durumun kendi simgesi ve vücut üstünde şekli var.
 
 ## 8. ⭐ Vuruş hissi (oyunun kalbi)
 Bir vuruşun değdiği karede **hepsi birden** olur; biri eksikse vuruş "havaya" gibi hisseder.

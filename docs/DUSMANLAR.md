@@ -76,7 +76,7 @@ Hazırlık karesi ve işaret: ◆ karşılanır · ✖ kaç · ▼ zıpla · ◯
 | 11 | **Soytarı** 10 | Üç bıçak çevirir; karşıladığın sana geçer, sonraki vuruşunla geri gider | atış 34◆ · yaylım 44◆ · tekme 26◆ | Bıçakları çalabiliyor musun? |
 
 ### Seçkinler
-**Yolculukta** bölüm 4'ten başlayarak bölüm başına bir **adlı seçkin** (`seckin` satırı, `Haritalar.swift`): canı huyunun üstüne ×1,3, ödülü dövme taşı ya da yol puanı + kül; bir kez biçilir, geri gelmez. 4 **Kopuk Halka** (zincirci, öfkeli) · 5 **Kırağı** (buz şövalyesi, zırhlı) · 6 **Kara Zıpkın** (zıpkıncı, ruh emen) · 7 **Sol El** (cellat, öfkeli) · 8 **Kırk Kemik** (yığın, lanetli) · 9 **Suskun Nöbet** (muhafız, zırhlı) · 10 **Yarım Yüz** (düellocu, ruh emen) · 11 **İlk Çırak** (çırak, öfkeli).
+**Yolculukta** bölüm 4'ten başlayarak bölüm başına bir **adlı seçkin** (`seckin` satırı, `Haritalar.swift`): canı huyunun üstüne ×1,3, ödülü dövme taşı + kül; bir kez biçilir, geri gelmez. 4 **Kopuk Halka** (zincirci, öfkeli) · 5 **Kırağı** (buz şövalyesi, zırhlı) · 6 **Kara Zıpkın** (zıpkıncı, ruh emen) · 7 **Sol El** (cellat, öfkeli) · 8 **Kırk Kemik** (yığın, lanetli) · 9 **Suskun Nöbet** (muhafız, zırhlı) · 10 **Yarım Yüz** (düellocu, ruh emen) · 11 **İlk Çırak** (çırak, öfkeli).
 
 **Huylar** (kuyuda rastgele; adı ve renkli dış çizgisi görünür): **zırhlı** dengesi kırılana dek hasarın %45'ini keser · **öfkeli** daha hızlı yürür, yarı süre bekler · **lanetli** ölürken patlar, uzaklaş · **ruh emen** (6. derinlik) isabet ederse iyileşir ve Ruh'unu alır · **koruyan** (8.) yakınındakilerin aldığı hasarı %55 keser, altın ışığını izle ve önce onu biç. Kuyuda ağır, uçan ve patlayan türden seçkin çıkmaz.
 

@@ -1,13 +1,13 @@
 // Gelişim: nitelik, silah özü, tılsım, seviye bedeli (docs/GELISIM.md). Etkiler tek yerde Nitelikler'e çevrilir.
 enum NitelikAd: Int, CaseIterable { case guc, ceviklik, dayaniklilik, irade
     static let adlar = ["GÜÇ", "ÇEVİKLİK", "DAYANIKLILIK", "İRADE"]
-    static let aciklar = ["Hasar ve denge hasarı", "Crit hasarı, kaçınma dolumu", "Can", "Ruh kazancı, yetenek hasarı"]
+    static let aciklar = ["Hasar, denge, ağır vuruş", "Crit, kaçınma dolumu, hava, sırt", "Can, karşılık vuruşu", "Ruh, yetenek, durum süresi"]
     static let esik = ["10: öldüren vuruş çevrenin dengesini sarsar", "10: üçüncü kaçınma hakkı", "10: bir iksir daha", "10: dinlenince bir Ruh ile kalkarsın"]
 }
 /// Silaha işlenen öz: vurdukça dolar, dolunca durumu başlatır
 enum Oz: Int, CaseIterable { case kor, buz, kan, can
     static let adlar = ["KOR ÖZÜ", "BUZ ÖZÜ", "KAN ÖZÜ", "ÇAN ÖZÜ"]
-    static let aciklar = ["Yanık: zamanla hasar", "Don: yavaşlar, ağır vuruş kırar", "Kanama: her vuruşta fazladan hasar", "Sarsıntı: dengesi çabuk kırılır"]
+    static let aciklar = ["Yanık: zamanla hasar, yanan ölünce ateş sıçrar", "Don: yavaşlar, ağır vuruş kırar ve buz saçar", "Kanama: her vuruşta fazla hasar, ölünce kanı yerde kalır", "Sarsıntı: dengesi çabuk kırılır, ölünce Ruh bırakır"]
     var renk: UInt32 { [0xffc850, 0xc3d2e8, 0xc494f0, 0xffe08c][rawValue] }
 }
 enum TilsimAd: Int, CaseIterable { case catlakCan, kulKesesi, kanTasi, tuy, pasliHalka, korTanesi, ayKirigi, oluGoz, ruzgarDugumu, agirZincir, sisSisesi, aclik, yankiTasi, kemikZar, buzKalp, ilkKan, golgePelerin, olumYemini
@@ -36,6 +36,8 @@ struct Kahraman: Codable, Equatable {
     var kuyuRekor = 0, kuyuEsik = 0                         // Dipsiz Kuyu: geçilen en derin dalga, ödülü alınan son eşik
     var bossOlum = [Int](repeating: 0, count: 12)           // bölüm başına boss'a yenilgi (5. yenilgide Sakin kip bir kez hatırlatılır)
     var imza: [String] = []                                 // tanıtılan düşman imzaları
+    var duzen = 1                                           // yol ağacının düzeni: 0 olan eski kayıt harcadıklarını geri alır
+    var iadeSoz: [Int] = []                                 // geri verilen [puan, taş]; oyuncuya bir kez söylenince silinir
     init() {}
     init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self), v = Kahraman()
@@ -56,9 +58,25 @@ struct Kahraman: Codable, Equatable {
         sunaklar = c.al(.sunaklar, [String]()).filter { let p = $0.split(separator: ".").compactMap { Int($0) }; return p.count == 2 && p[0] >= 0 && p[0] <= bol && p[1] >= 0 && p[1] < 9 }
         dusenBolum = sayi(.dusenBolum, -1, -1...bol); dusenX = sayi(.dusenX, 0, 0...cok); dusenY = sayi(.dusenY, 0, 0...cok); dusenKul = sayi(.dusenKul, 0, 0...cok)
         gezilen = c.al(.gezilen, [:]); sure = sayi(.sure, 0, 0...cok); olum = sayi(.olum, 0, 0...cok); oldurme = sayi(.oldurme, 0, 0...cok); enIyiAhenk = sayi(.enIyiAhenk, 0, 0...cok); basladi = c.al(.basladi, false); tur = sayi(.tur, 0, 0...9); bitti = c.al(.bitti, false); bossOlum = dizi(.bossOlum, v.bossOlum, 0...9999); kuyuRekor = sayi(.kuyuRekor, 0, 0...9999); kuyuEsik = sayi(.kuyuEsik, 0, 0...9999)
+        duzen = c.al(.duzen, 0); iadeSoz = c.al(.iadeSoz, [Int]()); if iadeSoz.count != 2 { iadeSoz = [] }
+        if duzen < 1 { iadeEt(harcanan: Set(c.al(.agac, [String]())).count) }
         if kuyuEsik >= 15, !silahlar.contains(SilahAd.testere.rawValue) { silahlar.append(SilahAd.testere.rawValue) }
     }
     static let sonradan: [(String, SilahAd)] = [("5:boss1", .can), ("7:sandik1", .tabut), ("9:sandik1", .fener)]
+    /// Eski ağaçla yazılmış kayıt: harcanan her yol puanı, dövme taşı ve külü eksiksiz geri gelir; silahlar ve yol baştan dövülür
+    mutating func iadeEt(harcanan: Int) {
+        var tasSay = 0; for s in silahSeviye.indices { for b in 0..<silahSeviye[s] { let (k, t) = Kahraman.dovBedeli(b); kul += k; tasSay += t }; silahSeviye[s] = 0 }
+        bicim = bicim.map { _ in -1 }; gelisim = gelisim.map { _ in -1 }
+        agacPuan += harcanan; agac = []; tas += tasSay; duzen = 1; if harcanan + tasSay > 0 { iadeSoz = [harcanan, tasSay] }
+    }
+    // yol puanı: her üçüncü seviyede ve her boss'tan bir. Sınırı dolunca gelen puan taşa döner
+    static let puanSeviye = 3, enCokPuan = 24
+    /// Dönen: taşa dönen puan
+    @discardableResult mutating func puanEkle(_ n: Int) -> Int { let y = sinirla(Kahraman.enCokPuan - agac.count - agacPuan, 0, n); agacPuan += y; tas += n - y; return n - y }
+    /// Bir seviye: bir nitelik, her üçüncüsünde bir yol puanı
+    mutating func seviyeAtla(_ n: Int) { kul -= Kahraman.bedel(seviye); seviye += 1; nitelik[n] += 1; if seviye % Kahraman.puanSeviye == 0 { puanEkle(1) } }
+    /// Silahı bir basamak döv
+    mutating func dov(_ s: Int) { let (k, t) = Kahraman.dovBedeli(silahSeviye[s]); kul -= k; tas -= t; silahSeviye[s] += 1 }
     static func bedel(_ s: Int) -> Int { 40 + 24 * s + 4 * s * s }
     /// Yeni yolculukta (tur) düşmanların canı, hasarı ve külü artar (yüzde ek)
     static let turCan = 55, turHasar = 22, turKul = 60
@@ -77,18 +95,16 @@ struct Nitelikler: Equatable {
     var silah = [Int](repeating: 100, count: Kahraman.silahSayi), oz = [Oz?](repeating: nil, count: Kahraman.silahSayi), yet2 = [Bool](repeating: true, count: Kahraman.silahSayi)
     var hal = [SilahHal](repeating: SilahHal(), count: Kahraman.silahSayi)      // silah ağacı
     var etki = Set<DavranisEtki>(), tilsim = Set<TilsimAd>()
+    var kume = [Int](repeating: 100, count: Kume.allCases.count)      // kuyuda kümenin güçlerini büyüten yüzde (RuhVeri.swift)
     init() {}
     init(_ k: Kahraman) {
         let n = k.nitelik
-        hasar += 3 * n[0]; denge += 2 * n[0]; crit += 3 * n[1]; kacinDolum = kacinDolum * (100 - 2 * n[1]) / 100; can += 6 * n[2]; ruh += 3 * n[3]; yetenek += 4 * n[3]; durumSure += 2 * n[3]
+        hasar += 3 * n[0]; denge += 3 * n[0]; agir += n[0]
+        crit += 3 * n[1]; kacinDolum = kacinDolum * (100 - 2 * n[1]) / 100; hava += 2 * n[1]; arka += 2 * n[1]
+        can += 7 * n[2]; karsilik += 2 * n[2]
+        ruh += 4 * n[3]; yetenek += 4 * n[3]; durumSure += 3 * n[3]
         guc10 = n[0] >= 10; irade10 = n[3] >= 10; if n[1] >= 10 { kacinHak += 1 }
-        for y in Yol.allCases { for q in AgacVeri.agac[y]! where k.agac.contains("\(y.rawValue):\(q.kod)") {
-            switch q.etki {
-            case .davranis(let e), .buyuk(let e): etki.insert(e)
-            case .sayi(let s, let v):
-                switch s { case .hasar: hasar += v; case .denge: denge += v; case .can: can += v; case .ruhKazanci: ruh += v; case .karsilamaHasari: karsilik += v; case .havaHasari: hava += v; case .arkaHasari: arka += v; case .kacinDolum: kacinDolum = kacinDolum * (100 - v) / 100; case .durumSuresi: durumSure += v; case .agirHasar: agir += v }
-            }
-        } }
+        for q in k.agac { if let d = AgacVeri.bul(q) { etki.insert(d.etki) } }
         for i in k.takiliTilsim { if let t = TilsimAd(rawValue: i), tilsim.insert(t).inserted { tilsimSay(t) } }
         for i in 0..<Kahraman.silahSayi { let sv = k.silahSeviye[i]; silah[i] = 100 + Kahraman.silahHasar * sv; oz[i] = Oz(rawValue: k.oz[i]); yet2[i] = sv >= 2; hal[i] = SilahHal(sv: sv, bicim: k.bicim[i], gel: k.gelisim[i]) }
         duvar = k.beceri.contains("duvar"); cift = k.beceri.contains("cift")

@@ -45,7 +45,7 @@ func odaDenetle() {
     let tam = vur(6), erken = vur(26); ol(tam.hasPrefix("KARŞILADIN") && erken.contains("ERKEN"), "zamanlama yazısı: \(tam) · \(erken)")
     // hazır ayarlar ve "yalnız karşılaştıkların"
     ol((1..<KuyuVeri.ilkBolum).allSatisfy { let a = Kahraman.testHazir(2, bolum: $0, takili: [0, 1]), b = Kahraman.beklenen($0, 0, $0); return a.nitelik == b.nitelik && a.agac == b.agac && a.silahSeviye == b.silahSeviye && a.takiliTilsim == b.takiliTilsim && a.seviye == b.seviye }, "\"bölüm N'e gelen\" ayarı bottaki beklenen gelişimle aynı")
-    let u = Kahraman.testHazir(1, bolum: 1, takili: [0, 1]); ol(u.agac.count >= 40 && u.silahlar.count == SilahAd.allCases.count && u.tilsimlar.count == TilsimAd.allCases.count, "her şey açık: \(u.agac.count) düğüm")
+    let u = Kahraman.testHazir(1, bolum: 1, takili: [0, 1]); ol(u.agac.count == 30 && u.silahlar.count == SilahAd.allCases.count && u.tilsimlar.count == TilsimAd.allCases.count, "her şey açık: \(u.agac.count) düğüm")
     do { var a = Ayarlar(); a.test.yalniz = true; a.kah.gezilen = ["0": [1], "1": [1]]; a.kah.bossOlum[1] = 1; let O = Oyun(ayar: a, tohum: 3); O.testBasla(); ol(O.testGruplar.count == 2 && O.testBosslar.map(\.bolum) == [1] && O.testSilah(0) && !O.testSilah(1), "yalnız karşılaştıkların: \(O.testGruplar.map(\.ad)) \(O.testBosslar.map(\.ad))") }
 }
 /// Yarım kalan iniş: dalga başında ve güç seçince yazılır, aynen sürer; düşünce silinir, kapatıp açmak canı geri vermez

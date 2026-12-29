@@ -553,7 +553,7 @@ enum Haritalar {
         i 5 30 8 5
         sandik 3 8 30 tilsim:sisSisesi
         o 28 8 46 18
-        boss 1 30 66 8 26 : ana@38,8 > beceri:cift puan:2
+        boss 1 30 66 8 26 : ana@38,8 > beceri:cift puan:1 tas:1
         yazi 71 8 {zipla}: HAVADAYKEN BİR KEZ DAHA
         o 74 8 9 48
         i 74 14 9 42
@@ -1086,7 +1086,7 @@ enum Haritalar {
         o 127 24 27 8
         i 127 24 27 8 1
         p 124 24 3
-        seckin yigin lanetli 142 24 -1 puan:1 kul:240 : KIRK KEMİK
+        seckin yigin lanetli 142 24 -1 tas:1 kul:240 : KIRK KEMİK
         sandik 1 151 24 tilsim:golgePelerin tas:1
         o 127 34 52 42
         b 136 34 14 4
@@ -1105,7 +1105,7 @@ enum Haritalar {
         sunak 1 184 34
         o 189 34 40 42
         ruzgar 189 229 34 60 60
-        boss 1 191 227 34 54 : atli@216,34 > muhur:1 puan:2
+        boss 1 191 227 34 54 : atli@216,34 > muhur:1 puan:1 tas:1
         o 229 34 7 9
         i 229 34 7 9
         kapi 2 232 34 1 0.4
@@ -1223,7 +1223,7 @@ enum Haritalar {
         sunak 1 169 12
         o 175 12 34 20
         i 175 12 34 20 2
-        boss 1 177 207 12 30 : eskiCirak@198,12 > puan:2 tas:2
+        boss 1 177 207 12 30 : eskiCirak@198,12 > puan:1 tas:3
         o 209 12 12 9
         i 209 12 12 9
         kapi 2 217 12 1 10.1
@@ -1341,14 +1341,14 @@ enum Haritalar {
         o 170 14 36 19
         i 170 14 36 19 2
         dusman yansima 67 14
-        arena 4 172 204 14 32 : cirak@196,14 | muhafiz@180,14 buyucu@198,14 duellocu@194,14 | yansima@180,14 cirak@198,14 > tilsim:olumYemini puan:2 tas:2
+        arena 4 172 204 14 32 : cirak@196,14 | muhafiz@180,14 buyucu@198,14 duellocu@194,14 | yansima@180,14 cirak@198,14 > tilsim:olumYemini tas:3
         o 206 14 18 9
         i 206 14 18 9 2
         sunak 2 213 14
         yazi 219 14 SON AYNA HEPSİNİ BİRDEN HATIRLAR
         o 224 14 36 19
         i 224 14 36 19 2
-        boss 1 226 258 14 32 : ayna@242,14 > puan:2 tas:2
+        boss 1 226 258 14 32 : ayna@242,14 > puan:1 tas:3
         o 260 14 8 9
         i 260 14 8 9 2
         kapi 2 265 14 1 11.1
@@ -1358,7 +1358,7 @@ enum Haritalar {
         o 60 34 30 7
         i 60 34 30 7 2
         sandik 1 86 34 tas:2 kul:300
-        seckin duellocu emen 76 34 -1 puan:1 kul:280 : YARIM YÜZ
+        seckin duellocu emen 76 34 -1 tas:1 kul:280 : YARIM YÜZ
         s heykel 9 14
         s vazo 17 14
         s sutun 22 14
@@ -1479,7 +1479,7 @@ enum Haritalar {
         balta 64 47 11 150
         balta 44 47 11 150
         dusman soytari 60 34
-        seckin cirak ofkeli 40 34 1 tas:1 puan:1 : İLK ÇIRAK
+        seckin cirak ofkeli 40 34 1 tas:2 : İLK ÇIRAK
         sandik 1 26 34 tas:3 kul:400
         o 24 34 7 24
         i 24 47 7 11
@@ -1494,7 +1494,7 @@ enum Haritalar {
         dusman muhafiz 46 50
         sunak 1 54 50
         o 58 50 52 20
-        boss 1 62 106 50 68 : kral@94,50 > puan:3 tas:3
+        boss 1 62 106 50 68 : kral@94,50 > puan:1 tas:5
         o 110 50 14 10
         i 110 50 14 10 2
         kapi 2 119 50 1 99.1

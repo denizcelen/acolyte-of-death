@@ -65,6 +65,7 @@ enum KuralVeri {
     static let hayaletUzak = 240, hayaletYakin = 130, hayaletHiz = 26   // piksel, piksel, kare başına piksel
     static let isiDolu = 1000, isiKilit = 1190, isiHiz = 15, isiSogu = 5, isiPatlama = 62, kilitKare = 34
     static let iade = 50                                                // doğru işarete kullanılan yetenek harcadığının yarısını geri verir
+    static let yankiYuzde = 60                                          // +3 silahın elden çıkarken attığı son vuruş (yüzde)
     static let kacRuh = 25                                              // ◆ saldırıdan son anda kaçış (✖ ve ▼ tam Ruh verir)
 }
 /// Seviyeden ve seçimden çıkan hâl; dövüş yalnız bunu okur
@@ -72,5 +73,6 @@ struct SilahHal: Equatable {
     var sv = 2, bicim = -1, gel = -1                                    // bicim ve gel: -1 açılmadı ya da seçilmedi, 0 A, 1 B
     init(sv: Int = 2, bicim: Int = -1, gel: Int = -1) { self.sv = sv; self.bicim = sv >= 3 ? sinirla(bicim, -1, 1) : -1; self.gel = sv >= 4 ? sinirla(gel, -1, 1) : -1 }
     var guclu: Bool { sv >= 1 }
+    var yanki: Bool { sv >= 3 }                                         // komboda elden çıkarken bir kez daha vurur
     var usta: Bool { sv >= 5 }
 }

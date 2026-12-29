@@ -22,7 +22,12 @@ struct Kuyu {
 
 extension Dunya {
     /// Takılı donanım ve kuyuda toplanan lütuflar → sayılar
-    func nitKur() { nit = Nitelikler(kah); if let k = kuyu { for l in k.lutuflar { nit.uygula(l) } } }
+    func nitKur() {
+        nit = Nitelikler(kah); guard let k = kuyu else { return }
+        var say = KumeVeri.basla(kah); for l in k.lutuflar { nit.uygula(l); if let q = l.kume { say[q.rawValue] += 1; if say[q.rawValue] > 1 { nit.kumeBuyu(q) } } }
+    }
+    /// Kümede toplanan güç sayısı (ağaçtan ve tılsımdan gelen bir dahil)
+    func kumeSay(_ q: Kume) -> Int { KumeVeri.basla(kah)[q.rawValue] + (kuyu?.lutuflar.reduce(0) { $0 + ($1.kume == q ? 1 : 0) } ?? 0) }
     private func karistir<T>(_ a: [T]) -> [T] { var a = a; for i in stride(from: a.count - 1, to: 0, by: -1) { a.swapAt(i, rast.arasi(0, i)) }; return a }
 
     // MARK: kat ve dalga
@@ -142,12 +147,14 @@ extension Dunya {
     }
 
     // MARK: lütuf
-    /// Üç seçenek: yoldan bir davranış, bir tılsım ya da öz, bir güç ya da silah. Boss'tan sonra büyük güçler.
+    /// Üç seçenek: yoldan bir davranış, bir tılsım ya da öz, bir güç ya da silah. Boss'tan sonra büyük güçler. Başlanmış küme öne geçer: ikinci güç birincisini büyütür
     func lutufSecenek(buyuk: Bool) -> [Lutuf] {
         guard let k = kuyu else { return [] }
-        let yol = karistir(DavranisEtki.allCases.filter { !nit.etki.contains($0) && AgacVeri.davranis[$0]!.buyuk == buyuk }.map(Lutuf.yol))
-        let tilsim = karistir(TilsimAd.allCases.filter { !nit.tilsim.contains($0) }.map(Lutuf.tilsim)), oz = karistir(Oz.allCases.filter { nit.oz[o.silah.rawValue] != $0 }.map(Lutuf.oz)), silah = karistir(SilahAd.allCases.filter { !o.silahlar.contains($0) }.map(Lutuf.silah))
-        let guc = karistir(Lutuf.Guc.allCases.filter { k.say(.sayi($0)) < Lutuf.gucler[$0.rawValue].enCok && ($0 != .nefes || o.can * 100 < nit.can * 70) && ($0 != .sise || o.iksir < 5) }.map(Lutuf.sayi))
+        let say = Kume.allCases.map(kumeSay)
+        func sec(_ l: [Lutuf]) -> [Lutuf] { var a = karistir(l); if rast.yuzde(KumeVeri.cekim), let i = a.firstIndex(where: { $0.kume.map { say[$0.rawValue] > 0 } ?? false }) { a.swapAt(0, i) }; return a }
+        let yol = sec(DavranisEtki.allCases.filter { !nit.etki.contains($0) && AgacVeri.davranis[$0]!.buyuk == buyuk }.map(Lutuf.yol))
+        let tilsim = sec(TilsimAd.allCases.filter { !nit.tilsim.contains($0) }.map(Lutuf.tilsim)), oz = karistir(Oz.allCases.filter { nit.oz[o.silah.rawValue] != $0 }.map(Lutuf.oz)), silah = karistir(SilahAd.allCases.filter { !o.silahlar.contains($0) }.map(Lutuf.silah))
+        let guc = sec(Lutuf.Guc.allCases.filter { k.say(.sayi($0)) < Lutuf.gucler[$0.rawValue].enCok && ($0 != .nefes || o.can * 100 < nit.can * 70) && ($0 != .sise || o.iksir < 5) }.map(Lutuf.sayi))
         if buyuk { return Array((yol + guc + tilsim + oz).prefix(3)) }      // özler hiç tükenmez
         var r = [yol.first ?? guc.last, rast.yuzde(28) ? oz.first : tilsim.first ?? oz.first, rast.yuzde(24) ? silah.first : guc.first].compactMap { $0 }
         if o.can * 100 < nit.can * 40, !r.contains(.sayi(.nefes)), rast.yuzde(65) { r[r.count - 1] = .sayi(.nefes) }

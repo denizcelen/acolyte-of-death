@@ -69,6 +69,7 @@ extension Oyun {
         case .kuyuSon: kuyuSonEkrani(u)
         case .kayit: kayitEkrani(u)
         case .test: testEkrani(u)
+        case .iade: iadeEkrani(u)
         }
     }
     private func geriDugme(_ u: Ui, _ x: Int = 12, _ y: Int = 220) { u.dugme("< GERİ", x, y, 64) { [self] in geri() } }
@@ -175,34 +176,41 @@ extension Oyun {
     private func ustSerit(_ u: Ui, _ ad: String) { u.panel(8, 6, 429, 238, ad); let k = "\(kah.kul)"; u.yazi(k, 426, 11, "r", sag: true); u.gorsel("kul_ikon", 412 - Yazi.en(k), 14) }
     private func seviyeEkrani(_ u: Ui) {
         let k = kah, b = Kahraman.bedel(k.seviye), yeter = k.kul >= b && k.seviye < Kahraman.enCokSeviye; ustSerit(u, "SEVİYE \(k.seviye)")
-        u.yazi("SONRAKİ SEVİYE", 20, 30, "s"); u.yazi("\(b) KÜL", 122, 30, yeter ? "k" : "s"); u.yazi("+1 NİTELİK, +1 YOL PUANI", 424, 30, "s", sag: true)
+        u.yazi("SONRAKİ SEVİYE", 20, 30, "s"); u.yazi("\(b) KÜL", 122, 30, yeter ? "k" : "s"); let kalan = Kahraman.puanSeviye - k.seviye % Kahraman.puanSeviye; u.yazi(k.seviye >= Kahraman.enCokSeviye ? "EN ÜST SEVİYE" : (kalan == 1 ? "+1 NİTELİK, +1 YOL PUANI" : "+1 NİTELİK · \(kalan) SEVİYEDE YOL PUANI"), 424, 30, kalan == 1 ? "k" : "s", sag: true)
         for i in 0..<4 {
             let y = 50 + i * 41, dolu = k.nitelik[i] >= Kahraman.enCokNitelik; u.kutu(20, y, 405, 37, 0x1b1636, saydam: 80); u.cerceve(20, y, 405, 37, 0x352e58); u.gorsel("nitelik_\(i)", 28, y + 7)
             u.yazi(NitelikAd.adlar[i], 58, y + 4, "a"); u.yazi("\(k.nitelik[i])", 146, y + 4, "k"); u.yazi(Yazi.buyuk(NitelikAd.aciklar[i]), 172, y + 4, "s"); u.yazi(Yazi.buyuk(NitelikAd.esik[i]), 58, y + 19, k.nitelik[i] >= 10 ? "r" : "s")
-            u.dugme("+", 382, y + 5, 36, 27, acik: yeter && !dolu, ilk: i == 0) { [self] in kahYaz { $0.kul -= b; $0.seviye += 1; $0.nitelik[i] += 1; $0.agacPuan += 1 }; cal("seviye", .cift) }
+            u.dugme("+", 382, y + 5, 36, 27, acik: yeter && !dolu, ilk: i == 0) { [self] in kahYaz { $0.seviyeAtla(i) }; cal("seviye", .cift) }
         }
         geriDugme(u, 20, 217)
     }
+    /// Üç sütun, aşağıdan yukarı dört sıra: her hücrede simge, ad ve ne işe yaradığı; dokununca tam kuralı altta
     private func agacEkrani(_ u: Ui) {
-        let k = kah, yol = Yol(rawValue: secYol)!, on = "\(secYol):", acik = Set(k.agac.filter { $0.hasPrefix(on) }.map { String($0.dropFirst(on.count)) }), g = AgacVeri.agac[yol]!
-        u.panel(8, 6, 429, 238); for y in Yol.allCases { u.dugme(Yol.adlar[y.rawValue], 16 + y.rawValue * 66, 13, 62, 21, sec: y == yol) { [self] in secYol = y.rawValue; secDugum = ""; cal("menu") } }
-        func yer(_ q: Dugum) -> (Int, Int) { (30 + q.sutun * 62, 208 - q.sira * 33) }
-        for q in g where q.sira > 0 { let (x, y) = yer(q), v = acik.contains(q.kod); u.kutu(x + 12, y + 25, 2, 10, v ? 0x58e0e0 : 0x352e58) }
+        let k = kah, yol = Yol(rawValue: secYol)!, on = "\(secYol):", acik = Set(k.agac.filter { $0.hasPrefix(on) }.map { String($0.dropFirst(on.count)) }), g = AgacVeri.agac[yol]!, son = AgacVeri.siraSayisi - 1
+        u.panel(8, 6, 429, 238); for y in Yol.allCases { u.dugme(Yol.adlar[y.rawValue], 16 + y.rawValue * 66, 11, 62, 20, sec: y == yol) { [self] in secYol = y.rawValue; secDugum = ""; cal("menu") } }
+        u.yazi("YOL PUANI", 366, 15, "s", sag: true); u.yazi("\(k.agacPuan)", 374, 15, k.agacPuan > 0 ? "k" : "s"); u.yazi("\(k.agac.count) AÇIK", 428, 15, "s", sag: true)
         for q in g {
-            let (x, y) = yer(q), v = acik.contains(q.kod), al = !v && k.agacPuan > 0 && AgacVeri.acilir(yol, q, acik), sec = secDugum == q.kod; var buyuk = false, sayi = false; switch q.etki { case .buyuk: buyuk = true; case .sayi: sayi = true; default: break }
-            u.kutu(x, y, 26, 26, v ? 0x1f4a5c : 0x1b1636); u.cerceve(x, y, 26, 26, sec ? 0xffffff : (v ? 0x9af6ee : (al ? 0xffc850 : 0x453d70))); if buyuk { u.cerceve(x - 2, y - 2, 30, 30, v ? 0x9af6ee : 0x5a5284) }
-            u.gorsel(sayi ? "ruh_\(v ? 1 : 0)" : (buyuk ? "harita_boss" : "harita_sen"), sayi ? x + 13 : x + 9, sayi ? y + 13 : y + 9, saydam: v || al ? 100 : 45)
-            u.bolge(x, y, 26, 26, ilk: q.sira == 0 && q.sutun == 0) { [self] in if secDugum == q.kod && al { dugumAc(on + q.kod) } else { secDugum = q.kod; cal("tak") } }
+            let x = 14 + q.sutun * 140, y = 46 + (son - q.sira) * 36, v = acik.contains(q.kod), olur = AgacVeri.acilir(yol, q, acik), al = olur && k.agacPuan > 0, sec = secDugum == q.kod
+            if q.sira == son { u.yazi(q.kume.ad, x + 68, 33, "r", orta: true) } else { u.kutu(x + 14, y - 2, 2, 2, acik.contains("\(q.sira + 1)\(q.sutun)") ? 0x9af6ee : 0x453d70) }
+            u.kutu(x, y, 137, 34, v ? 0x1f4a5c : 0x1b1636); u.cerceve(x, y, 137, 34, sec ? 0xffffff : (v ? 0x9af6ee : (al ? 0xffc850 : 0x352e58))); if q.buyuk { u.cerceve(x + 2, y + 2, 133, 30, v ? 0x58e0e0 : 0x453d70) }
+            u.gorsel(q.ikon, x + 5, y + 6, saydam: v || olur ? 100 : 50); u.yazi(q.ad, x + 32, y + 3, v ? "r" : (olur ? "k" : "s")); u.metin(q.kisa, x + 32, y + 13, 103, v || olur ? "a" : "s", ara: 9)
+            u.bolge(x, y, 137, 34, ilk: q.sira == 0 && q.sutun == 0) { [self] in if secDugum == q.kod && al { dugumAc(on + q.kod) } else { secDugum = q.kod; cal("tak") } }
         }
-        u.yazi("YOL PUANI", 226, 17, "s"); u.yazi("\(k.agacPuan)", 296, 17, "k"); u.kutu(220, 40, 206, 140, 0x1b1636, saydam: 70); u.cerceve(220, 40, 206, 140, 0x352e58)
-        if let q = g.first(where: { $0.kod == secDugum }) {
-            let v = acik.contains(q.kod), al = AgacVeri.acilir(yol, q, acik); u.yazi(q.ad, 230, 48, "k"); let n = u.metin(q.acik, 230, 66, 188)
-            u.metin(v ? "Açık." : (al ? (k.agacPuan > 0 ? "Bir puanla açılır." : "Puanın yok: seviye atla ya da boss biç.") : (q.sira == 5 && acik.contains("4\(q.sutun)") ? "Bu yolda yalnız bir büyük düğüm açılır." : "Önce altındakini aç.")), 230, 74 + n * 13, 188, "s")
-            u.dugme("AÇ", 230, 150, 186, 24, acik: al && !v && k.agacPuan > 0) { [self] in dugumAc(on + q.kod) }
-        } else { u.metin("Bir düğüme dokun. Yolun aşağıdan yukarı açılır, tepede üç büyük güçten yalnız birini seçersin.", 230, 50, 188, "s") }
-        u.dugme("PUANLARI GERİ AL", 220, 190, 206, 22, acik: !k.agac.isEmpty) { [self] in kahYaz { $0.agacPuan += $0.agac.count; $0.agac = [] }; cal("geri") }
-        geriDugme(u, 362, 216)
+        let q = g.first { $0.kod == secDugum }
+        if let q { u.metin(q.acik, 16, 193, 414, acik.contains(q.kod) ? "r" : "a", ara: 10) } else { u.metin("Yol aşağıdan yukarı açılır. Üst sıradaki üç büyük güçten yalnız biri senindir. Geri almak ücretsiz.", 16, 193, 414, "s", ara: 10) }
+        let v = q.map { acik.contains($0.kod) } ?? false, olur = q.map { AgacVeri.acilir(yol, $0, acik) } ?? false
+        geriDugme(u, 14, 217); u.dugme("PUANLARI GERİ AL", 84, 217, 134, acik: !k.agac.isEmpty) { [self] in kahYaz { $0.agacPuan += $0.agac.count; $0.agac = [] }; cal("geri") }
+        u.dugme(q == nil ? "BİR GÜCE DOKUN" : (v ? "AÇIK" : (olur ? (k.agacPuan > 0 ? "AÇ" : "PUANIN YOK") : (q!.buyuk && acik.contains("\(son - 1)\(q!.sutun)") ? "YOLDA TEK BÜYÜK GÜÇ" : "ÖNCE ALTINDAKİ"))), 224, 217, 207, acik: olur && k.agacPuan > 0) { [self] in dugumAc(on + q!.kod) }
     }
+    /// Eski ağaçla yazılmış kayıt ilk açıldığında bir kez
+    private func iadeEkrani(_ u: Ui) {
+        let q = kah.iadeSoz.count == 2 ? kah.iadeSoz : [0, 0]; u.panel(72, 34, 300, 182, "YOL AĞACI YENİLENDİ")
+        u.metin("Ağaçta artık 36 güç var, hepsi yeni bir davranış. Yüzdeler niteliklere geçti.", 222, 58, 270, orta: true, ara: 12)
+        u.gorsel("puan", 104, 96); u.yazi("\(q[0]) YOL PUANI GERİ GELDİ", 134, 101, "k"); u.gorsel("tas", 104, 122); u.yazi("\(q[1]) DÖVME TAŞI, KÜLÜYLE", 134, 127, "k")
+        u.metin("Sunakta yolunu yeniden seç, silahlarını yeniden döv.", 222, 152, 270, "s", orta: true, ara: 12)
+        u.dugme("ANLADIM", 152, 184, 140, ilk: true) { [self] in iadeKapat() }
+    }
+    func iadeKapat() { kahYaz { $0.iadeSoz = [] }; geri() }
     private func dugumAc(_ kod: String) { kahYaz { if $0.agacPuan > 0, !$0.agac.contains(kod) { $0.agac.append(kod); $0.agacPuan -= 1 } }; cal("seviye", .cift) }
     /// Silah ağacı: solda kural, ilk yetenek, öz; sağda beş basamak. Açılmamış biçim ve geliştirme de okunur, seçim ücretsiz değişir
     private func dovmeEkrani(_ u: Ui) {
@@ -214,7 +222,7 @@ extension Oyun {
         for i in 0..<4 { u.simge("oz_\(i)", 71 + i * 29, 172, 26, sec: k.oz[s] == i, var_: k.ozler.contains(i)) { [self] in kahYaz { $0.oz[s] = i }; cal("tak", .orta) } }
         if let o = Oz(rawValue: k.oz[s]) { u.yazi(Yazi.buyuk(String(Oz.aciklar[o.rawValue].split(separator: ":")[0])), 20, 202, "s") }
         geriDugme(u, 20, 216)
-        if sv < Kahraman.enCokSilah { let (kb, tb) = Kahraman.dovBedeli(sv), yeter = k.kul >= kb && k.tas >= tb; u.yazi("\(kb) KÜL", 90, 202, k.kul >= kb ? "k" : "s"); u.yazi("\(tb) TAŞ", 186, 202, k.tas >= tb ? "k" : "s", sag: true); u.dugme("+\(sv + 1) DÖV", 90, 216, 97, 24, acik: yeter) { [self] in kahYaz { $0.kul -= kb; $0.tas -= tb; $0.silahSeviye[s] += 1 }; cal("dov", .guclu) } } else { u.yazi("USTALAŞTIN", 138, 222, "k", orta: true) }
+        if sv < Kahraman.enCokSilah { let (kb, tb) = Kahraman.dovBedeli(sv), yeter = k.kul >= kb && k.tas >= tb; u.yazi("\(kb) KÜL", 90, 202, k.kul >= kb ? "k" : "s"); u.yazi("\(tb) TAŞ", 186, 202, k.tas >= tb ? "k" : "s", sag: true); u.dugme("+\(sv + 1) DÖV", 90, 216, 97, 24, acik: yeter) { [self] in kahYaz { $0.dov(s) }; cal("dov", .guclu) } } else { u.yazi("USTALAŞTIN", 138, 222, "k", orta: true) }
         // beş basamak
         for (i, (y, h)) in [(58, 25), (83, 36), (119, 45), (164, 45), (209, 32)].enumerated() { let ac = sv > i, bekler = ac && (i == 2 && k.bicim[s] < 0 || i == 3 && k.gelisim[s] < 0); u.kutu(194, y, 233, h - 2, ac ? 0x1b2a48 : 0x1b1636, saydam: 70); u.cerceve(194, y, 233, h - 2, i == sv || bekler ? 0xffc850 : (ac ? 0x2f6f80 : 0x352e58)); u.yazi("+\(i + 1)", 199, y + 3, ac ? "r" : (i == sv ? "k" : "s")) }
         func ton(_ i: Int) -> Character { sv > i ? "a" : "s" }

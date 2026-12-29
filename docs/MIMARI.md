@@ -9,8 +9,8 @@ Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci
 
 | Klasör | İçinde |
 |---|---|
-| `Cekirdek/Dovus` | `TestAdim` (test odasının kuralları ve ölçümü) · `KuyuKayit` · `Dunya` (kare döngüsü) · `Oyuncu` · `Dusman` · `Vurus` · `Kurallar` (silahların kuralı ve ağacı) · `BossKural` (boss'ların tek fikirleri ve sahnesi) · `Mermiler` · `Etki` (durum, gölge vuruş, ahenk) · `Bolum` (karo, tuzak, arena, ödül) · `Harita` |
-| `Cekirdek/Veri` | bütün sayılar: hareket, silah, düşman, boss, his, ağaç, kahraman, haritalar |
+| `Cekirdek/Dovus` | `TestAdim` (test odasının kuralları ve ölçümü) · `KuyuKayit` · `Dunya` (kare döngüsü) · `Oyuncu` · `Dusman` · `Vurus` · `Kurallar` (silahların kuralı ve ağacı) · `RuhYolu` (adak, çağıran, biriktiren) · `BossKural` (boss'ların tek fikirleri ve sahnesi) · `Mermiler` · `Etki` (durum, gölge vuruş, ahenk) · `Bolum` (karo, tuzak, arena, ödül) · `Harita` |
+| `Cekirdek/Veri` | bütün sayılar: hareket, silah, düşman, boss, his, ağaç (`AgacVeri`, `RuhVeri`, kuyu kümeleri `KumeVeri`), kahraman, haritalar |
 | `Cekirdek/Arayuz` | `Oyun` (ekran akışı, kayıt) · `DunyaCiz` (sahne, ışık) · `KuralCiz` (iz, dikiş, tempo, ısı…) · `BossCiz` (su, çan, karanlık, taç, anı…) · `Gosterge` · `Ekranlar` · `Kol` (Xbox) · `TestOdasi` (panel, akış) · `Deneme` (kare aracının sahneleri) |
 | `App` | `OyunView` (SpriteKit) · `Yonetici` (döngü, ses, titreşim) · `KolOkuyucu` (GameController) · `SesCalar` · `Titrestirici` |
 
@@ -32,7 +32,7 @@ Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci
 - İpuçları (`IpucuVeri`): gerektiği anda çıkar, yapılınca söner, yapılmazsa en çok iki kez; hangileri görüldüğü kayıtta.
 
 ## Görsel üretim: 2,5B iskelet → piksel (oyunda kullanılan)
-`python3 arac/uret/uret.py` bütün kareleri ~7 sn'de basar (Blender yok; numpy). `cizer.py` parça gövde + eklem açısı + 3 ton + dış çizgi · `oyuncu.py`, `dusmanlar.py` poz satırları · `efekt.py` silah izi ve kıvılcım · `dunya.py` arka plan · `yazi.py` Türkçe piksel yazı · `ses.py` vuruş sesleri · `muzik.py` iki katmanlı müzik. Çıktı `Kaynak/`. İkinci prototip: `silahlar.py` + `silah_poz.py` (7 silah) · `yenidusman.py` · `bosslar.py` · `temalar.py` + `karo.py` (7 bölge) · `nesneler.py` · `hava.py` (ışık ve hava) · `ikonlar.py` · `ses2.py`; bölüm görselleri `arac/bolum.py`.
+`python3 arac/uret/uret.py` bütün kareleri ~7 sn'de basar (Blender yok; numpy). `cizer.py` parça gövde + eklem açısı + 3 ton + dış çizgi · `oyuncu.py`, `dusmanlar.py` poz satırları · `efekt.py` silah izi ve kıvılcım · `dunya.py` arka plan · `yazi.py` Türkçe piksel yazı · `ses.py` vuruş sesleri · `muzik.py` iki katmanlı müzik. Çıktı `Kaynak/`. İkinci prototip: `silahlar.py` + `silah_poz.py` (7 silah) · `yenidusman.py` · `bosslar.py` · `temalar.py` + `karo.py` (7 bölge) · `nesneler.py` · `hava.py` (ışık ve hava) · `ikonlar.py` · `dugumler.py` (yol ağacının 36 simgesi) · `ses2.py`; bölüm görselleri `arac/bolum.py`.
 - Zırh ve düşman = aynı iskelete başka parça. Yeni hareket = yeni poz satırı.
 - Eklem pozları ana kareler; ara kareler vuruşun hızına göre eklenir. Hazırlık ve bitiş uzun tutulur, etkin an 1–2 kare + çizilmiş silah izi.
 - Bilinen sorunlar: ara karelerde **titreyen piksel** (kök ve başı tam piksele kilitle, kareleri 2–5 benzetim karesi tut, elle düzeltme haritası) · uzun silah yere bakan pozda kareden taşar: silaha kendi pozu gerekir · yüz çizilmezse boş durur.
@@ -51,7 +51,8 @@ Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci
 ## Denetim (`test/calistir.sh [grup…]`)
 | Grup | Neye bakar |
 |---|---|
-| `veri` | süreler, görseller, boss imzaları, haritalar, ağaç, ödüllerin bir kez bulunması |
+| `veri` | süreler, görseller, boss imzaları, haritalar, ödüllerin bir kez bulunması |
+| `agac` | yol ağacı, yol puanı bütçesi, eski kaydın iadesi, kuyu kümeleri, Ruh yolunun üç biçimi |
 | `harita` | her durağa gerçek fizikle gidilir |
 | `tekrar` `iskence` | belirlenimcilik; rastgele düğme |
 | `maymun` | bütün oyun: rastgele dokunuş, kol, kapatıp açma (`KEZ=110` uzun hâli) |

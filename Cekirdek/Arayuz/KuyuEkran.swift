@@ -23,12 +23,13 @@ extension Oyun {
         if u.cizer { adYaz(k.buyuk ? "BÜYÜK GÜÇ" : "LÜTUF SEÇ", 10, 100, &u.l) }
         u.yazi(k.gecildi ? "DERİNLİK \(k.derinlik) GEÇİLDİ" : "ATLADIĞIN KATLARIN HAKKI: \(k.secim)", 222, 36, "s", orta: true)
         for (i, l) in k.secenek.enumerated() {
-            let x = x0 + i * (g + ara), y = 54 + max(0, 12 + i * 4 - ekranKare) * 4, h = 138, say = k.say(l), b = !u.cizer || u.odak == nil || u.odak == i
+            let x = x0 + i * (g + ara), y = 52 + max(0, 12 + i * 4 - ekranKare) * 4, h = 160, once = l.kume.map { w.kumeSay($0) } ?? 0, say = k.say(l), b = !u.cizer || u.odak == nil || u.odak == i
             u.kutu(x, y, g, h, 0x120e26, saydam: 95); u.kutu(x + 1, y + 1, g - 2, 15, l.renk, saydam: 22); u.cerceve(x, y, g, h, l.renk, saydam: b ? 100 : 55); u.cerceve(x + 2, y + 2, g - 4, h - 4, 0x2c2552)
             u.yazi(l.tur, x + g / 2, y + 3, "s", orta: true)
             if u.cizer { u.l.append(.isik("isik_0", x + g / 2, y + 36, saydam: 34 + sayac / 7 % 4 * 5, ton: l.renk)) }
             u.gorsel(l.ikon, x + g / 2 - 11, y + 25); if say > 0 { u.yazi("\(say + 1)", x + g / 2 + 16, y + 34, "r") }
-            u.metin(l.ad, x + g / 2, y + 54, g - 10, "k", orta: true, ara: 12); u.metin(l.acik, x + g / 2, y + (Yazi.sar(Yazi.buyuk(l.ad), g - 10).count > 1 ? 80 : 70), g - 12, "a", orta: true, ara: 12)
+            u.metin(l.ad, x + g / 2, y + 54, g - 10, "k", orta: true, ara: 12); u.metin(l.acik, x + g / 2, y + (Yazi.sar(Yazi.buyuk(l.ad), g - 10).count > 1 ? 79 : 69), g - 12, "a", orta: true, ara: 11)
+            if let q = l.kume { u.kutu(x + 8, y + h - 29, g - 16, 1, once > 0 ? 0xffc850 : 0x352e58); u.yazi("\(q.ad) \(once + 1)", x + g / 2, y + h - 26, once > 0 ? "k" : "s", orta: true); u.yazi(once > 0 ? "KÜMESİ %\(KumeVeri.artis) BÜYÜR" : "YENİ KÜME", x + g / 2, y + h - 14, once > 0 ? "a" : "s", orta: true) }      // aynı kümenin ikincisi birinciyi büyütür
             u.bolge(x, y, g, h, acik: hazir, ilk: i == min(1, n - 1)) { [self] in lutufSec(i) }
         }
         let b = KuyuVeri.yenileBedel(k.yenile, k.derinlik); u.dugme("BAŞKA ÜÇ: \(b) KÜL", 14, 218, 118, 22, acik: hazir && w.kah.kul >= b) { [self] in w.lutufYenile(); kahKaydet(); kuyuYaz(); cal("menu"); ekranKare = 8 }

@@ -4,6 +4,7 @@ struct Kaynak {
     var crit = false, yon = 1, x = 0, y = 0, yuzde = 100
     var dogrudan = true          // oyuncunun kendi eliyle: duraksama ve asılı kalma ona da işler
     var no = 0, dolu = true, karsilik = false, havadan = false
+    var hayalet = false          // çağrılan hayalet: Ruh da öz de biriktirmez
     var alan = false, donus = false, ok = 0      // silah kuralı: alan vuruşu kuralı yeniden işletmez · dönen çark · saplanacak ok
     var etiket = ""
 }
@@ -68,12 +69,14 @@ extension Dunya {
         if !k.dolu { kat(70) }
         if h.sinif == .agir || ad == .agir2 { kat(nit.agir); if nit.tilsim.contains(.agirZincir) { denge = denge * 115 / 100 } }
         if k.havadan { kat(nit.hava) }
-        if !onden && ad != .hasat { kat(nit.arka) }
+        if !onden && ad != .hasat { kat(nit.arka); if nit.etki.contains(.sessizAdim) { denge = denge * nit.buyut(200, .sessizAdim) / 100 } }
+        if esikte { kat(100 + nit.buyut(RuhVeri.esikHasar, .esikte)) }
+        if ad == .hasat { kat(o.hasatGuc) }
         if v.boss { let (a, b, c) = bossYuzde(i, k); kat(a); denge = denge * b / 100; if etiket.isEmpty { etiket = c } }
         if k.karsilik { kat(nit.karsilik); if etiket.isEmpty { etiket = "KARŞILIK" } }
         if ad.yetenek { kat(nit.yetenek) }
-        if nit.tilsim.contains(.oluGoz) && o.can * 100 < nit.can * 35 { kat(130) }
-        if nit.tilsim.contains(.ilkKan) && q.can == q.enCok { kat(150) }
+        if nit.tilsim.contains(.oluGoz) && o.can * 100 < nit.can * 35 { kat(100 + nit.buyut(30, Kume.adak)) }
+        if nit.tilsim.contains(.ilkKan) && q.can == q.enCok { kat(100 + nit.buyut(50, .sirt)) }
         if q.durum[2] > 0 { kat(100 + 7 * q.kanYigin) }
         var kirilma = false
         if q.durum[1] > 0 && (h.sinif == .agir || h.sinif == .sonVurus) { kat(150); kirilma = true; d[i].durum[1] = 0; etiket = "KIRILMA" }
@@ -84,11 +87,12 @@ extension Dunya {
         if q.im.donuk { kat(100 - ImzaVeri.heykelHasar); denge = denge * ImzaVeri.heykelDenge / 100 }
         if q.huy == .zirhli && q.hal != .sersem { kat(100 - SeckinHuy.kabuk) }
         if koruyan(q) != nil { kat(100 - SeckinHuy.koruma); if etiket.isEmpty, q.canSayac == 0 { etiket = "KORUNUYOR" } }
-        if q.hal == .yerde { kat(50) }
+        if q.hal == .yerde, !(nit.etki.contains(.yereMihla) && (q.kare < 0 || h.sinif == .agir)) { kat(50) }      // mıhlanan yerde de tam hasar yer
         var hasar = max(h.hasar > 0 ? 1 : 0, (h.hasar * yuz + 5000) / 10000)
-        if ad == .infaz && q.no == o.infazHedef { olcum.infaz += 1; hasar = v.boss ? max(hasar, q.enCok * 12 / 100) : max(hasar, q.can); if nit.tilsim.contains(.kanTasi) { iyiles(10) } }
-        if nit.tilsim.contains(.aclik), k.dogrudan { vurSayac += 1; if vurSayac % 12 == 0 { iyiles(3) } }
-        if ad == .hasat { if nit.etki.contains(.hasatIyilestirir) { iyiles(6) }; if q.durum[2] > 0 { iyiles(6); etiket = "HASAT" } }
+        if ad == .infaz && q.no == o.infazHedef { olcum.infaz += 1; hasar = v.boss ? max(hasar, q.enCok * 12 / 100) : max(hasar, q.can); if nit.tilsim.contains(.kanTasi) { iyiles(nit.buyut(10, .cagiran)) } }
+        if nit.tilsim.contains(.aclik), k.dogrudan { vurSayac += 1; if vurSayac % 12 == 0 { iyiles(nit.buyut(3, Kume.adak)) } }
+        if k.dogrudan, o.adakSure > 0, o.adakBorc > 0 { let g = min(o.adakBorc, nit.buyut(RuhVeri.borcGeri, .kanBorcu)); o.adakBorc -= g; iyiles(g) }
+        if ad == .hasat, q.durum[2] > 0 { iyiles(6); etiket = "HASAT" }
         if q.tur == .ayna { hasar = 0; etiket = "CAN DEĞİL, CEVAP" }
         if k.havadan && q.hal == .saldiri && q.kare < q.s.hazirlik && nit.etki.contains(.dususCiz) { denge += v.dengeEnCok / 2 }
         let esik = v.dengeEnCok
@@ -103,10 +107,8 @@ extension Dunya {
         hisUygula(i, sinif, crit: crit, yone: yone, x: degX, y: degY, yon: h.yon, malzeme: v.malzeme, agiz: SilahVeri.bilgi[k.silah.rawValue].agiz, dogrudan: k.dogrudan)
         if kirilma { parcaSac(degX, degY, 16, .buz, yone, guc: 3); ses("buz_kir", x: q.x); patlamaEkle(q.x, degY, 44, 8, gecikme: 1, ruh: false, denge: 20, buz: true) }
         sayiEkle(hasar, q.x + px(gorselRast.arasi(-5, 5)), q.y + px(v.govde.y1 + 4), crit: crit || h.sinif == .sonVurus, etiket)
-        ruhKazan(ad, h.sinif, silah: k.silah)
-        ozEkle(i, k.silah, h.sinif)
-        if ad == .gecis && nit.etki.contains(.durumTasi) { durumYay(i) }
-        bagla(i, denge)
+        if !k.hayalet { ruhKazan(ad, h.sinif, silah: k.silah); ozEkle(i, k.silah, h.sinif) }
+        if ad == .gecis, !k.alan { durumYay(i) }      // Geçiş Vuruşu özün etkisini yakındakilere taşır
         // tepki
         let itme = (h.itme ?? HisVeri.tablo[sinif]!.itme) * (crit ? HisVeri.critItmeYuzde : 100) / 100
         let vx = yone * itme * BIR / 5
@@ -130,7 +132,7 @@ extension Dunya {
             if k.dogrudan && !asagi && h.havada { o.vy = OyuncuVeri.havaAsili; if h.firlat < 0 { o.vy = 500 } }
             if h.itme.map({ $0 >= 60 }) ?? false { d[i].vx = yone * 2500; d[i].vy = 420 }
         case .sersem, .kukre: d[i].vx = vx / 3
-        case .yerde: d[i].vx = vx; if nit.etki.contains(.yereMihla) && h.sinif == .agir { d[i].kare = -50 }
+        case .yerde: d[i].vx = vx; if nit.etki.contains(.yereMihla) && h.sinif == .agir { d[i].kare = -nit.buyut(60, .yereMihla) }
         default:
             // ağır sınıf: sarsılmaz, yalnız silkinir; dengesi kırılınca açılır
             if v.sinif == .agir || bozuyor || q.im.asili || q.im.donuk || q.im.zirh > 0 && h.sinif == .hafif || (q.hal == .saldiri && q.s.zirhli) { d[i].irkil = 6; cukuraIt(i, yone, h.sinif); if !q.saldiriyor && q.hal != .sicra { d[i].vx = vx / 4 }; if h.havada && k.dogrudan && !o.yerde { o.vy = max(o.vy, OyuncuVeri.havaAsili) }; break }
@@ -217,7 +219,7 @@ extension Dunya {
     }
     func oldur(_ i: Int, _ yone: Int, _ s: VurusSinif, firlat: Int, silah: SilahAd? = nil) {
         let boss = d[i].v.boss
-        d[i].can = 0; d[i].infazla = s == .sonVurus || boss; d[i].gorunmez = false; let durumlu = d[i].durum.contains { $0 > 0 }, kanli = d[i].durum[2] > 0; gec(i, .olu); d[i].denge = 0; d[i].im.asili = false; d[i].im.dalgic = false
+        d[i].can = 0; d[i].infazla = s == .sonVurus || boss; d[i].gorunmez = false; let durum = d[i].durum; gec(i, .olu); d[i].denge = 0; d[i].im.asili = false; d[i].im.dalgic = false
         d[i].vx = yone * (boss ? 200 : s == .sonVurus ? 1000 : s == .agir ? 1150 : 620); d[i].vy = s == .hafif || boss ? 0 : max(500, firlat / 2); d[i].y = max(d[i].y, d[i].vy > 0 ? d[i].zem + 1 : d[i].zem); d[i].yon = -yone
         let zirh = d[i].v.malzeme == .zirh
         parcaSac(d[i].x, d[i].y + px(24), s == .sonVurus || boss ? 26 : 12, zirh ? .zirh : .kemik, yone, guc: 3); parcaSac(d[i].x, d[i].y + px(26), 8, .ruh, 0, yavas: true)
@@ -227,20 +229,23 @@ extension Dunya {
         // ağaç
         if nit.guc10 { for j in d.indices where j != i && d[j].canli && abs(d[j].x - d[i].x) < px(90) && abs(d[j].y - d[i].y) < px(50) { d[j].denge = min(d[j].v.dengeEnCok - 1, d[j].denge + 15) } }
         if o.y > o.zem && nit.etki.contains(.ucurumDansi) { o.hak = nit.kacinHak; o.ciftHak = true; o.havaZincir = 0 }
-        if o.ruh >= 500 && nit.etki.contains(.ruhPatlamasi) { patlamaEkle(d[i].x, d[i].y + px(24), 64, 24, gecikme: 8, ruh: true, denge: 24) }
-        if durumlu && nit.etki.contains(.sonNefes) { ruhEkle(100) }
-        if kanli && nit.etki.contains(.soguyanKan) { alanEkle(d[i].x, d[i].y, 26, .kan, 300) }
-        if nit.tilsim.contains(.kemikZar) && rast.yuzde(15) { ruhEkle(100) }
+        if esikte { iyiles(nit.buyut(RuhVeri.esikCan, .esikte)) }
+        if !boss, d[i].tur != .kukla { sonOlen = d[i].tur }
+        // özün son sözü: yanan ateşini sıçratır, kanayan kanını bırakır, sarsılan Ruh bırakır
+        if durum[0] > 0 { for j in d.indices where j != i && d[j].canli && !d[j].uyku && abs(d[j].x - d[i].x) < px(EtkiVeri.sicrama) && abs(d[j].y - d[i].y) < px(50) { birik(j, .kor, EtkiVeri.sicrayan) } }
+        if durum[2] > 0 { alanEkle(d[i].x, d[i].y, 26, .kan, 300) }
+        if durum[3] > 0 { ruhEkle(EtkiVeri.canRuh) }
+        if nit.tilsim.contains(.kemikZar) && rast.yuzde(nit.buyut(15, .cagiran)) { ruhEkle(100) }
         if s == .sonVurus && o.ad == .infaz {
-            if nit.etki.contains(.sonVurusSarsar) { for j in d.indices where j != i && d[j].canli && abs(d[j].x - d[i].x) < px(100) && abs(d[j].y - d[i].y) < px(60) { let y = d[j].x >= d[i].x ? 1 : -1; alanVurusu(j, hasar: 6, denge: 30, sinif: .ucuncu, yone: y) }; efekt("halka_yer", d[i].x, d[i].y, 1, 3) }
-            if nit.etki.contains(.olulerSafi) { for n in 0..<4 { yankiEkle(.tirpan, n % 2 == 0 ? .hafif3 : .kosuv, gecikme: 40 + n * 44, yuzde: 70, hedefli: true) } }
+            if nit.etki.contains(.sonVurusSarsar) { for j in d.indices where j != i && d[j].canli && abs(d[j].x - d[i].x) < px(100) && abs(d[j].y - d[i].y) < px(60) { let y = d[j].x >= d[i].x ? 1 : -1; alanVurusu(j, hasar: nit.buyut(6, .sonVurusSarsar), denge: nit.buyut(30, .sonVurusSarsar), sinif: .ucuncu, yone: y) }; efekt("halka_yer", d[i].x, d[i].y, 1, 3) }
+            if hayaletVar, !boss { hayaletKaldir(d[i].tur, d[i].x, d[i].zem) }
             if nit.etki.contains(.geceYarisi), o.yon == -d[i].yon, let j = d.indices.filter({ $0 != i && d[$0].canli && !d[$0].uyku && abs(d[$0].x - o.x) < px(230) && abs(d[$0].y - o.y) < px(40) }).min(by: { abs(d[$0].x - o.x) < abs(d[$1].x - o.x) }) { golge(); o.x = sinirla(d[j].x - d[j].yon * px(32), px(solSinir + 12), px(sagSinir - 12)); o.yon = d[j].yon; o.critHazir = 60; ses("yetenek") }
         }
         if boss { yavasHepsi = 70; sahneKare = 70; patlamaGorsel(d[i].x, d[i].y + px(40)); titre(.son); mermiSustur() }
         else if sahne > 0 || disaridan, !d.contains(where: { $0.hal != .olu && !$0.uyku && abs($0.x - o.x) < px(330) }) { yavasHepsi = HisVeri.sonDusmanYavas * 2 }
     }
     func geriVur(_ i: Int, _ m: Mermi) {
-        let kat = nit.etki.contains(.okuGeriYolla) ? 2 : 1, hs = min(Mermi.geriHasar * kat, d[i].v.boss ? 60 : 999)
+        let hs = min(Mermi.geriHasar * (nit.etki.contains(.okuGeriYolla) ? nit.buyut(200, .okuGeriYolla) : 100) / 100, d[i].v.boss ? 60 : 999)
         d[i].can -= hs; if d[i].v.boss { canKilit(i) }; d[i].canSayac = HisVeri.canErimeKare; d[i].gorunCubuk = 200; d[i].poz = .yukari; if d[i].uyku { d[i].uyku = false }
         let y = m.vx > 0 ? 1 : -1, od = o.donma
         hisUygula(i, .ucuncu, crit: false, yone: y, x: d[i].x, y: m.y, yon: .yukari, malzeme: d[i].v.malzeme); o.donma = od
@@ -256,7 +261,7 @@ extension Dunya {
         let e = [14, 22, 32, 0, 40][s.rawValue] * [100, 55, 25, 10, 5, 5][min(5, ayni)] / 100
         ruhEkle(e * nit.ruh / 100)
     }
-    func ruhEkle(_ e: Int) { let once = o.ruh / 100; o.ruh = min(OyuncuVeri.ruhEnCok, o.ruh + e); if o.ruh / 100 > once { ses("ruh", perde: 90 + 6 * (o.ruh / 100)) } }
+    func ruhEkle(_ e: Int) { let once = o.ruh / 100; tasir(o.ruh + e - OyuncuVeri.ruhEnCok); o.ruh = min(OyuncuVeri.ruhEnCok, o.ruh + e); if o.ruh / 100 > once { ses("ruh", perde: 90 + 6 * (o.ruh / 100)) } }
 
     // MARK: düşmanın vuruşu. true = sonuçlandı (değdi, karşılandı ya da kaçıldı)
     func saldiriDeger(_ k: Kutu, isaret: Isaret, hasar: Int, agir: Bool, x: Int, sahip: Int?, mermi: Int? = nil, ozel: OzelEtki? = nil) -> Bool {
@@ -269,9 +274,9 @@ extension Dunya {
             if o.kare <= OyuncuVeri.kilPayiSon && !o.kilPayiVerildi {
                 if test != nil { olcerTuttu(karsila: false) }
                 // ◆ karşılanabilirdi: kaçmak güvenli ama karşılığı az. ✖ ve ▼ tam ödül verir
-                let kolay = isaret == .karsila; o.kilPayiVerildi = true; if !kolay || o.silah == .hancer { o.critHazir = 90 }; olcum.kilPayi += 1; yavasDusman = HisVeri.kilPayiYavas * (nit.etki.contains(.kusursuzKacin) ? 2 : 1) / (kolay ? 2 : 1); ruhEkle(kolay ? KuralVeri.kacRuh : 100); ahenkEkle(kolay ? 10 : 40); if bicimi(.yumruk, 1) { nabizVer(160) }
+                let kolay = isaret == .karsila; o.kilPayiVerildi = true; if !kolay || o.silah == .hancer { o.critHazir = 90 }; olcum.kilPayi += 1; yavasDusman = HisVeri.kilPayiYavas * (nit.etki.contains(.kusursuzKacin) ? nit.buyut(200, .kusursuzKacin) : 100) / (kolay ? 200 : 100); ruhEkle(kolay ? KuralVeri.kacRuh : 100); ahenkEkle(kolay ? 10 : 40); if bicimi(.yumruk, 1) { nabizVer(160) }
                 efekt("halka", o.x, o.y + px(24), 1, 2); ses("kil_payi"); titre(.cift)
-                if nit.etki.contains(.patlayanGolge) { patlamaEkle(o.kacinX, o.y + px(22), 60, 20, gecikme: 22, ruh: true, denge: 24, golge: oyuncuGorsel(), yon: o.yon) }
+                if nit.etki.contains(.patlayanGolge) { patlamaEkle(o.kacinX, o.y + px(22), 60, nit.buyut(20, .patlayanGolge), gecikme: 22, ruh: true, denge: nit.buyut(24, .patlayanGolge), golge: oyuncuGorsel(), yon: o.yon) }
                 if nit.tilsim.contains(.buzKalp) { for i in d.indices where d[i].canli && abs(d[i].x - o.x) < px(110) && abs(d[i].y - o.y) < px(60) { durumBaslat(i, .buz) } }
             }
             return true
@@ -284,7 +289,7 @@ extension Dunya {
         if (o.hal == .siper || (o.hal == .karsila && o.karsilaAni == 0)) && o.yon == yone && (isaret == .karsila || isaret == .zipla) && !karsilaAcik {
             if test != nil { olcerYedi(isaret, ters: false, siper: true) }
             let tabut = o.silah == .tabut, dayandi = tabut && sakla(hasar), h = dayandi ? 0 : hasar * (100 - nit.siperKesme) / 100
-            if !tabut { o.siperDenge -= hasar * 2 }; o.vx = nit.etki.contains(.sabitDur) ? 0 : -yone * 700; o.donma = ayar.his.dondur(4); if let i = sahip { d[i].donma = ayar.his.dondur(4) }
+            if !tabut { o.siperDenge -= hasar * 2 }; o.vx = nit.etki.contains(.siperdenItme) ? 0 : -yone * 700; o.donma = ayar.his.dondur(4); if let i = sahip { d[i].donma = ayar.his.dondur(4) }
             efekt("kiv_engel", o.x + yone * px(14), o.y + px(26), yone, 2); ses("siper", cesit: 2); titre(.hafif); sars(1, -yone, 0); if !dayandi { canAl(h) }
             if o.hal != .olu && o.siperDenge <= 0 { o.siperDenge = 0; o.hal = .sersem; o.kare = 0; efekt("kirik", o.x, o.y + px(26), 1, 3); ses("denge_kir", perde: 80) } else if o.hal != .olu { o.hal = .siper; o.kare = 0 }
             return true
@@ -300,9 +305,10 @@ extension Dunya {
         // zırhlı hareket: acıtır ama bozmaz
         let zirhli = o.hal == .hareket && o.kare < o.h.hazirlik + o.h.etkin && !agir && (o.h.zirh || bicim()?.zirh == true && !o.ad.yetenek || (o.zirhHak && (o.ad == .agir || o.ad == .agir2) && nit.etki.contains(.zirhliAgir)))
         if let i = sahip { d[i].donma = ayar.his.dondur(5); if !d[i].ekranda { olcum.gorulmeden += 1 } }
+        let tas = !zirhli && !agir && sarsilmaz      // dolu Ruh taş gibi tutar
         ahenk = ahenk / 2; o.parla = 2
-        if zirhli {
-            if !o.h.zirh { o.zirhHak = false }
+        if zirhli || tas {
+            if tas { o.ruh -= min(o.ruh, RuhVeri.sarsRuh * 100 / nit.buyut(100, .sarsilmaz)); parcaSac(o.x, o.y + px(26), 8, .ruh, -yone, guc: 2); ses("siper", perde: 80) } else if !o.h.zirh { o.zirhHak = false }
             o.dokunulmaz = 14; o.donma = ayar.his.dondur(3); efekt("kiv_oyuncu", o.x + yone * px(6), o.y + px(26), -yone, 2); ses("yaralan", cesit: 2, siddet: 70); titre(.orta); sars(1, -yone, 0); canAl(hasar); if let i = sahip { ruhEm(i); bossIsabet(i); imzaIsabet(i) } else if let m = mermi { bossIsabet(mermi: m) }; return true
         }
         kaydet()
@@ -320,7 +326,7 @@ extension Dunya {
         return true
     }
     func canAl(_ h: Int) {
-        let e = max(1, h * ayar.zorluk.hasarYuzde / 100); o.can -= e; o.canSayac = HisVeri.canErimeKare; olcum.alinan += e; olcum.alinanVurus += 1
+        let e = max(1, h * ayar.zorluk.hasarYuzde * (100 - kabukYuzde) / 10000); o.adakBorc = 0; o.adakSure = 0; o.can -= e; o.canSayac = HisVeri.canErimeKare; olcum.alinan += e; olcum.alinanVurus += 1
         o.borc = e; o.borcSure = 180
         if test?.olmez == true, o.can < 1 { o.can = 1 }
         if o.can <= 0, o.duzunVar, nit.etki.contains(.olumsuzDurus) { o.duzunVar = false; o.can = 1; o.dokunulmaz = 90; o.hal = .yer; efekt("halka", o.x, o.y + px(24), 1, 4); ses("can"); titre(.cinlama); yavasDusman = 60; return }
@@ -334,8 +340,8 @@ extension Dunya {
         o.donma = ayar.his.dondur(r.vuran); sars(r.sarsinti, -yone, 0)
         let cx = o.x + yone * px(16), cy = o.y + px(30)
         efekt("halka", cx, cy, yone, 3); efekt("kiv_orta", cx, cy, yone, 3); parcaSac(cx, cy, r.parca, .kor, yone, guc: 2); ses("can"); ses("bas", siddet: r.bas); titre(.cinlama)
-        if o.borcSure > 0 && nit.etki.contains(.borcuOde) { iyiles(o.borc / 2); o.borcSure = 0 }
-        if nit.etki.contains(.dalgaliKarsilama) { efekt("halka_yer", o.x, o.y, 1, 3); for j in d.indices where d[j].canli && j != sahip && abs(d[j].x - o.x) < px(95) && abs(d[j].y - o.y) < px(50) { alanVurusu(j, hasar: 4, denge: 30, sinif: .ucuncu, yone: d[j].x >= o.x ? 1 : -1) } }
+        if o.borcSure > 0 && nit.etki.contains(.borcuOde) { iyiles(nit.buyut(o.borc / 2, .borcuOde)); o.borcSure = 0 }
+        if nit.etki.contains(.dalgaliKarsilama) { efekt("halka_yer", o.x, o.y, 1, 3); for j in d.indices where d[j].canli && j != sahip && abs(d[j].x - o.x) < px(95) && abs(d[j].y - o.y) < px(50) { alanVurusu(j, hasar: nit.buyut(4, .dalgaliKarsilama), denge: nit.buyut(30, .dalgaliKarsilama), sinif: .ucuncu, yone: d[j].x >= o.x ? 1 : -1) } }
         o.ardKarsila = 600; ardKarsilaSay += 1
         if ardKarsilaSay >= 3 && nit.etki.contains(.cenazeCani) { ardKarsilaSay = 0; efekt("halka", o.x, o.y + px(30), 1, 6); ses("denge_kir"); for j in d.indices where d[j].canli && j != sahip && ekrandaMi(d[j].x) && !d[j].v.boss && d[j].tur != .kukla { dengeKir(j, d[j].x >= o.x ? 1 : -1) } }
         if let m = mermi, !bicakCal(m) {

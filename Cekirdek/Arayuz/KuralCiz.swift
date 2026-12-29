@@ -33,6 +33,14 @@ extension Dunya {
         let v = SilahVeri.tablo[0][ad.rawValue]; l.append(.gorsel(Dunya.hareketGorsel(.tirpan, v, h.kare), X, ey(h.y) - 2, ters: h.yon < 0, saydam: 78).tonla(0x60e8e8, 85))
         if let g = Dunya.izGorsel(izAdi(.tirpan, v), h.kare - v.hazirlik) { l.append(.gorsel(g, X, ey(h.y) - 2, ters: h.yon < 0, saydam: 80).tonla(0x60e8e8, 50)) }
     }
+    /// Çağıranın hayaletleri: biçilen düşmanın kendi görüntüsü, ruh renginde; süresi azalan solar
+    func yoldasCiz(_ l: inout [Cizim], _ ex: (Int) -> Int, _ ey: (Int) -> Int) {
+        for (n, y) in yoldaslar.enumerated() {
+            let X = ex(y.x), sal = [0, 1, 1, 2, 2, 1, 1, 0][(kare + n * 19) / 7 % 8], can = min(100, y.omur * 2), s = (y.vurus >= 0 ? 80 : 56) * can / 100
+            l.append(.kutu(X - 7, ey(harita == nil ? 0 : zeminAl(y.x, y.y + px(4), px(3), canli: false)), 14, 1, 0x58e0e0, saydam: 34 * can / 100)); l.append(.gorsel(yoldasGorsel(y), X, ey(y.y) - 3 - sal, ters: y.yon < 0, saydam: s).tonla(0x60e8e8, 80))
+            if y.tur == nil || y.s == nil, y.vurus >= y.temas - 1, let g = Dunya.izGorsel(izAdi(.tirpan, SilahVeri.tablo[0][HareketAd.hafif3.rawValue]), y.vurus - y.temas + 1) { l.append(.gorsel(g, X, ey(y.y) - 2, ters: y.yon < 0, saydam: 70).tonla(0x60e8e8, 60)) }
+        }
+    }
     /// Ayağın altında, elde tutulan silahın göstergesi
     func gostergeCiz(_ l: inout [Cizim], _ X: Int, _ oy: Int) {
         guard o.hal != .olu, o.hal != .dinlen else { return }

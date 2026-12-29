@@ -201,7 +201,8 @@ extension Dunya {
         case "iksir": kah.iksir = min(6, kah.iksir + 1); o.iksir += 1; ad = "İKSİR ŞİŞESİ"; alt = "Bir iksir daha taşırsın."; ikon = "iksir"
         case "beceri": guard !kah.beceri.contains(v) else { return }; kah.beceri.append(v); ad = v == "duvar" ? "DUVAR TIRNAĞI" : "RUH KANADI"; alt = v == "duvar" ? "Duvara tutun, zıplayınca duvardan sıçra." : "Havada bir kez daha zıpla."; ikon = "beceri_" + v
         case "muhur": let b = "\(bolum?.v.no ?? 0):muhur1"; if !kah.bayrak.contains(b) { kah.bayrak.append(b) }; ad = "MÜHÜR"; alt = "Saray kapısı 3 mühür ister. Sende \(muhurSay) var."; ikon = "muhur"
-        case "puan": kah.agacPuan += say; ad = "YOL PUANI"; alt = "Sunakta yol ağacına harca."; ikon = "puan"
+        case "puan":      // yol puanı dolduysa taşa döner
+            let t = kah.puanEkle(say); if t == say { ad = say > 1 ? "\(say) DÖVME TAŞI" : "DÖVME TAŞI"; alt = "Yol puanın tam: taşa döndü."; ikon = "tas" } else { ad = "YOL PUANI"; alt = "Sunakta yol ağacına harca."; ikon = "puan" }
         default: return
         }
         nitKur(); o.can = min(o.can, nit.can); kahDegisti = true
