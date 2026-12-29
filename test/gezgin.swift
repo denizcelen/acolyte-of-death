@@ -88,7 +88,7 @@ final class Gezgin {
     }
 }
 /// Bölüme ilk girildiğinde eldeki beceriler
-func beceriler(_ no: Int) -> [String] { no >= 5 ? ["duvar", "cift"] : (no >= 3 ? ["duvar"] : []) }
+func beceriler(_ no: Int) -> [String] { Kahraman.beceriler(no) }
 func haritaDenetle() {
     print("HARİTA: her bölüm gerçek fizikle dolaşılır")
     // arena kamerası her telefon boyunda bölümün dışını, normal gezintiden fazla göstermez

@@ -9,7 +9,7 @@ Sayılar başlangıç değeridir. **Her tür oyuncuya tek bir soru sorar**; soru
 - **Seçkin hâl** (bölge 2'den sonra, oda başına en çok 1): *Kabuklu* (önce denge kırılmalı) · *Öfkeli* (canı azalınca hızlanır) · *Bağlı* (yanındakini korur, önce o) · *Patlayan* (ölünce 40 kare sonra patlar; düşmanlara da zarar).
 
 ## Düşmanlar (22 tür + kukla; sayılar `Veri/DusmanVeri.swift`, `YeniDusmanVeri.swift`)
-Hazırlık karesi ve işaret: ◆ karşılanır · ✖ kaç · ▼ zıpla. Düşmanın silah izi aynı dili konuşur: kemik beyazı ◆, turuncu ✖, lila ▼.
+Hazırlık karesi ve işaret: ◆ karşılanır · ✖ kaç · ▼ zıpla · ◯ hazırlığını boz · ⛓ tutar (kaç ya da silah değiştir). Düşmanın silah izi aynı dili konuşur: kemik beyazı ◆, turuncu ✖, lila ▼.
 | Yurdu | Düşman · can (HV) | Sorusu | Saldırılar |
 |---|---|---|---|
 | Mezarlık | **Ayaklanan** 8 | Kombo yapabiliyor musun? | pençe 28◆ · çift pençe 30◆ · atılma 34◆ |
@@ -17,10 +17,10 @@ Hazırlık karesi ve işaret: ◆ karşılanır · ✖ kaç · ▼ zıpla. Düş
 | | **Kemik Okçu** 5 | Önce kimi öldüreceksin? | düz ok 36◆ · yerden ok 44▼ |
 | | **Mezar Tazısı** 4, çift gelir | Tepkin hızlı mı? | atılma 26◆ · ısırma 26◆ |
 | | **Kazmacı** 15, ağır | Ne zaman vurmaman gerektiğini biliyor musun? | indirme 48✖ · savurma 42◆ |
-| | **Ağıtçı** 6, uçar | Kalabalıkta hedefe ulaşabiliyor musun? | ruh topu 40◆ · dostuna kalkan 60 |
+| | **Ağıtçı** 6, uçar | Kalabalıkta hedefe ulaşabiliyor musun? | ruh topu 40◆ · üç dostuna kalkan ve can 72◯ |
 | Ocak | **Kor Kafa** 3, uçar | Yukarı bakıyor musun? | dalış 30◆ |
 | | **Örs Taşıyan** 15, ağır | Denge kırabiliyor musun? | indirme 46✖ · savurma 40◆ · tepme 30◆ |
-| | **Zincirci** 9 | Çekilince ne yapıyorsun? | çekme 38◆ · kesme 28◆ |
+| | **Zincirci** 9 | Çekilince ne yapıyorsun? | yakalama 40⛓ · kesme 28◆ |
 | | **Kemik Yığını** 9, ikiye bölünür | Alan silahın hazır mı? | yuvarlanma 32◆ · kusma 38◆ |
 | Manastır | **Boğulmuş Rahip** 8 | Zıplama zamanın doğru mu? | dalga 42▼ · dua 44✖ |
 | | **Buz Şövalyesi** 13, donuk kalkan | Kalkanı ağırla kırıyor musun? | kılıç 32◆ · saplama 36◆ · çakma 46✖ |
@@ -42,7 +42,7 @@ Hazırlık karesi ve işaret: ◆ karşılanır · ✖ kaç · ▼ zıpla. Düş
 | **Mezar Bekçisi** 95 | ritim | savurma 34◆ · çakma 46▼ · üçlü 34◆ · fener fırlatma 40◆ · atılma 34◆ |
 | **Ölmeyen Kont** 155 | karşılama zinciri, dinleme, sabır | üçlü 30◆ · atılma 40✖ · geri kesik 32◆ · kaybolma 60◆ · mızrak 44▼ · sahte 58◆ |
 | **Örs Kardeşler** 88 + 62 | iki kişilik sıra | abi: indirme 48✖ · savurma 38◆ · atlama 60✖; kardeş: çekme 38◆ · kesme 28◆ · kor 42✖ |
-| **Ocak Anası** 150 | daralan arena | el 46✖ · süpürme 42▼ · kusma 44✖ · nefes 50✖ · çağırma 46 · kor 44✖ |
+| **Ocak Anası** 150 | daralan arena | el 46✖ · süpürme 42▼ · kusma 44✖ · nefes 50✖ · çağırma 80◯ · kor 44✖ |
 | **Zangoç** 215 | halka ritmi | çan 44▼ · savurma 36◆ · ikili 34◆ · atlama 58✖ |
 | **Boğulmuş Başrahip** 235 | su, buz, bekleme | asa 34◆ · dalga 42▼ · buz 44✖ · kaybolma 58◆ · top 40◆ · ikili 32◆ |
 | **Celladın Gölgesi** 300 | sahte hazırlık | balta 36◆ · sahte 62◆ · ikili 34◆ · indirme 48✖ · kaybolma 62✖ |
@@ -51,4 +51,5 @@ Hazırlık karesi ve işaret: ◆ karşılanır · ✖ kaç · ▼ zıpla. Düş
 | **Ölümsüz Kral** 690, 3 evre | hepsinin sınavı | üçlü 32◆ · indirme 48✖ · süpürme 40▼ · mızraklar 42▼ · kaybolma 60◆ · yağmur 46 · sahte 64◆ · hüküm 60✖ |
 
 ## Yeni tür kapısı
+Yeni tür ve boss test odasının listesine kendiliğinden düşer (`Veri/TestVeri.swift`): bir bölüme konmadıysa YENİ grubunda, arenası olmayan boss düz odada çıkar. Önce orada denenir, sonra haritaya konur.
 1. Tek başına, 2'li ve bir Kalkanlı'yla denenir. 2. Usta bot hasarsız yenebilir (adil). 3. Basan bot en az bir kez vurulur (tehdit). 4. Gri tonda, 3 kat boyda silüeti ötekilerden ayrılır. 5. GIF'te hazırlığı sesi kapalıyken okunur.

@@ -10,10 +10,10 @@ extension Oyun {
         u.metin("Dibi yok. Her dalgadan sonra bir lütuf seçersin, her beşinci dalgada bir boss bekler. Düşersen topladığın kül sende kalır.", 222, 60, 290, orta: true)
         u.yazi("REKOR", 84, 106, "s"); u.yazi(r > 0 ? "DERİNLİK \(r)" : "HENÜZ YOK", 360, 106, "k", sag: true)
         if let (d, s) = KuyuVeri.esik.first(where: { $0.0 > ayar.kah.kuyuEsik }) { u.yazi("DERİNLİK \(d) ÖDÜLÜ", 84, 122, "s"); u.yazi(Oyun.odulYaz(s), 360, 122, "r", sag: true) }
-        u.yazi(b.count > 1 ? "NEREDEN BAŞLA" : "HAZIR OLUNCA", 222, 143, "s", orta: true)
+        let q = ayar.kuyu; u.yazi(q != nil ? "YENİ İNİŞ YARIM KALANI SİLER" : (b.count > 1 ? "NEREDEN BAŞLA" : "HAZIR OLUNCA"), 222, 143, "s", orta: true)
         let g = b.count > 1 ? 52 : 140, x0 = 222 - (b.count * (g + 6) - 6) / 2
-        for (i, d) in b.enumerated() { u.dugme(b.count > 1 ? "\(d)" : "KUYUYA İN", x0 + i * (g + 6), 159, g, 26, ilk: i == b.count - 1) { [self] in cal("basla", .orta); kuyuBasliktan = yigin.first == .baslik; karart { [self] in kuyuyaGir(d) } } }
-        u.dugme("VAZGEÇ", 172, 192, 100) { [self] in geri() }
+        for (i, d) in b.enumerated() { u.dugme(b.count > 1 ? "\(d)" : "KUYUYA İN", x0 + i * (g + 6), 159, g, 26, ilk: q == nil && i == b.count - 1) { [self] in cal("basla", .orta); kuyuBasliktan = yigin.first == .baslik; karart { [self] in kuyuyaGir(d) } } }
+        if let q { u.dugme("İNİŞE DEVAM ET · \(q.derinlik)", 84, 192, 170, 26, ilk: true) { [self] in kuyuSurdur() }; u.dugme("VAZGEÇ", 262, 192, 98, 26) { [self] in geri() } } else { u.dugme("VAZGEÇ", 172, 192, 100) { [self] in geri() } }
     }
 
     // MARK: lütuf
@@ -31,7 +31,7 @@ extension Oyun {
             u.metin(l.ad, x + g / 2, y + 54, g - 10, "k", orta: true, ara: 12); u.metin(l.acik, x + g / 2, y + (Yazi.sar(Yazi.buyuk(l.ad), g - 10).count > 1 ? 80 : 70), g - 12, "a", orta: true, ara: 12)
             u.bolge(x, y, g, h, acik: hazir, ilk: i == min(1, n - 1)) { [self] in lutufSec(i) }
         }
-        let b = KuyuVeri.yenileBedel(k.yenile, k.derinlik); u.dugme("BAŞKA ÜÇ: \(b) KÜL", 14, 218, 118, 22, acik: hazir && w.kah.kul >= b) { [self] in w.lutufYenile(); cal("menu"); ekranKare = 8 }
+        let b = KuyuVeri.yenileBedel(k.yenile, k.derinlik); u.dugme("BAŞKA ÜÇ: \(b) KÜL", 14, 218, 118, 22, acik: hazir && w.kah.kul >= b) { [self] in w.lutufYenile(); kahKaydet(); kuyuYaz(); cal("menu"); ekranKare = 8 }
         let s = "\(w.kah.kul)"; u.yazi(s, 430, 222, "r", sag: true); u.gorsel("kul_ikon", 416 - Yazi.en(s), 225)
         lutufDizisi(u, 262, 218, 216)
     }

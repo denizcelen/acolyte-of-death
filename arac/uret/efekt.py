@@ -62,12 +62,19 @@ def dalga(ton=(renk('ruh', 0), RUH, ACIK)):   # ağır ve çakma: yer çatlağı
             if f < 3: A.cizgi((x, 0), (x * 1.08, b * .7), 1.6 - f * .3, .2, ton[2] if f < 2 else ton[1])
         A.boya((A.Y < 0) & (A.Y > -2.2) & (np.abs(A.X) < w) & ((A.i * 7 % 5) > f - 1), ton[1 if f < 3 else 0]); ks.append(A)
     return ks
-def isaret(tip):   # ◆ karşıla · ✖ kaç · ▼ zıpla: şekil başlı başına anlatır; 3 kare (büyür, durur, söner)
+def isaret(tip):   # ◆ karşıla · ✖ kaç · ▼ zıpla · ◯ boz · ⛓ tut: şekil başlı başına anlatır; 3 kare (büyür, durur, söner)
     ks = []
     for R in (4.2, 8.2, 6.8):
         A = Alan(30, 30, 15, 15); X, Y = A.X, A.Y
         if tip == 'karsila': f = lambda r: np.abs(X) + np.abs(Y) < r * 1.08; T = SOG
         elif tip == 'kac': f = lambda r: ((np.abs(X - Y) < r * .5) | (np.abs(X + Y) < r * .5)) & (np.maximum(np.abs(X), np.abs(Y)) < r * .92); T = SIC
+        elif tip == 'boz':      # içi boş kalın halka; çevresinde dolan noktaları oyun çizer
+            r = np.hypot(X, Y); K = (renk('kemik', 1), renk('kemik', 2), BEYAZ); A.boya((r < R) & (r > R * .42), K[0]); A.boya((r < R - 1.2) & (r > R * .42 + 1), K[1]); A.boya((r < R - 1.2) & (r > R * .42 + 1) & (Y > R * .25), K[2]); ks.append(A.disla()); continue
+        elif tip == 'tut':      # birbirine geçmiş iki bakla: soldaki üstten, sağdaki alttan
+            G = [renk('gece', 0)]; C = ((renk('kemik', 1), BEYAZ), (renk('tas', 2), renk('tas', 3)))
+            def bakla(m, yer=True):
+                r = np.hypot(np.maximum(np.abs(X - (R * .52 if m else -R * .52)) - R * .22, 0), Y - (-R * .14 if m else R * .14)); A.boya((r < R * .56 + .9) & (r > R * .56 - 3) & yer, G[0]); h = (r < R * .56) & (r > R * .56 - 2.1) & yer; A.boya(h, C[m][0]); A.boya(h & (Y > (-R * .14 if m else R * .14)), C[m][1])
+            bakla(0); bakla(1); bakla(0, (X < R * .5) & (X > -R * .1) & (Y < 0)); ks.append(A.disla()); continue
         else: f = lambda r: (Y < r * .7) & (Y > -r * 1.0) & (np.abs(X) < (Y + r) * .62); T = LIL
         A.boya(f(R), T[0]); A.boya(f(R - 1.6), T[1]); A.boya(f(R - 3.6), T[2])
         if tip == 'karsila' and R > 5: A.boya(np.abs(X) + np.abs(Y) < 2.2, renk('gece', 0))
@@ -116,7 +123,7 @@ def topla():
     koy('kiv_crit', kivilcim(8, 30, 7, 4.2, SIC, 45, (0, 4))); koy('kiv_engel', kivilcim(5, 15, 3, 2.2, SIC, 30)); koy('kiv_oyuncu', kivilcim(6, 22, 6, 3.4, LIL, 0)); koy('kiv_son', kivilcim(4, 46, 9, 5.4, SOG, 24, (0, 2)))
     koy('halka', halka(((10, 6), (22, 7), (33, 5), (41, 3), (46, 1.6)), dis=8)); koy('halka_yer', halka(((14, 7), (32, 8), (48, 6), (60, 4), (68, 2)), .3)); koy('kirik', halka(((8, 8), (17, 7), (25, 4), (31, 2)), 1, SIC, 6))
     koy('toz', toz(4, 5, 9, 1)); koy('toz_buyuk', toz(9, 7, 26, 2)); koy('dalga', dalga()); koy('dalga_kac', dalga(SIC)); koy('dalga_zipla', dalga(LIL)); koy('halka_kac', halka(((14, 7), (32, 8), (48, 6), (60, 4), (68, 2)), .3, SIC)); koy('ok', ok(LIL)); koy('ok_geri', ok(SOG)); koy('parilti', parilti())
-    for t in ('karsila', 'kac', 'zipla'): koy('isaret_' + t, isaret(t))
+    for t in ('karsila', 'kac', 'zipla', 'boz', 'tut'): koy('isaret_' + t, isaret(t))
     for a, R in (('saldir', 25), ('kacin', 20), ('karsila', 20), ('zipla', 20), ('ruh', 17), ('iksir', 14), ('dur', 12)): koy('dugme_' + a, dugme(R, _ic(a)))
     A = Alan(80, 80, 40, 40); h = np.hypot(A.X, A.Y); A.boya((h < 30) & (h > 28.4) & ((A.i + A.j) % 2 == 0), renk('kemik', 1)); koy('cubuk', A); A = Alan(32, 32, 16, 16); h = np.hypot(A.X, A.Y); A.boya(h < 12, renk('cuppe', 0)); A.boya(h < 11, renk('kemik', 2)); A.boya(h < 9.4, renk('cuppe', 2)); koy('cubuk_top', A)
     for i, t in enumerate((0, 1)):   # Ruh damlası: boş / dolu

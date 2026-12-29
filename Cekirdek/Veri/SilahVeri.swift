@@ -10,6 +10,7 @@ struct Silah {
     var ad: String, acik: String, critAcik: String
     var crit: CritKural, agiz: Agiz
     var yetAd: [String], yetAcik: [String]
+    var bozan: HareketAd? = nil          // ◯ işaretini tek değişte kıran yetenek
     var saldiriAra = 2                   // isabetten sonra sıradaki hafif vuruş kaç kare sonra çıkabilir
 }
 enum Kalip { case kisa, uzun, hava, cok }
@@ -36,11 +37,11 @@ enum SilahVeri {
     static let bilgi: [Silah] = [
         Silah(ad: "ÇIRAK TIRPANI", acik: "Dengeli. Her mesafede işe yarar.", critAcik: "Ağız parlarken üçüncü vuruşu bas.", crit: .parlama, agiz: .kes, yetAd: ["HİLAL", "RUH ÇARKI"], yetAcik: ["Ruhtan bir ay uçar, önündekileri deler.", "Tırpan döne döne gider ve geri gelir."]),
         Silah(ad: "ÇİFT HANÇER", acik: "Çok hızlı, kısa. Düşmanın içinden geçer.", critAcik: "Arkadan ya da kıl payından sonra vur.", crit: .arkadan, agiz: .kes, yetAd: ["BİN KESİK", "GÖLGE ADIMI"], yetAcik: ["Önündeki herkesin içinden keserek geçersin.", "En yakın düşmanın arkasında belirip saplarsın."], saldiriAra: 1),
-        Silah(ad: "TOKMAK", acik: "Yavaş ama dengeyi kırar, savurur.", critAcik: "Düşmanı duvara ya da başkasına çarptır.", crit: .carpma, agiz: .ez, yetAd: ["DEPREM", "METEOR"], yetAcik: ["Yer iki yana yarılır.", "Yükselip bütün ağırlığınla inersin."], saldiriAra: 4),
+        Silah(ad: "TOKMAK", acik: "Yavaş ama dengeyi kırar, savurur.", critAcik: "Düşmanı duvara ya da başkasına çarptır.", crit: .carpma, agiz: .ez, yetAd: ["DEPREM", "METEOR"], yetAcik: ["Yer iki yana yarılır.", "Yükselip bütün ağırlığınla inersin."], bozan: .yet1, saldiriAra: 4),
         Silah(ad: "MIZRAK", acik: "Uzun menzil. Havadan inerken seker.", critAcik: "Tam ucuyla değdir.", crit: .uc, agiz: .del, yetAd: ["YILDIRIM HAMLESİ", "KAZIKLAR"], yetAcik: ["Bir solukta karşıya geçer, yolundakini deler.", "Önünde sırayla kemik kazıklar yükselir."]),
-        Silah(ad: "ZİNCİRLİ TIRPAN", acik: "Uzaktan toplar, kendine çeker.", critAcik: "Tek savuruşta iki düşmana değ.", crit: .cokluk, agiz: .kes, yetAd: ["GİRDAP", "KANCA"], yetAcik: ["Dönerken herkesi içine çekersin.", "Uzaktakileri önüne getirir, sersemletir."], saldiriAra: 3),
+        Silah(ad: "ZİNCİRLİ TIRPAN", acik: "Uzaktan toplar, kendine çeker.", critAcik: "Tek savuruşta iki düşmana değ.", crit: .cokluk, agiz: .kes, yetAd: ["GİRDAP", "KANCA"], yetAcik: ["Dönerken herkesi içine çekersin.", "Uzaktakileri önüne getirir, sersemletir."], bozan: .yet1, saldiriAra: 3),
         Silah(ad: "KEMİK YAY", acik: "Uzaktan, güvenli, sabırlı.", critAcik: "Ağır atışı parladığı an bırak.", crit: .tamGeris, agiz: .del, yetAd: ["OK YAĞMURU", "DELİCİ OK"], yetAcik: ["Gökten sırayla ok yağar.", "Her şeyi delip geçen tek ok."], saldiriAra: 3),
-        Silah(ad: "KEMİK YUMRUK", acik: "Karşılama ustasının silahı. Dibine girer.", critAcik: "Karşıladıktan hemen sonra vur.", crit: .karsilik, agiz: .yumruk, yetAd: ["YÜZ YUMRUK", "FIRLATMA"], yetAcik: ["Bitmeyen seri, sonu ağır.", "Yakaladığını ötekilerin üstüne atarsın."], saldiriAra: 1),
+        Silah(ad: "KEMİK YUMRUK", acik: "Karşılama ustasının silahı. Dibine girer.", critAcik: "Karşıladıktan hemen sonra vur.", crit: .karsilik, agiz: .yumruk, yetAd: ["YÜZ YUMRUK", "FIRLATMA"], yetAcik: ["Bitmeyen seri, sonu ağır.", "Yakaladığını ötekilerin üstüne atarsın."], bozan: .yet1, saldiriAra: 1),
     ]
     static let hancer: [HareketAd: Hareket] = [
         .hafif1: h("hafif1", .kisa, 3, 2, 10, Kutu(-4, 8, 42, 50), 6, 5, .hafif, .orta, ilerle: [(1, 4, 620)], ara: 26),

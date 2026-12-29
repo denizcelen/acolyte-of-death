@@ -3,7 +3,7 @@ struct Ipucu { let satir: IpucuSatir, kare: Int }
 extension Oyun {
     /// Her oyun karesinde: yapılanlar işaretlenir, gereken ipucu açılır. Tabela, bildirim ve bölüm adı önceliklidir.
     func ipucuAdim(_ g: Girdi) {
-        guard let b = w.bolum else { ipucu = nil; return }
+        guard w.test == nil, let b = w.bolum else { ipucu = nil; return }
         if g.x != 0 { yuruKare += 1 }
         asagiKare = g.y < 0 && w.o.yerde && w.harita?.altindaki(w.o.x, w.o.y, px(6)) == .tek ? asagiKare + 1 : 0
         for q in IpucuVeri.hepsi where ayar.ipucu[q.kod, default: 0] != IpucuVeri.bitti && q.oldu(self) { ayar.ipucu[q.kod] = IpucuVeri.bitti; ayarDegisti = true; if let i = ipucu, i.satir.kod == q.kod { ipucu = Ipucu(satir: i.satir, kare: max(i.kare, IpucuVeri.sure - 12)) } }

@@ -1,13 +1,7 @@
 // Boss ve silah dengesi: her boss, o bölüme gelindiğinde beklenen gelişimle ve yedi silahın her biriyle dövüşülür.
 import Foundation
-/// Bölüme girerken beklenen kahraman (sefer botunun ortalaması)
-func beklenen(_ no: Int, _ silah: Int, _ tohum: Int = 0) -> Kahraman {
-    var k = Kahraman(); k.basladi = true; let sv = [0, 1, 4, 7, 10, 13, 15, 17, 19, 21, 24, 27][no], up = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5][no]
-    k.seviye = 1 + sv; for i in 0..<sv { k.nitelik[[0, 2, 0, 2, 1, 3][i % 6]] += 1 }; k.silahlar = Array(0..<7); k.takili = [silah, silah == 0 ? 1 : 0]; k.silahSeviye = [Int](repeating: up, count: 7); k.beceri = beceriler(no); k.iksir = 3 + (no > 3 ? 1 : 0) + (no > 6 ? 1 : 0) + (no > 9 ? 1 : 0)
-    let z = Yol(rawValue: tohum % 3)!; var p = sv; while p > 0, let q = AgacVeri.agac[z]!.first(where: { AgacVeri.acilir(z, $0, Set(k.agac.map { String($0.dropFirst(2)) })) }) { k.agac.append("\(z.rawValue):\(q.kod)"); p -= 1 }
-    k.tilsimlar = no > 1 ? [tohum % 18, (tohum * 5 + 3) % 18].filter { $0 != TilsimAd.olumYemini.rawValue } : []; k.takiliTilsim = Array(Set(k.tilsimlar)).sorted(); if no >= 4 { k.ozler = [tohum % 4]; k.oz = [Int](repeating: tohum % 4, count: 7) }
-    return k
-}
+/// Test odasının "bölüm N'e gelen" ayarıyla aynı hesap (Veri/TestVeri.swift)
+func beklenen(_ no: Int, _ silah: Int, _ tohum: Int = 0) -> Kahraman { .beklenen(no, silah, tohum) }
 struct BossSonuc { var kayit: [String] = [], kazandi = false, kare = 0, infaz = 0, alinan = 0, kalan = 0, iksir = 0, sersem = 0 }
 func bossDovus(_ no: Int, silah: Int, tohum: Int, dogru: Int, degis: Bool = false, bak: ((Dunya) -> Void)? = nil) -> BossSonuc {
     let w = Dunya(tohum: UInt64(tohum * 977 + silah), sahne: 100 + no, kah: beklenen(no, silah, tohum)), b = w.bolum!, n = b.arenalar.firstIndex { $0.boss }!, a = b.arenalar[n].k

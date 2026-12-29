@@ -1,13 +1,13 @@
 // İkinci prototipin 18 yeni düşmanı. Her tür tek bir soru sorar (docs/DUSMANLAR.md).
 enum YeniDusman {
     /// Altı görselli saldırı: 0–2 hazırlık · 3 temas · 4 takip · 5 toparlanma. ek: serinin öteki vuruşları (2-3-4 yeniden oynar).
-    static func s(_ g: String, _ i: Isaret, _ haz: Int, _ etk: Int, _ top: Int, _ m: ClosedRange<Int>, _ k: Kutu, _ hasar: Int, ilerle: [(Int, Int, Int)] = [], ek: [Int] = [], agir: Bool = false, pay: Int = 100, bekleme: Int = 14, mermi: [MermiAt] = [], sicra: Int? = nil, isinla: (Int, Int)? = nil, dalis: (Int, Int, Int)? = nil, dalga: Bool = false, son: Isaret? = nil, evre: ClosedRange<Int> = 1...9, zincir: Int? = nil, zirhli: Bool = false, y: Int = 56, ozel: OzelEtki? = nil) -> DusmanSaldiri {
+    static func s(_ g: String, _ i: Isaret, _ haz: Int, _ etk: Int, _ top: Int, _ m: ClosedRange<Int>, _ k: Kutu, _ hasar: Int, ilerle: [(Int, Int, Int)] = [], ek: [Int] = [], agir: Bool = false, pay: Int = 100, bekleme: Int = 14, mermi: [MermiAt] = [], sicra: Int? = nil, isinla: (Int, Int)? = nil, dalis: (Int, Int, Int)? = nil, dalga: Bool = false, son: Isaret? = nil, evre: ClosedRange<Int> = 1...9, zincir: Int? = nil, zirhli: Bool = false, y: Int = 56, ozel: OzelEtki? = nil, boz: Int = 30) -> DusmanSaldiri {
         var tut = [haz * 35 / 100, haz * 45 / 100], sira = [0, 1, 2, 3], t = haz + etk
         tut.append(haz - tut[0] - tut[1]); tut.append(etk)
         for f in ek { let d = f - t; tut += [d / 2, d - d / 2, etk]; sira += [4, 2, 3]; t = f + etk }
         tut += [top * 45 / 100, top - top * 45 / 100]; sira += [4, 5]
         var r = DusmanSaldiri(gorsel: g, hazirlik: haz, etkin: etk, toparlanma: t + top - haz - etk, tut: tut, isaret: i, menzil: m, kutu: k, hasar: hasar)
-        r.sira = sira; r.ek = ek; r.ilerle = ilerle; r.agir = agir; r.agirlik = pay; r.bekleme = bekleme; r.mermiler = mermi; r.sicra = sicra; r.isinla = isinla; r.dalis = dalis; r.yerDalgasi = dalga; r.sonIsaret = son; r.evre = evre; r.zincir = zincir; r.zirhli = zirhli; r.yMenzil = y; r.ozel = ozel
+        r.sira = sira; r.ek = ek; r.ilerle = ilerle; r.agir = agir; r.agirlik = pay; r.bekleme = bekleme; r.mermiler = mermi; r.sicra = sicra; r.isinla = isinla; r.dalis = dalis; r.yerDalgasi = dalga; r.sonIsaret = son; r.evre = evre; r.zincir = zincir; r.zirhli = zirhli; r.yMenzil = y; r.ozel = ozel; r.boz = boz
         return r
     }
     private static let yok = Kutu(0, 0, 0, 0)
@@ -23,7 +23,7 @@ enum YeniDusman {
         ]),
         .agitci: DusmanSatir(ad: "AĞITÇI", gorsel: "agitci", canHV: 6, sinif: .hafif, malzeme: .et, hiz: 210, govde: Kutu(-9, -4, 9, 38), uzak: true, mesafe: 100...170, tehdit: 3, saldirilar: [
             s("top", .karsila, 40, 3, 36, 60...280, yok, 12, bekleme: 50, mermi: [MermiAt(kare: 40, tur: .ruhTopu)], y: 160),
-            s("koru", .karsila, 60, 3, 40, 40...320, yok, 0, pay: 80, bekleme: 90, y: 200, ozel: .koru),
+            s("koru", .boz, 72, 3, 40, 40...320, yok, 0, pay: 80, bekleme: 90, y: 200, ozel: .koru, boz: 24),
         ], ucan: 58),
         // OCAK
         .korKafa: DusmanSatir(ad: "KOR KAFA", gorsel: "korkafa", canHV: 3, sinif: .hafif, malzeme: .kemik, hiz: 300, govde: Kutu(-9, -8, 9, 14), mesafe: 60...120, tehdit: 1, saldirilar: [
@@ -35,7 +35,7 @@ enum YeniDusman {
             s("tepme", .karsila, 30, 4, 34, 0...38, Kutu(0, 0, 40, 40), 12, ilerle: [(28, 33, 700)], pay: 60),
         ], kabuk: 60),
         .zincirci: DusmanSatir(ad: "ZİNCİRCİ", gorsel: "zincirci", canHV: 9, sinif: .orta, malzeme: .et, hiz: 230, govde: Kutu(-10, 0, 10, 48), mesafe: 90...150, tehdit: 2, saldirilar: [
-            s("cek", .karsila, 38, 7, 40, 56...165, Kutu(10, 10, 168, 40), 9, bekleme: 24, zincir: 1, ozel: .cek),
+            s("cek", .tut, 40, 7, 40, 56...165, Kutu(10, 10, 168, 40), 9, bekleme: 24, zincir: 1, ozel: .cek),
             s("kes", .karsila, 28, 4, 34, 0...52, Kutu(-2, 0, 54, 50), 16, ilerle: [(25, 30, 700)]),
         ]),
         .yigin: DusmanSatir(ad: "KEMİK YIĞINI", gorsel: "yigin", canHV: 9, sinif: .orta, malzeme: .kemik, hiz: 180, govde: Kutu(-15, 0, 15, 40), mesafe: 50...110, tehdit: 2, saldirilar: [

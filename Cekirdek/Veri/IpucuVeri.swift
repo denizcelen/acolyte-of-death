@@ -7,7 +7,9 @@ enum IpucuVeri {
     static let hepsi: [IpucuSatir] = [
         .init(kod: "yuru", metin: "EKRANIN SOL YARISINA BAS, KAYDIR: YÜRÜ", gerek: { !$0.kolda && $0.w.kare > 130 && $0.yuruKare < 20 }, oldu: { $0.yuruKare > 40 }),
         .init(kod: "iksir", metin: "{iksir}: CANINI DOLDURUR, SUNAKTA YENİLENİR", dugme: .iksir, gerek: { let o = $0.w.o; return o.can > 0 && o.can * 100 <= $0.w.nit.can * 45 && o.iksir > 0 && o.hal != .olu }, oldu: { $0.w.o.hal == .iksir }),
-        .init(kod: "isaret", metin: "{i_karsila} GÖRÜNCE {karsila} · {i_kac} GÖRÜNCE {kac}", dugme: .karsila, gerek: { O in O.w.yakindaki(130) { $0.hal == .saldiri && $0.kare < $0.s.hazirlik } }, oldu: { $0.w.olcum.karsilama > 0 }),
+        .init(kod: "tut", metin: "{i_tut} YAKALAR: {degis} BAĞI KOPARIR", dugme: .degis, gerek: { O in O.w.o.silahlar.count > 1 && (O.w.o.hal == .tutulu || O.w.yakindaki(200) { $0.hal == .saldiri && $0.kare < $0.s.hazirlik && $0.s.isaret == .tut }) }, oldu: { $0.w.olcum.kurtulma > 0 }),
+        .init(kod: "boz", metin: "{i_boz} DOLMADAN VUR: HAZIRLIĞI KIR", dugme: .saldir, gerek: { O in O.w.yakindaki(200) { $0.hal == .saldiri && $0.kare < $0.s.hazirlik && $0.s.isaret == .boz } }, oldu: { $0.w.olcum.bozma > 0 }),
+        .init(kod: "isaret", metin: "{i_karsila} GÖRÜNCE {karsila} · {i_kac} GÖRÜNCE {kac}", dugme: .karsila, gerek: { O in O.w.yakindaki(130) { $0.hal == .saldiri && $0.kare < $0.s.hazirlik && $0.s.isaret != .boz && $0.s.isaret != .tut } }, oldu: { $0.w.olcum.karsilama > 0 }),
         .init(kod: "infaz", metin: "SERSEMLEYENE {vur}: İNFAZ", dugme: .saldir, gerek: { $0.w.infazAdayi() != nil }, oldu: { $0.w.olcum.infaz > 0 }),
         .init(kod: "kalkan", metin: "{agir} BASILI TUT: AĞIR VURUŞ KALKANI AÇAR", dugme: .saldir, gerek: { O in O.w.yakindaki(110) { $0.v.onuKapali && $0.kalkan == 0 } }, oldu: { $0.w.d.contains { $0.v.onuKapali && $0.kalkan > 0 } }),
         .init(kod: "hasat", metin: "{ruh}: RUHUN DOLU, HASAT ET", dugme: .ruh, gerek: { O in O.w.o.ruh >= 500 && O.w.yakindaki(150) { _ in true } }, oldu: { $0.w.o.hal == .hareket && $0.w.o.ad == .hasat }),

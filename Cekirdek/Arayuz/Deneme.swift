@@ -1,6 +1,6 @@
 // Deneme sahneleri: kare aracı ve Mac çekimi aynı seçeneklerle aynı ekranı kurar. Oyunun akışı bunu kullanmaz.
 extension Oyun {
-    /// sahne: 0 his odası, 1… tur, 100+no bölüm. Seçenekler: kutu,ruh,sakin,vahsi,keskin,baslik,ekran=sunak/agac,kol,zengin,d=tazi@260/muhafiz@300,sal=saldırı,s=tokmak/yay,odak=n,yol=n,dugum=kod,tilsim=n,silah=n,ipucu=kod,gelen (kayıt aktarmada gelen kayıt) · bölümde kapi=n,sunak=n,x=karo,y=karo,usta
+    /// sahne: 0 test odası, 1… tur, 100+no bölüm. Seçenekler: kutu,ruh,sakin,vahsi,keskin,baslik,ekran=sunak/agac,kol,zengin,d=tazi@260/muhafiz@300,sal=saldırı,s=tokmak/yay,odak=n,yol=n,dugum=kod,tilsim=n,silah=n,ipucu=kod,gelen (kayıt aktarmada gelen kayıt),test (test odası kurallarıyla),sekme=n · bölümde kapi=n,sunak=n,x=karo,y=karo,usta
     static func deneme(sahne: Int, _ op: [String]) -> Oyun {
         func al(_ k: String) -> String? { op.first { $0.hasPrefix(k + "=") }.map { String($0.dropFirst(k.count + 1)) } }
         func n(_ k: String) -> Int? { al(k).flatMap { Int($0) } }
@@ -35,6 +35,7 @@ extension Oyun {
             k.gezilen = Dictionary(uniqueKeysWithValues: (0..<9).map { ("\($0)", Array(repeating: UInt64.max, count: 20)) }); k.sunaklar = ["0.0", "1.0", "1.1", "2.0", "2.1", "3.0", "5.0"]; k.bayrak += ["1:boss1", "2:boss1"]; O.ayar.kah = k; O.w.donat(k)
         }
         if op.contains("gelen") { var g = Ayarlar(); g.kah = .usta; g.kah.basladi = true; g.kah.seviye = 12; g.kah.sure = 12_300; g.kah.tur = 1; O.gelenKayit = g }
+        if op.contains("test") { O.testBasla() }; if let q = n("sekme") { O.ayar.test.sekme = sinirla(q, 0, TestVeri.sekmeler.count - 1) }
         if let e = al("ekran") { O.yigin = [.oyun] + e.split(separator: "/").compactMap { a in Ekran.allCases.first { "\($0)" == a } } }
         if op.contains("baslik") { O.baslikKur() }; if op.contains("bagli") { O.kolBaglandi(true) }; if op.contains("kol") { O.kolda = true; O.kolu.once = KolDurum() }
         if let q = n("odak") { O.odak = q }; if let q = n("yol") { O.secYol = q }; if let q = al("dugum") { O.secDugum = q }; if let q = n("tilsim") { O.secTilsim = q }; if let q = n("silah") { O.secSilah = q }
@@ -49,7 +50,7 @@ extension Oyun {
         if let b = w.bolum {
             s.formUnion(["bolum_\(b.v.no)", "\(w.tema.on)_gok", "\(w.tema.on)_uzak", "\(w.tema.on)_orta", "\(w.tema.on)_yakin"])
             t.formUnion(b.v.dusmanlar.map(\.0)); for a in b.arenalar { for d in a.dalgalar { t.formUnion(d.map(\.0)) } }
-        } else { s.formUnion(["bolge1_zemin", "bolge1_on", "\(w.tema.on)_gok", "\(w.tema.on)_uzak", "\(w.tema.on)_orta", "\(w.tema.on)_yakin"]); t.formUnion([.ayaklanan, .kalkanli, .okcu, .kukla]) }
+        } else { s.formUnion(["bolge1_zemin", "bolge1_on", "\(w.tema.on)_gok", "\(w.tema.on)_uzak", "\(w.tema.on)_orta", "\(w.tema.on)_yakin"]); t.formUnion([.ayaklanan, .kalkanli, .okcu, .kukla]); t.formUnion(w.testTurler) }
         for q in t { let v = DusmanVeri.dizi[q.rawValue]; if let (b, _) = v.bolun { s.insert(DusmanVeri.dizi[b.rawValue].gorsel) }; if v.saldirilar.contains(where: { $0.ozel == .cagir }) { s.insert(DusmanVeri.dizi[DusmanTur.korKafa.rawValue].gorsel) }; s.insert(v.gorsel) }
         return s
     }

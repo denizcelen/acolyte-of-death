@@ -47,7 +47,7 @@ extension Oyun {
     /// Yolculuk ve zorluk gelir; düğme yerleri, ses ve his bu cihazın kendisinde kalır
     func kayitKullan() {
         guard let g = gelenKayit, gecis == nil else { return }; cal("basla", .orta)
-        karart { [self] in gelenKayit = nil; ayar.kah = g.kah; ayar.enIyiTur = max(ayar.enIyiTur, g.enIyiTur); ayar.ipucu = g.ipucu; ayar.oyun.zorluk = g.oyun.zorluk; ayarDegisti = true; baslikKur(); cal("seviye", .cift) }
+        karart { [self] in gelenKayit = nil; ayar.kah = g.kah; ayar.enIyiTur = max(ayar.enIyiTur, g.enIyiTur); ayar.ipucu = g.ipucu; ayar.kuyu = g.kuyu; ayar.oyun.zorluk = g.oyun.zorluk; ayarDegisti = true; baslikKur(); cal("seviye", .cift) }
     }
     func kayitEkrani(_ u: Ui) {
         u.panel(62, 26, 320, 198, "KAYIT AKTAR"); let var_ = ayar.kah.basladi || ayar.kah.kuyuRekor > 0

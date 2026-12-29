@@ -34,13 +34,13 @@ extension Dunya {
         let ol: [DalgaOlay?] = (ilk..<ilk + KuyuVeri.kat).map { let n = ($0 - 1) % KuyuVeri.kat; return n == 2 || n == 3 && $0 > 10 && rast.yuzde(35) ? DalgaOlay.allCases[rast.arasi(0, DalgaOlay.allCases.count - 1)] : nil }
         let l = ol.enumerated().map { KuyuVeri.bossMu(ilk + $0.offset) == k.bossta ? kuyuDalga(ilk + $0.offset, $0.element) : [] }
         b.arenalar[0].dalgalar = l.map { $0.flatMap { $0 }.map { ($0.tur, 0, 0) } }      // görseller geçiş karanlığında yüklenir
-        kuyu!.dalgalar = l; kuyu!.olaylar = ol; kuyu!.faz = .bekle; kuyu!.kare = 0; kuyu!.parca = 0
+        kuyu!.dalgalar = l; kuyu!.olaylar = ol; kuyu!.faz = k.gecildi ? .temiz : .bekle; kuyu!.kare = 0; kuyu!.parca = 0      // gecildi: kayıttan, güç seçimine dönülüyor
         // altında platform olmayan, ortaya en yakın yer
         let orta = a.ortaX, bosmu = { (x: Int) -> Bool in stride(from: a.y0, to: a.y1, by: KARO).allSatisfy { y in [-10, 10].allSatisfy { b.harita.altindaki(px(x + $0), px(y), px(2)) != .tek } } }
         o.x = px(stride(from: 0, to: 200, by: 8).flatMap { [orta + $0, orta - $0] }.first(where: bosmu) ?? orta); o.y = px(a.y1 - 56); o.zem = zeminAl(o.x, o.y, px(7), tek: false); o.vy = 0; o.hal = .hava; o.kare = 0; o.yon = 1; o.kilit = 0
         o.guvenX = o.x; o.guvenY = o.zem; o.guvenYon = 1
         kamY = o.zem; kamX = hedefKam(); for _ in 0..<40 { kamAdim() }
-        b.adKare = 150; yuzdeKur(b); if k.bossta { bossKoy(b, l[k.dalgaNo][0].map(\.tur)) }
+        b.adKare = 150; yuzdeKur(b); if k.bossta, !k.gecildi { bossKoy(b, l[k.dalgaNo][0].map(\.tur)) }
     }
     private func yuzdeKur(_ b: Bolum) { let dl = kuyu!.derinlik; b.can = KuyuVeri.can(dl); b.hasar = KuyuVeri.hasar(dl); b.kul = KuyuVeri.kul(dl) }
     /// Bir dalganın düşmanları: bütçe dolana dek paylarına göre seçilir, ekrana sığacak parçalara bölünür
@@ -114,7 +114,7 @@ extension Dunya {
             if k.kare == 6, k.secim == 0, let z = k.olay { b.bildirimler = [Bildirim(ad: DalgaOlay.adlar[z.rawValue], alt: DalgaOlay.sozler[z.rawValue], ikon: "")]; ses("uyandi") }
             guard o.yerde, k.kare >= KuyuVeri.bekle else { return }
             if k.secim > 0 { lutufSun(); return }
-            kuyu!.faz = .dovus; kuyu!.kare = 0; kuyu!.parca = 0; kuyu!.yara = olcum.alinan; kuyuDogur(b)
+            kuyu!.faz = .dovus; kuyu!.kare = 0; kuyu!.parca = 0; kuyu!.yara = olcum.alinan; kuyuDogur(b); kuyuDurak = true
         case .dovus:
             let canli = d.reduce(0) { $0 + ($1.hal != .olu && $1.alan == 1 ? 1 : 0) }, p = k.dalgalar[k.dalgaNo]
             if k.bossta {
@@ -137,6 +137,7 @@ extension Dunya {
         if olcum.alinan == k.yara { kul *= 2; kuyu!.kusursuz += 1; ruhEkle(100); b.bildirimler.append(Bildirim(ad: "KUSURSUZ DALGA", alt: "Yara almadın: bir Ruh, çift kül.", ikon: "")) }
         kulSac(o.x, o.y + px(30), kul * nit.kul / 100)
         if dl > kah.kuyuRekor { kah.kuyuRekor = dl; kahDegisti = true; if k.eskiRekor > 0, dl == k.eskiRekor + 1 { b.bildirimler.insert(Bildirim(ad: "YENİ REKOR", alt: "Derinlik \(dl)", ikon: "", buyuk: true), at: 0); ses("odul_buyuk") } }
+        kuyuDurak = true
         for (e, s) in KuyuVeri.esik where e > kah.kuyuEsik && dl >= e { kah.kuyuEsik = e; for q in s.split(separator: " ") { odulVer(String(q)) } }
     }
 
@@ -153,7 +154,7 @@ extension Dunya {
         for l in guc + tilsim + oz where r.count < 3 && !r.contains(l) { r.append(l) }
         return karistir(r)
     }
-    func lutufSun() { kuyu!.faz = .sec; kuyu!.secenek = lutufSecenek(buyuk: kuyu!.buyuk); istek = .lutuf }
+    func lutufSun() { kuyu!.faz = .sec; if kuyu!.secenek.isEmpty { kuyu!.secenek = lutufSecenek(buyuk: kuyu!.buyuk) }; istek = .lutuf; kuyuDurak = true }
     /// Kül verip üç seçeneği değiştir
     func lutufYenile() {
         guard let k = kuyu, k.faz == .sec else { return }; let b = KuyuVeri.yenileBedel(k.yenile, k.derinlik); guard kah.kul >= b else { return }

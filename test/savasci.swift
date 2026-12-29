@@ -59,6 +59,7 @@ struct Savasci {
     mutating func savun(_ w: Dunya) -> Girdi? {
         let o = w.o; let l = tehditler(w)
         func bas(_ g: inout Girdi, _ d: UInt16) { if son & d == 0 { g.basili |= d } }
+        if o.hal == .tutulu { var g = Girdi(); if o.kare >= gecikme, dogru >= 100 || r.yuzde(12) { bas(&g, Girdi.degis) }; return g }      // ⛓: silah değiştirip kurtulur
         // yerdeki kordan çık
         if o.yerde, o.hal == .yer, let a = w.alanlar.first(where: { $0.tur == .kor && abs($0.x - o.x) < px($0.yar + 9) && abs($0.y - o.y) < px(12) }) { let y = kacYon(w, Tehlike(no: 0, kalan: 0, isaret: .kac, yon: a.x >= o.x ? 1 : -1, yerden: true)); if y != 0, l.first(where: { $0.kalan < 12 }) == nil { return Girdi(x: y) } }
         for e in l where e.kalan > -2 && e.kalan < (dogru >= 100 ? 32 : 24) {
@@ -74,7 +75,8 @@ struct Savasci {
                     if w.olur(.karsila) { g.x = 0; bas(&g, Girdi.karsila) } else if o.hak > 0, w.olur(.kacin) { g.x = kacYon(w, e); bas(&g, Girdi.kacin) }
                     return g
                 }
-            case .kac:
+            case .boz: if e.kalan > 6 + kay { continue }; if o.hak > 0, w.olur(.kacin) { g.x = kacYon(w, e); bas(&g, Girdi.kacin) }; return g      // ◯: vurmayı sürdür, dolmasına az kala kaç
+            case .kac, .tut:
                 if e.yerden, e.kalan > 8 { let y = kacYon(w, Tehlike(no: 0, kalan: 0, isaret: .kac, yon: e.yon, yerden: true)); g.x = y; if y != 0 { return g } }      // yavaş geleni yürüyerek terk et
                 if e.kalan <= 6 + kay { if o.hak > 0, w.olur(.kacin) { g.x = kacYon(w, e); bas(&g, Girdi.kacin) }; return g }
             case .zipla:

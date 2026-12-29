@@ -5,7 +5,7 @@ import Foundation
 struct Temas { var mermi: Int, kare: Int, isaret: String, dogdu: Int }
 struct Pencere { var tur: DusmanTur, ad: String, uzak: Int, say: Int, ilk: Int, son: Int, temas: [Temas] }
 private func kur(_ t: DusmanTur, _ s: Int, _ u: Int) -> Dunya {
-    var k = Kahraman(); k.beceri = ["duvar", "cift"]; let w = Dunya(tohum: 3, sahne: 1, bos: true, kah: k); w.disaridan = true; w.o.can = 90_000; w.o.x = px(320); w.o.yon = 1; w.o.hak = 2; w.hasarTut = true
+    var k = Kahraman(); k.beceri = ["duvar", "cift"]; let w = Dunya(tohum: 3, sahne: 1, bos: true, kah: k); w.disaridan = true; w.o.silahlar = [.tirpan, .hancer]; w.o.can = 90_000; w.o.x = px(320); w.o.yon = 1; w.o.hak = 2; w.hasarTut = true
     let i = w.dusmanEkle(t, 320 + u); w.d[i].hal = .dolan; w.d[i].yon = -1; w.d[i].can = 90_000; w.d[i].enCok = 90_000; w.d[i].evre = 3; for _ in 0..<3 { w.d[i].bekleme = 999; w.adim(Girdi()) }
     w.d[i].sIdx = s; w.saldiriBasla(i); return w
 }
@@ -43,7 +43,7 @@ private func dene(_ t: DusmanTur, _ sn: Int, _ u: Int, _ sure: Int, _ temas: [Te
             oldu.insert(n)
             switch c.isaret {
             case "karsila": g.basili = Girdi.karsila; if c.mermi == 0, let q { let y = q.x >= w.o.x ? 1 : -1; if w.o.yon != y { w.o.yon = y } }
-            case "kac": g.basili = Girdi.kacin; g.x = yon
+            case "kac", "boz", "tut": g.basili = Girdi.kacin; g.x = yon
             default: zip = 18; g.basili = Girdi.zipla }
             if g.basili == son && zip != 18 { g.basili = 0; oldu.remove(n) }
             break
@@ -51,7 +51,7 @@ private func dene(_ t: DusmanTur, _ sn: Int, _ u: Int, _ sure: Int, _ temas: [Te
         // vuruşun ardından yayılan yer dalgası/çan halkası: görülünce üstünden atlanır
         if yuru == 0, zip == 0, oldu.count == temas.count, w.o.yerde, w.o.hal != .kacin, let m = w.mermiler.first(where: { !$0.bizim && $0.v.yerde && $0.vx != 0 && !temas.map(\.mermi).contains($0.no) }), (w.o.x - m.x) * m.vx > 0, abs(w.o.x - m.x) < px(34) { zip = 18; g.basili = Girdi.zipla }
         son = g.basili; w.o.hak = 2; ilerle(w, g, sn, &say, &dogum)
-        if w.olcum.alinanVurus > 0 { return false }
+        if w.olcum.alinanVurus > 0 || w.olcum.tutulma > 0 { return false }
     }
     return true
 }
@@ -64,7 +64,7 @@ func adilDenetle(_ ayrinti: Bool = false) {
         let m = s.menzil, sure = s.boy + 150
         for u in Set([max(24, m.lowerBound + 8), max(30, (m.lowerBound + min(m.upperBound, 200)) / 2), min(m.upperBound - 6, 170)]).sorted() where u > 16 {
             let temas = temasBul(t, sn, u, sure); guard !temas.isEmpty else { continue }
-            var iyi: [Int] = []; let iz = s.mermiler.contains { MermiSatir.dizi[$0.tur.rawValue].iz }, yonler = temas.contains { $0.isaret == "kac" } ? [1, -1] : [0]
+            var iyi: [Int] = []; let iz = s.mermiler.contains { MermiSatir.dizi[$0.tur.rawValue].iz }, yonler = temas.contains { ["kac", "boz", "tut"].contains($0.isaret) } ? [1, -1] : [0]
             for d in 0...22 where yonler.contains(where: { dene(t, sn, u, sure, temas, pay: d, yon: $0) }) { iyi.append(d) }
             if iz && iyi.count < 7 { iyi = []; for d in stride(from: 12, through: 34, by: 2) where [1, -1].contains(where: { y in [10, 16, 22, 28, 34, 42].contains { dene(t, sn, u, sure, temas, pay: d, yon: y, yuru: $0) } }) { iyi.append(d) } }
             c.append(Pencere(tur: t, ad: s.gorsel, uzak: u, say: iyi.count, ilk: iyi.min() ?? -1, son: iyi.max() ?? -1, temas: temas))
@@ -77,6 +77,27 @@ func adilDenetle(_ ayrinti: Bool = false) {
     for q in dar { yaz("dar", q) }
     print("   duran oyuncuya hiç değmeyen saldırılar: " + l.indices.filter { bos[$0] }.map { "\(l[$0].0).\(DusmanVeri.dizi[l[$0].0.rawValue].saldirilar[l[$0].1].gorsel)" }.joined(separator: " "))
     ol(dar.isEmpty, "\(h.count) saldırı ve uzaklık denendi, \(dar.count) tanesinde pencere 7 kareden dar; ortalama \(h.map(\.say).reduce(0, +) / max(1, h.count)) kare")
+}
+/// ◯ ve ⛓ kuralları: denge ya da bozan yetenek kırar, hafif vuruş kesmez, dolunca iş görür; silah değiştirmek kurtarır, tek silahlıya ⛓ gelmez
+func isaretDenetle() {
+    print("İŞARET: ◯ boz ve ⛓ tut")
+    var l: [(DusmanTur, Int)] = []; for t in DusmanTur.allCases { for (n, s) in DusmanVeri.dizi[t.rawValue].saldirilar.enumerated() where s.isaret == .boz || s.isaret == .tut { l.append((t, n)) } }
+    for (t, n) in l {
+        let s = DusmanVeri.dizi[t.rawValue].saldirilar[n], u = max(40, s.menzil.lowerBound + 12)
+        if s.isaret == .boz {
+            let w = kur(t, n, u); var vurus = 0; while vurus < 40, w.olcum.bozma == 0 { w.d[0].kare = 6; w.alanVurusu(0, hasar: 1, denge: 5, sinif: .hafif, yone: 1); vurus += 1; if w.d[0].hal != .saldiri { break } }
+            ol(w.olcum.bozma == 1 && w.d[0].hal == .sersem && vurus > 1, "\(t).\(s.gorsel): \(vurus) hafif değişte kırılır, düşman açılır")
+            for a in SilahAd.allCases { guard let b = SilahVeri.bilgi[a.rawValue].bozan else { continue }; let w = kur(t, n, u); w.o.silahlar = [a, .tirpan]; w.d[0].kare = 6; w.vur(0, w.kaynak(SilahVeri.tablo[a.rawValue][b.rawValue], b)); ol(w.olcum.bozma == 1, "\(t).\(s.gorsel): \(a) yeteneği tek değişte bozar") }
+        } else {
+            for kurtul in [true, false] {
+                let w = kur(t, n, u); w.o.can = 500; for _ in 0..<(s.boy + 40) where w.o.hal != .tutulu { w.adim(Girdi()) }; ol(w.o.hal == .tutulu && w.o.can == 500, "\(t).\(s.gorsel): değince tutar, hasar hemen gelmez")
+                var k = 0; while w.o.hal == .tutulu, k < 200 { k += 1; w.adim(Girdi(kurtul && k == 14 ? Girdi.degis : 0)) }
+                ol(kurtul ? w.o.can == 500 && w.o.elde == 1 && w.olcum.kurtulma == 1 && w.d[0].hal != .saldiri : w.o.can < 500 && k <= s.tutSure + 12, "\(t).\(s.gorsel): \(kurtul ? "silah değiştirince kurtulur, tutan sendeler" : "kurtulmazsa \(k) karede bırakır, hasar yer")")
+            }
+            let w = kur(t, n, u); w.o.silahlar = [.tirpan]; ol(!w.secilir(0, n) && !w.evreSaldirilari(0).contains(n), "\(t).\(s.gorsel): tek silahlı oyuncuya gelmez")
+        }
+    }
+    ol(l.contains { DusmanVeri.dizi[$0.0.rawValue].saldirilar[$0.1].isaret == .boz } && l.contains { DusmanVeri.dizi[$0.0.rawValue].saldirilar[$0.1].isaret == .tut }, "\(l.count) saldırı yeni işaretleri taşır")
 }
 /// Sallanan balta ve alev: tek bir hamleyle (koş, zıpla, çift zıpla, kaçın) kaç kare boyunca zarar görmeden geçilir?
 func tuzakDenetle(_ ayrinti: Bool = false) {
@@ -122,6 +143,7 @@ func ekranDenetle(_ kok: String) {
         case .agac: for (y, z) in Yol.allCases.enumerated() { for d in AgacVeri.agac[z]! { bak(.deneme(sahne: 101, ["zengin", "ekran=sunak/agac", "yol=\(y)", "dugum=\(d.kod)"] + k), "ağaç \(d.kod)") } }
         case .donanim: for t in 0..<18 { bak(.deneme(sahne: 101, ["zengin", "ekran=sunak/donanim", "tilsim=\(t)"] + k), "tılsım \(t)") }
         case .dovme: for s in 0..<7 { bak(.deneme(sahne: 101, ["zengin", "ekran=sunak/dovme", "silah=\(s)"] + k), "dövme \(s)") }
+        case .test: for s in 0..<TestVeri.sekmeler.count { bak(.deneme(sahne: 0, ["test", "sekme=\(s)", "ekran=test"] + k), "test \(s)") }; bak(.deneme(sahne: 0, ["test"] + k), "test odası")
         default: break }
     } }
     // bölüm levhaları ve duyurular

@@ -1,5 +1,12 @@
 # 📍 DURUM (en yeni üstte; kısa tut)
-**Şimdi:** 0.4 · 122 yayımda (yeni ışık, kayıt aktarma). Önceki 0.3 · 117: bütün iPhone boyları, ilk kez oynayana ipuçları, Dipsiz Kuyu ve olay dalgaları. Sıradaki: Deniz'in ve deneyenlerin geri bildirimi; gelince her işin önüne geçer. O zamana kadar yeni özellik eklenmez.
+**Büyük güncelleme (`docs/PLAN.md`): Aşama 1 yazıldı, Deniz'in onayı bekleniyor.** Sıradaki: Aşama 2 (silahlar), onaydan sonra. Aşağıdakilerin **hiçbiri denenmedi**: yalnız kod derlendi, iki yeni simgenin resmine bakıldı. Test, bot ölçümü, kare çekimi, IPA ve APK yok (Deniz: yedi aşama bitince bir kez).
+- **Test odası** (eski his odası; açılıştan): yedi sekme: düşman (tür, 1–5 sayı, karışık, seçkin, bölümün hepsi) · boss (evresiyle, kendi arenasında) · silah · gelişim ve hazır ayarlar · kurallar · ölçüm · bölüme git. Dövüşte PANEL ve YENİDEN. Yolculuğa yazmaz, son kurulum hatırlanır.
+- **Kuyu inişi kaydı:** dalga başında, dalga bitince, güç seçince. Açılışta İNİŞE DEVAM ET. Düşünce silinir.
+- **İki yeni işaret:** ◯ boz (Ağıtçı, Ocak Anası), ⛓ tut (Zincirci). Görseli, sesi, ipucu var.
+- Denge değişti, ölçülmedi: Ağıtçı artık üç dostu korur ve iyileştirir, Zincirci çekmek yerine tutar, Ocak Anası'nın çağırması uzadı ama kırılabilir.
+- Yeni denetimler yazıldı, çalıştırılmadı: `oda` (test odası ve kuyu kaydı), `adil` içinde işaretler.
+
+**Yayında:** 0.4 · 122 yayımda (yeni ışık, kayıt aktarma). Önceki 0.3 · 117: bütün iPhone boyları, ilk kez oynayana ipuçları, Dipsiz Kuyu ve olay dalgaları.
 **Android tam sürüm A2 (27 Ara, Deniz istedi):** iPhone'daki her işlev tablette: yolculuk, kuyu, kayıt, müzik, ortam sesi, titreşim, Xbox kolu, yeni ışık. Düğmeler tablette köşeye doğru dörtte bir küçülür. `docs/MIMARI.md` "Android"
 **Kayıt aktarma:** AYARLAR, KAYIT AKTAR: kayıt kendine yollanan bir mesaj olur, öbür cihaz panodan okur (Android'de "Paylaş" ile de). İki yönde, ağ yok. iPhone'da 0.4 eskisinin ÜSTÜNE kurulmalı: uygulama silinirse kayıt gider.
 
@@ -45,6 +52,11 @@
 - Telefon araması ya da başka uygulamayla kesilince sesin geri gelmesi.
 
 ## Kararlar
+- 29 Ara · ◯'nin ilk örnekleri Ağıtçı ve Ocak Anası, ⛓'ninki Zincirci: üçünün de hareketi zaten "hazırlan" ya da "yakala" diyordu; öbür düşmanlar Aşama 3 ve 4'te alır.
+- 29 Ara · ⛓ hasarını tutuşun sonunda verir: silah değiştirip kurtulan hiç can kaybetmez.
+- 29 Ara · Kuyuda dalganın ortasında çıkan aynı dalganın başından sürer ama eksilen can, Ruh ve iksir geri gelmez: kapatıp açmak hile olmasın.
+- 29 Ara · Test odasında ağır çekim dünyayı iki ya da dört karede bir ilerletir; aradaki basışlar birikir, tuş kaybolmaz.
+- 29 Ara · Test odasından kuyuya inilmez: kuyunun kaydı ve rekoru yolculuğundur.
 - 27 Ara · Kayıt aktarma mesajla: oyun ağ kullanmıyor, hesap istemiyor; iPhone ile Android arasında ortak yol pano ve mesaj. Düğme yerleri ve ses ayarı cihazda kalır, yolculuk ve zorluk taşınır.
 - 27 Ara · Işık iyileştirmesi gölgelendiriciyle değil çizim listesiyle: iPhone, Android ve buradaki kare aracı aynı görüntüyü verir.
 - 26 Ara · Android kabuğu Kotlin değil Java, Gradle yok: ek araç inmez, `Android/derle.sh` tek betikle basar. iPhone uygulaması tamamen Swift kalır.

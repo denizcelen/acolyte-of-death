@@ -14,8 +14,9 @@ extension Oyun {
     /// Sol üst can ve Ruh, sağ üst kül ve ahenk kendi kenarına yaslanır; yazılar ve boss canı ortada durur
     func hud(_ l: inout [Cizim]) {
         if ekran != .duzen { Yerlesim.kaydir(Yerlesim.sol, &l) { canHud(&$0) } }      // düğmeler taşınırken o köşede ayar satırı durur
-        if let b = w.bolum { Yerlesim.kaydir(Yerlesim.sag, &l) { kulHud(&$0) }; Yerlesim.kaydir(Yerlesim.orta, &l) { bolumHud(b, &$0) } } else { Yerlesim.kaydir(Yerlesim.orta, &l) { turHud(&$0) } }
+        if let b = w.bolum { if w.test == nil { Yerlesim.kaydir(Yerlesim.sag, &l) { kulHud(&$0) } }; Yerlesim.kaydir(Yerlesim.orta, &l) { bolumHud(b, &$0) } } else { Yerlesim.kaydir(Yerlesim.orta, &l) { turHud(&$0) } }
         if w.ahenkSeviye > 0 { Yerlesim.kaydir(Yerlesim.sag, &l) { ahenkHud(&$0) } }
+        if w.test?.olcum == true, ekran == .oyun { Yerlesim.kaydir(Yerlesim.sol, &l) { olcumHud(&$0) }; Yerlesim.kaydir(Yerlesim.orta, &l) { zamanlamaHud(&$0) } }
     }
     private func canHud(_ l: inout [Cizim]) {
         let o = w.o, g = min(160, 104 * w.nit.can / 100), en = max(1, w.nit.can)

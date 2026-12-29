@@ -37,7 +37,7 @@ extension Oyun {
     func ciz() -> [Cizim] {
         var l: [Cizim] = []; l.reserveCapacity(320)
         if ekran == .baslik || yigin.first == .baslik { baslikKamera() }
-        w.ciz(&l, kutular: kutular)
+        w.ciz(&l, kutular: kutular || w.test?.kutu == true)
         let u = Ui(ciz: true, odak: kolda ? odak : nil, sayac: sayac)
         if ekran == .oyun || ekran == .duzen { hud(&l) }
         if ekran != .oyun, ekran != .baslik, ekran != .duzen { l.append(.kutu(0, 0, EKRAN_G, EKRAN_Y, 0x0d0b18, saydam: ekran == .harita ? 92 : 62)) }
@@ -50,7 +50,7 @@ extension Oyun {
     private func ekranKur(_ u: Ui) {
         switch ekran {
         case .baslik: baslikEkrani(u)
-        case .oyun: hisDugmeleri(u)
+        case .oyun: testDugmeleri(u)
         case .duraklat: duraklatEkrani(u)
         case .ayar: ayarEkrani(u)
         case .duzen: duzenEkrani(u)
@@ -68,6 +68,7 @@ extension Oyun {
         case .lutuf: lutufEkrani(u)
         case .kuyuSon: kuyuSonEkrani(u)
         case .kayit: kayitEkrani(u)
+        case .test: testEkrani(u)
         }
     }
     private func geriDugme(_ u: Ui, _ x: Int = 12, _ y: Int = 220) { u.dugme("< GERİ", x, y, 64) { [self] in geri() } }
@@ -78,8 +79,9 @@ extension Oyun {
         u.gorsel("logo_0", 315, 60); u.gorsel("ayrac_0", 315, 108)
         var y = 122; func d(_ s: String, ilk: Bool = false, _ f: @escaping () -> Void) { u.dugme(s, 239, y, 152, 25, ilk: ilk, f); y += 31 }
         if ayar.kah.basladi { d("DEVAM ET", ilk: true) { [self] in cal("basla", .orta); karart { [self] in sonSunaga() } } } else { d("YOLCULUĞA BAŞLA", ilk: true) { [self] in cal("basla", .orta); yeniYolculuk() } }
-        d("DİPSİZ KUYU") { [self] in ac(.kuyu) }; if ayar.kah.basladi { d("YENİ YOLCULUK") { [self] in ac(.onay) } }
-        u.dugme("HİS ODASI", 239, y, 73, 25) { [self] in cal("menu"); karart { [self] in git(0) } }; u.dugme("AYARLAR", 318, y, 73, 25) { [self] in ac(.ayar) }
+        if ayar.kuyu != nil { u.dugme("İNİŞE DEVAM ET", 239, y, 106, 25) { [self] in kuyuSurdur() }; u.dugme("KUYU", 351, y, 40, 25) { [self] in ac(.kuyu) }; y += 31 } else { d("DİPSİZ KUYU") { [self] in ac(.kuyu) } }
+        if ayar.kah.basladi { d("YENİ YOLCULUK") { [self] in ac(.onay) } }
+        u.dugme("TEST ODASI", 239, y, 73, 25) { [self] in cal("menu"); karart { [self] in testBasla(); yigin = [.oyun, .test] } }; u.dugme("AYARLAR", 318, y, 73, 25) { [self] in ac(.ayar) }
         if !ayar.kah.basladi { y += 31; d("KAYDINI GETİR") { [self] in gelenKayit = nil; kayitNot = ""; ac(.kayit) } }
         if kolBagli { u.gorsel("tus_a", 12, 214); u.yazi("KOL BAĞLI", 30, 214, "r") }
         if !surum.isEmpty { u.yazi(surum, 12, 8, "s") }
@@ -98,20 +100,17 @@ extension Oyun {
     }
 
     // MARK: duraklatma, ayar, tuşlar
-    private func hisDugmeleri(_ u: Ui) {
-        guard w.sahne == 0, w.kare > 1 else { return }
-        for h in HisAyar.Hazir.allCases { u.dugme(HisAyar.adlar[h.rawValue], 126 + h.rawValue * 62, 32, 58, 24, sec: ayar.oyun.his.hazir == h) { [self] in degis { $0.oyun.his.hazir = h } } }
-        u.dugme("DÖVÜŞ >", 316, 32, 62, 24) { [self] in cal("menu"); git(1) }
-    }
     private func duraklatEkrani(_ u: Ui) {
-        let b = w.bolum; u.panel(20, 18, 160, 214, b?.v.ad ?? (w.sahne == 0 ? "HİS ODASI" : "TUR \(w.sahne)"))
+        let b = w.bolum; u.panel(20, 18, 160, 214, b?.v.ad ?? (w.sahne == 0 ? "TEST ODASI" : "TUR \(w.sahne)"))
         var y = 38; func d(_ s: String, ilk: Bool = false, acik: Bool = true, _ f: @escaping () -> Void) { u.dugme(s, 32, y, 136, 23, acik: acik, ilk: ilk, f); y += 27 }
         d("DEVAM", ilk: true) { [self] in kapatMenu() }
+        if w.test != nil { d("TEST PANELİ") { [self] in ac(.test) } }
         if b != nil, w.kuyu == nil { d("HARİTA") { [self] in ac(.harita) } }
-        d("DONANIM", acik: w.arena == nil) { [self] in ac(.donanim) }; d("TUŞLAR") { [self] in ac(.tuslar) }; d("AYARLAR") { [self] in ac(.ayar) }
-        if w.kuyu != nil { d("KUYUDAN ÇIK") { [self] in cal("menu"); karart { [self] in kuyuBitti() } } }
-        else if b != nil { d("SON SUNAĞA DÖN") { [self] in cal("menu"); w.kah.kul = w.kah.kul; kahKaydet(); karart { [self] in sonSunaga() } } } else { d(w.sahne == 0 ? "DÖVÜŞE GİT" : "YENİDEN BAŞLA") { [self] in cal("menu"); git(max(1, w.sahne)) }; if w.sahne > 0 { d("HİS ODASI") { [self] in cal("menu"); git(0) } } }
-        d("AÇILIŞ EKRANI") { [self] in cal("menu"); if deneme == nil { kahKaydet() }; karart { [self] in baslikKur() } }
+        if w.test == nil { d("DONANIM", acik: w.arena == nil) { [self] in ac(.donanim) } }; d("TUŞLAR") { [self] in ac(.tuslar) }; d("AYARLAR") { [self] in ac(.ayar) }
+        if w.test != nil { d("YENİDEN BAŞLA") { [self] in cal("menu"); testBasla() }; if b == nil { d("DÖVÜŞ TURLARI") { [self] in cal("menu"); git(1) } } }
+        else if w.kuyu != nil { d("İNİŞİ BİTİR") { [self] in cal("menu"); karart { [self] in kuyuBitti() } } }
+        else if b != nil { d("SON SUNAĞA DÖN") { [self] in cal("menu"); w.kah.kul = w.kah.kul; kahKaydet(); karart { [self] in sonSunaga() } } } else { d(w.sahne == 0 ? "DÖVÜŞE GİT" : "YENİDEN BAŞLA") { [self] in cal("menu"); git(max(1, w.sahne)) }; if w.sahne > 0 { d("TEST ODASI") { [self] in cal("menu"); testBasla() } } }
+        d(w.kuyu != nil ? "ÇIK, SONRA SÜRDÜR" : "AÇILIŞ EKRANI") { [self] in cal("menu"); if deneme == nil { kahKaydet(); kuyuAra() }; karart { [self] in baslikKur() } }
         durumPaneli(u, 192, 18, 236, 214)
     }
     /// Kahramanın özeti: duraklatma ve sunakta yan panel

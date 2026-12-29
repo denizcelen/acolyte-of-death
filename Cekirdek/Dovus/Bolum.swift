@@ -88,6 +88,7 @@ extension Dunya {
     }
     var bossta: Bool { arena != nil && bolum?.arenalar.contains { $0.boss && $0.durum == 1 } == true }
     func dustun() {
+        if test != nil { return }
         if kuyu != nil { let k = kuller.reduce(0) { $0 + $1.deger }; kah.kul += k; kuyu!.kul += k; kuller = []; kahDegisti = true; return }      // kuyuda kül düşmez
         kah.olum += 1; if bossta { kah.bossOlum[bolum!.v.no] += 1 }; kah.dusenBolum = bolum!.v.no; kah.dusenX = piksel(o.guvenX); kah.dusenY = piksel(o.guvenY); kah.dusenKul = kah.kul + kuller.reduce(0) { $0 + $1.deger }; kah.kul = 0; kahDegisti = true
     }
@@ -137,10 +138,10 @@ extension Dunya {
         if yazi.isEmpty { b.yaziKare = max(0, b.yaziKare - 2) } else { if b.yazi != yazi { b.yazi = yazi; b.yaziKare = 0 }; b.yaziKare = min(12, b.yaziKare + 1) }
         if o.kullan, let n = b.yakin, o.hal == .yer, istek == nil { kullan(b, n) }
     }
-    func kapali(_ q: Nesne) -> Bool { q.muhur > muhurSay || q.bossNo > 0 && !kah.bayrak.contains("\(q.bossNo):boss1") }
+    func kapali(_ q: Nesne) -> Bool { test != nil ? q.hedef >= KuyuVeri.ilkBolum : q.muhur > muhurSay || q.bossNo > 0 && !kah.bayrak.contains("\(q.bossNo):boss1") }
     func kapaliYaz(_ b: Bolum, _ q: Nesne) {
         guard b.bildirimler.isEmpty else { return }
-        b.bildirimler.append(Bildirim(ad: "KAPI KAPALI", alt: q.muhur > 0 ? "\(q.muhur) mühür ister, sende \(muhurSay) var." : "Bu yol öte yandan açılır.", ikon: q.muhur > 0 ? "muhur" : "")); ses("bos")
+        b.bildirimler.append(Bildirim(ad: "KAPI KAPALI", alt: test != nil ? "Test odasından buraya geçilmez." : q.muhur > 0 ? "\(q.muhur) mühür ister, sende \(muhurSay) var." : "Bu yol öte yandan açılır.", ikon: q.muhur > 0 ? "muhur" : "")); ses("bos")
     }
     /// Tuzak hem oyuncuya hem düşmana işler
     func tuzakVur(_ k: Kutu, _ h: Int, _ i: Isaret) {

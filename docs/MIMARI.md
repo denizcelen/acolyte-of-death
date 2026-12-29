@@ -9,9 +9,9 @@ Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci
 
 | Klasör | İçinde |
 |---|---|
-| `Cekirdek/Dovus` | `Dunya` (kare döngüsü) · `Oyuncu` · `Dusman` · `Vurus` · `Mermiler` · `Etki` (durum, gölge vuruş, ahenk) · `Bolum` (karo, tuzak, arena, ödül) · `Harita` |
+| `Cekirdek/Dovus` | `TestAdim` (test odasının kuralları ve ölçümü) · `KuyuKayit` · `Dunya` (kare döngüsü) · `Oyuncu` · `Dusman` · `Vurus` · `Mermiler` · `Etki` (durum, gölge vuruş, ahenk) · `Bolum` (karo, tuzak, arena, ödül) · `Harita` |
 | `Cekirdek/Veri` | bütün sayılar: hareket, silah, düşman, boss, his, ağaç, kahraman, haritalar |
-| `Cekirdek/Arayuz` | `Oyun` (ekran akışı, kayıt) · `DunyaCiz` (sahne, ışık) · `Gosterge` · `Ekranlar` · `Kol` (Xbox) · `Deneme` (test sahneleri) |
+| `Cekirdek/Arayuz` | `Oyun` (ekran akışı, kayıt) · `DunyaCiz` (sahne, ışık) · `Gosterge` · `Ekranlar` · `Kol` (Xbox) · `TestOdasi` (panel, akış) · `Deneme` (kare aracının sahneleri) |
 | `App` | `OyunView` (SpriteKit) · `Yonetici` (döngü, ses, titreşim) · `KolOkuyucu` (GameController) · `SesCalar` · `Titrestirici` |
 
 ## Çizim
@@ -57,6 +57,7 @@ Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci
 | `maymun` | bütün oyun: rastgele dokunuş, kol, kapatıp açma (`KEZ=110` uzun hâli) |
 | `acemi [0-2]` | düşük isabetli bot ilk iki bölümde kaç kez düşer (tek başına çalıştırılır) |
 | `kuyu` | Dipsiz Kuyu: kurallar, kabuğuyla uçtan uca, altı bot iniş dağılımı |
+| `oda` | test odası: listeler veriden türer, kurallar tutar, yolculuğa yazmaz; yarım kalan kuyu inişi |
 | `dovus` `zorluk` `adil` | §9 ölçütleri, her saldırıdan kaçılabilirlik |
 | `boss` | 7 silah × 6 tohum, süre ve kazanma |
 | `ekran` `kol` `kayit` | bütün menü hâlleri, Xbox tuşları, bozuk ve eski kayıt |
@@ -77,6 +78,7 @@ Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci
 
 ## Kayıt
 Sürüm numaralı JSON, önce yeni dosyaya yazıp yer değiştirir, son 2 yedek durur. Bozuk kayıtta yedekten açılır; tek tek bozuk değer varsayılana ya da sınırına çekilir.
+`Ayarlar.test` (test odası kurulumu) ve `Ayarlar.kuyu` (yarım kalan iniş) yolculuktan ayrı alanlardır; test odası `kah`, `kuyu` ve ipuçlarına hiç yazmaz.
 **Aktarma** (`KayitAktar.swift`): kayıt `[AOD1 <base64> <denetim>]` metnine çevrilir, oyuncu kendine yollar, öbür cihaz panodan okur. Denetim sayısı tutmazsa hiç açılmaz; onaydan önce bir şey değişmez.
 ## Ses
 Kod ile üretilen ya da CC0. Karşılama çanı oyunun imzasıdır, en çok emek ona. Kullanıcının müziği çalıyorsa oyun müziği susar.

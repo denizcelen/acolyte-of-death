@@ -37,7 +37,7 @@ enum BossVeri {
             S.s("supur", .zipla, 42, 6, 40, 0...120, Kutu(-40, 0, 112, 22), 20, zirhli: true),
             S.s("kus", .kac, 44, 4, 44, 50...360, yok, 16, pay: 90, mermi: [MermiAt(kare: 44, tur: .alev, adet: 5, yayil: 190, dy: 84)], zirhli: true, y: 200),
             S.s("nefes", .kac, 50, 30, 44, 0...190, Kutu(20, 0, 190, 58), 20, agir: true, pay: 80, evre: 2...9, zirhli: true, y: 160),
-            S.s("cagir", .karsila, 46, 4, 50, 0...400, yok, 0, pay: 60, bekleme: 40, evre: 2...9, zirhli: true, y: 300, ozel: .cagir),
+            S.s("cagir", .boz, 80, 4, 50, 0...400, yok, 0, pay: 60, bekleme: 40, evre: 2...9, zirhli: true, y: 300, ozel: .cagir, boz: 70),
             S.s("kor", .kac, 44, 4, 40, 0...400, yok, 18, pay: 90, mermi: [MermiAt(kare: 26, tur: .kor, adet: 5, yayil: 92, dy: 0)], evre: 3...9, zirhli: true, y: 300),
         ], kul: 900, evreler: [66, 33], dengeEnCok: 520),
         // 5 · halka ritmi

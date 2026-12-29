@@ -1,5 +1,5 @@
 // Oyuncu: girdi saklama, iptal kuralları, hareketler, savunma, platform fiziği. Kurallar docs/DOVUS.md §2–6.
-enum OHal: Int { case yer, hava, hareket, kacin, karsila, siper, yarali, sersem, iksir, olu, dinlen }
+enum OHal: Int { case yer, hava, hareket, kacin, karsila, siper, yarali, sersem, iksir, olu, dinlen, tutulu }
 /// Saklanan niyet. Savunma ayrı yuvada durur ve öne geçer.
 enum Niyet: Int { case hafif, kaldir, cak, zipla, ruh, iksir, kacin, karsila, agir, degis, yet1, yet2 }
 
@@ -39,6 +39,7 @@ struct Oyuncu {
     var guvenX = 0, guvenY = 0, guvenYon = 1
     var kilit = 0, kilitYon = 0      // kapıdan yürürken girdi kapalı
     var yavas = 0                    // düşman büyüsü
+    var tutan = 0, tutHasar = 0      // ⛓ tutan düşman; kurtulamazsa yiyeceği hasar
     // ağaç
     var kalkan = false, ardKarsila = 0, borc = 0, borcSure = 0, duzunVar = true, zirhHak = true
     var yerde: Bool { y <= zem && vy <= 0 }
@@ -74,8 +75,8 @@ extension Dunya {
             s(n)
             if o.hal == .hareket, o.ad.hafif || o.ad.hava || o.ad == .agir, o.kare < o.h.hazirlik { o.hal = o.yerde ? .yer : .hava; o.agirTut = false }
         }
-        if yeni & Girdi.karsila != 0 { o.savunmaN = .karsila; o.savunmaYas = 0 }
-        if yeni & Girdi.kacin != 0 { o.savunmaN = .kacin; o.savunmaYas = 0 }
+        if yeni & Girdi.karsila != 0 { o.savunmaN = .karsila; o.savunmaYas = 0; if test != nil { olcerBasti(karsila: true) } }
+        if yeni & Girdi.kacin != 0 { o.savunmaN = .kacin; o.savunmaYas = 0; if test != nil { olcerBasti(karsila: false) } }
     }
 
     /// İptal kuralı: hangi niyet şu an başlayabilir?
@@ -88,6 +89,7 @@ extension Dunya {
         case .yarali: return n == .kacin && o.kare >= 11
         case .iksir: return n == .kacin
         case .sersem, .olu, .dinlen: return false
+        case .tutulu: return n == .degis
         case .hareket:
             let h = o.h
             if o.son { return o.kare >= h.boy - 10 }
@@ -119,7 +121,7 @@ extension Dunya {
         guard let n = o.saldiriN else { return }
         if n == .ruh {
             let esik = nit.etki.contains(.cifteHasat) ? 400 : OyuncuVeri.ruhEnCok
-            if o.ruh >= esik, o.yerde, ![.yarali, .sersem, .olu].contains(o.hal), !(o.hal == .hareket && o.son) {
+            if o.ruh >= esik, o.yerde, ![.yarali, .sersem, .olu, .tutulu].contains(o.hal), !(o.hal == .hareket && o.son) {
                 o.saldiriN = nil; let cift = o.ruh >= 500 && esik == 400; o.ruh = 0; hareketBasla(.hasat); if cift { yankiEkle(o.silah, .hasat, gecikme: o.h.boy - 6, yuzde: 60) }; return
             }
             if o.hal == .hareket, o.ruh >= 100, olur(.ruh) { o.saldiriN = nil; ruhIptal() }
@@ -184,10 +186,11 @@ extension Dunya {
     /// Silah değiştir: kombo içinde Geçiş Vuruşu olur ve yeni silahın crit koşulunu hazırlar
     func silahDegis() {
         guard o.silahlar.count > 1 else { ses("bos"); return }
-        let eski = o.silah, komboda = o.hal == .hareket && o.isabet || o.zincir > 0 || o.hal == .kacin || o.karsilik > 0
+        let tutsak = o.hal == .tutulu; if tutsak { tutKurtul() }
+        let eski = o.silah, komboda = tutsak || o.hal == .hareket && o.isabet || o.zincir > 0 || o.hal == .kacin || o.karsilik > 0
         o.elde = 1 - o.elde; ses("silah_degis"); ahenkEkle(komboda ? 12 : 0)
         parcaSac(o.x + o.yon * px(10), o.y + px(28), 6, .ruh, 0)
-        guard komboda, o.gecisBekle == 0 else { if o.hal == .hareket { serbest() }; o.havaZincir = min(o.havaZincir, 1); return }
+        guard komboda, o.gecisBekle == 0 || tutsak else { if o.hal == .hareket { serbest() }; o.havaZincir = min(o.havaZincir, 1); return }
         if nit.etki.contains(.silahYankisi) { yankiEkle(eski, o.yerde ? .hafif3 : .hava3, gecikme: 4, yuzde: 60) }
         olcum.gecis += 1; o.gecisBekle = OyuncuVeri.gecisBekle; o.gecisCrit = 50; o.zincir = 0
         if o.yerde { hareketBasla(.gecis) } else { o.havaZincir = 0; o.critHazir = 40; havaVur() }
@@ -198,6 +201,30 @@ extension Dunya {
         for i in d.indices where d[i].canli && (d[i].x - o.x) * o.yon > 0 && abs(d[i].x - o.x) < px(56) && abs(d[i].y - o.y) < px(40) {
             alanVurusu(i, hasar: 6, denge: 30, sinif: .ucuncu, yone: o.yon); if d[i].canli, d[i].hal != .sersem, !d[i].v.boss { d[i].vx = o.yon * 1900; d[i].carpan = 26; d[i].sersemSure = 34; gec(i, .vuruldu) }
         }
+    }
+
+    // MARK: ⛓ tutulma
+    /// Yakalandı: hasar tutuşun sonunda gelir, silah değiştirmek ikisinden de kurtarır
+    func tutul(_ i: Int, _ hasar: Int) {
+        izKopar(); o.hal = .tutulu; o.kare = 0; o.tutan = d[i].no; o.tutHasar = hasar; o.vx = 0; o.zincir = 0; o.zincirSayac = 0; o.cekKare = 0; o.karsilaAni = 0; o.yon = d[i].x >= o.x ? 1 : -1; o.parla = 2
+        if o.saldiriN != .degis { o.saldiriN = nil }; o.savunmaN = nil; o.donma = ayar.his.dondur(4); olcum.tutulma += 1; ahenk = ahenk * 3 / 4
+        efekt("kiv_engel", o.x + o.yon * px(8), o.y + px(26), o.yon, 3); sars(2, o.yon, 0); ses("tutuldu"); titre(.guclu)
+    }
+    func tutAdim() {
+        o.kare += 1; o.kosuKare = 0
+        guard let i = d.firstIndex(where: { $0.no == o.tutan && $0.hal == .saldiri }) else { serbest(); return }      // tutan öldü ya da kesildi
+        o.vx = sinirla((d[i].x + d[i].yon * px(d[i].v.govde.x1 + 20) - o.x) / 9, -900, 900)
+        guard o.kare >= d[i].s.tutSure else { return }
+        let y = o.yon; o.hal = .yarali; o.kare = 0; o.vx = -y * 500; o.dokunulmaz = OyuncuVeri.dokunulmazYara; o.donma = ayar.his.dondur(6); o.parla = 2
+        efekt("kiv_oyuncu", o.x + y * px(6), o.y + px(26), -y, 3); sars(2, -y, 0); ses("yaralan", cesit: 2); ses("bas", siddet: 60); titre(.orta); canAl(o.tutHasar); ruhEm(i)
+    }
+    /// Silah değişti: zincir kopar, tutan sendeler
+    func tutKurtul() {
+        olcum.kurtulma += 1; o.hal = o.yerde ? .yer : .hava; o.kare = 0; o.dokunulmaz = max(o.dokunulmaz, 12); ruhEkle(DusmanVeri.tutRuh)
+        efekt("kirik", o.x + o.yon * px(12), o.y + px(26), o.yon, 3); ses("tut_kop"); titre(.cift); sars(2, -o.yon, 0)
+        guard let i = d.firstIndex(where: { $0.no == o.tutan && $0.hal == .saldiri }) else { return }
+        d[i].denge += DusmanVeri.tutDenge; d[i].dengeSayac = 0; d[i].gorunCubuk = 200
+        if d[i].denge >= d[i].v.dengeEnCok { dengeKir(i, o.yon) } else { d[i].sersemSure = DusmanVeri.tutSersem; d[i].poz = .yukari; d[i].vx = o.yon * 300; gec(i, .vuruldu) }
     }
 
     // MARK: başlatmalar
@@ -337,6 +364,7 @@ extension Dunya {
             if o.kare >= OyuncuVeri.iksirKare { serbest() }
         case .olu: o.vx = o.vx * 9 / 10; o.kare += 1
         case .dinlen: o.vx = 0; o.kare += 1
+        case .tutulu: tutAdim()
         }
         fizik()
         if o.canSayac > 0 { o.canSayac -= 1 } else if o.gecikenCan > o.can { o.gecikenCan = max(o.can, o.gecikenCan - 2) }

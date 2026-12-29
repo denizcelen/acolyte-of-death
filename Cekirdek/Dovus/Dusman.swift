@@ -10,6 +10,7 @@ struct Dusman {
     var denge = 0, dengeSayac = 0
     var sIdx = 0, degdi = false, bekleme = 40
     var poz = VurusYon.orta, sersemSure = 0
+    var bozDenge = 0                    // ◯ hazırlığında yediği denge
     var havaVurus = 0, ardisik = 0, kalkan = 0, havaBagisik = 0
     var sonHareket = -1, ayniSayi = 0, uyumNo = 0
     var ekranda = false, yuruKare = 0, yururken = false
@@ -85,7 +86,7 @@ extension Dunya {
             if d[i].tur == .kukla { d[i].salinim = 90 }
             if d[i].kare >= d[i].sersemSure {
                 if d[i].hal == .siper { d[i].bekleme = 0 }
-                if d[i].ofke && d[i].hal == .vuruldu && o.hal != .olu {
+                if d[i].ofke && d[i].hal == .vuruldu && o.hal != .olu && test?.saldirmaz != true {
                     d[i].yon = yone
                     if v.uzak { d[i].ofke = false; if !ucar(i) { sicra(i); return } }
                     else if d.filter({ !$0.v.uzak && $0.jetonlu }).count < ayar.zorluk.yakinJeton, ekrandaMi(d[i].x), let k = saldiriSec(i, u) { d[i].sIdx = k; saldiriBasla(i); return }
@@ -171,7 +172,7 @@ extension Dunya {
         }
         if let j = j { d[i].vx = d[i].vx / 4; alanVurusu(j, hasar: h, denge: 30, sinif: .agir, yone: yone) }
     }
-    func saldiriBasla(_ i: Int) { d[i].degdi = false; d[i].gorunmez = false; gec(i, .saldiri); d[i].vx = 0; olcum.saldiri += 1; ses("uyari_" + d[i].s.isaret.rawValue, x: d[i].x) }
+    func saldiriBasla(_ i: Int) { d[i].degdi = false; d[i].gorunmez = false; d[i].bozDenge = 0; gec(i, .saldiri); d[i].vx = 0; olcum.saldiri += 1; ses("uyari_" + d[i].s.isaret.rawValue, x: d[i].x) }
     func gec(_ i: Int, _ h: DHal) { if d[i].gorunmez && h != .saldiri { d[i].gorunmez = false }; d[i].hal = h; d[i].kare = 0; if h == .dolan { d[i].vx = 0 } }
     func yuru(_ i: Int, _ yone: Int, _ yuzde: Int) {
         var yone = yone
@@ -213,6 +214,7 @@ extension Dunya {
         for j in d.indices where j != i && d[j].uyku && abs(d[j].x - d[i].x) < px(130) && abs(d[j].y - d[i].y) < px(50) { d[j].uyku = false; d[j].uyandi = 40; d[j].bekleme = 34 + rast.arasi(0, 30); gec(j, .dolan) }
     }
     func saldiriAdim(_ i: Int) {
+        if tutuyor(i) { d[i].kare = min(d[i].kare, d[i].s.hazirlik + d[i].s.etkin); d[i].vx = 0; return }      // ⛓ tutarken bekler
         let s = d[i].s, k = d[i].kare, v = d[i].v
         func don() { if d[i].sasirma == 0 { d[i].yon = o.x >= d[i].x ? 1 : -1 } }
         if k == 1 || (v.boss && s.isinla == nil && k < s.hazirlik * 4 / 10) { don() }
@@ -247,10 +249,11 @@ extension Dunya {
         if !s.ek.isEmpty { for (n, f) in s.ek.enumerated() { let once = (n == 0 ? s.hazirlik : s.ek[n - 1]) + s.etkin; if k == once { don(); if f - k > 10 { ses("uyari_son", siddet: 45, x: d[i].x) } } } }
         if k == s.hazirlik - 8 { ses("uyari_son", siddet: 45, x: d[i].x) }
         if k == s.hazirlik {
-            if s.isaret != .karsila && s.kutu.x1 > 0 && v.ucan == 0 { let u = s.sicra != nil ? 0 : min(60, s.kutu.x1 - 24); efekt(s.isaret == .kac ? "dalga_kac" : "dalga_zipla", d[i].x + d[i].yon * px(u), d[i].y, d[i].yon, 3); efekt("toz_buyuk", d[i].x + d[i].yon * px(u), d[i].y, d[i].yon, 4); sars(v.boss ? 3 : 2, 0, -1); ses("yer_vur", x: d[i].x); if v.boss && s.sicra != nil { efekt(s.isaret == .kac ? "halka_kac" : "halka_yer", d[i].x, d[i].y, 1, 3) } }
+            if s.isaret != .karsila && s.isaret != .tut && s.kutu.x1 > 0 && v.ucan == 0 { let u = s.sicra != nil ? 0 : min(60, s.kutu.x1 - 24); efekt(s.isaret == .zipla ? "dalga_zipla" : "dalga_kac", d[i].x + d[i].yon * px(u), d[i].y, d[i].yon, 3); efekt("toz_buyuk", d[i].x + d[i].yon * px(u), d[i].y, d[i].yon, 4); sars(v.boss ? 3 : 2, 0, -1); ses("yer_vur", x: d[i].x); if v.boss && s.sicra != nil { efekt(s.isaret == .kac ? "halka_kac" : "halka_yer", d[i].x, d[i].y, 1, 3) } }
             if s.mermi == nil { if s.kutu.x1 > 0 { ses(v.sinif == .hafif || d[i].tur == .buzSov ? "savur_orta" : "savur_agir", cesit: 2, siddet: 70, x: d[i].x) } }
             if let m = s.mermi { mermiAt(i, MermiAt(kare: k, tur: m)) }
             if s.yerDalgasi { for y in [-1, 1] { var m = Mermi(tur: .dalga, x: d[i].x + y * px(s.sicra != nil ? 30 : 24) + (s.sicra != nil ? 0 : d[i].yon * px(24)), y: d[i].y, vx: y * MermiSatir.dizi[Mermi.Tur.dalga.rawValue].hiz, vy: 0, yon: y, hasar: min(18, s.hasar * 2 / 3), omur: v.boss ? 90 : 34, sahip: d[i].no); m.kare = 1; m.sarsinti = true; mermiler.append(m) } }
+            if s.isaret == .boz { efekt("halka_kac", d[i].x, d[i].y + px(v.govde.y1 / 2), 1, 4); ses("can_halka", perde: 80, x: d[i].x); sars(3, 0, -1); titre(.guclu) }      // ◯ doldu: sert sonuç
             if let z = s.ozel { ozelEtki(i, z) }
         }
         for m in s.mermiler where m.kare == k { mermiAt(i, m) }
@@ -259,15 +262,15 @@ extension Dunya {
             if saldiriDeger(kutu, isaret: s.isaretAl(k), hasar: s.hasar, agir: s.agir, x: d[i].x, sahip: i, ozel: s.ozel) { if d[i].hal == .saldiri { d[i].degdi = true } }
         }
         if d[i].hal == .saldiri && k >= s.boy {
-            if let z = s.zincir, d[i].degdi, o.hal != .olu { d[i].sIdx = z; saldiriBasla(i); return }
+            if let z = s.zincir, d[i].degdi, o.hal != .olu, testSaldiri(i) == nil { d[i].sIdx = z; saldiriBasla(i); return }
             d[i].ofke = false; d[i].bekleme = v.boss ? max(4, s.bekleme - 4 * d[i].evre) + rast.arasi(0, 26 - 5 * d[i].evre) : s.bekleme + rast.arasi(0, 40); gec(i, .dolan)
         }
     }
     func ozelEtki(_ i: Int, _ z: OzelEtki) {
         switch z {
         case .koru:
-            let l = d.indices.filter { $0 != i && d[$0].canli && d[$0].v.ucan == 0 && d[$0].koruma == 0 && abs(d[$0].x - d[i].x) < px(240) }.sorted { abs(d[$0].x - o.x) < abs(d[$1].x - o.x) }.prefix(2)
-            for j in l { d[j].koruma = 3; efekt("halka", d[j].x, d[j].y + px(24), 1, 3) }; ses("agit", x: d[i].x)
+            let l = d.indices.filter { $0 != i && d[$0].canli && d[$0].v.ucan == 0 && d[$0].koruma == 0 && abs(d[$0].x - d[i].x) < px(240) }.sorted { abs(d[$0].x - o.x) < abs(d[$1].x - o.x) }.prefix(DusmanVeri.koruSay)
+            for j in l { d[j].koruma = DusmanVeri.koruma; d[j].can = min(d[j].enCok, d[j].can + d[j].enCok * DusmanVeri.koruCan / 100); d[j].gecikenCan = max(d[j].gecikenCan, d[j].can); efekt("halka", d[j].x, d[j].y + px(24), 1, 3) }; ses("agit", x: d[i].x)
         case .cagir:
             let var_ = d.filter { $0.tur == .korKafa && $0.canli }.count
             for k in 0..<max(0, 2 - var_) { let j = dusmanEkle(.korKafa, piksel(d[i].x) + (k * 2 - 1) * 60, y: piksel(d[i].zem) + 40, dogus: true); d[j].bekleme = 40; d[j].alan = d[i].alan; efekt("toz_buyuk", d[j].x, d[j].y, 1, 4) }; ses("dogus")
@@ -278,7 +281,7 @@ extension Dunya {
     // MARK: jeton
     func jetonDagit() {
         if jetonBekle > 0 { jetonBekle -= 1; return }
-        guard o.hal != .olu, o.kilit == 0, sahne != 0 || disaridan || harita != nil else { return }
+        guard o.hal != .olu, o.kilit == 0, sahne != 0 || disaridan || harita != nil || test != nil, test?.saldirmaz != true else { return }
         // boss kendi jetonuyla: tek başınaysa hep, ikiliyse sırayla (ikinci evrede birlikte)
         let bosslar = d.indices.filter { d[$0].v.boss && d[$0].canli && !d[$0].uyku }
         if !bosslar.isEmpty {
@@ -291,14 +294,18 @@ extension Dunya {
             let aday = d.indices.filter { d[$0].hal == .dolan && d[$0].tur != .kukla && !d[$0].v.boss && !d[$0].uyku && d[$0].v.uzak == uzak && d[$0].bekleme == 0 && ekrandaMi(d[$0].x) && abs(d[$0].y - o.y) < px(130) }
             guard let i = aday.min(by: { (abs(d[$0].x - o.x), d[$0].no) < (abs(d[$1].x - o.x), d[$1].no) }) else { continue }
             let u = abs(piksel(d[i].x - o.x))
-            d[i].sIdx = saldiriSec(i, u) ?? rast.arasi(0, d[i].v.saldirilar.count - 1)
+            d[i].sIdx = saldiriSec(i, u) ?? { let l = d[i].v.saldirilar.indices.filter { secilir(i, $0) }; return l.isEmpty ? 0 : l[rast.arasi(0, l.count - 1)] }()
             gec(i, .yaklas); jetonBekle = 8
         }
     }
-    func evreSaldirilari(_ i: Int) -> [Int] { let l = d[i].v.saldirilar; return l.indices.filter { l[$0].evre.contains(d[i].evre) } }
+    func evreSaldirilari(_ i: Int) -> [Int] { let l = d[i].v.saldirilar, r = l.indices.filter { l[$0].evre.contains(d[i].evre) && secilir(i, $0) }; return r.isEmpty ? l.indices.filter { l[$0].evre.contains(d[i].evre) } : r }
+    /// ⛓ tek silahı olana gelmez: kurtulacak silahı yok
+    func secilir(_ i: Int, _ q: Int) -> Bool { d[i].v.saldirilar[q].isaret != .tut || o.silahlar.count > 1 }
+    func tutuyor(_ i: Int) -> Bool { o.hal == .tutulu && o.tutan == d[i].no }
     /// Uzaklığa uyan saldırılardan ağırlıklı seçim
     func saldiriSec(_ i: Int, _ u: Int) -> Int? {
-        let l = d[i].v.saldirilar, dy = abs(piksel(o.y - d[i].y)), uyan = l.indices.filter { l[$0].menzil.contains(u) && l[$0].evre.contains(d[i].evre) && (dy < l[$0].yMenzil || !d[i].v.boss) }
+        if let q = testSaldiri(i), secilir(i, q) { return q }
+        let l = d[i].v.saldirilar, dy = abs(piksel(o.y - d[i].y)), uyan = l.indices.filter { l[$0].menzil.contains(u) && l[$0].evre.contains(d[i].evre) && secilir(i, $0) && (dy < l[$0].yMenzil || !d[i].v.boss) }
         guard !uyan.isEmpty else { return nil }
         // boss aynı hareketi art arda ikiden çok yapmaz
         func pay(_ q: Int) -> Int { d[i].v.boss && uyan.count > 1 && q == d[i].sIdx ? l[q].agirlik / 4 : l[q].agirlik }

@@ -85,7 +85,7 @@ Dayanıklılık (stamina) çubuğu **yok**; sınırlayan şey harekete bağlanma
 Her silah: 3'lü hafif zincir, 2 ağır (düz ve zincir içi dönüş), kaldırma, hava zinciri, yere çakma, koşu vuruşu, geçiş vuruşu, Büyük Hasat.
 
 ## 7. Düşman kuralları (türler: `DUSMANLAR.md`)
-- **Okunurluk:** hazırlık ≥26 kare (433 ms), ağır saldırıda ≥42; tepki süresi ~250 ms (K) + dokunma payı. İşaret **şekil + ses**: ◆ karşılanır (ince ses) · ✖ karşılanmaz, kaç (tok ses) · ▼ yere çakma, zıpla.
+- **Okunurluk:** hazırlık ≥26 kare (433 ms), ağır saldırıda ≥42; tepki süresi ~250 ms (K) + dokunma payı. İşaret **şekil + ses**: ◆ karşılanır (ince ses) · ✖ karşılanmaz, kaç (tok ses) · ▼ yere çakma, zıpla · ◯ **boz**: hazırlık boyunca dolan halka; dolmadan 30 denge hasarı (Ağıtçı 24, Ocak Anası 70) ya da bozan yetenek kırar ve düşman açık kalır, dolarsa sert sonuç · ⛓ **tut**: değerse 46 kare tutar, hasarı sonunda verir; silah değiştirmek kurtarır ve Geçiş Vuruşu yapar. Tek silahı olana ⛓ gelmez. Siper ✖, ◯ ve ⛓'yi durdurmaz. Bozan yetenekler: Deprem, Girdap, Yüz Yumruk.
 - **Sıra jetonu (K):** aynı anda en çok 1 yakın + 1 uzak saldıran (Usta'da 2 + 1). Beklerken dolanır, tehdit eder, boş durmaz. Ekran dışındaki düşman saldırı başlatmaz.
 - Havada tutma sınırlı: her ek vuruş sersemliği %12 kısaltır; sonsuz kombo yok.
 - **Durumlar (4):** Yanık (zaman hasarı) · Don (yavaşlık) · Kanama (vurdukça) · Sarsıntı (denge). Üç birleşim: Don+ağır = Kırılma · Yanık+Sarsıntı = patlama · Kanama+Büyük Hasat = can çalma. Her durumun kendi simgesi ve vücut üstünde şekli var.
@@ -111,7 +111,7 @@ Bir vuruşun değdiği karede **hepsi birden** olur; biri eksikse vuruş "havaya
 - **Kalabalıkta** duraksama toplanmaz: tek savuruş en uzun olanı alır. Sarsıntı en çok 4 piksel, 8 kare; ekran parlaması yok.
 - Sıradan vuruşta kontrol asla kaybolmaz: duraksama boyunca basılan düğme saklanır.
 
-**His odası** (aşama 1'de, oyunda kalır): kukla + üç hazır ayar, telefonda tek dokunuşla değişir: **Keskin** (duraksama ×0,7) · **Ağır** (tablo ×1) · **Vahşi** (×1,3 + sarsıntı). Oyuncu hangisini seçerse varsayılan o olur; duraksama, sarsıntı, titreşim ayrı ayrı da kısılır.
+**Test odası** (eski his odası; `Veri/TestVeri`, `Dovus/TestAdim`, `Arayuz/TestOdasi`): her düşman, boss ve evre, silah, gelişim ve bölüm baştan oynamadan denenir; ölçüm kaç kare erken ya da geç bastığını yazar. KURAL sekmesinde üç his ayarı da durur: **Keskin** (duraksama ×0,7) · **Ağır** (tablo ×1) · **Vahşi** (×1,3 + sarsıntı). Oyuncu hangisini seçerse varsayılan o olur; duraksama, sarsıntı, titreşim ayrı ayrı da kısılır.
 
 **Kendini denetle:** her silahın her vuruşu için 1/4 hızda GIF. Sor: temas karesi hangisi, tek bakışta belli mi? Sesi ve sayıyı kapatınca vuruşun ağırlığı hâlâ görünüyor mu? Hafif ile ağır gri tonda ayrılıyor mu? Bir "hayır" = yeniden.
 

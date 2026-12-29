@@ -12,6 +12,7 @@ struct Olcum {
     var vurus = 0, eksikVurus = 0, alinan = 0, alinanVurus = 0, gorulmeden = 0
     var karsilamaDeneme = 0, karsilama = 0, kilPayi = 0, infaz = 0, saldiri = 0, crit = 0
     var enUzunHava = 0, verilen = 0, gecis = 0, yetenek = 0, durum = 0
+    var bozma = 0, tutulma = 0, kurtulma = 0      // ◯ kırılan · ⛓ yakalanma, silah değiştirerek kurtulma
 }
 struct OyunAyar: Equatable, Codable {
     var his = HisAyar()
@@ -50,12 +51,16 @@ final class Dunya {
     var kah = Kahraman(), kahDegisti = false       // kalıcı gelişim; kabuk değişince kaydeder
     var arena: Kutu? = nil, arenaNo = 0            // kilitli dövüş alanı (piksel) ve sırası + 1
     var kuyu: Kuyu? = nil                          // Dipsiz Kuyu'da süren iniş
+    var kuyuDurak = false                          // kabuk inişi kayda yazsın (KuyuKayit.swift)
     var yankilar: [Yanki] = [], patlamalar: [Patlama] = [], alanlar: [Alan] = []
     var ahenk = 0, ahenkBekle = 0, enAhenk = 0     // çeşitli ve kesintisiz dövüş ölçeri
     var karartma = 0                               // karanlık dalgada ek karanlık, yavaşça iner kalkar
     var sahneKare = 0                              // son vuruşta kararan sahne
     var sonVurulan: [Int] = []                     // ruh bağı
     var istek: Istek? = nil                        // kabuktan istenen (kapıdan geçiş, dinlenme…)
+    // test odası (TestAdim.swift): kural yoksa hiçbiri çalışmaz
+    var test: TestKural? = nil, olcer = TestOlcer()
+    var testTurler: [DusmanTur] = [], testSayi = 1, testHuy: SeckinHuy? = nil, testBossEvre = 1, testBos = 0, testSira = 0
     var vurSayac = 0, ardKarsilaSay = 0, ahenkParla = 0, kulParla = 0, sonKulSes = 0
 
     init(tohum: UInt64, sahne: Int, ayar: OyunAyar = OyunAyar(), bos: Bool = false, kah: Kahraman? = nil) {
@@ -74,7 +79,7 @@ final class Dunya {
     @discardableResult func dusmanEkle(_ t: DusmanTur, _ x: Int, y: Int = 0, dogus: Bool = false, uyku: Bool = false, huy: SeckinHuy? = nil) -> Int {
         sonNo += 1
         let v = DusmanVeri.dizi[t.rawValue]
-        let c = v.canHV * HareketVeri.HV * (bolum?.can ?? 100) / 100 * (huy.map { SeckinHuy.can[$0.rawValue] } ?? 100) / 100
+        let c = v.canHV * HareketVeri.HV * canYuzde / 100 * (huy.map { SeckinHuy.can[$0.rawValue] } ?? 100) / 100
         var q = Dusman(no: sonNo, tur: t, x: px(x), can: c, enCok: c, gecikenCan: c)
         q.y = px(y); q.zem = harita == nil ? 0 : zeminAl(q.x, q.y + px(4), px(6)); if v.ucan == 0 { if harita != nil { q.y = q.zem } } else { q.y = q.zem + px(v.ucan) }
         q.evX = q.x; q.uyku = uyku; q.evre = 1; q.huy = huy
@@ -120,7 +125,7 @@ final class Dunya {
         kamAdim()
         if sarsKare > 0 { sarsKare -= 1 }
         ahenkAdim()
-        turAdim(); bolumAdim()
+        turAdim(); bolumAdim(); if test != nil { testAdim() }
     }
     /// Uzaktaki düşman beklemede kalır: ne düşünür ne çizilir
     func yakin(_ i: Int) -> Bool { harita == nil || arena != nil && (d[i].alan == arenaNo || d[i].hal == .olu) || arena == nil && (abs(d[i].x - o.x) < px(EKRAN_G - 15) && abs(d[i].y - o.y) < px(300) || d[i].hal == .olu) }

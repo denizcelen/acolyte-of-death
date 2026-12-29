@@ -9,7 +9,8 @@ enum DusmanTur: Int, CaseIterable { case kukla, ayaklanan, kalkanli, okcu
 }
 enum Agirlik: Int { case hafif, orta, agir }
 enum Malzeme: String { case kemik, et, zirh, tas, ahsap }
-enum Isaret: String { case karsila, kac, zipla }
+/// ◆ karşıla · ✖ kaç · ▼ zıpla · ◯ hazırlığını boz · ⛓ tutar, silah değiştirmek kurtarır
+enum Isaret: String, CaseIterable { case karsila, kac, zipla, boz, tut }
 
 struct MermiAt { var kare: Int, tur: Mermi.Tur, adet = 1, yayil = 0, dy = 30 }
 struct DusmanSaldiri {
@@ -39,6 +40,8 @@ struct DusmanSaldiri {
     var zirhli = false                    // hazırlıkta sendelemez
     var yMenzil = 56                      // dikey fark sınırı
     var ozel: OzelEtki? = nil
+    var boz = 30                          // ◯: hazırlıkta bu kadar denge hasarı yiyince kırılır
+    var tutSure = 46                      // ⛓: tuttuğu süre
     var boy: Int { hazirlik + etkin + toparlanma }
     var temaslar: [Int] { [hazirlik] + ek }
     var sonTemas: Int { ek.last ?? hazirlik }
@@ -72,6 +75,8 @@ struct DusmanSatir {
 }
 enum DusmanVeri {
     static let sersemlik = 90, dengeBosalma = 120, infazMenzil = 46
+    static let tutSersem = 46, tutDenge = 50, tutRuh = 50      // ⛓ silah değiştirilip koparılınca tutanın sendelemesi, yediği denge, kazanılan Ruh
+    static let koruSay = 3, koruma = 4, koruCan = 25           // ◯ dolunca ağıtçının koruduğu dost sayısı, kalkanın gücü, verdiği can yüzdesi
     static let havadaKisalma = 12         // yüzde, her ek vuruşta
     static let kararli = 14               // hafif sınıf: hazırlığın son karelerinde hafif vuruş kesmez
     static let kalkanAcik = 56, uyumEsik = 4

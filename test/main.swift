@@ -173,7 +173,8 @@ if isle("maymun") { maymunDenetle(kok, Int(ProcessInfo.processInfo.environment["
 if isle("ekran") { ekranDenetle(kok) }
 if isle("kol") { kolDenetle() }
 if isle("kayit") { kayitDenetle(); ipucuDenetle(); aktarDenetle(); sesDenetle(); tabletDenetle() }
-if isle("adil") { adilDenetle(); tuzakDenetle() }
+if isle("oda") { odaDenetle(); kuyuKayitDenetle() }
+if isle("adil") { isaretDenetle(); adilDenetle(); tuzakDenetle() }
 if sec == "tuzak" { tuzakDenetle(true) }
 if isle("boss") { bossDenetle() }
 if isle("kuyu") { kuyuKural(); kuyuKabuk(kok); kuyuDenetle() }

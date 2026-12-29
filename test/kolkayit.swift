@@ -29,7 +29,7 @@ func kolDenetle() {
     // menülerde odak: her düğmeye çubukla gidilir
     var ulasilmaz: [String] = [], say = 0
     for e in Ekran.allCases where e != .oyun {
-        for sec in ["", "yol=1", "yol=2", "silah=3"] {
+        for sec in ["", "yol=1", "yol=2", "silah=3"] + (e == .test ? (0..<TestVeri.sekmeler.count).map { "sekme=\($0)" } : []) {
             let O = Oyun.deneme(sahne: 100, ["zengin", "kol", "ekran=\(e)"] + (sec.isEmpty ? [] : [sec])); let b = O.bolgeler(); if b.isEmpty { continue }; say += 1
             let ilk = b.firstIndex { $0.ilk } ?? 0; var gor: Set<Int> = [ilk], sira = [ilk]
             while let i = sira.popLast() { for (x, y) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { O.odak = i; O.odakTasi(x, y); if let j = O.odak, gor.insert(j).inserted { sira.append(j) } } }
@@ -43,6 +43,7 @@ func kayitDenetle() {
     print("KAYIT")
     func ac(_ d: Data) -> Ayarlar? { try? JSONDecoder().decode(Ayarlar.self, from: d) }
     var dolu = Oyun.deneme(sahne: 100, ["zengin"]).ayar; dolu.oyun.zorluk = Zorluk.allCases.last!; dolu.kolDuzen = 1; dolu.kah.dusenKul = 340; dolu.kah.dusenBolum = 3
+    do { let O = Oyun(tohum: 8); O.kuyuyaGir(1); O.kuyuYaz(); dolu.kuyu = O.ayar.kuyu; dolu.kuyu!.lutuflar = ["tilsim:3", "sayi:1"]; dolu.kuyu!.kul = 44 }; dolu.test.kip = .boss; dolu.test.boss = "kont"; dolu.test.evre = 2; dolu.test.turler = ["tazi", "okcu"]; dolu.test.kural.olmez = true; dolu.test.kural.hiz = 2
     let veri = try! JSONEncoder().encode(dolu); ol(ac(veri) == dolu, "yazılan kayıt aynen geri okunur (\(veri.count) bayt)")
     let eski = "{\"surum\":1,\"enIyiTur\":4,\"oyun\":{\"zorluk\":1,\"his\":{\"hazir\":1,\"duraksama\":100}},\"duzen\":{}}"
     if let a = ac(Data(eski.utf8)) { ol(a.enIyiTur == 4 && a.kah == Kahraman() && a.surum == 2, "ilk sürümün kaydı açılır, tur bilgisi durur") } else { ol(false, "ilk sürümün kaydı açılmadı") }
@@ -50,7 +51,7 @@ func kayitDenetle() {
     var kok = try! JSONSerialization.jsonObject(with: veri) as! [String: Any], kotu: [String] = [], n = 0
     func dene(_ ad: String, _ o: [String: Any]) { n += 1; if ac(try! JSONSerialization.data(withJSONObject: o)) == nil { kotu.append(ad) } }
     for k in kok.keys { var o = kok; o[k] = nil; dene("\(k) yok", o); o[k] = "x"; dene("\(k) yazı", o); o[k] = [1]; dene("\(k) dizi", o); o[k] = -5; dene("\(k) sayı", o) }
-    for u in ["kah", "oyun", "duzen"] { let ic = kok[u] as! [String: Any]; for k in ic.keys { for v in [nil, "x", -5, [1], ["a": 1]] as [Any?] { var o = kok, i = ic; i[k] = v; o[u] = i; dene("\(u).\(k)", o) } } }
+    for u in ["kah", "oyun", "duzen", "kuyu", "test"] { let ic = kok[u] as! [String: Any]; for k in ic.keys { for v in [nil, "x", -5, [1], ["a": 1]] as [Any?] { var o = kok, i = ic; i[k] = v; o[u] = i; dene("\(u).\(k)", o) } } }
     kok["yarininAlani"] = 3; dene("bilinmeyen alan", kok); ol(kotu.isEmpty, "\(n) eksik ya da yanlış alanlı kaydın hepsi açılır \(kotu)")
     // bozuk sayılar: açılır, yolculuk başlar, menüler çizilir, oyun düşmez
     var r = Rastgele(77), oynanan = 0; let iz = ProcessInfo.processInfo.environment["IZ"] != nil

@@ -8,17 +8,19 @@ struct Ayarlar: Codable, Equatable {
     var kah = Kahraman()                 // yolculuk
     var kolDuzen = 0, kolYon = false     // oyun kolu: tuş düzeni; yön tuşları yürütür mü
     var ipucu: [String: Int] = [:]       // ipucu kodu → kaç kez çıktı (IpucuVeri.bitti: yapıldı)
+    var kuyu: KuyuKayit? = nil           // Dipsiz Kuyu'da yarım kalan iniş
+    var test = TestKurulum()             // test odasının son kurulumu; yolculuktan ayrı
     init() {}
-    init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self); surum = 2; oyun = c.al(.oyun, OyunAyar()); duzen = c.al(.duzen, Duzen()); enIyiTur = c.al(.enIyiTur, 0); kah = c.al(.kah, Kahraman()); kolDuzen = min(1, max(0, c.al(.kolDuzen, 0))); kolYon = c.al(.kolYon, false); ipucu = c.al(.ipucu, [:]) }
+    init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self); surum = 2; oyun = c.al(.oyun, OyunAyar()); duzen = c.al(.duzen, Duzen()); enIyiTur = c.al(.enIyiTur, 0); kah = c.al(.kah, Kahraman()); kolDuzen = min(1, max(0, c.al(.kolDuzen, 0))); kolYon = c.al(.kolYon, false); ipucu = c.al(.ipucu, [:]); kuyu = (try? c.decodeIfPresent(KuyuKayit.self, forKey: .kuyu)) ?? nil; test = c.al(.test, TestKurulum()) }
 }
 /// Eksik ya da bozuk alan varsayılana düşer: yeni sürüm eski kaydı hep açar.
 extension KeyedDecodingContainer { func al<T: Decodable>(_ k: Key, _ v: T) -> T { ((try? decodeIfPresent(T.self, forKey: k)) ?? nil) ?? v } }
 
-enum Ekran: CaseIterable { case baslik, oyun, duraklat, ayar, duzen, tuslar, sunak, seviye, agac, dovme, donanim, yolculuk, harita, son, onay, kuyu, lutuf, kuyuSon, kayit }
+enum Ekran: CaseIterable { case baslik, oyun, duraklat, ayar, duzen, tuslar, sunak, seviye, agac, dovme, donanim, yolculuk, harita, son, onay, kuyu, lutuf, kuyuSon, kayit, test }
 
 final class Oyun {
     var w: Dunya
-    var ayar: Ayarlar { didSet { w.ayar = ayar.oyun } }
+    var ayar: Ayarlar { didSet { if w.test != nil { testKural() } else { w.ayar = ayar.oyun } } }
     var ayarDegisti = false
     var yigin: [Ekran] = [.oyun] { didSet { if yigin.last != oldValue.last { odak = nil; ekranKare = 0 } } }
     var kuyuBasliktan = false                                  // kuyuya açılış ekranından inildi: çıkış da oraya
@@ -32,7 +34,8 @@ final class Oyun {
     var kayit: Kayit
     var ekOlay: [Olay] = [], duyuru: Bildirim? = nil
     var gecis: (() -> Void)? = nil, gecisKare = 0
-    var deneme: Kahraman? = nil                                // his odasında takılan donanım; yolculuğa yazılmaz
+    var deneme: Kahraman? = nil                                // test odasındaki kahraman; yolculuğa yazılmaz
+    var testDonus: (Int, Int)? = nil, testGirdi = Girdi(), testSay = 0      // test odası: dinlenilen sunak; ağır çekimde biriken girdi
     // kayıt aktarma (KayitAktar.swift)
     var kabukIstek: KabukIstek? = nil, gelenKayit: Ayarlar? = nil, kayitNot = ""
     // menü durumu
@@ -48,7 +51,7 @@ final class Oyun {
     }
     var ortam: String? { w.bolum.map { "ortam_\($0.v.tema)" } }
 
-    /// sahne verilmezse açılış ekranı gelir; 0 his odası, 1… tur, 100+ bölüm
+    /// sahne verilmezse açılış ekranı gelir; 0 test odası, 1… tur, 100+ bölüm
     init(ayar: Ayarlar = Ayarlar(), tohum: UInt64 = 1, sahne: Int? = nil) {
         self.ayar = ayar; self.tohum = tohum; let s = sahne ?? 100
         w = Dunya(tohum: tohum, sahne: s, ayar: ayar.oyun, kah: s >= 100 ? ayar.kah : nil); kayit = Kayit(tohum: tohum, sahne: s)
@@ -60,7 +63,7 @@ final class Oyun {
     var kah: Kahraman { deneme ?? ayar.kah }
     /// Gelişimi değiştir: kayda ve oynanan dünyaya birlikte yazılır
     func kahYaz(_ f: (inout Kahraman) -> Void) {
-        var k = kah; f(&k); if deneme != nil { deneme = k } else { ayar.kah = k; ayarDegisti = true }
+        var k = kah; f(&k); if deneme != nil { deneme = k; ayar.test.kah = k; ayarDegisti = true } else { ayar.kah = k; ayarDegisti = true }
         w.donat(k)
     }
     func degis(_ f: (inout Ayarlar) -> Void) { f(&ayar); ayarDegisti = true; cal("menu") }
@@ -73,22 +76,22 @@ final class Oyun {
     func baslikKur() {
         yeniTohum(); w = Dunya(tohum: tohum, sahne: 100, ayar: ayar.oyun, kah: ayar.kah); w.bolumKur(sunak: 0); w.o.hal = .dinlen; w.o.kare = 30; w.bolum!.adKare = 0; deneme = nil; yigin = [.baslik]
     }
-    /// His odası ve turlar: kalıcı gelişimden ayrı
+    /// Test odası ve turlar: kalıcı gelişimden ayrı
     func git(_ sahne: Int) {
-        yeniTohum(); if sahne == 0, deneme == nil { deneme = .usta }
-        w = Dunya(tohum: tohum, sahne: sahne, ayar: ayar.oyun, kah: sahne == 0 ? deneme : (deneme ?? nil)); kayit = Kayit(tohum: tohum, sahne: sahne); kapanis = 14; dok.birak(); yigin = [.oyun]
+        if sahne == 0 { testBasla(); return }; yeniTohum()
+        w = Dunya(tohum: tohum, sahne: sahne, ayar: ayar.oyun, kah: deneme); kayit = Kayit(tohum: tohum, sahne: sahne); kapanis = 14; dok.birak(); yigin = [.oyun]
     }
     /// Bölüme gir. tasi: can, Ruh ve iksir kapıdan geçerken korunur
     func bolumeGir(_ no: Int, kapi: Int? = nil, sunak: Int? = nil, tasi: Bool) {
-        yeniTohum(); let e = w; deneme = nil
-        w = Dunya(tohum: tohum, sahne: 100 + no, ayar: ayar.oyun, kah: ayar.kah)
+        yeniTohum(); let e = w, test = w.test != nil && deneme != nil; if !test { deneme = nil }
+        w = Dunya(tohum: tohum, sahne: 100 + no, ayar: ayar.oyun, kah: kah); if test { w.test = ayar.test.kural; testKural(); w.olcer = e.olcer.tasi(); w.olcum = e.olcum }
         if tasi, e.bolum != nil { w.o.can = max(1, min(e.o.can, w.nit.can)); w.o.gecikenCan = w.o.can; w.o.ruh = e.o.ruh; w.o.iksir = e.o.iksir; w.o.elde = min(e.o.elde, w.o.silahlar.count - 1); w.ahenk = e.ahenk; w.ahenkBekle = 120 }
         else if w.nit.irade10 { w.o.ruh = 100 }
         w.bolumKur(kapi: kapi, sunak: sunak); kayit = Kayit(tohum: tohum, sahne: w.sahne); kapanis = 14; dok.birak(); yigin = [.oyun]
     }
-    func sonSunaga() { let k = ayar.kah; if k.sunak < 0 { bolumeGir(max(1, k.bolum), kapi: 1, tasi: false) } else { bolumeGir(k.bolum, sunak: k.sunak, tasi: false) } }
+    func sonSunaga() { if w.test != nil { testDonAdim(); return }; let k = ayar.kah; if k.sunak < 0 { bolumeGir(max(1, k.bolum), kapi: 1, tasi: false) } else { bolumeGir(k.bolum, sunak: k.sunak, tasi: false) } }
     /// Yolculuk başlamadan kuyuya inildiyse kazanılanlar durur; baştan başlarken yalnız kuyu rekoru kalır
-    func yeniYolculuk() { if ayar.kah.basladi { let r = ayar.kah.kuyuRekor; ayar.kah = Kahraman(); ayar.kah.kuyuRekor = r }; ayar.kah.basladi = true; ayar.kah.bolum = 1; ayar.kah.sunak = -1; ayarDegisti = true; karart { [self] in sonSunaga() } }
+    func yeniYolculuk() { if ayar.kah.basladi { let r = ayar.kah.kuyuRekor; ayar.kah = Kahraman(); ayar.kah.kuyuRekor = r }; ayar.kuyu = nil; ayar.kah.basladi = true; ayar.kah.bolum = 1; ayar.kah.sunak = -1; ayarDegisti = true; karart { [self] in sonSunaga() } }
     /// Yenilen kraldan sonra: donanım kalır, dünya baştan ve daha sert
     func yeniTur() { kahYaz { $0.tur += 1; $0.bayrak = $0.bayrak.filter { $0.hasPrefix("*") }; $0.bolum = 1; $0.sunak = -1; $0.sunaklar = []; $0.dusenBolum = -1; $0.dusenKul = 0; $0.bitti = false }; karart { [self] in sonSunaga() } }
     func karart(_ f: @escaping () -> Void) { if gecis == nil { gecis = f; gecisKare = 0; dok.birak() } }
@@ -114,6 +117,7 @@ final class Oyun {
         }
         let t = dok.al(); g.basili |= t.basili | ek.basili; if t.x != 0 { g.x = t.x }; if t.y != 0 { g.y = t.y }; if ek.x != 0 { g.x = ek.x }; if ek.y != 0 { g.y = ek.y }
         if gecis != nil { g = Girdi() }
+        if w.test != nil { guard let y = testYavas(g) else { return e }; g = y }
         if w.bolum == nil { if turAkisi(g) { return e } } else if bolumAkisi(g) { return e }
         if kayit.kareler.count < 60 * 600 { kayit.kareler.append(g) }
         w.adim(g); e += w.olaylar; ipucuAdim(g)
@@ -121,13 +125,15 @@ final class Oyun {
         return e
     }
     private func turAkisi(_ g: Girdi) -> Bool {
-        if w.o.hal == .olu && w.olumSayac > 45 && (g.basili & (Girdi.saldir | Girdi.zipla) != 0 || w.olumSayac > 240) { git(w.sahne); return true }
+        if w.test != nil, w.o.hal == .olu, w.olumSayac > 45, g.basili != 0 || w.olumSayac > 150 { testBasla(); return true }
+        if w.test == nil && w.o.hal == .olu && w.olumSayac > 45 && (g.basili & (Girdi.saldir | Girdi.zipla) != 0 || w.olumSayac > 240) { git(w.sahne); return true }
         if w.turBitti == 110 { let s = w.sahne; if s > ayar.enIyiTur { ayar.enIyiTur = s; ayarDegisti = true }; let c = w.nit.can, can = min(c, w.o.can + 35), r = w.o.ruh, ik = w.o.iksir; git(s + 1); w.o.can = can; w.o.gecikenCan = can; w.o.ruh = r; w.o.iksir = max(1, ik) }
         return false
     }
     private func bolumAkisi(_ g: Girdi) -> Bool {
         if w.o.hal == .olu && gecis == nil && (w.olumSayac > 62 && g.basili != 0 || w.olumSayac > 230) {
             if w.kuyu != nil { karart { [self] in kuyuBitti() }; return false }
+            if w.test != nil { karart { [self] in testDonAdim() }; return false }
             let hatirlat = w.bossta && w.kah.bossOlum[w.bolum!.v.no] == 5 && ayar.oyun.zorluk != .sakin
             karart { [self] in sonSunaga(); if hatirlat { duyuru = Bildirim(ad: "SAKİN KİP DE VAR", alt: "Duraklat, AYARLAR: vuruşlar daha az acıtır.", ikon: "") } }
         }
@@ -135,6 +141,8 @@ final class Oyun {
         return false
     }
     private func bolumSonrasi() {
+        if w.kuyu != nil { if w.o.hal == .olu { kuyuSil() } else if w.kuyuDurak { kuyuYaz() } }
+        if w.test != nil { testIstek(); return }
         if w.kare % 60 == 0 { w.kah.sure += 1 }
         if w.enAhenk > w.kah.enIyiAhenk { w.kah.enIyiAhenk = w.enAhenk; w.kahDegisti = true }
         if let i = w.istek {
@@ -153,23 +161,24 @@ final class Oyun {
     func kahKaydet() { w.kahDegisti = false; if deneme == nil { ayar.kah = w.kah; ayarDegisti = true } }
     /// Sunakta otur: can, iksir dolar; burası yeni başlangıç olur
     func dinlen(_ s: Int) {
-        let no = w.bolum!.v.no, ad = "\(no).\(s)"
+        let no = w.bolum!.v.no, ad = "\(no).\(s)"; if w.test != nil { testDonus = (no, s) }
         w.kah.bolum = no; w.kah.sunak = s; if !w.kah.sunaklar.contains(ad) { w.kah.sunaklar.append(ad); w.kah.sunaklar.sort { a, b in let p = a.split(separator: ".").compactMap { Int($0) }, q = b.split(separator: ".").compactMap { Int($0) }; return p[0] != q[0] ? p[0] < q[0] : p[1] < q[1] } }
         w.o.can = w.nit.can; w.o.gecikenCan = w.nit.can; w.o.iksir = max(w.o.iksir, w.kah.iksir + (w.kah.nitelik[2] >= 10 ? 1 : 0)); w.d = w.d.filter { $0.tur == .kukla }; w.mermiler = []; w.alanlar = []; w.patlamalar = []; w.yankilar = []
         kahKaydet()
     }
     // MARK: Dipsiz Kuyu
     /// İniş hep dolu can ve iksirle başlar; topladığın kül her durumda sende kalır
-    func kuyuyaGir(_ ilk: Int) { kuyuDunya(Kuyu(ilk: ilk, rekor: ayar.kah.kuyuRekor), nil) }
+    func kuyuyaGir(_ ilk: Int) { deneme = nil; kuyuSil(); kuyuDunya(Kuyu(ilk: ilk, rekor: ayar.kah.kuyuRekor), nil) }
     private func kuyuIn() { guard var k = w.kuyu else { return }; k.derinlik += 1; k.gecildi = false; kuyuDunya(k, w) }
-    private func kuyuDunya(_ k: Kuyu, _ e: Dunya?) {
-        if e != nil { kahKaydet() }; yeniTohum(); deneme = nil
+    func kuyuDunya(_ k: Kuyu, _ e: Dunya?, kayit q: KuyuKayit? = nil) {
+        if e != nil { kahKaydet() }; yeniTohum(); deneme = nil; if let t = q?.tohum, t != 0 { tohum = UInt64(bitPattern: Int64(t)) }
         w = Dunya(tohum: tohum, sahne: 100 + KuyuVeri.bolum(k.derinlik), ayar: ayar.oyun, kah: ayar.kah); w.kuyu = k; w.nitKur(); w.o.can = w.nit.can; w.o.hak = w.nit.kacinHak
         if let e { w.o.can = max(1, min(e.o.can, w.nit.can)); w.o.ruh = e.o.ruh; w.o.iksir = e.o.iksir; w.o.silahlar = e.o.silahlar; w.o.elde = e.o.elde; w.ahenk = e.ahenk; w.ahenkBekle = 200 }
+        if let q { w.o.can = min(q.can, w.nit.can); w.o.ruh = q.ruh; w.o.iksir = q.iksir; w.o.silahlar = q.silahlar.compactMap(SilahAd.init(rawValue:)); w.o.elde = q.elde }
         w.o.gecikenCan = w.o.can; w.bolumKur(); kayit = Kayit(tohum: tohum, sahne: w.sahne); kapanis = 14; dok.birak(); yigin = [.oyun]
     }
-    func kuyuBitti() { kahKaydet(); yigin = [.oyun, .kuyuSon] }
-    func lutufSec(_ i: Int) { w.lutufAl(i); cal("seviye", .cift); kahKaydet(); if w.istek == .lutuf { w.istek = nil; ekranKare = 0; odak = nil } else { yigin = [.oyun]; kapanis = 0 } }
+    func kuyuBitti() { kahKaydet(); kuyuSil(); yigin = [.oyun, .kuyuSon] }
+    func lutufSec(_ i: Int) { w.lutufAl(i); cal("seviye", .cift); kahKaydet(); kuyuYaz(); if w.istek == .lutuf { w.istek = nil; ekranKare = 0; odak = nil } else { yigin = [.oyun]; kapanis = 0 } }
 
     /// Sunaktan kalk: dünya yeniden kurulur, biçilenler geri gelir
     func kalk() { cal("geri"); karart { [self] in sonSunaga() } }
@@ -180,6 +189,7 @@ final class Oyun {
         let yeni = k.tus.subtracting(kolu.once.tus)
         if ekran == .oyun {
             if yeni.contains(.menu) { duraklat(); return }
+            if yeni.contains(.harita), w.test != nil { ac(.test); return }
             if yeni.contains(.harita), w.bolum != nil, w.kuyu == nil { ac(.harita); return }
             g = kolu.girdi(k, duzen: ayar.kolDuzen, yonHareket: ayar.kolYon)
             // menüyü kapatan tuş oyuna sızmaz: bırakılana dek yok sayılır
@@ -189,7 +199,7 @@ final class Oyun {
         let (x, y, t) = kolu.menu(k)
         if x != 0 || y != 0 { odakTasi(x, y) }
         if t.contains(.a) { sizan = k.tus; let b = bolgeler(); if b.isEmpty { return }; let i = min(odak ?? b.firstIndex { $0.ilk } ?? 0, b.count - 1); if b[i].acik { b[i].eylem() } else { cal("bos") } }
-        else if t.contains(.b) || t.contains(.menu) && yigin.first != .baslik || t.contains(.harita) && ekran == .harita { sizan = k.tus; kolGeri(tam: t.contains(.menu)) }
+        else if t.contains(.b) || t.contains(.menu) && yigin.first != .baslik || t.contains(.harita) && (ekran == .harita || ekran == .test) { sizan = k.tus; kolGeri(tam: t.contains(.menu)) }
         else if t.contains(.lb) || t.contains(.rb) { sekme(t.contains(.rb) ? 1 : -1) }
     }
     private(set) var sizan = Set<KolTus>()
@@ -206,6 +216,7 @@ final class Oyun {
         case .agac: secYol = (secYol + d + 3) % 3; secDugum = ""; cal("menu")
         case .dovme: let s = kah.silahlar.sorted(); secSilah = s[((s.firstIndex(of: secSilah) ?? 0) + d + s.count) % s.count]; cal("menu")
         case .donanim: secYuva = 1 - secYuva; cal("menu")
+        case .test: let n = TestVeri.sekmeler.count; degis { $0.test.sekme = ($0.test.sekme + d + n) % n }; odak = nil
         default: break
         }
     }
@@ -243,7 +254,7 @@ final class Oyun {
         if ekran == .oyun { dok.sur(id, x, y, ayar.duzen) }
     }
     func bitir(_ id: Int) { if suruklenen == id { suruklenen = nil; ayarDegisti = true }; dok.bitir(id) }
-    func arkaPlan() { dok.birak(); if ekran == .oyun, w.sahne > 0, w.o.hal != .dinlen { duraklat() }; if w.bolum != nil, deneme == nil, ekran != .baslik, w.o.hal != .olu { kahKaydet() } }
+    func arkaPlan() { dok.birak(); if ekran == .oyun, w.sahne > 0, w.o.hal != .dinlen { duraklat() }; if w.bolum != nil, deneme == nil, ekran != .baslik, w.o.hal != .olu { kahKaydet(); kuyuAra() } }
     /// bildir: açılışta zaten bağlı olan kol yalnız açılış ekranında görünür
     func kolBaglandi(_ v: Bool, bildir: Bool = true) { kolBagli = v; if !bildir { return }; duyuru = Bildirim(ad: v ? "KOL BAĞLANDI" : "KOL AYRILDI", alt: v ? "Tuşlar: duraklat, sonra TUŞLAR." : "Dokunma düğmeleri açık.", ikon: ""); if !v { kolda = false; duraklat() } }
 }

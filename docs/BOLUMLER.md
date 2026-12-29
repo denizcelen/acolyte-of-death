@@ -3,7 +3,7 @@ Yan görünüm, elle çizilmiş, birbirine bağlı **12 bölüm** (Sığınak + 
 
 | No | Bölüm | Boss | Ödül | Dövüşü değiştiren şey |
 |---|---|---|---|---|
-| 0 | Sığınak | – | his odası, sunak, bütün yolların kavşağı | – |
+| 0 | Sığınak | – | sunak, bütün yolların kavşağı | – |
 | 1 | Açık Mezarlık | Mezar Bekçisi | Çift Hançer, Tokmak | temel: karşıla, kaldır, arkadan vur |
 | 2 | Kontun Mahzeni | Ölmeyen Kont | Mızrak, **Duvar Tırnağı** | dar koridor, sallanan balta |
 | 3 | Kemik Ocağı | Örs Kardeşler | Zincirli Tırpan, Kor Özü | alev bacası, duvara çarptırma |
@@ -32,6 +32,7 @@ Sığınaktaki kuyudan ya da açılış ekranından girilir. Dalga → üç lüt
 - **Olay dalgası:** her katın üçüncüsü, derinde bazen dördüncüsü de: **sürü** (çok ve ince; külü iki kat) · **düello** (tek ve sert; ödülü büyük güç) · **karanlık** (yalnız fenerin; ödülü iksir). Üstteki sayaçta altın renkli.
 - **Seçkin** düşman 3. derinlikten sonra, beş huy (`docs/DUSMANLAR.md`). Hiç yara almadan geçilen dalga bir Ruh ve çift kül verir.
 - Düşünce sonuç ekranı gelir; **toplanan kül kalır**. İlk kez inilen 5, 10, 15, 20, 25, 30, 40 ve 50. derinlik kalıcı ödül verir; geçilen katın altından başlanabilir, atlanan kat başına iki lütuf.
+- **Yarım kalan iniş kaybolmaz** (`Dovus/KuyuKayit.swift`): dalga başında, dalga bitince ve lütuf seçince yazılır; açılışta İNİŞE DEVAM ET. Dalganın ortasında çıkılırsa o dalga baştan, eksilen can ve iksirle gelir. Düşünce kayıt silinir.
 - Botla ortalama derinlik (orta / usta): yeni başlayan 9 / 13 · yolun ortası 15 / 29 · son bölüm 29 / 62. Orta botta iniş 3–12 dk.
 - Haritaları 12…21 numaralı bölümlerdir (kat, çukur, kat…): kapısız, tek arena. Yolculuk ve harita denetimi onları saymaz.
 
