@@ -1,6 +1,8 @@
 // Boss'ların tek fikri: her dövüşün kuralı, ekrandaki öğretme satırı ve sayıları. Saldırılar: BossVeri.swift · davranış: Dovus/BossKural.swift · çizim: Arayuz/BossCiz.swift
 /// Bir saldırı ne zaman seçilebilir
-enum Kosul { case yok, miras, tac1, tac2 }
+enum Kosul { case yok, miras, tac1, tac2      // boss
+    case imza, kural                          // düşman: koşulu tutunca seçilir (imzaUygun) · yalnız kuralın kendisi başlatır
+}
 struct BossOgreti {
     var fikir: String                    // boss'un tek fikri
     var evre: [String]                   // evre başında bir süre duran tek satır (en çok 236 piksel)

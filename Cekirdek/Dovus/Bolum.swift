@@ -33,6 +33,10 @@ extension Dunya {
         }
         for n in b.arenalar.indices where kah.bayrak.contains(b.bayrak(b.arenalar[n].boss ? "boss" : "arena", b.arenalar[n].no)) { b.arenalar[n].durum = 2 }
         for (t, x, y, yon) in b.v.dusmanlar { let i = dusmanEkle(t, x, y: y, uyku: true); d[i].yon = yon }
+        for (n, q) in b.v.seckinler.enumerated() where !kah.bayrak.contains(b.bayrak("seckin", n + 1)) {
+            let i = dusmanEkle(q.tur, q.x, y: q.y, uyku: true, huy: q.huy); d[i].yon = q.yon; d[i].adi = q.ad; d[i].odul = q.odul; d[i].seckinNo = n + 1
+            d[i].enCok = d[i].enCok * ImzaVeri.seckinCan / 100; d[i].can = d[i].enCok; d[i].gecikenCan = d[i].enCok
+        }
         for a in b.arenalar where a.boss && a.durum == 0 { for (t, x, y) in a.dalgalar[0] { let i = dusmanEkle(t, x, y: y, uyku: true); d[i].yon = -1 } }
         if kah.dusenBolum == b.v.no, kah.dusenKul > 0 { var n = Nesne(tur: .kul, x: kah.dusenX, y: kah.dusenY); n.deger = kah.dusenKul; b.nesneler.append(n) }
         var yer = (48, 48, 1)
@@ -123,7 +127,7 @@ extension Dunya {
             case .alev:
                 let f = (kare + q.faz) % q.sure
                 if f == 26 { ses("alev_at", siddet: 45, x: px(q.x)) }
-                if f >= 26 && f < 74 { tuzakVur(Kutu(q.x - 9, q.y, q.x + 9, q.y + 46), 14, .kac) }
+                let ek = alevEki(q); if f >= 26 && f < 74 { tuzakVur(Kutu(q.x - 9 + min(0, ek), q.y, q.x + 9 + max(0, ek), q.y + 46), 14, .kac) }      // körük uzatır
             case .balta: let (bx, by) = baltaYeri(q); if (kare + q.faz) % (q.sure / 2) == q.sure / 4 { ses("savur_agir", cesit: 2, siddet: 45, x: px(q.x)) }; tuzakVur(Kutu(bx - 13, by - 10, bx + 13, by + 10), 18, .kac)
             case .sarkit:
                 if q.durum == 0 { if dx < 20, dy < 0, dy > -240, o.hal != .kacin || dx < 8 { b.nesneler[n].durum = 1; b.nesneler[n].kare = 0; ses("catla", x: px(q.x)) } }
@@ -205,7 +209,7 @@ extension Dunya {
     }
     /// Kırılabilenler: fener, haç, çatlak duvar. Kutu değen her vuruştan gelir.
     func kirVurus(_ k: Kutu) {
-        if bs != nil { canVurus(k) }
+        if bs != nil { canVurus(k) }; imzaKir(k)
         guard let b = bolum else { return }
         for n in b.nesneler.indices where b.nesneler[n].durum == 0 {
             let q = b.nesneler[n]
@@ -234,7 +238,7 @@ extension Dunya {
             if a.durum == 0 {
                 let x = piksel(o.x), y = piksel(o.y)
                 guard arena == nil, o.kilit == 0, x > a.k.x0 + 26, x < a.k.x1 - 26, y >= a.k.y0 - 4, y < a.k.y1, a.boss || o.yerde else { continue }
-                b.arenalar[n].durum = 1; b.arenalar[n].kare = 0; arena = a.k; arenaNo = n + 1; ses("arena_kapan");
+                b.arenalar[n].durum = 1; b.arenalar[n].kare = 0; arena = a.k; arenaNo = n + 1; imz.yeni = nil; ses("arena_kapan")
                 for i in d.indices where d[i].hal != .olu && piksel(d[i].x) > a.k.x0 && piksel(d[i].x) < a.k.x1 && piksel(d[i].y) >= a.k.y0 - 8 && piksel(d[i].y) < a.k.y1 { d[i].alan = n + 1; if !a.boss { d[i].uyku = false } }
                 titre(.orta); sars(2, 0, -1)
                 if a.boss {
@@ -264,11 +268,23 @@ extension Dunya {
         ses("dogus")
     }
     func arenaBitti(_ b: Bolum, _ n: Int) {
-        let a = b.arenalar[n]; b.arenalar[n].durum = 2; arena = nil; arenaNo = 0; for i in d.indices { d[i].alan = 0 }
+        let a = b.arenalar[n]; b.arenalar[n].durum = 2; imz.yeni = nil; arena = nil; arenaNo = 0; for i in d.indices { d[i].alan = 0 }
         kah.bayrak.append(b.bayrak(a.boss ? "boss" : "arena", a.no)); kahDegisti = true
         ses(a.boss ? "boss_bitti" : "arena_ac"); titre(.cift); efekt("halka", o.x, o.y + px(24), 1, 5)
         if a.boss { b.bildirimler.append(Bildirim(ad: "BİÇİLDİ", alt: b.bossAd, ikon: "", buyuk: true)); iyiles(nit.can / 2) } else { iyiles(nit.can / 8); kulSac(o.x, o.y + px(30), 14 * a.dalgalar.reduce(0) { $0 + $1.count } * b.kul / 100) }
         for s in a.odul { odulVer(s) }
     }
-    func bolumBicildi(_ q: Dusman) { if q.v.boss { parcaSac(q.x, q.y + px(40), 40, .ruh, 0, guc: 3, yukari: 3) } }
+    /// Adlı düşman seni gördü: adı bir kez yazar, müzik değil ses değişir
+    func seckinUyandi(_ i: Int) {
+        guard d[i].seckinNo > 0, let b = bolum else { return }
+        b.bildirimler.append(Bildirim(ad: d[i].adi, alt: SeckinHuy.adlar[d[i].huy?.rawValue ?? 0] + " " + d[i].v.ad, ikon: "")); ses("arena_kapan", perde: 80, siddet: 60); efekt("halka", d[i].x, d[i].y + px(24), 1, 4); titre(.orta)
+    }
+    /// Biçildi: ödülü verilir, bir daha gelmez
+    private func seckinBitti(_ q: Dusman) {
+        guard let b = bolum, !kah.bayrak.contains(b.bayrak("seckin", q.seckinNo)) else { return }
+        kah.bayrak.append(b.bayrak("seckin", q.seckinNo)); kahDegisti = true; ses("odul"); titre(.guclu); efekt("patlama_ruh", q.x, q.y + px(20), 1, 3); for s in q.odul { odulVer(s) }
+    }
+    /// Körüğün üflediği tuzak alevi ne kadar uzar
+    func alevEki(_ q: Nesne) -> Int { imz.ruzgar != 0 && (px(q.x) - imz.ruzgarX) * imz.ruzgar > 0 && abs(px(q.x) - imz.ruzgarX) < px(ImzaVeri.ufleUzak) ? imz.ruzgar * ImzaVeri.alevEk : 0 }
+    func bolumBicildi(_ q: Dusman) { if q.seckinNo > 0 { seckinBitti(q) }; if q.v.boss { parcaSac(q.x, q.y + px(40), 40, .ruh, 0, guc: 3, yukari: 3) } }
 }

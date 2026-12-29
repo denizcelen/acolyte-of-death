@@ -1,29 +1,32 @@
 // İkinci prototipin 18 yeni düşmanı. Her tür tek bir soru sorar (docs/DUSMANLAR.md).
 enum YeniDusman {
     /// Altı görselli saldırı: 0–2 hazırlık · 3 temas · 4 takip · 5 toparlanma. ek: serinin öteki vuruşları (2-3-4 yeniden oynar).
-    static func s(_ g: String, _ i: Isaret, _ haz: Int, _ etk: Int, _ top: Int, _ m: ClosedRange<Int>, _ k: Kutu, _ hasar: Int, ilerle: [(Int, Int, Int)] = [], ek: [Int] = [], agir: Bool = false, pay: Int = 100, bekleme: Int = 14, mermi: [MermiAt] = [], sicra: Int? = nil, isinla: (Int, Int)? = nil, dalis: (Int, Int, Int)? = nil, dalga: Bool = false, son: Isaret? = nil, evre: ClosedRange<Int> = 1...9, zincir: Int? = nil, zirhli: Bool = false, y: Int = 56, ozel: OzelEtki? = nil, boz: Int = 30) -> DusmanSaldiri {
+    static func s(_ g: String, _ i: Isaret, _ haz: Int, _ etk: Int, _ top: Int, _ m: ClosedRange<Int>, _ k: Kutu, _ hasar: Int, ilerle: [(Int, Int, Int)] = [], ek: [Int] = [], agir: Bool = false, pay: Int = 100, bekleme: Int = 14, mermi: [MermiAt] = [], sicra: Int? = nil, isinla: (Int, Int)? = nil, dalis: (Int, Int, Int)? = nil, dalga: Bool = false, son: Isaret? = nil, evre: ClosedRange<Int> = 1...9, zincir: Int? = nil, zirhli: Bool = false, y: Int = 56, ozel: OzelEtki? = nil, boz: Int = 30, kosul: Kosul = .yok) -> DusmanSaldiri {
         var tut = [haz * 35 / 100, haz * 45 / 100], sira = [0, 1, 2, 3], t = haz + etk
         tut.append(haz - tut[0] - tut[1]); tut.append(etk)
         for f in ek { let d = f - t; tut += [d / 2, d - d / 2, etk]; sira += [4, 2, 3]; t = f + etk }
         tut += [top * 45 / 100, top - top * 45 / 100]; sira += [4, 5]
         var r = DusmanSaldiri(gorsel: g, hazirlik: haz, etkin: etk, toparlanma: t + top - haz - etk, tut: tut, isaret: i, menzil: m, kutu: k, hasar: hasar)
-        r.sira = sira; r.ek = ek; r.ilerle = ilerle; r.agir = agir; r.agirlik = pay; r.bekleme = bekleme; r.mermiler = mermi; r.sicra = sicra; r.isinla = isinla; r.dalis = dalis; r.yerDalgasi = dalga; r.sonIsaret = son; r.evre = evre; r.zincir = zincir; r.zirhli = zirhli; r.yMenzil = y; r.ozel = ozel; r.boz = boz
+        r.sira = sira; r.ek = ek; r.ilerle = ilerle; r.agir = agir; r.agirlik = pay; r.bekleme = bekleme; r.mermiler = mermi; r.sicra = sicra; r.isinla = isinla; r.dalis = dalis; r.yerDalgasi = dalga; r.sonIsaret = son; r.evre = evre; r.zincir = zincir; r.zirhli = zirhli; r.yMenzil = y; r.ozel = ozel; r.boz = boz; r.kosul = kosul
         return r
     }
-    private static let yok = Kutu(0, 0, 0, 0)
+    static let yok = Kutu(0, 0, 0, 0)
     static let tablo: [DusmanTur: DusmanSatir] = [
         // MEZARLIK
         .tazi: DusmanSatir(ad: "MEZAR TAZISI", gorsel: "tazi", canHV: 4, sinif: .hafif, malzeme: .kemik, hiz: 560, govde: Kutu(-14, 0, 14, 26), mesafe: 74...140, tehdit: 1, saldirilar: [
             s("atilma", .karsila, 26, 12, 34, 50...135, Kutu(-6, 2, 30, 28), 12, ilerle: [(26, 37, 1950)], bekleme: 26),
             s("isirma", .karsila, 26, 4, 32, 0...42, Kutu(0, 2, 36, 32), 11, ilerle: [(24, 29, 700)], bekleme: 20),
+            s("ulu", .boz, 62, 3, 30, 0...260, yok, 0, pay: 170, bekleme: 50, y: 120, ozel: .ulu, boz: 10, kosul: .imza),
         ]),
         .kazmaci: DusmanSatir(ad: "KAZMACI", gorsel: "kazmaci", canHV: 15, sinif: .agir, malzeme: .et, hiz: 170, govde: Kutu(-13, 0, 13, 54), mesafe: 46...80, tehdit: 4, saldirilar: [
             s("indir", .kac, 48, 5, 48, 0...62, Kutu(-6, 0, 62, 66), 28, ilerle: [(43, 49, 620)], agir: true, dalga: true, zirhli: true),
             s("savur", .karsila, 42, 5, 40, 0...62, Kutu(-10, 0, 66, 56), 20, ilerle: [(38, 44, 800)], zirhli: true),
+            s("kaz", .kac, 50, 5, 46, 0...120, Kutu(14, 0, 58, 26), 12, pay: 90, zirhli: true, ozel: .cukur, kosul: .imza),
         ]),
         .agitci: DusmanSatir(ad: "AĞITÇI", gorsel: "agitci", canHV: 6, sinif: .hafif, malzeme: .et, hiz: 210, govde: Kutu(-9, -4, 9, 38), uzak: true, mesafe: 100...170, tehdit: 3, saldirilar: [
             s("top", .karsila, 40, 3, 36, 60...280, yok, 12, bekleme: 50, mermi: [MermiAt(kare: 40, tur: .ruhTopu)], y: 160),
             s("koru", .boz, 72, 3, 40, 40...320, yok, 0, pay: 80, bekleme: 90, y: 200, ozel: .koru, boz: 24),
+            s("koru", .boz, 84, 3, 44, 0...340, yok, 0, pay: 170, bekleme: 90, y: 240, ozel: .dirilt, boz: 24, kosul: .imza),
         ], ucan: 58),
         // OCAK
         .korKafa: DusmanSatir(ad: "KOR KAFA", gorsel: "korkafa", canHV: 3, sinif: .hafif, malzeme: .kemik, hiz: 300, govde: Kutu(-9, -8, 9, 14), mesafe: 60...120, tehdit: 1, saldirilar: [
@@ -33,6 +36,7 @@ enum YeniDusman {
             s("indir", .kac, 46, 5, 50, 0...62, Kutu(-6, 0, 60, 66), 28, ilerle: [(41, 47, 680)], agir: true, dalga: true, zirhli: true),
             s("savur", .karsila, 40, 5, 40, 0...62, Kutu(-8, 0, 64, 58), 20, ilerle: [(36, 42, 900)], zirhli: true),
             s("tepme", .karsila, 30, 4, 34, 0...38, Kutu(0, 0, 40, 40), 12, ilerle: [(28, 33, 700)], pay: 60),
+            s("at", .kac, 48, 4, 40, 70...240, yok, 22, pay: 100, bekleme: 12, mermi: [MermiAt(kare: 48, tur: .ors, dy: 56)], ozel: .orsAt, kosul: .imza),
         ], kabuk: 60),
         .zincirci: DusmanSatir(ad: "ZİNCİRCİ", gorsel: "zincirci", canHV: 9, sinif: .orta, malzeme: .et, hiz: 230, govde: Kutu(-10, 0, 10, 48), mesafe: 90...150, tehdit: 2, saldirilar: [
             s("cek", .tut, 40, 7, 40, 56...165, Kutu(10, 10, 168, 40), 9, bekleme: 24, zincir: 1, ozel: .cek),
@@ -56,11 +60,12 @@ enum YeniDusman {
             s("cakma", .kac, 46, 5, 46, 0...56, Kutu(-8, 0, 56, 58), 27, ilerle: [(42, 47, 900)], agir: true, pay: 60, dalga: true),
         ]),
         .zipkinci: DusmanSatir(ad: "ZIPKINCI", gorsel: "zipkinci", canHV: 7, sinif: .hafif, malzeme: .et, hiz: 230, govde: Kutu(-9, 0, 9, 48), uzak: true, mesafe: 140...220, tehdit: 2, saldirilar: [
-            s("firlat", .karsila, 40, 3, 40, 70...300, yok, 16, bekleme: 44, mermi: [MermiAt(kare: 40, tur: .zipkin)]),
+            s("firlat", .karsila, 40, 3, 40, 70...300, yok, 16, bekleme: 44, mermi: [MermiAt(kare: 40, tur: .zipkin)], ozel: .sapla),
             s("durt", .karsila, 28, 4, 34, 0...66, Kutu(6, 12, 70, 34), 12, ilerle: [(26, 30, 600)]),
         ]),
         .canTas: DusmanSatir(ad: "ÇAN TAŞIYAN", gorsel: "cantas", canHV: 16, sinif: .agir, malzeme: .zirh, hiz: 150, govde: Kutu(-14, 0, 14, 58), mesafe: 50...100, tehdit: 4, saldirilar: [
             s("can", .zipla, 50, 4, 46, 0...150, Kutu(-26, 0, 26, 18), 18, zirhli: true, y: 80, ozel: .cagir).ile(.halka),
+            s("can", .boz, 66, 4, 44, 0...320, yok, 0, pay: 130, bekleme: 50, y: 160, ozel: .zirhla, boz: 40, kosul: .imza),
             s("savur", .karsila, 42, 5, 40, 0...62, Kutu(-8, 0, 64, 58), 21, ilerle: [(38, 44, 800)], zirhli: true),
         ]),
         // UÇURUM
@@ -75,12 +80,14 @@ enum YeniDusman {
         .avci: DusmanSatir(ad: "AVCI", gorsel: "avci", canHV: 7, sinif: .hafif, malzeme: .et, hiz: 250, govde: Kutu(-9, 0, 9, 50), uzak: true, mesafe: 150...240, tehdit: 2, saldirilar: [
             s("nisan", .karsila, 52, 3, 40, 60...340, yok, 20, bekleme: 60, mermi: [MermiAt(kare: 52, tur: .zipkin)], y: 90, ozel: .bekle),
             s("tepme", .karsila, 28, 4, 32, 0...42, Kutu(0, 0, 42, 42), 10, ilerle: [(26, 31, 700)]),
+            s("tuzak", .kac, 34, 3, 32, 60...300, yok, 0, pay: 130, bekleme: 26, mermi: [MermiAt(kare: 34, tur: .kapan, dy: 30)], kosul: .imza),
         ]),
         // SARAY
         .muhafiz: DusmanSatir(ad: "SARAY MUHAFIZI", gorsel: "muhafiz", canHV: 15, sinif: .orta, malzeme: .zirh, hiz: 210, govde: Kutu(-11, 0, 11, 56), mesafe: 64...110, tehdit: 3, saldirilar: [
             s("sapla", .karsila, 34, 5, 36, 30...110, Kutu(4, 12, 84, 38), 20, ilerle: [(32, 39, 1200)]),
             s("supur", .zipla, 40, 5, 40, 0...76, Kutu(-20, 0, 78, 20), 20, ilerle: [(37, 42, 600)]),
             s("ikili", .karsila, 34, 4, 38, 0...80, Kutu(-4, 0, 74, 56), 17, ilerle: [(31, 36, 700), (56, 62, 900)], ek: [60], pay: 80, son: .zipla),
+            s("karsi", .karsila, 16, 5, 40, 0...90, Kutu(4, 10, 82, 40), 17, ilerle: [(13, 20, 1300)], kosul: .kural),
         ]),
         .duellocu: DusmanSatir(ad: "DÜELLOCU", gorsel: "duellocu", canHV: 11, sinif: .orta, malzeme: .et, hiz: 330, govde: Kutu(-9, 0, 9, 52), mesafe: 60...110, tehdit: 3, saldirilar: [
             s("uclu", .karsila, 28, 3, 38, 0...78, Kutu(4, 14, 72, 40), 12, ilerle: [(26, 31, 900), (44, 50, 900), (64, 70, 1100)], ek: [48, 68]),
@@ -94,6 +101,11 @@ enum YeniDusman {
             s("uclu", .karsila, 28, 4, 40, 0...60, Kutu(-4, 0, 56, 62), 14, ilerle: [(25, 30, 800), (46, 52, 800), (72, 78, 1000)], ek: [50, 76]),
             s("kosu", .karsila, 30, 6, 36, 60...150, Kutu(-6, 0, 58, 44), 16, ilerle: [(28, 38, 1900)]),
             s("agir", .kac, 46, 5, 46, 0...70, Kutu(-10, 0, 76, 76), 28, ilerle: [(42, 48, 1000)], agir: true, pay: 60),
+            // imza: son kullandığın yetenek hangi sınıftansa o (ImzaVeri.taklit)
+            s("taklit", .karsila, 40, 4, 42, 50...280, yok, 14, pay: 260, mermi: [MermiAt(kare: 40, tur: .karaHilal, dy: 26)], kosul: .imza),
+            s("taklit", .zipla, 44, 4, 44, 30...240, yok, 15, pay: 260, mermi: [MermiAt(kare: 20, tur: .kanMizragi, adet: 3, yayil: 40)], kosul: .imza),
+            s("taklit", .kac, 48, 6, 46, 0...84, Kutu(-72, 0, 72, 70), 22, agir: true, pay: 260, kosul: .imza),
+            s("taklit", .karsila, 36, 9, 42, 50...190, Kutu(-6, 0, 56, 44), 16, ilerle: [(35, 45, 2300)], pay: 260, kosul: .imza),
         ]),
     ]
 }

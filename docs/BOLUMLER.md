@@ -18,19 +18,21 @@ Yan görünüm, elle çizilmiş, birbirine bağlı **12 bölüm** (Sığınak + 
 
 Sıra: 0→1→2→3→4→0; Sığınak'tan 5–6 ve 7–8 kolları **istenen sırayla**; üç mühürle 9→10→11. Kestirmeler açık kalır. Beceriyle açılan yerler (duvardan sıçrama, çift zıplama) geri dönüşü ödüllendirir.
 
+**Yalnız burada görülen düşman:** 2 Kan Uşağı · 3 Körükçü · 4 Asılı Madenci · 5 Donmuş Nöbetçi · 6 Dipteki · 7 İpteki · 8 Yıldırımcı · 9 Sancaktar · 10 Yansıma · 11 Soytarı. Her biri önce tek başına gezerken, sonra arenada (11'de yalnız gezer). Bölüm 4–11'de birer **adlı seçkin**, çoğu yan yolda ya da sandık önünde. `docs/DUSMANLAR.md`
+
 ## Kurallar
 - Dövüş alanı ≥1,2 ekran geniş, tavanı hava kombosuna yeter. Arena kapanınca dalga gelir; en çok 3 dalga, ekranda en çok 5 düşman (boss dışında).
 - **Sunak** Salt and Sanctuary'deki gibi: iyileştirir, iksiri doldurur, düşmanları geri getirir; seviye, yol ağacı, donanım, dövme ve sunaklar arası geçiş orada.
 - Ölünce son sunak; kül düştüğün yerde kalır, geri alınır. Bir daha ölürsen gider.
 - Yeni tür önce **tek başına**, sonra bildik türle, sonra zor zeminde. İyi karşılaşma iki farklı soru sorar.
 - Her silah, tılsım, öz ve beceri dünyada **tam bir kez** bulunur (`test veri`); Kemik Testere kuyunun 15. derinlik ödülüdür. Yerini çoktan geçmiş eski kayıt yeni silahı açılışta alır (`Kahraman.sonradan`). İksir 3 → 6 şişe.
-- Bir haritayı değiştirince: `python3 arac/bolum.py <no>` · `test/calistir.sh veri harita adil`.
+- Bir haritayı değiştirince: `python3 arac/bolum.py <no>` · `test/calistir.sh veri harita adil imza`.
 
 ## Dipsiz Kuyu (sonu olmayan kip; `Veri/KuyuVeri.swift`, `Dovus/Kuyu.swift`)
 Sığınaktaki kuyudan ya da açılış ekranından girilir. Dalga → üç lütuftan biri → dalga; her 5. dalga boss çukuru, sonra yeni kat (Mahzen, Ocak, Boğulmuş, Rüzgarlı, Aynalı; sonra baştan, karışık düşman ve boss'larla).
 - **Lütuf** (81 tane): yol ağacı davranışı, tılsım, öz, silah ya da güç. Yalnız o iniş boyunca sürer. Boss'tan sonra büyük güç. Kül verip üç seçeneği değiştirebilirsin.
 - **Olay dalgası:** her katın üçüncüsü, derinde bazen dördüncüsü de: **sürü** (çok ve ince; külü iki kat) · **düello** (tek ve sert; ödülü büyük güç) · **karanlık** (yalnız fenerin; ödülü iksir). Üstteki sayaçta altın renkli.
-- **Seçkin** düşman 3. derinlikten sonra, beş huy (`docs/DUSMANLAR.md`). Hiç yara almadan geçilen dalga bir Ruh ve çift kül verir.
+- **Seçkin** düşman 3. derinlikten sonra, beş huy (`docs/DUSMANLAR.md`). Bölgesel türler kendi katlarının havuzunda (uşak 3., körükçü 7., madenci 8., nöbetçi 12., dipteki 13., ipteki 17., yıldırımcı 18., sancaktar 22., yansıma ve soytarı 23. derinlikten sonra). Hiç yara almadan geçilen dalga bir Ruh ve çift kül verir.
 - Düşünce sonuç ekranı gelir; **toplanan kül kalır**. İlk kez inilen 5, 10, 15, 20, 25, 30, 40 ve 50. derinlik kalıcı ödül verir; geçilen katın altından başlanabilir, atlanan kat başına iki lütuf.
 - **Yarım kalan iniş kaybolmaz** (`Dovus/KuyuKayit.swift`): dalga başında, dalga bitince ve lütuf seçince yazılır; açılışta İNİŞE DEVAM ET. Dalganın ortasında çıkılırsa o dalga baştan, eksilen can ve iksirle gelir. Düşünce kayıt silinir.
 - Botla ortalama derinlik (orta / usta): yeni başlayan 9 / 13 · yolun ortası 15 / 29 · son bölüm 29 / 62. Orta botta iniş 3–12 dk.

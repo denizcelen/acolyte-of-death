@@ -49,7 +49,7 @@ enum TestVeri {
     /// Bir bölümde görülebilecek türler: gezenler, arenalar ve bölünenler
     static func turler(_ v: BolumVeri) -> [DusmanTur] {
         var g: [DusmanTur] = []; func ekle(_ t: DusmanTur) { if !DusmanVeri.dizi[t.rawValue].boss, !g.contains(t) { g.append(t); if let b = DusmanVeri.dizi[t.rawValue].bolun { ekle(b.0) } } }
-        for q in v.dusmanlar { ekle(q.0) }; for a in v.arenalar { for d in a.dalgalar { for q in d { ekle(q.0) } } }
+        for q in v.dusmanlar { ekle(q.0) }; for q in v.seckinler { ekle(q.tur) }; for a in v.arenalar { for d in a.dalgalar { for q in d { ekle(q.0) } } }
         return g.sorted { $0.rawValue < $1.rawValue }
     }
     /// Kukla, bölüm bölüm düşmanlar; hiçbir bölümde olmayanlar sonda YENİ grubunda

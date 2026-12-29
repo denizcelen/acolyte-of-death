@@ -121,7 +121,7 @@ extension Dunya {
                 guard k.kare > 40, !d.contains(where: { $0.v.boss && $0.hal != .olu }) else { return }
                 for i in d.indices where d[i].canli && d[i].alan == 1 { oldur(i, 1, .ucuncu, firlat: 400) }      // çağırdıkları da dağılır
                 if !d.contains(where: { $0.v.boss && $0.kare < 110 }) { dalgaBitti(b) }
-            } else if k.parca + 1 < p.count { if canli <= (p[k.parca].count > 2 ? 1 : 0), k.kare > 40 { kuyu!.parca += 1; kuyu!.kare = 0; kuyuDogur(b) } }
+            } else if k.parca + 1 < p.count { if canli <= (p[k.parca].count > 2 ? 1 : 0), k.kare > 40 { kuyu!.parca += 1; kuyu!.kare = 0; imz.yeni = nil; kuyuDogur(b) } }
             else if canli == 0, k.kare > 40 { dalgaBitti(b) }
         case .temiz: if k.kare >= KuyuVeri.temiz { lutufSun() }
         case .sec: break

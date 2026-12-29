@@ -599,6 +599,56 @@ def _(i):   # Kral'ın aynası: insan boyundan uzun, karaaltın çerçeveli; 0 s
     if i == 4:
         for q in ([(-25, 12), (-25, 30), (-16, 12)], [(25, 84), (25, 62), (17, 80)], [(-21, 98), (-12, 108), (-13, 95)], [(9, 12), (25, 12), (25, 25)], [(-25, 60), (-25, 74), (-19, 66)]): k = cok(A, q) & m; A.boya(k, B[4]); A.boya(k & (np.abs(e - 40) % 9 < 2), B[6])
     A.a[r] = A.a[r]; return A
+# ============ DÜŞMAN İMZALARI ============
+ORS = [(-13, 6), (-8, 7.4), (9, 7.4), (9, 3.4), (5, 2), (3.6, -.6), (3.6, -3), (6.6, -5.4), (6.6, -8), (-6.6, -8), (-6.6, -5.4), (-3.6, -3), (-3.6, -.6), (-5, 2), (-9.4, 3.6)]
+def ors_(T, F):
+    plaka(T, [F(*q) for q in ORS], 'demir', 4, 1.9, 1, .08); g = T.grup - 1; leke(T, [F(-13, 6), F(-8, 8), F(9, 8), F(9, 5.2), F(-9, 5.2)], 1, g); cizik(T, F(-8, 5), F(8, 5), d=-2, g=g); cizik(T, F(2, 7), F(1, 4), F(2.6, 2), d=-1, g=g); return T
+@cizim('mermi', 'orsucan', 4)
+def _(i): T = Tuval(48, 48, 24, 24); ors_(T, yerel((0, 0), -90 * i - 20)); zincir(T, kiv_cizgi(yerel((0, 0), -90 * i - 20)(-9, 5), 160 - 40 * (i % 2), 4, 2.6, 12), 'celik', 3, 1.4, 2.8); return T   # takla atan örs, ardında kopuk zincir
+@cizim('nesne', 'orsyer')
+def _(i): T = Tuval(60, 40, 30, 8); ors_(T, yerel((0, 6.6), 7)); zincir(T, [(9, 6), (13, 1.6), (18, 1.2), (22, 1.4)], 'celik', 6, 1.4, 2.8); [T.elips((x, .4), 3.4, 1.8, 'kayatas', 6) for x in (-8, 7)]; T.taban = -1.2; return T   # yere saplanan örs
+@cizim('mermi', 'kapan')
+def _(i):   # havada uçan kapalı kapan
+    T = Tuval(30, 30, 15, 15); T.elips((0, 0), 6.4, 6.4, 'gece', 0); halka(T, (0, 0), 7.4, 7.4, 1.8, 'demir', 6, kay=.2); [T.cokgen([(x - 1.4, 5 * y), (x + 1.4, 5 * y), (x, .6 * y)], 'celik', 2 if y > 0 else 1, 7, False) for x, y in ((-3.4, 1), (0, 1), (3.4, 1), (-1.7, -1), (1.7, -1))]; T.nokta(-7, 0, 'pas', 2, 20, 1, 2); T.nokta(6, 0, 'pas', 2, 20, 1, 2); return T
+@cizim('nesne', 'kapanyer', 3)
+def _(i):   # yerdeki kapan: 0 açılıyor, 1 kurulu (dişler yukarı), 2 kapandı
+    T = Tuval(40, 30, 20, 8); T.taban = -1.4; w = (7, 12, 4.6)[i]; h = (5, 3.4, 9)[i]; T.kapsul((-w, .8), (w, .8), 1.3, 1.3, 'demir', 4, kay=.1); T.elips((0, 1.4), 3., 1.3, 'pas', 6)
+    for s in (-1, 1):
+        T.kapsul((s * w, .8), (s * w * (.96, 1., .5)[i], h), 1.2, .9, 'demir', 5, kay=.15)
+        for k in range(3 if i == 1 else 2): x = s * w * (1 - .3 * k) if i < 2 else s * 1.6; y = 1 if i < 2 else 3 + k * 3.4; T.cokgen([(x - 1.5, y), (x + 1.5, y), (x - s * .8, y + 5)] if i < 2 else [(s * 3, y - 1.4), (s * 3, y + 1.4), (-s * 1.6, y)], 'celik', 2 + (s > 0), 7, False)
+    if i == 2: T.kapsul((-3.6, 9), (3.6, 9), 1.2, 1.2, 'demir', 5, kay=.2)
+    zincir(T, [(w, 1), (w + 4, .8), (w + 7, .8)], 'celik', 3, 1.1, 2.4); return T
+@cizim('mermi', 'karahilal', 3)
+def _(i):   # çırağın kara hilali: aynı biçim, kül kızılı tonlar
+    A = CIZ['mermi'][f'hilal_{i}'][0](i); d = A.a[..., 3] > 0; y = A.a[..., :3].astype(int).sum(-1); S = sorted(set(y[d])); T = R8(0x2b1520, 0x5a2a36, 0x8c484a, 0xe88828, 0xffd870)
+    for n, v in enumerate(S): A.a[d & (y == v)] = T[min(4, n * 5 // len(S))]
+    return A.disla() if hasattr(A, 'disla') else A
+@cizim('mermi', 'soybicak', 4)
+def _(i):   # soytarının dönen bıçağı: her kare çeyrek tur, sapında çıngırak
+    T = Tuval(32, 32, 16, 16); S = sap((0, 0), 20 - 90 * i); T.cokgen([S(0, -2), S(0, 2), S(10.4, 0)], 'celik', 3, 5); T.cokgen([S(0, 0), S(0, 2), S(10.4, 0)], 'celik', 1, 5.2, False); T.kapsul(S(-.6, -2.8), S(-.6, 2.8), .9, .9, 'altin', 6); T.kapsul(S(-1.4), S(-6), 1.2, 1.1, 'kadife', 5); T.elips(S(-7.4), 1.7, 1.7, 'altin', 6); return T
+@cizim('nesne', 'cukur', 2)
+def _(i):   # kazılmış çukur: yerin içine iner; iki yanda toprak yığını, içinde kökler. Kök: yer çizgisi
+    A = Alan(64, 40, 32, 24); w = (12, 20)[i]; h = (6, 15)[i]; v = np.clip(-A.Y / h, 0, 1); en = w * (1 - .34 * v ** 1.6) + 1.2 * np.sin(A.Y * 1.7); ic = (A.Y <= 0) & (A.Y > -h) & (np.abs(A.X) < en)
+    A.boya(ic, R8(0x4a4358)[0]); A.boya(ic & (np.abs(A.X) < en - 1.4), R8(0x1d1728)[0]); A.boya(ic & (np.abs(A.X) < en - 3.2) & (A.Y < -1), (0x07, 0x06, 0x0f, 255))
+    for x, y in ((-.8, -4), (.74, -7), (-.6, -10)): A.boya(ic & (np.abs(A.X - x * w) < 2.4) & (np.abs(A.Y - y) < 1), R8(0x46303a)[0])
+    for s, k in ((-1, 1.), (1, .8)):
+        for dx, r in ((0, 5.), (4.4, 3.4), (-3.6, 3.)): c = (s * (w + 4 + dx * .8), 0); d = np.hypot(A.X - c[0], (A.Y - c[1]) * 1.25); m = (d < r * k * (.6 + .4 * i)) & (A.Y >= 0); A.boya(m, R8(0x46303a)[0]); A.boya(m & (A.Y > r * k * .3) & (A.X > c[0] - 1), R8(0x6c4a4c)[0])
+    return A.disla()
+@cizim('nesne', 'cubuk', 3)
+def _(i):   # yere saplı demir çubuk: ucunda top; 1–2 üstünde kıvılcım
+    T = Tuval(40, 90, 20, 8); T.taban = -1.4; T.kapsul((0, -1), (0, 52), 1.2, 1., 'demir', 4, kay=.15); [T.kapsul((-1.8, y), (1.8, y), .9, .9, 'tunc', 6) for y in (40, 43, 46)]; T.elips((0, 54), 2.6, 2.6, 'altin', 6); T.cokgen([(-1, 56), (1, 56), (0, 63)], 'celik', 3, 6); [T.elips((x, .2), 3., 1.6, 'kayatas', 6) for x in (-3.4, 3.6)]
+    if i: l = ([(0, 63), (4, 59), (2, 55), (6, 50)], [(0, 63), (-4, 60), (-2.4, 54), (-6, 51)])[i - 1]; isik(T, *l, m='ruh', t=3, z=40); isik(T, *[(x, y - 10) for x, y in l[1:]], m='ruh', t=2, z=40)
+    return T
+@cizim('nesne', 'sancak', 4)
+def _(i):   # dikili kızıl sancak: 0–2 dalgalanır, 3 devrilmiş
+    T = Tuval(110, 100, 46, 10); T.taban = -1.4; S = sap((0, 0), 90 if i < 3 else 12); T.kapsul(S(-1), S(64), 1.4, 1.2, 'ahsap', 6); T.cokgen([S(64, -2.6), S(72, 0), S(64, 2.6)], 'altin', 2, 8); T.kapsul(S(63, -3), S(63, 3), 1.2, 1.2, 'altin', 8)
+    l = kiv_cizgi(S(51), 178 if i < 3 else -168, 6, 5, 0, 15 if i < 3 else 6, i * 2.1, 1.); l = l if i < 3 else [(x, max(1.4, y)) for x, y in l]; uc = T.serit(l, [22, 21.4, 21, 20.4, 20, 19.4, 19] if i < 3 else [9, 8, 8, 7, 7, 6, 5], 'kadife', 4, (2, 1, 2, 1, 2), .02); d = yon(aci(l[-2], l[-1]), 1)
+    [T.cokgen([uc(u - .17), uc(u + .17), top(uc(u), (d[0] * L, d[1] * L))], 'kadife', 1, 3.8, False) for u, L in ((.17, 9), (.5, 3), (.83, 10))]; T.grup += 1
+    if i < 3: c = lerp(l[2], l[3], .6); halka(T, c, 5.4, 4., 1.3, 'altin', 9, 0, kay=.1); T.elips(c, 1.6, 1.6, 'altin', 9.4)
+    [T.elips((x, .2), 3.4, 1.8, 'kayatas', 8) for x in (-4, 4)]; return T
+IMZA = (('..kkk..', '.kcdck.', '.kccdk.', 'kbcccdk', 'kbbccck', 'kkkkkkk', '..kak..'), ('kkkkkk.', 'kcddck.', 'kccdk..', 'kbccck.', 'kkkkkk.', 'k......', 'k......'), ('kk.kk..', 'kckkck.', '.kckkck', '..kdkkd', '.kckkck', 'kckkck.', 'kk.kk..'))
+@cizim('nesne', 'imza', 3)
+def _(i): return harita(IMZA[i], pal('abcd', ('altin', 'kadife', 'kor')[i]), 3, 0)   # düşmanın üstündeki küçük simge: 0 çan zırhı, 1 sancak, 2 uluma
 def karanlik_(ic=95, adim=20, ad='karanlik_0'):   # oyuncunun çevresini açık bırakan örtü: ortası tam saydam, yedi basamakta tam koyu, yatık elips
     y, x = np.mgrid[0:560, 0:940]; h = np.hypot((x + .5 - 470) / 1.12, (y + .5 - 280) / .92); d = basamak(np.clip((h - ic) / adim + .5, 0, 7), BAY4, 1.6); a = np.zeros((560, 940, 4), np.uint8); a[..., :3] = (0x07, 0x06, 0x0f); a[..., 3] = np.array([0, 22, 52, 90, 132, 176, 218, 255])[np.clip(d, 0, 7)]; return {ad: (a, 470, 280)}
 DUZ = {'karanlik': karanlik_, 'karanlik2': lambda: karanlik_(44, 13, 'karanlik_1')}      # ikincisi kuyunun karanlık dalgası

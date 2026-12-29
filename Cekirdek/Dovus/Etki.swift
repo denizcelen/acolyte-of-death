@@ -12,7 +12,8 @@ enum EtkiVeri {
 /// Hareketi gölge olarak yeniden oynatır
 struct Yanki { var silah: SilahAd, ad: HareketAd, x: Int, y: Int, yon: Int, bekle: Int, kare = 0, yuzde: Int, no: Int, hedefli: Bool, vurulan: [Int] = [], kaynak: SilahAd? = nil }
 struct Patlama { var x: Int, y: Int, r: Int, hasar: Int, denge: Int, bekle: Int, ruh: Bool, buz = false, dusmanca = false, tas = false, golge: String? = nil, yon = 1, kare = 0 }
-struct Alan { enum Tur: Int { case iz, kan, kor }; var x: Int, y: Int, yar: Int, tur: Tur, omur: Int, kare = 0 }
+/// Yerde kalan iz. İkinci sıradakiler düşman imzalarından (Imza.swift): sahip koyan düşman, can kaç vuruşa ya da kez dayandığı
+struct Alan { enum Tur: Int { case iz, kan, kor, cukur, su, buzlu, kapan, ors, cubuk, sancak }; var x: Int, y: Int, yar: Int, tur: Tur, omur: Int, kare = 0, sahip = 0, can = 0, vuran = -1, ruzgar = 0 }
 
 extension Dunya {
     // MARK: hayalet vuruş
@@ -59,6 +60,7 @@ extension Dunya {
             parcaSac(p.x, p.y, p.r / 4, p.buz ? .buz : (p.ruh ? .ruh : .kor), 0, guc: 3)
             let k = Kutu(-p.r, -p.r, p.r, p.r).tasi(piksel(p.x), piksel(p.y), 1)
             for i in d.indices where d[i].canli && !d[i].gizli && k.kesisir(d[i].govdeK) { alanVurusu(i, hasar: p.hasar, denge: p.denge, sinif: .ucuncu, yone: d[i].x >= p.x ? 1 : -1); if p.buz && d[i].canli { birik(i, .buz, 40) } }
+            if p.buz { for n in alanlar.indices where alanlar[n].tur == .su && abs(alanlar[n].x - p.x) < px(p.r + alanlar[n].yar) && abs(alanlar[n].y - p.y) < px(p.r + 10) { suDon(n) } }
             if p.dusmanca { _ = saldiriDeger(k, isaret: .kac, hasar: min(p.hasar, 16), agir: false, x: p.x, sahip: nil) }
             kirVurus(k)
         }
@@ -66,17 +68,19 @@ extension Dunya {
     }
 
     // MARK: yerdeki iz
-    func alanEkle(_ x: Int, _ y: Int, _ yar: Int, _ t: Alan.Tur, _ sure: Int) {
-        if alanlar.contains(where: { $0.tur == t && abs($0.x - x) < px(yar) && abs($0.y - y) < px(8) && $0.omur > sure - 20 }) { return }
-        if alanlar.count >= 14 { alanlar.removeFirst() }
-        alanlar.append(Alan(x: x, y: harita == nil ? 0 : zeminAl(x, y + px(4), px(3)), yar: yar, tur: t, omur: sure))
+    func alanEkle(_ x: Int, _ y: Int, _ yar: Int, _ t: Alan.Tur, _ sure: Int, sahip: Int = 0, can: Int = 0) {
+        if sahip == 0, alanlar.contains(where: { $0.tur == t && abs($0.x - x) < px(yar) && abs($0.y - y) < px(8) && $0.omur > sure - 20 }) { return }
+        if alanlar.count >= 18 { alanlar.removeFirst() }
+        alanlar.append(Alan(x: x, y: harita == nil ? 0 : zeminAl(x, y + px(4), px(3), canli: false), yar: yar, tur: t, omur: sure, sahip: sahip, can: can))
     }
     func alanAdim() {
         for n in alanlar.indices {
-            alanlar[n].omur -= 1; alanlar[n].kare += 1
+            alanlar[n].omur -= 1; alanlar[n].kare += 1; if alanlar[n].ruzgar > 0 { alanlar[n].ruzgar -= 1 }
+            if imzaAlan(n) { continue }
             let a = alanlar[n]
             if a.tur == .kor {
                 if a.kare > 6, a.kare % 6 == 0 { let k = Kutu(-a.yar, 0, a.yar, 12).tasi(piksel(a.x), piksel(a.y), 1); _ = saldiriDeger(k, isaret: .kac, hasar: 9, agir: false, x: a.x, sahip: nil) }
+                if a.ruzgar > 0, a.kare % 18 == 0 { for i in d.indices where d[i].canli && !d[i].gizli && d[i].v.ucan == 0 && d[i].tur != .korukcu && abs(d[i].x - a.x) < px(a.yar + 6) && abs(d[i].y - a.y) < px(12) { canDus(i, 8); if d[i].canli { birik(i, .kor, 40) } } }      // körüğün uzattığı alev herkese
                 continue
             }
             guard a.kare % 20 == 5 else { continue }
@@ -141,6 +145,7 @@ extension Dunya {
     func canDus(_ i: Int, _ h: Int, etiket: String = "") {
         guard d[i].canli else { return }
         if d[i].tur == .ayna { return }
+        if d[i].im.kopya != 0 { dagil(i); return }
         d[i].can -= h; if d[i].v.boss { canKilit(i) }; d[i].canSayac = HisVeri.canErimeKare; d[i].gorunCubuk = max(d[i].gorunCubuk, 120); olcum.verilen += h
         if d[i].tur == .kukla { d[i].can = max(1, d[i].can) }
         if h > 2 { sayiEkle(h, d[i].x + px(gorselRast.arasi(-8, 8)), d[i].y + px(d[i].v.govde.y1), crit: !etiket.isEmpty, etiket) }
@@ -188,7 +193,8 @@ extension Dunya {
     }
     func bicildi(_ i: Int) {
         let q = d[i], v = q.v
-        if let (t, n) = v.bolun { for k in 0..<n { let j = dusmanEkle(t, piksel(q.x) + (k * 2 - 1) * 12, y: piksel(q.y)); d[j].alan = q.alan; d[j].y = q.y + 1; d[j].zem = q.zem; d[j].vy = 760; d[j].vx = (k * 2 - 1) * 430; d[j].bekleme = 40; gec(j, .havada) } }
+        if let (t, n) = v.bolun { for k in 0..<n { let j = dusmanEkle(t, piksel(q.x) + (k * 2 - 1) * 12, y: piksel(q.y)); d[j].alan = q.alan; d[j].y = q.y + 1; d[j].zem = q.zem; d[j].vy = 760; d[j].vx = (k * 2 - 1) * 430; d[j].bekleme = 40; d[j].im.kurdu = q.im.kurdu; gec(j, .havada) } }
+        if q.im.calinan > 0 { kulSac(q.x, q.y, q.im.calinan * 2); soz("İKİ KATI", q.x, q.y + px(30)) }
         guard bolum != nil else { return }
         kulSac(q.x, q.y + px(20), (v.boss ? kuyu.map { KuyuVeri.bossKul($0.derinlik) } ?? v.kul * (100 + Kahraman.turKul * kah.tur) / 100 : max(1, v.tehdit) * (q.huy == nil ? 9 : 24) * bolum!.kul / 100 + (kuyu == nil ? 0 : 1)) * nit.kul / 100 * (100 + EtkiVeri.ahenkKul * ahenkSeviye) / 100)
         bolumBicildi(q)

@@ -5,7 +5,7 @@ extension Dunya {
         let q = d[i], s = q.s, v = MermiSatir.dizi[m.tur.rawValue], bx = q.x + q.yon * px(q.v.govde.x1 + 8), by = q.y + px(m.dy)
         func ekle(_ x: Int, _ y: Int, _ vx: Int, _ vy: Int, bekle: Int = 0, omur: Int? = nil) {
             var x = x; if vx != 0, let h = harita { var k = 0; while k < 40, h.carpar(x, y, px(3), px(4)) { x -= isaretli(vx) * 256; k += 1 } }
-            var a = Mermi(tur: m.tur, x: x, y: y, vx: vx, vy: vy, yon: vx == 0 ? q.yon : isaretli(vx), hasar: s.hasar, omur: omur ?? v.omur, sahip: q.no); a.bekle = bekle; a.ozel = s.ozel; mermiler.append(a)
+            var a = Mermi(tur: m.tur, x: x, y: y, vx: vx, vy: vy, yon: vx == 0 ? q.yon : isaretli(vx), hasar: q.im.kopya != 0 ? s.hasar / 2 : s.hasar, omur: omur ?? v.omur, sahip: q.no); a.bekle = bekle; a.ozel = s.ozel; mermiler.append(a)
         }
         /// Oyuncunun çevresinde aralıklı yerler: ortadan başlayıp iki yana
         func cevre(_ f: (Int, Int, Int) -> Void) {
@@ -22,19 +22,23 @@ extension Dunya {
             for k in 0..<m.adet { ekle(bx, by, vx, vy + (2 * k - m.adet + 1) * m.yayil / 2) }; ses("ruh_at", cesit: 2, x: q.x)
         case .zipkin:
             let vx = q.yon * v.hiz; ekle(bx, by, vx, sinirla((hy - by) * v.hiz / max(px(30), abs(o.x - bx)), -700, 700)); ses("ok_at", perde: 70, x: q.x)
-        case .alev, .tas, .mum:
+        case .karaHilal: ekle(bx, by, q.yon * v.hiz, 0); ses("hilal", perde: 80, x: q.x)
+        case .soyBicak:
+            guard d[i].im.bicak > 0 || q.v.boss else { return }; d[i].im.bicak -= 1; d[i].im.sayac = 0
+            let (vx, vy) = yonHiz(o.x + o.vx * 6 - bx, hy - by, v.hiz); ekle(bx, by, vx, vy); ses("savur_orta", cesit: 2, x: q.x)
+        case .alev, .tas, .mum, .ors, .kapan:
             for k in 0..<m.adet {      // yay çizer; ortadaki oyuncuya düşer (Bekçi gördüğü yere atar)
-                let ox = hedefX(i), t = max(26, min(62, abs(piksel(ox - bx)) * 256 / v.hiz)), sapma = (2 * k - m.adet + 1) * m.yayil / 2
+                let ox = m.tur == .kapan ? q.x + (hedefX(i) - q.x) * 6 / 10 : hedefX(i), t = max(26, min(62, abs(piksel(ox - bx)) * 256 / v.hiz)), sapma = (2 * k - m.adet + 1) * m.yayil / 2
                 ekle(bx, by, (ox - bx) / t + sapma, (hy - px(12) - by) / t + v.cekim * t / 2)
             }
-            ses(m.tur == .tas ? "savur_orta" : "alev_at", x: q.x)
+            ses([.tas, .kapan].contains(m.tur) ? "savur_orta" : (m.tur == .ors ? "savur_agir" : "alev_at"), x: q.x)
         case .dalga, .halka:
             if m.adet < 0 { for y in [-1, 1] { ekle(q.x + y * px(18), q.y, y * v.hiz, 0) } } else { ekle(q.x + q.yon * px(18), q.y, q.yon * v.hiz, 0) }
             ses(m.tur == .halka ? "can_halka" : "su_dalga", x: q.x)
         case .kor, .kanMizragi, .simsek: cevre { k, x, y in if abs(y - o.zem) < px(70) { ekle(x, y, 0, 0, bekle: v.bekle + k * 7, omur: v.bekle + k * 7 + v.etkin + 8) } }; ses("yer_isaret", x: q.x)
-        case .buz, .bicak: cevre { k, x, y in
-            var ust = max(o.y, y) + px(118); if let h = harita, let t = h.tavan(x, ust, px(4), px(12)) { ust = max(y + px(60), min(ust, t)) }
-            ekle(x, ust, 0, 0, bekle: v.bekle + k * 6) }; ses("buz_as", x: q.x)
+        case .buz, .bicak, .gokOku: cevre { k, x, y in
+            var ust = max(o.y, y) + px(m.tur == .gokOku ? 170 : 118); if let h = harita, let t = h.tavan(x, ust, px(4), px(12)) { ust = max(y + px(60), min(ust, t)) }
+            ekle(x, ust, 0, 0, bekle: v.bekle + k * 6) }; ses(m.tur == .gokOku ? "ok_at" : "buz_as", perde: m.tur == .gokOku ? 80 : 100, x: q.x)
         default: break
         }
     }
@@ -88,7 +92,7 @@ extension Dunya {
                 if mermiler[m].bekle == 0 { switch q.tur {
                     case .kor: ses("alev_at", siddet: 70, x: q.x); efekt("toz_buyuk", q.x, q.y, 1, 3)
                     case .kanMizragi, .kazik: ses("kazik", siddet: 70, x: q.x); parcaSac(q.x, q.y + px(6), 5, .kemik, 0, guc: 2)
-                    case .simsek: ses("simsek", x: q.x); sars(2, 0, -1); efekt("halka_yer", q.x, q.y, 1, 3)
+                    case .simsek, .yildirim: ses("simsek", x: q.x); sars(2, 0, -1); efekt("halka_yer", q.x, q.y, 1, 3)
                     default: break } }
                 continue
             }
@@ -109,6 +113,7 @@ extension Dunya {
             if v.yerde {
                 let nx = q.x + vx, z = zeminAl(nx, q.y + px(17), px(3))
                 if let h = harita, abs(z - q.y) > px(17) || h.carpar(nx, z + 1, px(3), px(8)) || nx < px(solSinir) || nx > px(sagSinir) { mermiler[m].omur = 0; efekt("toz", q.x, q.y, q.yon, 3); continue }
+                if q.ozel == .yavaslat, !q.bizim, q.kare == 16 || q.kare == 46, imzaOlur(.rahip) { alanEkle(nx, z, ImzaVeri.suYar, .su, ImzaVeri.suSure); imzaGoster(.rahip) }      // dalga birikinti bırakır
                 mermiler[m].x = nx; mermiler[m].y = z; if q.kare % 6 == 0 { parcaSac(nx, z + px(4), 1, q.tur == .yarik ? .tas : .ruh, 0) }
             } else {
                 mermiler[m].x += vx; mermiler[m].y += vy; if q.tur == .buz, suDondur(m) { continue }
@@ -119,7 +124,7 @@ extension Dunya {
             }
             mermiler[m].vx = vx; mermiler[m].vy = vy; if vx != 0 && q.tur != .cark { mermiler[m].yon = isaretli(vx) }
             mermiVurdu(m, v)
-            if harita == nil, mermiler[m].x < 0 || mermiler[m].x > px(genislik) { mermiler[m].omur = 0; if q.tur == .ok || q.tur == .okB { ses("ok_saplan", siddet: 50, x: q.x) } }
+            if harita == nil, mermiler[m].x < 0 || mermiler[m].x > px(genislik) { if q.tur == .zipkin { zipkinSapla(q) }; mermiler[m].omur = 0; if q.tur == .ok || q.tur == .okB { ses("ok_saplan", siddet: 50, x: q.x) } }
         }
         mermiler.removeAll { $0.omur <= 0 }
     }
@@ -128,11 +133,14 @@ extension Dunya {
         mermiler[m].omur = 0; if q.bizim { let n = mermiler[m]; kirVurus(Kutu(piksel(n.x) - 10, piksel(n.y) - 8, piksel(n.x) + 10, piksel(n.y) + 8)) }      // ok da çatlak duvarı kırar
         switch q.tur {
         case .alev: alanEkle(q.x, q.y + px(4), 13, .kor, 110); efekt("toz", q.x, q.y, 1, 3); ses("alev_at", siddet: 40, x: q.x)
-        case .buz: parcaSac(q.x, q.y + px(6), 8, .buz, 0, guc: 2, yukari: 2); ses("buz_kir", siddet: 60, x: q.x)
+        case .buz: if let n = suBul(q.x, q.y, 10) { suDon(n) }; parcaSac(q.x, q.y + px(6), 8, .buz, 0, guc: 2, yukari: 2); ses("buz_kir", siddet: 60, x: q.x)
         case .tas: parcaSac(q.x, q.y + px(6), 6, .kemik, 0, guc: 2); ses("vur_kemik", cesit: 4, siddet: 50, x: q.x)
         case .ruhTopu, .mum, .hilal: efekt("kiv_engel", q.x, q.y, -q.yon, 2); parcaSac(q.x, q.y, 6, .ruh, 0)
         case .bicak: ses("ok_saplan", siddet: 60, x: q.x); parcaSac(q.x, q.y + px(4), 5, .kor, 0, guc: 2)
-        case .yagmur, .okB, .ok, .okAgir, .delici, .zipkin: ses("ok_saplan", siddet: 40, x: q.x); efekt("toz", q.x, q.y, -q.yon, 2)
+        case .ors: alanEkle(q.x, q.y + px(4), 14, .ors, ImzaVeri.orsKal, sahip: q.sahip); efekt("toz_buyuk", q.x, q.y, 1, 4); ses("yer_vur", x: q.x); sars(3, 0, -1)
+        case .kapan: alanEkle(q.x, q.y + px(4), 12, .kapan, ImzaVeri.kapanSure, sahip: q.sahip, can: 1); ses("tak", x: q.x)
+        case .zipkin: zipkinSapla(q); ses("ok_saplan", siddet: 40, x: q.x); efekt("toz", q.x, q.y, -q.yon, 2)
+        case .yagmur, .okB, .ok, .okAgir, .delici, .gokOku, .soyBicak, .geriBicak: ses("ok_saplan", siddet: 40, x: q.x); efekt("toz", q.x, q.y, -q.yon, 2)
         default: break
         }
     }
@@ -144,6 +152,7 @@ extension Dunya {
                 return
             }
             for i in d.indices where d[i].canli && !d[i].gizli && !mermiler[m].vurulan.contains(d[i].no) && k.kesisir(d[i].govdeK) {
+                if yansit(m, i) { return }
                 mermiler[m].vurulan.append(d[i].no)
                 var h = Hareket(gorsel: "", hazirlik: 0, etkin: 1, toparlanma: 0, tut: [], kutu: Kutu(0, 0, 0, 0), hasar: q.hasar, denge: v.denge, sinif: v.sinif, yon: q.tur == .yagmur ? .asagi : (v.yerde ? .yukari : .orta), firlat: q.firlat)
                 if q.tur == .cark || q.tur == .yagmur { h.itme = 1 }
@@ -155,7 +164,8 @@ extension Dunya {
             if q.kare % 2 == 0 { kirVurus(k) }
             return
         }
-        guard q.vurulan.isEmpty else { return }
+        if v.herkese { for i in d.indices where d[i].canli && !d[i].gizli && !q.vurulan.contains(d[i].no) && d[i].no != q.sahip && d[i].tur != .kukla && k.kesisir(d[i].govdeK) { mermiler[m].vurulan.append(d[i].no); ortakVur(i, "", denge: ImzaVeri.ortakDenge) } }      // üstüne çekilen düşman da yer
+        guard !q.vurulan.contains(0), q.tur != .kapan else { return }
         if saldiriDeger(k, isaret: v.isaret, hasar: q.hasar, agir: false, x: v.yerde ? q.x : q.x - q.vx * 6, sahip: nil, mermi: m, ozel: q.ozel), !mermiler[m].bizim {
             if v.deler || v.etkin > 0 { mermiler[m].vurulan = [0] } else { mermiler[m].omur = 0; efekt("kiv_engel", q.x, q.y, q.yon, 2) }
         }

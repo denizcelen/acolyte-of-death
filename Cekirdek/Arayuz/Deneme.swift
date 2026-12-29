@@ -49,8 +49,9 @@ extension Oyun {
         var t = Set(w.d.map(\.tur))
         if let b = w.bolum {
             s.formUnion(["bolum_\(b.v.no)", "\(w.tema.on)_gok", "\(w.tema.on)_uzak", "\(w.tema.on)_orta", "\(w.tema.on)_yakin"])
-            t.formUnion(b.v.dusmanlar.map(\.0)); for a in b.arenalar { for d in a.dalgalar { t.formUnion(d.map(\.0)) } }
+            t.formUnion(b.v.dusmanlar.map(\.0)); t.formUnion(b.v.seckinler.map(\.tur)); for a in b.arenalar { for d in a.dalgalar { t.formUnion(d.map(\.0)) } }
         } else { s.formUnion(["bolge1_zemin", "bolge1_on", "\(w.tema.on)_gok", "\(w.tema.on)_uzak", "\(w.tema.on)_orta", "\(w.tema.on)_yakin"]); t.formUnion([.ayaklanan, .kalkanli, .okcu, .kukla]); t.formUnion(w.testTurler) }
+        if t.contains(.yigincik) { t.insert(.yigin) }; t.remove(.yansima)      // kemikçikler yığına döner; yansıma senin görsellerinle görünür
         for q in t { let v = DusmanVeri.dizi[q.rawValue]; if let (b, _) = v.bolun { s.insert(DusmanVeri.dizi[b.rawValue].gorsel) }; if v.saldirilar.contains(where: { $0.ozel == .cagir }) { s.insert(DusmanVeri.dizi[DusmanTur.korKafa.rawValue].gorsel) }; s.insert(v.gorsel); if v.boss { s.formUnion(v.saldirilar.compactMap(\.on).filter { $0 != "oyuncu" && SilahAd.allCases.map(\.on).contains($0) == false }); s.insert("sahne"); if [.bekci, .golge, .kral, .ayna].contains(q) { s.insert("karanlik2") } } }
         return s
     }

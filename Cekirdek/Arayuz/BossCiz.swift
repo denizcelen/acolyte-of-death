@@ -68,7 +68,7 @@ extension Dunya {
             case .basamak: l.append(.gorsel("basamak_0", (a + s) / 2, Y))
             case .raf: l.append(.gorsel("raf_0", (a + s) / 2, Y))
             case .el: l.append(.kutu(a, Y, s - a, 1, 0xffd8a0, saydam: 70))      // eli basılabilir gösteren ince kenar
-            case .buz: break      // suyla birlikte önde çizilir
+            case .buz, .zipkin: break      // suyla birlikte önde çizilir
             }
         }
     }

@@ -27,7 +27,7 @@ if sec == "gerekli" {      // çizim araçları için: istenen her görselin ad�
             if var_ { for i in 0..<(h.dalis ? 2 : 5) { print("\(iz)_\(i)") } }
         }
     }
-    for t in DusmanTur.allCases where t != .kukla {
+    for t in DusmanTur.allCases where t != .kukla && t != .yansima {      // yansima oyuncunun kendi karelerini kullanır
         let v = DusmanVeri.dizi[t.rawValue]
         for (a, n) in [("bekle", 4), ("yuru", 6), ("vyukari", 1), ("vorta", 1), ("vasagi", 1), ("havada", 2), ("sersem", 2), ("yerde", 1), ("olum", 4), ("cokus", 4), ("acik", 2)] + (v.boss ? [("kukre", 3)] : []) { for i in 0..<n { print("\(v.gorsel)_\(a)_\(i)" + (i == 0 && a == "bekle" ? "  # gövde \(v.govde.x0),\(v.govde.y0),\(v.govde.x1),\(v.govde.y1) uçan \(v.ucan) \(v.sinif)" : "")) } }
         for s in v.saldirilar { for (i, ad) in s.kareler(v).enumerated() { print(ad + (i == 3 ? "  # TEMAS kutu \(s.kutu.x0),\(s.kutu.y0),\(s.kutu.x1),\(s.kutu.y1) \(s.isaret) ek \(s.ek) ilerle \(s.ilerle) \(s.sicra != nil ? "sıçrar " : "")\(s.isinla != nil ? "ışınlanır " : "")\(s.dalis != nil ? "dalar " : "")\(s.mermiler.isEmpty ? "" : "mermi \(s.mermiler[0].tur) y=\(s.mermiler[0].dy)")" : "")) } }
@@ -50,7 +50,7 @@ if isle("veri") {
         let kes = max(0, min(iz.x1, k.x1) - max(iz.x0, k.x0)) * max(0, min(iz.y1, k.y1) - max(iz.y0, k.y0)), al = (k.x1 - k.x0) * (k.y1 - k.y0)
         if yuzde(kes, al) < 78 || abs(iz.x1 - k.x1) > 6 { ol(false, "\(s) \(a): vuruş kutusunun %\(yuzde(kes, al))'i izin içinde, uç farkı \(k.x1 - iz.x1) px") }
     } }
-    for t in DusmanTur.allCases { let v = DusmanVeri.dizi[t.rawValue]; for s in v.saldirilar { let acik = s.boy - s.sonTemas - s.etkin; if s.tut.reduce(0, +) != s.boy || s.hazirlik < (s.agir ? 40 : 26) || acik < 26 || (s.sira?.count ?? s.tut.count) != s.tut.count { ol(false, "\(t) \(s.gorsel): süre \(s.tut.reduce(0, +))/\(s.boy), hazırlık \(s.hazirlik), açık \(acik)") }; for ad in s.kareler(v) where gor[ad] == nil { yok.insert(ad) } } }
+    for t in DusmanTur.allCases { let v = DusmanVeri.dizi[t.rawValue]; for s in v.saldirilar { let acik = s.boy - s.sonTemas - s.etkin; if s.tut.reduce(0, +) != s.boy || s.hazirlik < (s.agir ? 40 : 26) || acik < 26 || (s.sira?.count ?? s.tut.count) != s.tut.count { ol(false, "\(t) \(s.gorsel): süre \(s.tut.reduce(0, +))/\(s.boy), hazırlık \(s.hazirlik), açık \(acik)") }; for ad in s.kareler(v) where gor[ad] == nil && t != .yansima { yok.insert(ad) } } }
     ol(yok.isEmpty, "\(Kahraman.silahSayi) silah ve \(DusmanTur.allCases.count) düşman: süre, hazırlık, açık ve görseller tam; eksik \(yok.count) \(yok.sorted().prefix(12))")
     imzaDenetle()
     for b in BolumVeri.hepsi { ol(b.hatalar.isEmpty, "bölüm \(b.no) \(b.ad): harita okundu \(b.hatalar)") }
@@ -180,6 +180,7 @@ if isle("kayit") { kayitDenetle(); ipucuDenetle(); aktarDenetle(); sesDenetle();
 if isle("oda") { odaDenetle(); kuyuKayitDenetle() }
 if isle("adil") { isaretDenetle(); adilDenetle(); tuzakDenetle() }
 if sec == "tuzak" { tuzakDenetle(true) }
+if isle("imza") { dusmanDenetle() }
 if isle("boss") { bossDenetle() }
 if isle("kuyu") { kuyuKural(); kuyuKabuk(kok); kuyuDenetle() }
 if sec == "bosskayit" { bossKayit(CommandLine.arguments.count > 3 ? CommandLine.arguments[3].split(separator: ",").map { Int($0)! } : bossBolumleri) }

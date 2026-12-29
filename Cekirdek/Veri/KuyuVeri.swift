@@ -12,11 +12,11 @@ enum KuyuVeri {
     static func ayniAnda(_ d: Int) -> Int { min(5, 2 + (d + 1) / 3) }
     /// Katların düşmanları: (tür, ilk göründüğü derinlik, seçilme payı)
     static let havuz: [[(DusmanTur, Int, Int)]] = [
-        [(.ayaklanan, 1, 10), (.tazi, 1, 6), (.okcu, 2, 5), (.kalkanli, 2, 7), (.agitci, 4, 3), (.kazmaci, 4, 4)],
-        [(.korKafa, 6, 8), (.zincirci, 6, 8), (.yigin, 6, 6), (.ors, 7, 4), (.okcu, 6, 4), (.kalkanli, 6, 4)],
-        [(.rahip, 11, 6), (.buzSov, 11, 7), (.zipkinci, 11, 6), (.canTas, 12, 4), (.tazi, 11, 6), (.ayaklanan, 11, 4)],
-        [(.karga, 16, 8), (.cellat, 16, 6), (.avci, 16, 5), (.agitci, 16, 3), (.yigin, 16, 5), (.kazmaci, 17, 4)],
-        [(.muhafiz, 21, 7), (.duellocu, 21, 7), (.buyucu, 21, 5), (.cirak, 22, 4), (.korKafa, 21, 5), (.zincirci, 21, 5)],
+        [(.ayaklanan, 1, 10), (.tazi, 1, 6), (.okcu, 2, 5), (.kalkanli, 2, 7), (.usak, 3, 4), (.agitci, 4, 3), (.kazmaci, 4, 4)],
+        [(.korKafa, 6, 8), (.zincirci, 6, 8), (.yigin, 6, 6), (.ors, 7, 4), (.korukcu, 7, 4), (.madenci, 8, 4), (.kalkanli, 6, 3)],
+        [(.rahip, 11, 6), (.buzSov, 11, 7), (.zipkinci, 11, 6), (.canTas, 12, 4), (.nobetci, 12, 4), (.dipteki, 13, 4), (.tazi, 11, 4)],
+        [(.karga, 16, 8), (.cellat, 16, 6), (.avci, 16, 5), (.ipteki, 17, 5), (.yildirimci, 18, 4), (.agitci, 16, 2), (.yigin, 16, 4), (.kazmaci, 17, 3)],
+        [(.muhafiz, 21, 7), (.duellocu, 21, 7), (.buyucu, 21, 5), (.cirak, 22, 4), (.sancaktar, 22, 4), (.yansima, 23, 4), (.soytari, 23, 4), (.korKafa, 21, 3), (.zincirci, 21, 3)],
     ]
     /// Katın sonunda bunlardan biri; ilk turdan sonra hepsi gelebilir
     static let boss: [[[DusmanTur]]] = [[[.bekci]], [[.orsAbi, .orsKardes], [.ana]], [[.zangoc], [.basrahip]], [[.golge], [.atli]], [[.kont], [.eskiCirak], [.kral]]]

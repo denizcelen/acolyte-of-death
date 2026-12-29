@@ -95,6 +95,7 @@ extension Oyun {
         u.yazi("AYNI ANDA", 220, 66, "s"); for i in 1...TestVeri.enCok { u.dugme("\(i)", 286 + (i - 1) * 29, 62, 27, 20, sec: t.sayi == i) { [self] in degis { $0.test.sayi = i } } }
         u.yazi("SEÇKİN", 220, 92, "s"); u.dugme("YOK", 286, 88, 44, 20, sec: t.huy < 0) { [self] in degis { $0.test.huy = -1 } }
         for h in SeckinHuy.allCases { let i = h.rawValue; u.dugme(SeckinHuy.adlar[i], 220 + i % 3 * 71, 111 + i / 3 * 23, 68, 20, sec: t.huy == i) { [self] in degis { $0.test.huy = i } } }
+        if t.turler.count == 1, let a = t.turListe.first, let i = ImzaVeri.bilgi[a] { u.yazi(DusmanVeri.dizi[a.rawValue].ad, 220, 160, "k"); u.metin(i.imza, 220, 172, 210, "a", ara: 11); u.metin(i.cevap, 220, 194, 210, "s", ara: 11); return }      // imzası ve cevabı
         u.metin(t.turListe.prefix(8).map { DusmanVeri.dizi[$0.rawValue].ad }.joined(separator: ", ") + (t.turler.count > 8 ? ", +\(t.turler.count - 8)" : ""), 220, 160, 210, "a", ara: 12)
     }
     private func testBossSekme(_ u: Ui) {

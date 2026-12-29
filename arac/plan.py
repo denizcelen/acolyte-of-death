@@ -17,6 +17,7 @@ if __name__ == '__main__':
         elif t in ('kapi', 'sunak', 'sandik'): ust.append((n[1], n[2], t[:3].upper() + q[1] + (' ' + q[5] if t == 'kapi' else ' ' + ' '.join(q[4:]) if t == 'sandik' else ''), dict(kapi=(120, 220, 255), sunak=(90, 255, 230), sandik=(255, 220, 90))[t]))
         elif t == 'kisayol': kut(n[1], n[2], 1, 4, (90, 230, 120)); ust.append((n[1], n[2] + 4, 'GEÇ' + q[1], (90, 230, 120)))
         elif t == 'dusman': ust.append((n[1], n[2], q[1], (240, 150, 150)))
+        elif t == 'seckin': ust.append((n[2], n[3], q[1] + ' *', (255, 220, 90)))
         elif t in ('arena', 'boss'):
             x0, x1, y0, y1 = n[1:5]; d.rectangle((x0 * k, (h - y1) * k, x1 * k, (h - y0) * k), outline=(255, 120, 200) if t == 'arena' else (255, 60, 60)); ust.append((x0, y1, t + q[1], (255, 120, 200)))
             for a_, x, y in re.findall(r'(\w+)@(\d+),(\d+)', s): ust.append((int(x), int(y), a_, (255, 170, 210)))

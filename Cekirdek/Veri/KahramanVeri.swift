@@ -35,6 +35,7 @@ struct Kahraman: Codable, Equatable {
     var tur = 0, bitti = false                              // kaçıncı yolculuk; kral yenildi mi
     var kuyuRekor = 0, kuyuEsik = 0                         // Dipsiz Kuyu: geçilen en derin dalga, ödülü alınan son eşik
     var bossOlum = [Int](repeating: 0, count: 12)           // bölüm başına boss'a yenilgi (5. yenilgide Sakin kip bir kez hatırlatılır)
+    var imza: [String] = []                                 // tanıtılan düşman imzaları
     init() {}
     init(from d: Decoder) throws {
         let c = try d.container(keyedBy: CodingKeys.self), v = Kahraman()
@@ -50,7 +51,7 @@ struct Kahraman: Codable, Equatable {
         silahlar = gecerli(c.al(.silahlar, [0]), Kahraman.silahSayi); if silahlar.isEmpty { silahlar = [0] }
         takili = Array(gecerli(c.al(.takili, [0]), Kahraman.silahSayi).filter { silahlar.contains($0) }.prefix(2)); if takili.isEmpty { takili = [silahlar[0]] }
         ozler = gecerli(c.al(.ozler, []), 4); tilsimlar = gecerli(c.al(.tilsimlar, []), TilsimAd.allCases.count); takiliTilsim = Array(gecerli(c.al(.takiliTilsim, []), TilsimAd.allCases.count).filter { tilsimlar.contains($0) }.prefix(2))
-        beceri = c.al(.beceri, []); bayrak = c.al(.bayrak, []); bolum = sayi(.bolum, 0, 0...bol); sunak = sayi(.sunak, 0, -1...9)
+        imza = c.al(.imza, [String]()).filter { BolumVeri.turAd[$0] != nil }; beceri = c.al(.beceri, []); bayrak = c.al(.bayrak, []); bolum = sayi(.bolum, 0, 0...bol); sunak = sayi(.sunak, 0, -1...9)
         for (b, s) in Kahraman.sonradan where bayrak.contains(b) && !silahlar.contains(s.rawValue) { silahlar.append(s.rawValue) }      // yerini çoktan geçmiş eski kayıt yeni silahına kavuşur
         sunaklar = c.al(.sunaklar, [String]()).filter { let p = $0.split(separator: ".").compactMap { Int($0) }; return p.count == 2 && p[0] >= 0 && p[0] <= bol && p[1] >= 0 && p[1] < 9 }
         dusenBolum = sayi(.dusenBolum, -1, -1...bol); dusenX = sayi(.dusenX, 0, 0...cok); dusenY = sayi(.dusenY, 0, 0...cok); dusenKul = sayi(.dusenKul, 0, 0...cok)

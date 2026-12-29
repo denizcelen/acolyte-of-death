@@ -4,7 +4,8 @@
  o x y g h  boşluk aç      b x y g h  doldur        p x y g  tek yönlü platform      d x y g  diken      z x y g  buz
  k x y g h no  kırılır duvar
  kapi no x y yon hedefBölüm.kapı [muhur=n] [boss=n]  (yon 0: önden girilir, düğme ister; boss=n: o bölümün boss'u yenilince açılır)      sunak no x y      sandik no x y ödül      kisayol no x y yon
- dusman tür x y [yön]      arena no x0 x1 y0 y1 : tür@x,y … | … > ödül      boss no x0 x1 y0 y1 : tür@x,y … > ödül
+ dusman tür x y [yön]      seckin tür huy x y yön ödül… : AD (bölümün tek adlı düşmanı; bir kez biçilir)
+ arena no x0 x1 y0 y1 : tür@x,y … | … > ödül      boss no x0 x1 y0 y1 : tür@x,y … > ödül
  fener x y · hac x y      yazi x y metin      alev x y periyot faz · balta x y boy periyot · sarkit x y      ruzgar x0 x1 y0 y1 hız
  mesale x y (duvar meşalesi)
  Yalnız çizim aracı okur (arac/bolum.py): i x y g h [n] arka duvar · s ad x y [yön] süs · isik x y yarıçap */
@@ -18,7 +19,9 @@ struct Arena {
     var no: Int, k: Kutu, dalgalar: [[(DusmanTur, Int, Int)]], odul: [String], boss: Bool
     var durum = 0, dalga = 0, kare = 0                     // 0 bekler, 1 sürer, 2 bitti
 }
+struct Seckin { var tur: DusmanTur, huy: SeckinHuy, x: Int, y: Int, yon: Int, odul: [String], ad: String }
 struct BolumVeri {
+    var seckinler: [Seckin] = []
     var no = 0, ad = "", tema = "mezarlik", g = 0, h = 0
     var can = 100, hasar = 100, kul = 100
     var karo: [UInt8] = []
@@ -68,6 +71,9 @@ struct BolumVeri {
             case "ruzgar": ruzgarlar.append((Kutu(px16(s[0]), px16(s[2]), px16(s[1]), px16(s[3])), s[4]))
             case "dusman":
                 if let t = BolumVeri.turAd[q[1]] { dusmanlar.append((t, orta(s[1]), px16(s[2]), s.count > 3 ? s[3] : -1)) } else { hatalar.append("tür yok: \(q[1])") }
+            case "seckin":
+                let ik = q.firstIndex(of: ":") ?? q.count, ad = q.dropFirst(ik + 1).joined(separator: " "), odul = q.prefix(ik).dropFirst(6)
+                if let t = BolumVeri.turAd[q[1]], let h = SeckinHuy.allCases.first(where: { "\($0)" == q[2] }) { seckinler.append(Seckin(tur: t, huy: h, x: orta(s[2]), y: px16(s[3]), yon: s[4], odul: Array(odul), ad: ad)) } else { hatalar.append("seçkin okunamadı: \(satir)") }
             case "arena", "boss":
                 let iki = satir.split(separator: ":", maxSplits: 1), par = iki[1].split(separator: ">", maxSplits: 1)
                 arenalar.append(Arena(no: s[0], k: Kutu(px16(s[1]), px16(s[3]), px16(s[2]), px16(s[4])), dalgalar: par[0].split(separator: "|").map(liste), odul: par.count > 1 ? par[1].split(separator: " ").map(String.init) : [], boss: ilk == "boss"))

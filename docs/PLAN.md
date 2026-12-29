@@ -17,7 +17,7 @@
 ### Aşama 3 · Boss'lar
 - [x] 10 boss'un tek fikri · [x] Ayna (yeni) · [x] ortak hareketlerin çıkarılması · [x] can, süre, ipucu, 3 saniyede yeniden dövüş (hepsi 29 Ara; derlendi, denenmedi; ölçütler son turda)
 ### Aşama 4 · Düşmanlar
-- [ ] 22 imza · [ ] 10 yeni tür · [ ] yolculukta seçkin düşman · [ ] kuyu havuzları
+- [x] 22 imza · [x] 10 yeni tür · [x] yolculukta seçkin düşman (bölüm 4–11) · [x] kuyu havuzları (hepsi 29 Ara; derlendi, denenmedi; ölçütler son turda)
 ### Aşama 5 · Yol ağacı
 - [ ] 36 davranış düğümü · [ ] Adak, Çağıran, Biriktiren · [ ] eski kayda puan ve taş iadesi · [ ] kuyu güçleri
 ### Aşama 6 · Haritalar

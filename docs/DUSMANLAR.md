@@ -6,9 +6,11 @@ Sayılar başlangıç değeridir. **Her tür oyuncuya tek bir soru sorar**; soru
 - Her türün: 2–4 saldırısı (en az biri ◆ karşılanır), 3 yönlü vuruş tepkisi, denge kırılma, havada, ölüm (son vuruşa göre 2 çeşit), bekleme tehdidi.
 - Davranış üç durumlu: yaklaş/dolan → jeton al, saldır → açık ver (toparlanma ≥30 kare). Açık vermeyen saldırı yok.
 - **Uyum:** aynı hareketi 4 kez üst üste yiyen orta/ağır düşman beşincide siper alır ya da geri çekilir. Çeşitlilik ödüllenir, ezber değil.
-- **Seçkin hâl** (bölge 2'den sonra, oda başına en çok 1): *Kabuklu* (önce denge kırılmalı) · *Öfkeli* (canı azalınca hızlanır) · *Bağlı* (yanındakini korur, önce o) · *Patlayan* (ölünce 40 kare sonra patlar; düşmanlara da zarar).
+- **Her türün tek imzası ve tek cevabı var** (`Veri/ImzaVeri.swift`; davranış `Dovus/Imza.swift`, `Dovus/Bolgesel.swift`; çizim `Arayuz/ImzaCiz.swift`). Cevabı çoğu kez ötekilere zarar verir: çukur, kapan, gölge, patlama ve şimşek **düşmana da işler**.
+- Bir imza ilk görüldüğünde adı ve cevabı bir kez yazılır (`Kahraman.imza`). Aynı arenada en çok bir **yeni** imza oynanır, ikincisi bekler. Bir yakın bir uzak saldırgan kuralı sürer.
+- **Yerli kuralı** (`ImzaVeri.yerli`): bir tür en çok iki bölümün yerlisi; her bölümde düşmanların en az üçte biri yerli (bölüm 10 karışık). On bölgesel tür yalnız kendi bölümünde ve kuyuda çıkar.
 
-## Düşmanlar (22 tür + kukla; sayılar `Veri/DusmanVeri.swift`, `YeniDusmanVeri.swift`)
+## Düşmanlar (32 tür + kukla; sayılar `Veri/DusmanVeri.swift`, `YeniDusmanVeri.swift`, `BolgeDusmanVeri.swift`)
 Hazırlık karesi ve işaret: ◆ karşılanır · ✖ kaç · ▼ zıpla · ◯ hazırlığını boz · ⛓ tutar (kaç ya da silah değiştir). Düşmanın silah izi aynı dili konuşur: kemik beyazı ◆, turuncu ✖, lila ▼.
 | Yurdu | Düşman · can (HV) | Sorusu | Saldırılar |
 |---|---|---|---|
@@ -34,7 +36,49 @@ Hazırlık karesi ve işaret: ◆ karşılanır · ✖ kaç · ▼ zıpla · ◯
 | | **Aynalı Büyücü** 8 | Kaybolanı bekliyor musun? | ruh topu 38◆ · kaybolma 54◆ |
 | | **Çürümüş Çırak** 14 | Kendi silahını okuyabiliyor musun? | üçlü 28◆ · koşu 30◆ · ağır 46✖ |
 
-**Seçkin** (yalnız Dipsiz Kuyu; adı ve renkli dış çizgisi görünür): **zırhlı** dengesi kırılana dek hasarın %45'ini keser · **öfkeli** daha hızlı yürür, yarı süre bekler · **lanetli** ölürken patlar, uzaklaş · **ruh emen** (6. derinlik) isabet ederse iyileşir ve Ruh'unu alır · **koruyan** (8.) yakınındakilerin aldığı hasarı %55 keser, altın ışığını izle ve önce onu biç. Ağır, uçan ve patlayan türden seçkin çıkmaz.
+### İmzalar
+| Düşman | İmza | Cevabı |
+|---|---|---|
+| Ayaklanan | Yerdeyken bacağına tutunur ⛓ | Silah değiştir, üstünden atla |
+| Kalkanlı | İkisi yan yana duvar örer: önden hiçbir şey geçmez, birlikte yürür | Üstünden atla, ayır |
+| Kemik Okçu | Göğe beş ok; gölgeler yerde belirir | Gölgeye düşman çek |
+| Mezar Tazısı | Tüylü sürü başı ulur ◯, ötekiler hızlanır | Önce onu sustur |
+| Kazmacı | Çukur açar; çukur kalır, düşen sersemler | Kendi çukuruna it |
+| Ağıtçı | Ölen birini yarı canla diriltir ◯ | Yetiş, boz |
+| Kor Kafa | Biçilince fitili yanarak savrulur, patlaması herkese işler | Kalabalığa savur |
+| Örs Taşıyan | Örsü fırlatır, geri alana dek eli boş | O arada yüklen |
+| Zincirci | Uzun tutar ⛓, o sırada başkası vurur | Silah değiştir |
+| Kemik Yığını, Kemikçik | İki kemikçik buluşursa yığın yeniden kurulur | Hızlı temizle |
+| Boğulmuş Rahip | Yavaşlatan birikinti; Buz değen su donar, düşmanı tutar | Zemini çevir |
+| Buz Şövalyesi | Kalkanı mermiyi geri yollar | Arkadan ya da ağırla |
+| Zıpkıncı | Zıpkın duvarda kalır, üstüne basılır | Basamak yap |
+| Çan Taşıyan | Çanı ötekileri zırhlar ◯ | Çalmadan kır |
+| Karga | Biraz kül kapıp kaçar | Kovala, iki katını al |
+| İkiz Cellat | Yarı canda ikiye ayrılır; biri ölünce öteki şaşırır | Birini hızla bitir |
+| Avcı | Kapan kurar; düşman da basar | Kapana çek |
+| Saray Muhafızı | Bekler, ilk vuruşunu karşılar | Ağırı başlat, kaçarak iptal et |
+| Düellocu | Selam verir; bekleyene ötekiler karışmaz | Teke tek ya da hile |
+| Aynalı Büyücü | İki kopya; yalnız gerçeğin gölgesi var | Gölgeye bak |
+| Çürümüş Çırak | Son kullandığın yeteneği kullanır | Zayıfını kullan |
+
+### Bölgesel türler (29 Ara; her biri yalnız bir bölümde)
+| Bölüm | Düşman · can (HV) | İmza | Saldırılar | Sorusu |
+|---|---|---|---|---|
+| 2 | **Kan Uşağı** 9 | Yaralı dostunun kanını içip iyileşir ◯ | pençe 28◆ · içme 70◯ | Önce kim? |
+| 3 | **Körükçü** 11 | Havayla iter (düşmanı da), alevleri uzatır | kor 42✖ · üfleme 40 · vuruş 30◆ | Rüzgâr arkanda mı? |
+| 4 | **Asılı Madenci** 9 | Tavandan üstüne iner ⛓; vurulursa ipi kopar | iniş 42⛓ (tek silahlıya ✖) · kazma 34◆ | Yukarı bakıyor musun? |
+| 5 | **Donmuş Nöbetçi** 12 | Bakınca heykel (hasar %45, denge ×1,7), sırtını dönünce hızla yürür | mızrak 32◆ · çakma 42✖ | Yüzün ona dönük mü? |
+| 6 | **Dipteki** 9 | Su birikintisinin altında dokunulmaz, elini uzatıp yakalar | yakalama 42⛓ ya da 42✖ | Çıktığı anı bekliyor musun? |
+| 7 | **İpteki** 8 | İpte sallanıp vurur; ip kesilince düştüğü yerdekiler de yıkılır | sallanma 46◆ · tekme 28◆ | İpi kimin üstünde keseceksin? |
+| 8 | **Yıldırımcı** 8 | Demir çubuk diker, şimşek en yakın çubuğa iner; herkese işler | dikme 38 · şimşek 54✖ · asa 28◆ | Çubuk kimin yanında? |
+| 9 | **Sancaktar** 12 | Sancağı ötekilere atılış verir ◯; iki vuruşta devrilir | dürtme 34◆ · dikme 62◯ | Önce sancak mı? |
+| 10 | **Yansıma** 10 | Hareketini ters yapar; duvara, çukura, kapana sürülürse çatlar | vuruş 28◆ | Onu kendi hatana sürebilir misin? |
+| 11 | **Soytarı** 10 | Üç bıçak çevirir; karşıladığın sana geçer, sonraki vuruşunla geri gider | atış 34◆ · yaylım 44◆ · tekme 26◆ | Bıçakları çalabiliyor musun? |
+
+### Seçkinler
+**Yolculukta** bölüm 4'ten başlayarak bölüm başına bir **adlı seçkin** (`seckin` satırı, `Haritalar.swift`): canı huyunun üstüne ×1,3, ödülü dövme taşı ya da yol puanı + kül; bir kez biçilir, geri gelmez. 4 **Kopuk Halka** (zincirci, öfkeli) · 5 **Kırağı** (buz şövalyesi, zırhlı) · 6 **Kara Zıpkın** (zıpkıncı, ruh emen) · 7 **Sol El** (cellat, öfkeli) · 8 **Kırk Kemik** (yığın, lanetli) · 9 **Suskun Nöbet** (muhafız, zırhlı) · 10 **Yarım Yüz** (düellocu, ruh emen) · 11 **İlk Çırak** (çırak, öfkeli).
+
+**Huylar** (kuyuda rastgele; adı ve renkli dış çizgisi görünür): **zırhlı** dengesi kırılana dek hasarın %45'ini keser · **öfkeli** daha hızlı yürür, yarı süre bekler · **lanetli** ölürken patlar, uzaklaş · **ruh emen** (6. derinlik) isabet ederse iyileşir ve Ruh'unu alır · **koruyan** (8.) yakınındakilerin aldığı hasarı %55 keser, altın ışığını izle ve önce onu biç. Kuyuda ağır, uçan ve patlayan türden seçkin çıkmaz.
 
 ## Boss'lar: her birinin tek fikri
 Saldırılar `Veri/BossVeri.swift`, kuralın sayıları ve ekran satırları `Veri/BossKuralVeri.swift`, davranış `Dovus/BossKural.swift`, çizim `Arayuz/BossCiz.swift`. Can HV (hafif vuruş) cinsinden; evre canın yüzdesiyle değişir.

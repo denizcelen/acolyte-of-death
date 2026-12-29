@@ -1,10 +1,11 @@
-// Düşman tablosu (docs/DUSMANLAR.md). Can HV cinsinden, süreler kare. Yeni türler: YeniDusmanVeri.swift, boss'lar: BossVeri.swift.
+// Düşman tablosu (docs/DUSMANLAR.md). Can HV cinsinden, süreler kare. Öteki türler: YeniDusmanVeri.swift, bölgeye özgüler: BolgeDusmanVeri.swift, boss'lar: BossVeri.swift. İmza hareketlerin sayıları: ImzaVeri.swift.
 enum DusmanTur: Int, CaseIterable { case kukla, ayaklanan, kalkanli, okcu
     case tazi, kazmaci, agitci                                    // mezarlık
     case korKafa, ors, zincirci, yigin, yigincik                  // ocak
     case rahip, buzSov, zipkinci, canTas                          // manastır
     case karga, cellat, avci                                      // uçurum
     case muhafiz, duellocu, buyucu, cirak                         // saray
+    case usak, korukcu, madenci, nobetci, dipteki, ipteki, yildirimci, sancaktar, yansima, soytari      // yalnız kendi bölümünde (2…11)
     case bekci, kont, orsAbi, orsKardes, ana, zangoc, basrahip, golge, atli, eskiCirak, kral, ayna      // boss
 }
 enum Agirlik: Int { case hafif, orta, agir }
@@ -57,7 +58,10 @@ struct DusmanSaldiri {
     func isaretAl(_ k: Int) -> Isaret { if let i = sonIsaret, k >= sonTemas - 18, !ek.isEmpty { return i }; return isaret }
 }
 /// Saldırının kural değiştiren yanı
-enum OzelEtki { case patla, cek, koru, cagir, dirilt, bekle, yavaslat, kavra }
+enum OzelEtki { case cek, koru, cagir, bekle, yavaslat
+    case ulu, cukur, dirilt, orsAt, sapla, zirhla                              // imzalar (Dovus/Imza.swift)
+    case kanIc, ufle, dus, salla, cubuk, simsek, sancak, bicakAt               // bölgeye özgü türler (Dovus/Bolgesel.swift)
+}
 struct DusmanSatir {
     var ad: String, gorsel: String
     var canHV: Int
@@ -87,7 +91,7 @@ enum DusmanVeri {
     static let havadaKisalma = 12         // yüzde, her ek vuruşta
     static let kararli = 14               // hafif sınıf: hazırlığın son karelerinde hafif vuruş kesmez
     static let kalkanAcik = 56, uyumEsik = 4
-    static let dizi: [DusmanSatir] = DusmanTur.allCases.map { tablo[$0] ?? YeniDusman.tablo[$0] ?? BossVeri.tablo[$0]! }
+    static let dizi: [DusmanSatir] = DusmanTur.allCases.map { tablo[$0] ?? YeniDusman.tablo[$0] ?? BolgeDusman.tablo[$0] ?? BossVeri.tablo[$0]! }
     static let bossDenge = 14             // karşılamanın boss dengesine katkısı (yüzde)
     static let bossSersem = 130           // dengesi kırılan boss kaç kare açık kalır
     static let tablo: [DusmanTur: DusmanSatir] = [
@@ -97,6 +101,8 @@ enum DusmanVeri {
             DusmanSaldiri(gorsel: "atilma", hazirlik: 34, etkin: 12, toparlanma: 36, tut: [10, 16, 8, 12, 18, 18], isaret: .karsila, menzil: 56...104, kutu: Kutu(-4, 4, 32, 38), hasar: 15, ilerle: [(34, 45, 1450)], agirlik: 70),
             // çift pençe: ilkini kaçıran ikincisini yer
             DusmanSaldiri(gorsel: "pence", hazirlik: 30, etkin: 4, toparlanma: 56, tut: [10, 14, 6, 4, 6, 12, 4, 14, 20], sira: [0, 1, 2, 3, 4, 2, 3, 4, 5], ek: [52], isaret: .karsila, menzil: 0...44, kutu: Kutu(0, 0, 38, 42), hasar: 15, ilerle: [(28, 32, 620), (48, 54, 760)], agirlik: 60),
+            // imza: yere serilince kalkmadan bacağına tutunur (Imza.swift başlatır)
+            DusmanSaldiri(gorsel: "tutun", hazirlik: 36, etkin: 6, toparlanma: 40, tut: [12, 16, 8, 6, 20, 20], isaret: .tut, menzil: 0...62, kutu: Kutu(2, 0, 34, 14), hasar: 9, ilerle: [(30, 40, 640)], kosul: .kural),
         ]),
         .kalkanli: DusmanSatir(ad: "KALKANLI", gorsel: "kalkanli", canHV: 11, sinif: .orta, malzeme: .zirh, hiz: 190, govde: Kutu(-10, 0, 10, 46), onuKapali: true, mesafe: 50...84, tehdit: 2, saldirilar: [
             DusmanSaldiri(gorsel: "itme", hazirlik: 30, etkin: 5, toparlanma: 34, tut: [8, 16, 6, 5, 16, 18], isaret: .karsila, menzil: 0...44, kutu: Kutu(0, 0, 38, 44), hasar: 13, ilerle: [(28, 34, 900)]),
@@ -107,6 +113,8 @@ enum DusmanVeri {
         .okcu: DusmanSatir(ad: "KEMİK OKÇU", gorsel: "okcu", canHV: 5, sinif: .hafif, malzeme: .kemik, hiz: 230, govde: Kutu(-8, 0, 8, 50), uzak: true, mesafe: 120...190, tehdit: 2, saldirilar: [
             DusmanSaldiri(gorsel: "duz", hazirlik: 36, etkin: 2, toparlanma: 34, tut: [10, 18, 8, 6, 12, 18], isaret: .karsila, menzil: 70...260, kutu: Kutu(0, 0, 0, 0), hasar: 14, mermi: .ok, bekleme: 40),
             DusmanSaldiri(gorsel: "yay", hazirlik: 44, etkin: 2, toparlanma: 36, tut: [12, 22, 10, 6, 14, 18], isaret: .zipla, menzil: 90...260, kutu: Kutu(0, 0, 0, 0), hasar: 14, mermi: .yerOku, agirlik: 45, bekleme: 50),
+            // imza: göğe atar, gölgeler yerde belirir; düşene düşman da yakalanır
+            DusmanSaldiri(gorsel: "yay", hazirlik: 48, etkin: 2, toparlanma: 44, tut: [12, 24, 12, 6, 18, 22], isaret: .kac, menzil: 60...300, kutu: Kutu(0, 0, 0, 0), hasar: 12, agirlik: 70, bekleme: 60, mermiler: [MermiAt(kare: 48, tur: .gokOku, adet: ImzaVeri.yagmurSay, yayil: ImzaVeri.yagmurAra)], kosul: .imza),
         ]),
     ]
 }
@@ -114,7 +122,8 @@ enum DusmanVeri {
 struct Mermi {
     enum Tur: Int, CaseIterable { case ok, yerOku
         case ruhTopu, alev, kor, kanMizragi, buz, dalga, halka, zipkin, tas, simsek, bicak, mum      // düşman
-        case okB, okAgir, delici, hilal, cark, yarik, kazik, yagmur, cinlama                      // oyuncu
+        case gokOku, ors, kapan, karaHilal, yildirim, soyBicak                                     // imzalar ve bölgeye özgü türler
+        case okB, okAgir, delici, hilal, cark, yarik, kazik, yagmur, cinlama, geriBicak           // oyuncu
     }
     var tur: Tur
     var x, y, vx, vy: Int
@@ -143,6 +152,7 @@ struct MermiSatir {
     var yerde = false          // zemini izler
     var deler = false, donmez = false      // karşılanınca geri dönmez
     var iz = false             // yerde işaret çizer
+    var herkese = false        // düşmana da değer: üstüne çekilebilir
     var sinif = VurusSinif.ucuncu, denge = 12
     static let dizi: [MermiSatir] = Mermi.Tur.allCases.map { tablo[$0]! }
     static let tablo: [Mermi.Tur: MermiSatir] = [
@@ -160,6 +170,12 @@ struct MermiSatir {
         .simsek: .init(gorsel: "simsek", kareSay: 3, kareSure: 2, kutu: Kutu(-11, 0, 11, 200), omur: 60, isaret: .kac, bekle: 46, etkin: 8, yerde: true, donmez: true, iz: true),
         .bicak: .init(gorsel: "bicak", kutu: Kutu(-5, -12, 5, 12), hiz: 0, cekim: 90, omur: 200, isaret: .karsila, bekle: 40, iz: true),
         .mum: .init(gorsel: "mumalev", kareSay: 4, kutu: Kutu(-9, -9, 9, 9), hiz: 900, cekim: 30, omur: 240, isaret: .karsila),
+        .gokOku: .init(gorsel: "okyagan", kutu: Kutu(-9, -12, 9, 12), hiz: 0, cekim: 110, omur: 170, isaret: .kac, bekle: 46, donmez: true, iz: true, herkese: true),
+        .ors: .init(gorsel: "orsucan", kareSay: 4, kareSure: 4, kutu: Kutu(-11, -9, 11, 9), hiz: 640, cekim: 52, omur: 200, isaret: .kac, donmez: true, herkese: true),
+        .kapan: .init(gorsel: "kapan", kareSay: 1, kutu: Kutu(0, 0, 0, 0), hiz: 560, cekim: 46, omur: 200, isaret: .kac, donmez: true),
+        .karaHilal: .init(gorsel: "karahilal", kareSay: 3, kareSure: 3, kutu: Kutu(-10, -22, 14, 22), hiz: 900, omur: 70),
+        .yildirim: .init(gorsel: "simsek", kareSay: 3, kareSure: 2, kutu: Kutu(-36, 0, 36, 190), omur: 70, isaret: .kac, bekle: 52, etkin: 8, yerde: true, donmez: true, iz: true, herkese: true),
+        .soyBicak: .init(gorsel: "soybicak", kareSay: 4, kareSure: 3, kutu: Kutu(-8, -5, 8, 5), hiz: 900, omur: 160),
         .okB: .init(gorsel: "okb", kutu: Kutu(-10, -4, 11, 4), omur: 70, sinif: .hafif, denge: 7),
         .okAgir: .init(gorsel: "okagir", kutu: Kutu(-16, -5, 18, 5), omur: 80, deler: true, sinif: .agir, denge: 40),
         .delici: .init(gorsel: "delici", kareSay: 2, kareSure: 3, kutu: Kutu(-24, -9, 26, 9), omur: 90, deler: true, sinif: .agir, denge: 60),
@@ -168,6 +184,7 @@ struct MermiSatir {
         .yarik: .init(gorsel: "yarik", kareSay: 4, kareSure: 3, kutu: Kutu(-14, -4, 14, 34), omur: 26, yerde: true, deler: true, sinif: .ucuncu, denge: 26),
         .kazik: .init(gorsel: "kazik", kareSay: 4, kareSure: 4, kutu: Kutu(-14, 0, 14, 62), omur: 100, bekle: 4, etkin: 90, yerde: true, deler: true, sinif: .ucuncu, denge: 26),      // bir buçuk saniye durur
         .cinlama: .init(gorsel: "cinlama", kareSay: 3, kareSure: 3, kutu: Kutu(-10, -24, 14, 24), omur: 26, deler: true, sinif: .ucuncu, denge: 12),
+        .geriBicak: .init(gorsel: "soybicak", kareSay: 4, kareSure: 2, kutu: Kutu(-10, -7, 12, 7), omur: 60, sinif: .ucuncu, denge: 30),
         .yagmur: .init(gorsel: "okyagan", kutu: Kutu(-7, -12, 7, 12), cekim: 0, omur: 60, sinif: .hafif, denge: 7),
     ]
 }

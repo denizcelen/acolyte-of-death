@@ -13,6 +13,7 @@ struct Olcum {
     var karsilamaDeneme = 0, karsilama = 0, kilPayi = 0, infaz = 0, saldiri = 0, crit = 0
     var enUzunHava = 0, verilen = 0, gecis = 0, yetenek = 0, durum = 0
     var bozma = 0, tutulma = 0, kurtulma = 0      // ◯ kırılan · ⛓ yakalanma, silah değiştirerek kurtulma
+    var imza: [DusmanTur: Int] = [:]              // düşman imzaları kaç kez oynandı (test "imza")
     var kural = 0, iade = 0, yutma = 0            // silahın kuralı kaç kez iş gördü · Ruh iadesi · tokmağın yuttuğu
 }
 struct OyunAyar: Equatable, Codable {
@@ -57,6 +58,7 @@ final class Dunya {
     var yankilar: [Yanki] = [], patlamalar: [Patlama] = [], alanlar: [Alan] = []
     var ahenk = 0, ahenkBekle = 0, enAhenk = 0     // çeşitli ve kesintisiz dövüş ölçeri
     var bs: BossSahne? = nil, zeminler: [CanliZemin] = []      // boss'un kuralı ve dövüş boyunca var olan platformlar (BossKural.swift)
+    var imz = ImzaDunya()                          // düşman imzalarının ortak hâli (Imza.swift)
     var karartma = 0                               // karanlık dalgada ek karanlık, yavaşça iner kalkar
     var sahneKare = 0                              // son vuruşta kararan sahne
     var sonVurulan: [Int] = []                     // ruh bağı
@@ -94,7 +96,7 @@ final class Dunya {
         q.y = px(y); q.zem = harita == nil ? 0 : zeminAl(q.x, q.y + px(4), px(6)); if v.ucan == 0 { if harita != nil { q.y = q.zem } } else { q.y = q.zem + px(v.ucan) }
         q.evX = q.x; q.uyku = uyku; q.evre = 1; q.huy = huy
         q.yon = q.x > o.x ? -1 : 1; q.bekleme = 8 + rast.arasi(0, 24); q.hal = dogus ? .dogus : .dolan
-        d.append(q); return d.count - 1
+        d.append(q); imzaKur(d.count - 1); return d.count - 1
     }
     func dalgaKur() {
         let t = Sahneler.turlar[(sahne - 1) % Sahneler.turlar.count]
@@ -117,7 +119,7 @@ final class Dunya {
         if sahneKare > 0 { sahneKare -= 1 }
         if o.silah == .can { ritimAdim() }             // tempo gerçek zamanda akar: duraksama da yavaşlama da bozmaz
         if hepsi {
-            bossSahneAdim(); kuralAdim()
+            bossSahneAdim(); imzaSahne(); kuralAdim()
             if o.donma > 0 { o.donma -= 1 } else { oyuncuAdim(); izAdim() }
         }
         if hepsi && dus { jetonDagit() }
@@ -146,12 +148,12 @@ final class Dunya {
         d.removeAll { $0.hal == .olu && $0.kare > ($0.v.boss ? 150 : 62) }
     }
     func ayir() {      // iç içe girmesinler
-        for i in d.indices where d[i].canli && d[i].tur != .kukla && d[i].y < d[i].zem + px(20) && yakin(i) {
-            for j in d.indices where j > i && d[j].canli && d[j].tur != .kukla && d[j].y < d[j].zem + px(20) && abs(d[i].x - d[j].x) < px(22) && abs(d[i].y - d[j].y) < px(30) { let y = d[i].x <= d[j].x ? -1 : 1; ite(i, y * 90); ite(j, -y * 90) }
+        for i in d.indices where d[i].canli && d[i].tur != .kukla && d[i].y < d[i].zem + px(20) && !d[i].im.dalgic && !d[i].im.asili && yakin(i) {
+            for j in d.indices where j > i && d[j].canli && d[j].tur != .kukla && d[j].y < d[j].zem + px(20) && !d[j].im.dalgic && !d[j].im.asili && !(d[i].im.es == d[j].no && d[i].im.es != 0) && abs(d[i].x - d[j].x) < px(d[i].im.sayac > 0 && d[i].tur == .yigincik ? 10 : 22) && abs(d[i].y - d[j].y) < px(30) { let y = d[i].x <= d[j].x ? -1 : 1; ite(i, y * 90); ite(j, -y * 90) }
         }
         defer { if harita == nil { for i in d.indices { d[i].x = sinirla(d[i].x, px(solSinir + 14), px(sagSinir - 14)) } } }
         guard o.hal != .kacin, o.hal != .olu, o.y < o.zem + px(26), !(o.hal == .hareket && (o.h.gecer || o.h.dalis)) else { return }
-        for i in d.indices where d[i].canli && d[i].v.ucan == 0 && d[i].y < d[i].zem + px(26) && abs(d[i].y - o.y) < px(30) && abs(d[i].x - o.x) < px(18 + d[i].v.govde.x1) && d[i].hal != .yerde && !(o.hal == .hareket && o.ad == .kosuv && o.kare < 6) {
+        for i in d.indices where d[i].canli && d[i].v.ucan == 0 && !d[i].im.dalgic && !d[i].im.asili && d[i].y < d[i].zem + px(26) && abs(d[i].y - o.y) < px(30) && abs(d[i].x - o.x) < px(18 + d[i].v.govde.x1) && d[i].hal != .yerde && !(o.hal == .hareket && o.ad == .kosuv && o.kare < 6) {
             let y = d[i].x >= o.x ? 1 : -1
             if d[i].tur == .kukla { oyuncuIt(-y * 260) } else if d[i].v.boss { oyuncuIt(-y * 230) } else { ite(i, y * 200); if !d[i].saldiriyor && o.hal == .yer { oyuncuIt(-y * 60) } }
         }
@@ -256,8 +258,8 @@ final class Dunya {
     var ozet: UInt64 {
         var h: UInt64 = 0xcbf2_9ce4_8422_2325
         func e(_ v: Int) { h = (h ^ UInt64(bitPattern: Int64(v))) &* 0x100_0000_01b3 }
-        for v in [kare, o.x, o.y, o.vx, o.vy, o.yon, o.hal.rawValue, o.kare, o.can, o.ruh, o.donma, o.zincir, o.hak, o.elde, o.gecisBekle, kamX, kamY, yavasDusman, jetonBekle, sahne, dalga, ahenk, bs?.sure ?? 0, bs?.su ?? 0, bs?.sira ?? 0, zeminler.count, kah.kul, o.ritim, o.uc, o.nabiz, o.isi, o.sakli, o.bagSayac, hayalet?.x ?? 0, hayalet?.kare ?? 0, yankilar.count, patlamalar.count, alanlar.count, Int(truncatingIfNeeded: rast.durum)] { e(v) }
-        for q in d { for v in [q.no, q.x, q.y, q.vx, q.vy, q.can, q.hal.rawValue, q.kare, q.denge, q.donma, q.bekleme, q.evre, q.bh.hx, q.bh.ard, q.bh.borc, q.bh.taraf, q.iz, q.dikis, q.ok, q.durum[0], q.durum[1], q.durum[2], q.durum[3]] { e(v) } }
+        for v in [kare, o.x, o.y, o.vx, o.vy, o.yon, o.hal.rawValue, o.kare, o.can, o.ruh, o.donma, o.zincir, o.hak, o.elde, o.gecisBekle, kamX, kamY, yavasDusman, jetonBekle, sahne, dalga, ahenk, bs?.sure ?? 0, bs?.su ?? 0, bs?.sira ?? 0, zeminler.count, kah.kul, o.ritim, o.uc, o.nabiz, o.isi, o.sakli, o.bagSayac, hayalet?.x ?? 0, hayalet?.kare ?? 0, imz.duello, imz.calinti, imz.olenler.count, yankilar.count, patlamalar.count, alanlar.count, Int(truncatingIfNeeded: rast.durum)] { e(v) }
+        for q in d { for v in [q.no, q.x, q.y, q.vx, q.vy, q.can, q.hal.rawValue, q.kare, q.denge, q.donma, q.bekleme, q.evre, q.bh.hx, q.bh.ard, q.bh.borc, q.bh.taraf, q.iz, q.dikis, q.ok, q.im.sayac, q.im.alt, q.im.zirh, q.im.sapma, q.durum[0], q.durum[1], q.durum[2], q.durum[3]] { e(v) } }
         for m in mermiler { e(m.x); e(m.y); e(m.omur) }
         return h
     }

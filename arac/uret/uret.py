@@ -43,7 +43,7 @@ def bolge1_(k): import dunya; return {f'bolge1_{k}': (dunya.KATMAN[k](), 0, 0)}
 ATLAS = {'oyuncu': oyuncu_, 'efekt': efekt_, 'yazi': yazi_, **{t: (lambda t=t: dusman_(t)) for t in ('ayaklanan', 'kalkanli', 'okcu', 'kukla')}}
 DUZ = {f'bolge1_{k}': (lambda k=k: bolge1_(k)) for k in ('gok', 'uzak', 'orta', 'yakin', 'zemin', 'on')}   # tek görsellik katmanlar: kırpılmaz
 # Ek modüller: ATLAS = {atlas adı: () -> {görsel adı: (rgba dizi, pivotX, pivotY üstten)}}; DUZ = aynısı ama atlasta tek görsel, kırpılmaz
-for m in ('silahlar', 'yenidusman', 'bosslar', 'nesneler', 'temalar', 'ikonlar', 'hava'):
+for m in ('silahlar', 'yenidusman', 'bolgeli', 'bosslar', 'nesneler', 'temalar', 'ikonlar', 'hava'):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), m + '.py')): _m = importlib.import_module(m); ATLAS.update(getattr(_m, 'ATLAS', {})); DUZ.update(getattr(_m, 'DUZ', {}))
 def genis(a, W=560): p = (W - a.shape[1]) // 2; q = W - a.shape[1] - p; return np.concatenate([a[:, :p][:, ::-1], a, a[:, -q:][:, ::-1]], 1)   # gök uzun ekranlar için iki yana ayna ile uzar (Yerlesim.enCok); ortadaki 445 aynı kalır
 def duz(ad, G): (k, (a, px, py)), = G.items(); a = genis(a) if ad.endswith('_gok') else a; Image.fromarray(a).save(f'{KOK}/{ad}.png'); return [f'{k} {ad} 0 0 {a.shape[1]} {a.shape[0]} {px} {py}']

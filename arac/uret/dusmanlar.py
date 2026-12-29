@@ -48,7 +48,9 @@ def tepkiler(taban, Q):   # vuruş yönüne göre 3 poz + havada + sersem + öl�
     y = d(k=(-6, 4), eg=-88, e1=(-26, 5), e2=(-14, 3), bas=-4, on=(10, 1), ar=(6, 0), ay=(70, 60), ger=3, bz=0); Q['yerde'] = [y]
     Q['olum'] = [ara(Q['vyukari'][0], y, .35), ara(Q['vyukari'][0], y, .75), y, y | dict(k=(-6, 2.5))]
     Q['cokus'] = [Q['sersem'][1], d(k=(0, 8), eg=48, e1=(12, 3), e2=(4, 3), bas=30, on=(8, 0), ar=(-10, 0), ay=(0, -50)), d(k=(0, 5), eg=80, e1=(20, 2), e2=(14, 2), bas=20, on=(4, 0), ar=(-14, 0), ay=(0, -70)), d(k=(0, 3.5), eg=92, e1=(20, 2), e2=(14, 2), bas=10, on=(2, 0), ar=(-14, 0), ay=(0, -80))]
-tepkiler(b0, Y)
+tepkiler(b0, Y); _y = Y['yerde'][0]
+_h = D(k=(-8, 5), eg=70, e1=(6, 7), e2=(2, 3), on=(-14, 2), ar=(-20, 0), ay=(-60, -70), bas=-34, ger=2, bz=176); _v = _h | dict(k=(2, 5), e1=(26, 9), e2=(22, 5), on=(-6, 2), ar=(-13, 0), ger=4)   # imza: yerdeyken bacağa tutunur
+Y['tutun'] = [ara(_y, _h, .6), _h, _h | dict(k=(-10, 5), e1=(4, 12), bas=-44, ger=4), _v, _v | dict(k=(0, 5), e1=(22, 6)), ara(_v, b0, .5)]
 # --- Kalkanlı: mezar taşından kalkan, paslı kova miğfer, tek yatay kor yarık
 def kalkanli(p):
     T = Tuval(150, 116, 72, 22); k = p['k']; om = top(k, yon(90 - p['eg'], 13)); b = top(om, yon(90 - p['eg'] - p['bas'], 8.5)); r = donus(b, -p['eg'] * .6 - p['bas'])

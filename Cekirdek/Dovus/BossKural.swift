@@ -15,7 +15,7 @@ struct BossHal {
     var kilit = false, kukredi = false                 // Kral: canı eşikte, tacı koparılana dek inmez
 }
 /// Dövüş sürerken var olan platform: ayağın altına girer, düşmanı taşımaz
-struct CanliZemin { enum Tur { case el, basamak, buz, raf }
+struct CanliZemin { enum Tur { case el, basamak, buz, raf, zipkin }
     var x0, x1, y: Int, tur: Tur, omur = -1           // eksi: dövüş bitene dek
 }
 struct Asili { var x: Int, y: Int, bekle = 0, salla = 0, yol = -1, tempoda = false }      // Zangoç'un çanı; yol: ses dalgasının boss'a kalan karesi

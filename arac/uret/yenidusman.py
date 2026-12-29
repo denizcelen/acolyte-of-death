@@ -61,6 +61,8 @@ ac = TZ(k=(-13, 13), g=(-3, 6.4), kam=2.4, bo=16, bas=2, ger=10, a1=(8, 0), a2=(
 H['atilma'] = vur(z0, ac, at, al, dict(k=(-15, 12), g=(-5, 6.6), bas=8, ger=24, kam=3), .5, .55)
 ic = TZ(k=(-10, 11.5), g=(-2, 16), kam=.5, bo=84, bas=44, ger=62, a1=(6, 0), a2=(3, 0), r1=(-7, 0), r2=(-13, 0), ku=190, zn=-70, zk=-8); iv = TZ(k=(4, 13), g=(16, 14.5), kam=0, bo=16, bas=-8, ger=3, bu=8.5, a1=(20, 0), a2=(15, 0), r1=(-6, 0), r2=(-10, 1), ku=168, kk=2, zn=-150, zk=-6)
 H['isirma'] = vur(z0, ic, iv, iv | dict(g=(15, 13), bo=2, bas=-44, ger=6, ku=140), dict(k=(-11.5, 11), g=(-3.6, 16), ger=70, bas=52), .5, .55)
+ic = TZ(k=(-10, 10.5), g=(-1, 13), kam=1, bo=40, bas=-30, ger=6, a1=(6, 0), a2=(3, 0), r1=(-6, 0), r2=(-12, 0), ku=150, zn=-90); iv = TZ(k=(-9, 9), g=(1, 18), kam=-1, bo=82, bas=50, ger=34, bu=8.5, a1=(6, 0), a2=(3, 0), r1=(-4, 0), r2=(-10, 0), ku=112, kk=-14, zn=-60, zk=-6)   # imza: oturup göğe ulur
+H['ulu'] = vur(z0, ic, iv, iv | dict(bo=88, bas=56, ger=42), dict(k=(-10.5, 10), g=(-2, 12), bas=-40, ku=170), .5, .55); H['ulu'][2] = ara(ic, iv, .6) | dict(ger=16)
 TUR['tazi'] = (tazi, H, ('havada',))
 # --- Kazmacı: kambur mezarcı; sırtı başından yüksek, çuval başlık, tek yırtıktan kocaman soluk ışık, belinde kör fener. Ağır.
 def kazmaci(p):
@@ -109,6 +111,8 @@ ih = k0 | dict(k=(-6, 20), eg=-16, e1=(1, 53), sil=142, iki=-13, on=(8, 1), ar=(
 H['indir'] = vur(k0, ih, iv, iv | dict(k=(12, 11), e1=(29, 12.5), sil=-10, fn=-20, bas=-6), dict(k=(-7, 19.4), e1=(-1, 53), sil=150, fn=-22))
 sh = k0 | dict(k=(-7, 15), eg=2, e1=(-8, 21), sil=196, iki=-13, on=(6, 0), ar=(-11, 0), bas=6, fn=-34); sv = k0 | dict(k=(9, 14), eg=28, e1=(33, 22), sil=2, iki=-13, on=(16, 0), ar=(-9, 0), ay=(0, -20), bas=-10, fn=44)
 H['savur'] = vur(k0, sh, sv, sv | dict(k=(8, 15), eg=16, e1=(28, 34), sil=44, bas=0, fn=-16), dict(k=(-8, 14.4), e1=(-10, 22), sil=203, fn=-26))
+ih = k0 | dict(k=(-4, 18), eg=-6, e1=(6, 44), sil=128, iki=-13, on=(8, 0), ar=(-9, 0), bas=6, fn=-20); iv = k0 | dict(k=(7, 10.6), eg=50, e1=(23, 15), sil=-52, iki=-13, on=(15, 0), ar=(-9, 0), ay=(0, -20), bas=-6, fn=30)   # imza: önüne çukur açar
+H['kaz'] = vur(k0, ih, iv, iv | dict(e1=(14, 19), sil=-10, eg=30, k=(3, 13)), dict(e1=(5, 45), sil=136))
 TUR['kazmaci'] = (kazmaci, H, ('havada',))
 # --- Ağıtçı: ayaksız süzülen yas tutucu; yüksek taraklı duvak, karanlık yüzden inen iki ince ışık gözyaşı. Kök gövdenin altı.
 def AG(k=(0, 12), eg=6, bas=6, e1=(10, 19), e2=(8, 17), ta=-98, tk=-4, tf=0., td=9, ac=0, top_=0, ty=(0, 0), yer=0, sn=0): return dict(k=k, eg=eg, bas=bas, e1=e1, e2=e2, ta=ta, tk=tk, tf=tf, td=td, ac=ac, top=top_, ty=ty, yer=yer, sn=sn)
@@ -197,8 +201,10 @@ def ors(p):
     bacaklar(T, p, 8.2, 4.3, 'siyah', None, M, 3.4, -1, 5.4, 3.1); A = yerel(top(G(-6.5, 25.5), p['oo']), -e * .5 + p['os'])
     # örs
     o = [(-20, 8.6), (-13, 10.6), (13, 10.6), (13, 4.6), (7.4, 2.6), (5.2, -.8), (5.2, -4), (9.6, -7.6), (9.6, -11), (-9.6, -11), (-9.6, -7.6), (-5.2, -4), (-5.2, -.8), (-8, 2.8), (-14, 5.4)]
-    plaka(T, [A(*q) for q in o], M, 4, 2.4, 1, .06); g = T.grup - 1; leke(T, [A(-20, 9), A(-13, 11), A(13, 11), A(13, 7.6), A(-14, 7.8)], 1, g); cizik(T, A(-13, 7.4), A(12, 7.4), d=-2, g=g); cizik(T, A(3, 10), A(1.4, 6), A(3.4, 3), d=-1, g=g); cizik(T, A(-6, -8), A(-2, -6.4), A(1, -8.4), d=-1, g=g)
-    zincir(T, sark(A(-5, -2.6), A(5, -2.6), 6, 1.6), 'celik', 7, 1.7, 3.2)
+    ss = p.get('ssiz', 0) > .5   # imza: örsü fırlattı, sırtı boş
+    if not ss: plaka(T, [A(*q) for q in o], M, 4, 2.4, 1, .06); g = T.grup - 1; leke(T, [A(-20, 9), A(-13, 11), A(13, 11), A(13, 7.6), A(-14, 7.8)], 1, g); cizik(T, A(-13, 7.4), A(12, 7.4), d=-2, g=g); cizik(T, A(3, 10), A(1.4, 6), A(3.4, 3), d=-1, g=g); cizik(T, A(-6, -8), A(-2, -6.4), A(1, -8.4), d=-1, g=g)
+    if not ss: zincir(T, sark(A(-5, -2.6), A(5, -2.6), 6, 1.6), 'celik', 7, 1.7, 3.2)
+    else: zincir(T, kiv_cizgi(G(-8, 14), -110 + p['fn'], 5, 3, 6), 'celik', 5, 1.7, 3.2)   # kopuk zincir sallanır
     o1, o2 = G(6, 15), G(-3, 16); S = sap(p['e1'], p['sil'], p['ag']); h2 = S(p['iki']) if p['iki'] else p['e2']
     d2, h2 = uzuv(T, o2, h2, 10.5, 10.5, (4.6, 3.6, 3.4), 'ten', -5, 9 if p['iki'] else -4); T.kapsul(lerp(d2, h2, .45), h2, 3.7, 3.7, 'deri', 9.2 if p['iki'] else -3.4); T.elips(h2, 3.2, 3., 'deri', 10 if p['iki'] else -3)
     # gövde: geniş sırt, önlük
@@ -206,7 +212,8 @@ def ors(p):
     kumas(T, etek(G, 2.6, 12, 21, e, 4, p['fn'] * .1), [9, 12.5, 13.5, 13.5, 13], 'deri', 10, (1, 2, 2, 1, 0), ((.1, 2), (.36, 4), (.7, 1), (.92, 3))); g = T.grup - 2
     cizik(T, G(-2.4, 5.4), G(8.4, 4.6), d=-1, g=g); cizik(T, G(.4, 11), G(1.6, 6.6), d=-1, g=g)
     for x, y in ((4, -1), (.6, -4), (6, -5)): T.nokta(*G(x, y), 'kor', 0, 13)   # yanık izleri
-    zincir(T, sark(A(5, -2), G(9.4, 7.4), 6, 1), 'celik', 14, 1.7, 3.2); zincir(T, sark(A(-4.6, -5), G(-9, 3), 4, 1), 'celik', 6, 1.7, 3.2); zincir(T, [G(9.4, 7), G(4, 3.6), G(-4, 4.4)], 'celik', 14, 1.7, 3.2)
+    if not ss: zincir(T, sark(A(5, -2), G(9.4, 7.4), 6, 1), 'celik', 14, 1.7, 3.2); zincir(T, sark(A(-4.6, -5), G(-9, 3), 4, 1), 'celik', 6, 1.7, 3.2)
+    zincir(T, [G(9.4, 7), G(4, 3.6), G(-4, 4.4)], 'celik', 14, 1.7, 3.2)
     # çekiç
     T.kapsul(S(-6), S(17), 1.6, 1.6, 'ahsap', 13); plaka(T, [S(15, -9), S(25, -9), S(25, 9), S(15, 9)], 'celik', 15, 2., 1, .05); g = T.grup - 1; cizik(T, S(15, -5), S(25, -5), g=g); cizik(T, S(15, 5), S(25, 5), g=g); cizik(T, S(20, -4), S(18.4, 0), S(21, 3), g=g); T.kapsul(S(14, 0), S(15.4, 0), 2.4, 2.4, M, 15.4)
     d1, h = uzuv(T, o1, p['e1'], 10.5, 10.5, (5.4, 4., 3.6), 'ten', 16, 17); T.kapsul(lerp(d1, h, .4), h, 4., 3.9, 'deri', 18); sargi(T, lerp(d1, h, .4), h, 4, 2); T.elips(h, 3.4, 3.2, 'deri', 19); T.elips(top(o1, (-.6, 1.6)), 5.2, 4.2, M, 19.5, -20 - e); cizik(T, top(o1, (-4.6, 2)), top(o1, (3.4, 1)))
@@ -233,7 +240,10 @@ sh = o0 | dict(k=(-7, 15.4), eg=4, e1=(-14, 20), sil=-174, on=(6, 0), ar=(-11, 0
 H['savur'] = vur(o0, sh, sv, sv | dict(k=(10, 15), eg=18, e1=(32, 36), sil=56, bas=0, os=8, oo=(-1, 0)), dict(k=(-8, 14.8), e1=(-16, 20), sil=-166, kz=1))
 th = o0 | dict(k=(-3, 18), eg=2, e1=(-9, 18), sil=-146, e2=(12, 22), on=(7, 12), ar=(-4, 0), ay=(20, 0), bas=8, os=6); tv = o0 | dict(k=(14, 18.6), eg=-14, e1=(-1, 20), sil=-160, e2=(18, 26), on=(36, 16), ar=(4, 0), ay=(74, -18), bas=18, os=6, oo=(-3, 0))
 H['tepme'] = vur(o0, th, tv, tv | dict(k=(13, 17), eg=6, on=(30, 6), ay=(30, -18), bas=8, os=-4), dict(k=(-4, 17.4), on=(5, 14), kz=1))
-TUR['ors'] = (ors, H, ('havada',))
+ah = o0 | dict(k=(-4, 15), eg=-2, e1=(-4, 32), sil=150, e2=(-12, 30), on=(8, 0), ar=(-9, 0), bas=10, os=20, oo=(3, 6)); av = o0 | dict(k=(9, 14), eg=36, e1=(26, 26), sil=-30, e2=(18, 24), on=(17, 0), ar=(-9, 0), ay=(0, -22), bas=-14, ssiz=1)   # imza: örsü fırlatır
+H['at'] = vur(o0, ah, av, av | dict(e1=(23, 16), sil=-50, eg=42), dict(oo=(5, 9), os=28, k=(-5, 14.4), e1=(-2, 36)), son=o0 | dict(ssiz=1, eg=26, k=(3, 16)))
+SSIZ = {f's_{a}': [q | dict(ssiz=1) for q in H[a]] for a in ('bekle', 'yuru', 'vyukari', 'vorta', 'vasagi', 'havada', 'sersem', 'yerde', 'olum', 'cokus', 'acik', 'tepme')}; H |= SSIZ
+TUR['ors'] = (ors, H, ('havada', 's_havada'))
 # --- Zincirci: sıska uzun kürek mahkûmu; bileklerinde kopuk pranga, haç yarıklı tahta maske, elinde kancalı zincir.
 def zincirci(p):
     T = Tuval(290, 130, 96, 26); k = p['k']; e = p['eg']; G = yerel(k, -e); C = 'ten'
@@ -650,6 +660,8 @@ h = m0 | dict(k=(-3, 12.6), eg=16, e1=(10, 30), sil=0, iki=12, on=(9, 0), ar=(-1
 H['nisan'] = [ara(m0, h, .6) | dict(pr=1), h, h | dict(k=(-3.6, 12), e1=(9.4, 30), fn=-4), v, v | dict(k=(-6, 14.6), eg=-9, e1=(5, 32), sil=26, bas=2, pr=0, fn=-20), m0 | dict(k=(-1, 16.4), eg=30, e1=(17, 25), sil=-62, iki=4, bas=10, ok=0, ge=.7, fn=8, on=(8, 0), ar=(-8, 0))]
 h = m0 | dict(k=(-3, 19.4), eg=-4, e1=(-3, 31), sil=112, iki=0, e2=(11, 25), on=(7, 14), ar=(-3, 0), ay=(24, 0), bas=6, fn=-24); v = m0 | dict(k=(17, 19), eg=-24, e1=(3, 25), sil=140, iki=0, e2=(1, 18), on=(42, 19), ar=(5, 0), ay=(80, -14), bas=18, fn=46)
 H['tepme'] = vur(m0 | dict(iki=0), h, v, v | dict(k=(15, 17.4), eg=0, on=(33, 6), ay=(34, -14), bas=6, sil=120, fn=-10), dict(k=(-4.4, 18.8), eg=-9, on=(5, 16), fn=-14)); H['tepme'][5] |= dict(on=(18, 0), ay=(0, 0))
+h = m0 | dict(k=(-4, 18), eg=-12, e1=(8, 20), sil=-50, iki=0, e2=(-15, 31), on=(7, 0), ar=(-9, 0), bas=8, fn=-20); v = m0 | dict(k=(7, 15), eg=30, e1=(9, 18), sil=-60, iki=0, e2=(26, 22), on=(15, 0), ar=(-9, 0), ay=(0, -22), bas=-12, fn=70)   # imza: kapan savurur
+H['tuzak'] = vur(m0 | dict(iki=0), h, v, v | dict(e2=(23, 12), fn=20), dict(e2=(-17, 32), fn=-34))
 TUR['avci'] = (avci, H, ('havada',))
 # ============ SARAY ============
 # --- Saray Muhafızı: altın kenarlı yüksek miğfer, uzun kadife sorguç, yarım pelerin, uzun teber; yüzünde yanan bir anahtar deliği
@@ -696,6 +708,8 @@ h = m0 | dict(k=(-6, 12.6), eg=18, e1=(-10, 18), sil=-172, ag=-1, iki=13, on=(8,
 H['supur'] = vur(m0, h, v, v | dict(k=(9, 13), eg=22, e1=(26, 25), sil=38, iki=-12, bas=-6, fn=-10, so=30, bz=-150), dict(k=(-7.4, 12), e1=(-11.4, 18), sil=-166, fn=-18, so=34)); H['supur'][0] |= dict(sil=150, e1=(2, 26)); H['supur'][5] |= dict(sil=70, e1=(18, 27))
 h = m0 | dict(k=(-5, 20), eg=-14, e1=(-1, 49), sil=126, iki=-13, on=(8, 1), ar=(-10, 0), ay=(16, 0), bas=8, fn=-20, so=-20, bz=-70); v = m0 | dict(k=(12, 14), eg=36, e1=(31, 28), sil=-12, iki=-15, on=(21, 0), ar=(-11, 0), ay=(0, -26), bas=-18, fn=50, so=-24, bz=-172)
 H['ikili'] = vur(m0, h, v, v | dict(k=(12, 13), eg=44, e1=(27, 17), sil=-20, iki=-13, bas=-10, fn=-10, so=24, bz=176), dict(k=(-6, 19.4), e1=(-3, 49.4), sil=135, fn=-8, so=-30))
+h = m0 | dict(k=(-3, 15), eg=-2, e1=(13, 25), sil=112, iki=-15, on=(9, 0), ar=(-12, 0), ay=(6, 0), bas=2, fn=-10, so=10, bz=-92); v = m0 | dict(k=(14, 14), eg=32, e1=(36, 25), sil=4, iki=-17, on=(24, 0), ar=(-11, 0), ay=(0, -28), bas=-18, fn=46, so=-20, bz=-166)   # imza: teberi çapraz tutup bekler, karşılar, saplar
+H['karsi'] = [h, h | dict(k=(-4, 14.4), sil=116, e1=(14, 25.6)), h | dict(k=(-6, 14), sil=40, e1=(6, 27), eg=-8), v, v | dict(e1=(30, 25), eg=26), ara(v, m0, .55)]
 TUR['muhafiz'] = (muhafiz, H, ('havada',))
 # --- Düellocu: ince uzun; altınla yapıştırılmış çatlak porselen yarım maske, karanlık yarıda eğik mor yarık; kırlangıç kuyruk ceket, rapier
 def duellocu(p):
@@ -735,6 +749,7 @@ h = d0 | dict(k=(-5, 17.4), eg=-8, e1=(4, 29), sil=1, e2=(-17, 33), on=(9, 0), a
 H['uclu'] = vur(d0, h, v, v | dict(k=(13, 15), eg=12, e1=(24, 28), sil=4, e2=(-6, 37), fn=-10, bz=-134, sa=-140), dict(k=(-6, 16.8), e1=(2, 29), sil=0, fn=-6))
 h = d0 | dict(k=(-7, 14), eg=-2, e1=(-9, 24.5), sil=1, e2=(15, 32), on=(9, 0), ar=(-14, 0), ay=(4, -20), bas=2, fn=-20, bz=-84, sa=-84); v = d0 | dict(k=(14, 11), eg=36, e1=(38, 24.5), sil=0, e2=(-10, 21), on=(29, 0), ar=(-17, 1), ay=(0, -46), bas=-24, fn=50, bz=-176, sa=176)
 H['hamle'] = vur(d0, h, v, v | dict(k=(15, 12), eg=28, e1=(34, 23.5), sil=-3, e2=(-8, 26), fn=-10, bz=-156, sa=-160), dict(k=(-8.6, 13), e1=(-11, 24), sil=1, e2=(14, 32.6), fn=-6)); H['hamle'][0] |= dict(k=(-4, 18), on=(7, 3), sil=24)
+H['selam'] = [d0 | dict(eg=0, e1=(9, 33), sil=88, e2=(-12, 22), on=(4, 0), ar=(-5, 0)), d0 | dict(k=(-2, 18), eg=26, e1=(16, 20), sil=-52, e2=(-17, 26), on=(8, 0), ar=(-9, 0), bas=16, fn=14, bz=-140, sa=-130)]   # imza: kılıcını kaldırır, eğilir
 TUR['duellocu'] = (duellocu, H, ('havada',))
 # --- Büyücü: yıldız haritası işlemeli cüppe ve yelpaze yaka; yüzünün yerinde küçük bir ay tutulması; havada açık kitap, çarpık asa
 def kitap(T, q, a, z, faz=0., ka=1.):   # açık kitap: kadife kapak, kemik sayfalar; ka: açıklık
@@ -821,6 +836,8 @@ al = lambda b, l, y=0: [q | dict(k=(q['k'][0] + b, q['k'][1] + y), el=(q['el'][0
 hk, hv1, hs = O_['hafif3'][1], *al(4, O_['hafif1'][2:4]); H['uclu'] = [oa(s0, hk, .5) | dict(ag=1, sil=172), hk, hk | dict(k=(-6, 22.4), sil=174, el=(-9, 38.6), atki=-70), hv1 | dict(el=(24, 25)), hs | dict(el=(19, 19), sil=-40), oa(hs, s0, .5) | dict(sil=84, el=(13, 27))]
 kk = O_['kosuv']; H['kosu'] = [oa(s0, kk[0], .6) | dict(sil=-166), kk[0], kk[1] | dict(k=(3, 13.4), sil=184), kk[2] | dict(k=(11, 13)), kk[3], oa(kk[3], s0, .5) | dict(ag=1, sil=110, el=(12, 27))]
 g1, g2 = O_['agir'][3], O_['agir'][4]; gh = g1 | dict(k=(-3, 23), eg=-16, el=(-3, 45), sil=140, on=(7, 1), ar=(-8, 0), ay=(16, 0), pel=-74, kiv=16); gv = al(6, [g2])[0] | dict(el=(42, 21), ar=(-10, 0)); H['agir'] = [oa(s0, gh, .5) | dict(sil=188), gh, gh | dict(k=(-4, 23.6), eg=-20, el=(-6, 45), sil=150, pel=-60), gv, gv | dict(k=(20, 11), el=(41, 18), sil=-8, pel=172, atki=165), oa(gv, s0, .5) | dict(sil=36, el=(24, 25))]
+th = s0 | dict(k=(-4, 18), eg=-8, el=(-6, 33), sil=128, on=(7, 0), ar=(-9, 0), bas=8, atki=-60, pel=-70); tv = al(6, [O_['hafif1'][2]])[0]   # imza: senin yeteneğini kendi tırpanıyla taklit eder
+H['taklit'] = [oa(s0, th, .5), th, th | dict(k=(-5, 17.4), sil=138, el=(-8, 34)), tv | dict(el=(26, 25)), tv | dict(el=(20, 17), sil=-46), oa(tv, s0, .5) | dict(sil=84, el=(13, 27))]
 TUR['cirak'] = (cirak, H, ('havada',))
 def gorsel(t, a, i):
     f, h, u = TUR[t]; T = f(h[a][i]); return T.bitir(taban=-99 if u == 1 or u != 0 and a in u else -4), T.kx, T.h - T.ky

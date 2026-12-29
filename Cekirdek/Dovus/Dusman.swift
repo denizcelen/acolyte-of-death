@@ -25,11 +25,13 @@ struct Dusman {
     var dalisX = 0, dalisY = 0, uyandi = 0
     var alan = 0                        // bağlı olduğu kilitli dövüş alanı (sıra no + 1), 0 yok
     var huy: SeckinHuy? = nil           // seçkin düşman
+    var im = ImzaHal()                  // imza hareketi (Imza.swift)
+    var adi = "", odul: [String] = [], seckinNo = 0      // yolculuğun adlı seçkini
     var bh = BossHal()                  // boss'un kendi kuralı (BossKural.swift)
     var iz = 0, izSayac = 0, dikis = 0, dikisSayac = 0, ok = 0, carpPatlar = false      // silah kurallarının bıraktığı
     var v: DusmanSatir { DusmanVeri.dizi[tur.rawValue] }
     var s: DusmanSaldiri { v.saldirilar[sIdx] }
-    var gizli: Bool { gorunmez || bh.sak || hal == .dogus || hal == .kukre }      // vurulamaz
+    var gizli: Bool { gorunmez || bh.sak || im.dalgic || hal == .dogus || hal == .kukre }      // vurulamaz
     var canli: Bool { hal != .olu && hal != .dogus }
     var saldiriyor: Bool { hal == .saldiri && kare < s.sonTemas + s.etkin }
     /// Sıradaki temasa kalan kare (bot ve arayüz için)
@@ -40,6 +42,8 @@ struct Dusman {
     var govdeK: Kutu { govde.tasi(piksel(x), piksel(y), yon) }
     var jetonlu: Bool { hal == .yaklas || saldiriyor }
     var ucuyor: Bool { v.ucan > 0 }
+    /// ⛓ ne kadar tutar: zincircinin dostu geliyorsa uzun
+    var tutSure: Int { im.alt == 1 && tur == .zincirci ? ImzaVeri.tutUzun : s.tutSure }
     /// Önü kapalı mı: kalkan yalnız dururken, yürürken ve hazırlıkta tutulur.
     var kalkanli: Bool { v.onuKapali && kalkan == 0 && durum[1] == 0 && (hal == .dolan || hal == .yaklas || hal == .siper || (hal == .saldiri && kare < s.hazirlik)) || hal == .siper }
     /// Don ve kara iz yavaşlatır: bazı kareleri atlar
@@ -62,17 +66,17 @@ extension Dunya {
         if d[i].denge > 0 && d[i].hal != .sersem { d[i].dengeSayac += 1; if d[i].dengeSayac > DusmanVeri.dengeBosalma && kare % 3 == 0 { d[i].denge -= d[i].v.boss ? 2 : 1; d[i].denge = max(0, d[i].denge) } }
         d[i].kare += 1; d[i].yururken = false
         if d[i].uyku { uykuAdim(i); dusmanFizik(i); return }
-        if d[i].v.boss, bossAdim(i) { dusmanFizik(i); return }
+        if d[i].v.boss { if bossAdim(i) { dusmanFizik(i); return } } else if imzaAdim(i) { dusmanFizik(i); return }
         let fark = hedefX(i) - d[i].x, u = abs(piksel(fark)), yone = d[i].sasirma > 0 ? d[i].yon : (fark >= 0 ? 1 : -1), v = d[i].v
         switch d[i].hal {
         case .dogus: if d[i].kare > 34 { gec(i, .dolan) }
         case .dolan:
             if d[i].tur == .kukla { d[i].vx = 0; d[i].salinim = max(0, d[i].salinim - 1); if d[i].salinim == 0 { d[i].can = d[i].enCok; d[i].ardisik = 0 }; return }
             d[i].yon = yone; d[i].ardisik = 0
-            if d[i].bekleme > 0 { d[i].bekleme -= d[i].huy == .ofkeli ? min(2, d[i].bekleme) : 1 }
+            if d[i].bekleme > 0 { d[i].bekleme -= d[i].huy == .ofkeli || d[i].im.hiz > 0 ? min(2, d[i].bekleme) : 1 }
             if v.uzak && !ucar(i) && u < 62 && d[i].sicraBekle == 0 && o.hal != .olu && abs(o.y - d[i].y) < px(60) { sicra(i); return }
             // tehdit: aralıkta gidip gelir, boş durmaz
-            let a = v.mesafe, faz = (kare + d[i].no * 47) % 170
+            let a = imz.duello != 0 && imz.duello != d[i].no && !v.boss ? ImzaVeri.duelloAra : v.mesafe, faz = (kare + d[i].no * 47) % 170
             var hedef = 0
             if u > a.upperBound { hedef = yone } else if u < a.lowerBound { hedef = -yone } else if faz < 34 { hedef = yone } else if faz > 95 && faz < 130 { hedef = -yone }
             if (d[i].x < px(solSinir + 30) && hedef < 0) || (d[i].x > px(sagSinir - 30) && hedef > 0) { hedef = 0 }
@@ -118,7 +122,7 @@ extension Dunya {
         case .olu:
             d[i].vx = d[i].vx * (d[i].y > d[i].zem ? 98 : 84) / 100
             if d[i].huy == .lanetli && d[i].kare == 4 { patlamaEkle(d[i].x, d[i].zem + px(20), 52, 20, gecikme: 44, ruh: true, denge: 40, dusmanca: true) }
-            if v.patlar && d[i].kare == 26 { patlamaEkle(d[i].x, d[i].y + px(12), 46, 16, gecikme: 1, ruh: false, denge: 34, dusmanca: true) }
+            if v.patlar { fitilAdim(i) }
             if d[i].kare > 34 && d[i].kare % (v.boss ? 2 : 3) == 0 { let g = v.govde.x1 + 6; parcaSac(d[i].x + px(rast.arasi(-g, g)), d[i].y + px(rast.arasi(2, v.boss ? v.govde.y1 / 2 : 8)), 1, .ruh, 0, yavas: true) }
         }
         dusmanFizik(i)
@@ -126,6 +130,7 @@ extension Dunya {
     func ucar(_ i: Int) -> Bool { d[i].v.ucan > 0 }
     /// Yerçekimi, duvar, uçurum, çarpma
     func dusmanFizik(_ i: Int) {
+        if d[i].im.asili, d[i].hal != .olu { asiliFizik(i); return }
         let v = d[i].v, icte = arena != nil && d[i].alan == arenaNo, sol = px(icte ? solSinir + 14 : 14), sag = px((icte ? sagSinir : genislik) - 14), hal = d[i].hal
         let savrulan = hal == .havada || hal == .vuruldu || hal == .olu
         var yeni = d[i].x + d[i].vx, duvar = 0
@@ -179,14 +184,15 @@ extension Dunya {
         if d[i].carpPatlar { d[i].carpPatlar = false; patlamaEkle(x, y, 58, 26, gecikme: 1, ruh: true, denge: 36) }
         if let j = j { d[i].vx = d[i].vx / 4; alanVurusu(j, hasar: h, denge: 30, sinif: .agir, yone: yone) }
     }
-    func saldiriBasla(_ i: Int) { d[i].degdi = false; d[i].gorunmez = false; d[i].bozDenge = 0; gec(i, .saldiri); d[i].vx = 0; olcum.saldiri += 1; if d[i].v.boss { bossBasla(i) }; ses("uyari_" + d[i].s.isaret.rawValue, x: d[i].x) }
+    func saldiriBasla(_ i: Int) { d[i].degdi = false; if !d[i].v.boss { imzaBasla(i) }; d[i].gorunmez = false; d[i].bozDenge = 0; gec(i, .saldiri); d[i].vx = 0; olcum.saldiri += 1; if d[i].v.boss { bossBasla(i) }; ses("uyari_" + d[i].s.isaret.rawValue, x: d[i].x) }
     func gec(_ i: Int, _ h: DHal) { if d[i].gorunmez && h != .saldiri { d[i].gorunmez = false }; d[i].hal = h; d[i].kare = 0; if h == .dolan { d[i].vx = 0 } }
     func yuru(_ i: Int, _ yone: Int, _ yuzde: Int) {
         var yone = yone; if d[i].v.hiz == 0 { d[i].vx = 0; return }
         if yone != 0, let m = harita, d[i].v.ucan == 0, d[i].y <= d[i].zem {      // kenardan kendi düşmez
             if m.zemin(d[i].x + yone * px(d[i].v.govde.x1 + 5), d[i].y + px(17), px(2)) < d[i].y - px(20) || m.deger(.diken, d[i].x + yone * px(16), d[i].y - px(2), px(3), px(8)) { d[i].engel = yone; yone = 0 }
         }
-        d[i].vx = yone * d[i].v.hiz * yuzde / 100; if d[i].huy == .ofkeli { d[i].vx = d[i].vx * SeckinHuy.hiz / 100 }
+        if yone != 0, d[i].v.ucan == 0, !d[i].im.dalgic, cukurda(d[i].x + yone * px(d[i].v.govde.x1), d[i].y) { d[i].engel = yone; yone = 0 }
+        d[i].vx = yone * (d[i].im.kirik ? ImzaVeri.kirikHiz : d[i].v.hiz) * yuzde / 100 * (d[i].im.hiz > 0 ? ImzaVeri.uluHiz : 100) / 100; if d[i].huy == .ofkeli { d[i].vx = d[i].vx * SeckinHuy.hiz / 100 }
         if yone != 0 { d[i].yururken = true; d[i].yuruKare += yone == d[i].yon ? 1 : -1 }
     }
     func sicra(_ i: Int) {
@@ -208,6 +214,7 @@ extension Dunya {
     }
     /// Seni görmemiş düşman: yerinde gezinir. Görürse, vurulursa ya da yanındaki uyanırsa kalkar.
     func uykuAdim(_ i: Int) {
+        if d[i].tur.rawValue >= DusmanTur.usak.rawValue, bolgeUyku(i) { return }
         let v = d[i].v, u = abs(piksel(o.x - d[i].x)), dy = abs(piksel(o.y - d[i].y))
         let gor = o.hal != .olu && dy < (v.ucan > 0 ? 130 : 70) && ((o.x - d[i].x) * d[i].yon > 0 ? u < (v.uzak ? 210 : 165) : u < 44 && !(o.hal == .yer && o.gx == 0))
         if gor && (harita == nil || harita!.gorur(d[i].x, d[i].y + px(30), o.x, o.y + px(24))) { uyandir(i); return }
@@ -217,15 +224,15 @@ extension Dunya {
         } else { d[i].vx = 0; if (kare + d[i].no * 97) % 300 == 0 { d[i].yon = -d[i].yon } }
     }
     func uyandir(_ i: Int) {
-        d[i].uyku = false; d[i].uyandi = 40; d[i].bekleme = 22 + rast.arasi(0, 16); d[i].yon = o.x >= d[i].x ? 1 : -1; gec(i, .dolan); ses("uyandi", x: d[i].x)
-        for j in d.indices where j != i && d[j].uyku && abs(d[j].x - d[i].x) < px(130) && abs(d[j].y - d[i].y) < px(50) { d[j].uyku = false; d[j].uyandi = 40; d[j].bekleme = 34 + rast.arasi(0, 30); gec(j, .dolan) }
+        d[i].uyku = false; d[i].uyandi = 40; d[i].bekleme = 22 + rast.arasi(0, 16); d[i].yon = o.x >= d[i].x ? 1 : -1; gec(i, .dolan); ses("uyandi", x: d[i].x); seckinUyandi(i)
+        for j in d.indices where j != i && d[j].uyku && abs(d[j].x - d[i].x) < px(130) && abs(d[j].y - d[i].y) < px(50) { d[j].uyku = false; d[j].uyandi = 40; d[j].bekleme = 34 + rast.arasi(0, 30); gec(j, .dolan); seckinUyandi(j) }
     }
     func saldiriAdim(_ i: Int) {
         if tutuyor(i) { d[i].kare = min(d[i].kare, d[i].s.hazirlik + d[i].s.etkin); d[i].vx = 0; return }      // ⛓ tutarken bekler
         let s = d[i].s, k = d[i].kare, v = d[i].v
         func don() { if d[i].sasirma == 0 { d[i].yon = hedefX(i) >= d[i].x ? 1 : -1 } }
         if k == 1 || (v.boss && s.isinla == nil && k < s.hazirlik * 4 / 10) { don() }
-        if v.boss, bossSaldiriAdim(i) { return }
+        if v.boss { if bossSaldiriAdim(i) { return } } else if imzaSaldiri(i) { return }
         // ışınlanma: kaybolur, arkanda belirir; kalan süre tepki payıdır
         if let (a, b) = s.isinla {
             if k == a { d[i].gorunmez = true; parcaSac(d[i].x, d[i].y + px(v.govde.y1 / 2), 16, .lila, 0, guc: 2); ses("kaybol", x: d[i].x) }
@@ -264,6 +271,7 @@ extension Dunya {
             if s.isaret == .boz { efekt("halka_kac", d[i].x, d[i].y + px(v.govde.y1 / 2), 1, 4); ses("can_halka", perde: 80, x: d[i].x); sars(3, 0, -1); titre(.guclu) }      // ◯ doldu: sert sonuç
             if let z = s.ozel { ozelEtki(i, z) }
         }
+        if s.ozel == .simsek, k == 6 { simsekCagir(i) }
         for m in s.mermiler where m.kare == k { mermiAt(i, m) }
         if s.etkinMi(k) && s.kutu.x1 > s.kutu.x0 && !d[i].degdi && !d[i].gorunmez {
             var kutu = s.kutu.tasi(piksel(d[i].x), piksel(d[i].y), d[i].yon); if s.isaretAl(k) == .zipla { kutu.y1 = min(kutu.y1, piksel(d[i].y) + 26) }      // "zıpla" diyen vuruşun üstünden atlanabilir
@@ -282,7 +290,7 @@ extension Dunya {
         case .cagir:
             let var_ = d.filter { $0.tur == .korKafa && $0.canli }.count
             for k in 0..<max(0, 2 - var_) { let j = dusmanEkle(.korKafa, piksel(d[i].x) + (k * 2 - 1) * 60, y: piksel(d[i].zem) + 40, dogus: true); d[j].bekleme = 40; d[j].alan = d[i].alan; efekt("toz_buyuk", d[j].x, d[j].y, 1, 4) }; ses("dogus")
-        default: break
+        default: imzaEtki(i, z)
         }
     }
 
@@ -299,7 +307,7 @@ extension Dunya {
         for uzak in [false, true] {
             let kullanan = d.filter { $0.v.uzak == uzak && $0.jetonlu && !$0.v.boss }.count
             guard kullanan < (uzak ? 1 : ayar.zorluk.yakinJeton) else { continue }
-            let aday = d.indices.filter { d[$0].hal == .dolan && d[$0].tur != .kukla && !d[$0].v.boss && !d[$0].uyku && d[$0].v.uzak == uzak && d[$0].bekleme == 0 && ekrandaMi(d[$0].x) && abs(d[$0].y - o.y) < px(130) }
+            let aday = d.indices.filter { d[$0].hal == .dolan && d[$0].tur != .kukla && !d[$0].v.boss && !d[$0].uyku && d[$0].v.uzak == uzak && d[$0].bekleme == 0 && ekrandaMi(d[$0].x) && abs(d[$0].y - o.y) < px(d[$0].im.asili ? 230 : 130) && jetonUygun($0) }
             guard let i = aday.min(by: { (abs(d[$0].x - o.x), d[$0].no) < (abs(d[$1].x - o.x), d[$1].no) }) else { continue }
             let u = abs(piksel(d[i].x - o.x))
             d[i].sIdx = saldiriSec(i, u) ?? { let l = d[i].v.saldirilar.indices.filter { secilir(i, $0) }; return l.isEmpty ? 0 : l[rast.arasi(0, l.count - 1)] }()
@@ -308,7 +316,7 @@ extension Dunya {
     }
     func evreSaldirilari(_ i: Int) -> [Int] { let l = d[i].v.saldirilar, r = l.indices.filter { l[$0].evre.contains(d[i].evre) && secilir(i, $0) }; return r.isEmpty ? l.indices.filter { l[$0].evre.contains(d[i].evre) } : r }
     /// ⛓ tek silahı olana gelmez: kurtulacak silahı yok
-    func secilir(_ i: Int, _ q: Int) -> Bool { (d[i].v.saldirilar[q].isaret != .tut || o.silahlar.count > 1) && (!d[i].v.boss || bossUygun(i, q)) }
+    func secilir(_ i: Int, _ q: Int) -> Bool { (d[i].v.saldirilar[q].isaret != .tut || o.silahlar.count > 1) && (d[i].v.boss ? bossUygun(i, q) : imzaUygun(i, q)) }
     func tutuyor(_ i: Int) -> Bool { o.hal == .tutulu && o.tutan == d[i].no }
     /// Uzaklığa uyan saldırılardan ağırlıklı seçim
     func saldiriSec(_ i: Int, _ u: Int) -> Int? {

@@ -225,7 +225,7 @@ enum Haritalar {
         balta 45 57 6 150
         yazi 33 48 SALLANAN BALTA DÜŞMANI DA BİÇER
         dusman kalkanli 58 48
-        dusman tazi 66 48
+        dusman usak 66 48
         dusman tazi 72 48
         p 51 50 4
         p 55 53 4
@@ -242,7 +242,7 @@ enum Haritalar {
         p 78 44 4
         o 36 30 50 11
         i 36 30 50 11 2
-        arena 1 50 76 30 40 : kalkanli@58,30 okcu@54,30 | kazmaci@58,30 agitci@66,35 > tas:1 tilsim:pasliHalka
+        arena 1 50 76 30 40 : kalkanli@58,30 usak@67,30 | kazmaci@58,30 agitci@66,35 > tas:1 tilsim:pasliHalka
         dusman yigin 47 30 1
         o 32 30 5 12
         i 32 30 5 12
@@ -272,12 +272,12 @@ enum Haritalar {
         i 87 8 6 2
         d 87 8 6
         balta 90 20 6 160
-        dusman agitci 80 15
         dusman kalkanli 78 10
+        dusman usak 84 10
         dusman okcu 98 10
         o 102 10 34 13
         i 102 10 34 13 2
-        arena 2 104 133 10 22 : yigin@124,10 tazi@110,10 | kalkanli@112,10 agitci@118,15 kazmaci@127,10 > tas:1 kul:60
+        arena 2 104 133 10 22 : usak@124,10 tazi@110,10 | kalkanli@112,10 agitci@118,15 kazmaci@127,10 > tas:1 kul:60
         o 136 10 10 8
         i 136 10 10 8
         sunak 1 141 10
@@ -383,12 +383,13 @@ enum Haritalar {
         alev 45 34 150 0
         alev 65 34 130 60
         yazi 33 34 KOR KABARINCA GERİ DUR
-        dusman korKafa 42 40
+        dusman korukcu 33 34
+        dusman korKafa 44 40
         dusman zincirci 63 34
         dusman korKafa 58 41
         o 75 34 30 14
         i 75 34 30 14 2
-        arena 1 78 102 34 47 : yigin@96,34 korKafa@88,40 | ors@96,34 korKafa@84,41 > tas:1 tilsim:agirZincir
+        arena 1 78 102 34 47 : yigin@96,34 korKafa@88,40 | ors@88,34 korukcu@97,34 > tas:1 tilsim:agirZincir
         p 97 36 4
         p 101 39 3
         p 97 42 3
@@ -416,7 +417,7 @@ enum Haritalar {
         alev 98 12 140 0
         alev 88 12 140 70
         dusman ors 92 12
-        dusman zincirci 78 12
+        dusman korukcu 78 12
         dusman korKafa 84 18
         o 64 10 9 2
         d 64 10 9
@@ -504,7 +505,7 @@ enum Haritalar {
         i 3 98 38 11 1
         kapi 1 5 98 -1 3.2
         sunak 0 12 98
-        dusman zincirci 30 98
+        dusman madenci 28 98
         o 41 26 30 83
         b 41 92 8 2
         p 52 90 5
@@ -534,8 +535,8 @@ enum Haritalar {
         dusman korKafa 57 42
         o 71 66 24 9
         i 71 66 24 9 1
-        dusman yigin 80 66
-        dusman agitci 86 71
+        dusman madenci 75 66
+        seckin zincirci ofkeli 86 66 -1 tas:1 kul:180 : KOPUK HALKA
         sandik 1 91 66 silah:yumruk
         k 95 66 1 4 1
         o 96 66 6 5
@@ -543,7 +544,7 @@ enum Haritalar {
         sandik 2 99 66 tas:1 kul:90
         o 16 58 25 11
         i 16 58 25 11 2
-        arena 1 18 40 58 69 : zincirci@23,58 korKafa@28,64 | ors@22,58 zincirci@34,58 > tas:1 tilsim:oluGoz
+        arena 1 18 40 58 69 : zincirci@23,58 korKafa@28,64 | ors@22,58 madenci@32,58 > tas:1 tilsim:oluGoz
         o 14 30 27 9
         i 14 30 27 9 2
         sunak 1 24 30
@@ -634,7 +635,7 @@ enum Haritalar {
         b 21 14 11 1
         b 23 15 7 2
         z 34 13 8
-        dusman tazi 26 17
+        dusman nobetci 26 17
         dusman buzSov 38 14
         yazi 33 14 BUZDA DURMAK ZOR, DÖNERKEN KAYARSIN
         o 43 10 26 52
@@ -647,15 +648,15 @@ enum Haritalar {
         dusman zipkinci 66 14
         o 69 14 30 48
         z 78 13 10
-        arena 1 71 97 14 30 : buzSov@90,14 tazi@80,14 | zipkinci@93,14 buzSov@80,14 tazi@86,14 > silah:yay tas:1
+        arena 1 71 97 14 30 : buzSov@90,14 tazi@80,14 | zipkinci@93,14 nobetci@88,14 tazi@78,14 > silah:yay tas:1
         o 99 14 30 9
         i 99 14 30 9 2
         sarkit 104 23
         sarkit 109 23
         sarkit 113 23
         sarkit 120 23
-        dusman kalkanli 116 14
-        dusman buzSov 124 14
+        dusman nobetci 112 14
+        seckin buzSov zirhli 138 14 -1 tas:1 kul:200 : KIRAĞI
         o 129 14 26 39
         i 129 14 26 39 1
         b 129 22 18 2
@@ -784,7 +785,7 @@ enum Haritalar {
         i 122 46 7 2
         d 122 46 7
         dusman zipkinci 134 48
-        dusman agitci 150 54
+        dusman dipteki 158 48
         dusman rahip 115 48
         dusman buzSov 130 48
         o 102 28 6 31
@@ -810,7 +811,7 @@ enum Haritalar {
         dusman canTas 120 28
         dusman rahip 142 28
         sandik 1 137 28 iksir
-        arena 1 64 98 28 39 : rahip@70,28 buzSov@78,28 | canTas@76,28 zipkinci@70,28 rahip@94,28 > tilsim:yankiTasi tas:1
+        arena 1 64 98 28 39 : rahip@70,28 buzSov@78,28 | canTas@72,28 dipteki@82,28 zipkinci@94,28 > tilsim:yankiTasi tas:1
         o 50 10 6 18
         i 50 10 6 18
         p 50 12 3
@@ -827,8 +828,8 @@ enum Haritalar {
         o 80 8 6 2
         i 80 8 6 2
         d 80 8 6
-        dusman buzSov 76 10
-        dusman zipkinci 92 10
+        dusman dipteki 75 10
+        seckin zipkinci emen 93 10 -1 tas:1 kul:220 : KARA ZIPKIN
         dusman agitci 72 17
         k 49 10 1 4 1
         o 38 10 11 6
@@ -933,7 +934,7 @@ enum Haritalar {
         sunak 0 12 30
         b 20 30 13 1
         yazi 27 31 RÜZGAR ARKANDAN ESERKEN ATLA
-        dusman kalkanli 25 31
+        dusman ipteki 26 31
         o 33 0 37 66
         b 38 22 5 9
         b 47 22 4 11
@@ -943,7 +944,7 @@ enum Haritalar {
         dusman karga 45 40
         dusman karga 57 41
         o 70 30 30 36
-        arena 1 72 98 30 46 : cellat@90,30 karga@84,40 | avci@94,30 cellat@80,30 karga@88,41 > tas:1 tilsim:ayKirigi
+        arena 1 72 98 30 46 : cellat@90,30 karga@84,40 | avci@94,30 cellat@80,30 ipteki@86,30 > tas:1 tilsim:ayKirigi
         o 100 30 10 36
         o 110 12 8 54
         p 110 14 3
@@ -954,19 +955,18 @@ enum Haritalar {
         o 118 30 38 36
         b 126 30 5 3
         b 131 30 8 5
-        dusman cellat 122 30
+        dusman ipteki 122 30
         dusman avci 136 35
         dusman karga 144 42
         o 86 12 70 9
         i 86 12 24 9
         i 118 12 38 9 1
-        dusman tazi 98 12
-        dusman tazi 104 12
+        dusman ipteki 103 12
         sandik 1 88 12 silah:tabut tas:2 kul:160
         o 124 10 7 2
         i 124 10 7 2
         d 124 10 7
-        dusman cellat 138 12
+        seckin cellat ofkeli 137 12 -1 tas:1 kul:240 : SOL EL
         dusman avci 148 12
         k 85 12 1 4 1
         o 76 12 9 6
@@ -1061,7 +1061,7 @@ enum Haritalar {
         o 3 10 26 66
         kapi 1 5 10 -1 7.2
         sunak 0 12 10
-        dusman tazi 22 10
+        dusman yildirimci 23 10
         p 25 11 4
         o 29 14 14 62
         dusman avci 38 14
@@ -1075,7 +1075,7 @@ enum Haritalar {
         ruzgar 43 70 16 60 110
         dusman karga 60 30
         o 69 24 28 52
-        arena 1 71 95 24 40 : avci@90,24 karga@82,34 karga@86,36 | cellat@88,24 cellat@76,24 > tas:1 tilsim:kemikZar
+        arena 1 71 95 24 40 : yildirimci@90,24 karga@82,34 karga@86,36 | cellat@88,24 cellat@76,24 > tas:1 tilsim:kemikZar
         o 97 0 30 76
         b 102 12 4 14
         b 111 12 4 17
@@ -1086,7 +1086,7 @@ enum Haritalar {
         o 127 24 27 8
         i 127 24 27 8 1
         p 124 24 3
-        dusman yigin 140 24
+        seckin yigin lanetli 142 24 -1 puan:1 kul:240 : KIRK KEMİK
         sandik 1 151 24 tilsim:golgePelerin tas:1
         o 127 34 52 42
         b 136 34 14 4
@@ -1096,7 +1096,7 @@ enum Haritalar {
         p 148 36 4
         dusman avci 143 42
         dusman buyucu 156 34
-        arena 2 152 176 34 50 : cellat@170,34 avci@174,34 | canTas@168,34 karga@160,44 karga@166,45 > tas:1 iksir
+        arena 2 152 176 34 50 : cellat@170,34 avci@174,34 | yildirimci@172,34 cellat@160,34 karga@166,45 > tas:1 iksir
         k 153 24 1 4 1
         o 154 24 9 6
         i 154 24 9 6
@@ -1171,11 +1171,11 @@ enum Haritalar {
         i 37 16 30 12 2
         balta 43 28 10 150
         balta 57 28 10 140
-        dusman muhafiz 50 16
-        dusman duellocu 63 16
+        dusman muhafiz 52 16
+        dusman sancaktar 58 16
         o 67 16 30 16
         i 67 16 30 16 1
-        arena 1 69 95 16 30 : duellocu@90,16 | muhafiz@88,16 buyucu@92,16 > tas:1 tilsim:ilkKan
+        arena 1 69 95 16 30 : duellocu@90,16 | muhafiz@84,16 sancaktar@91,16 > tas:1 tilsim:ilkKan
         o 97 11 9 39
         i 97 11 9 39
         p 97 15 9
@@ -1196,9 +1196,9 @@ enum Haritalar {
         d 134 36 9
         p 137 38 3
         balta 128 50 9 140
-        dusman avci 131 38
+        dusman buyucu 131 38
         dusman muhafiz 126 38
-        dusman buyucu 150 38
+        seckin muhafiz zirhli 149 38 -1 tas:1 kul:260 : SUSKUN NÖBET
         o 156 12 8 38
         i 156 12 8 38
         p 156 34 3
@@ -1213,7 +1213,7 @@ enum Haritalar {
         kisayol 1 106 12 -1
         o 107 12 49 12
         i 106 12 50 12 1
-        arena 2 112 142 12 24 : muhafiz@118,12 duellocu@124,12 | cirak@120,12 | buyucu@116,12 muhafiz@138,12 > tas:1 tilsim:catlakCan
+        arena 2 112 142 12 24 : muhafiz@118,12 duellocu@124,12 | cirak@120,12 | sancaktar@118,12 muhafiz@138,12 > tas:1 tilsim:catlakCan
         k 96 11 1 4 1
         o 86 11 10 4
         i 86 11 10 4
@@ -1322,7 +1322,7 @@ enum Haritalar {
         p 75 18 7
         p 98 18 7
         z 84 13 12
-        arena 2 75 105 14 30 : buzSov@96,14 rahip@102,14 | canTas@90,14 zipkinci@79,18 zipkinci@101,18 > tas:1 kul:260
+        arena 2 75 105 14 30 : buzSov@96,14 rahip@102,14 | buzSov@90,14 zipkinci@79,18 zipkinci@101,18 > tas:1 kul:260
         o 107 14 15 9
         i 107 14 15 9 2
         sunak 1 114 14
@@ -1340,7 +1340,8 @@ enum Haritalar {
         balta 163 23 6 150
         o 170 14 36 19
         i 170 14 36 19 2
-        arena 4 172 204 14 32 : cirak@196,14 | muhafiz@180,14 buyucu@198,14 duellocu@194,14 | cirak@180,14 cirak@198,14 > tilsim:olumYemini puan:2 tas:2
+        dusman yansima 67 14
+        arena 4 172 204 14 32 : cirak@196,14 | muhafiz@180,14 buyucu@198,14 duellocu@194,14 | yansima@180,14 cirak@198,14 > tilsim:olumYemini puan:2 tas:2
         o 206 14 18 9
         i 206 14 18 9 2
         sunak 2 213 14
@@ -1357,7 +1358,7 @@ enum Haritalar {
         o 60 34 30 7
         i 60 34 30 7 2
         sandik 1 86 34 tas:2 kul:300
-        dusman duellocu 74 34
+        seckin duellocu emen 76 34 -1 puan:1 kul:280 : YARIM YÜZ
         s heykel 9 14
         s vazo 17 14
         s sutun 22 14
@@ -1459,8 +1460,8 @@ enum Haritalar {
         p 42 10 2
         b 54 12 13 2
         p 52 12 2
-        dusman muhafiz 40 10
-        dusman duellocu 50 12
+        dusman soytari 40 10
+        dusman muhafiz 51 12
         dusman buyucu 63 14
         o 67 14 9 24
         i 67 14 9 24
@@ -1477,9 +1478,8 @@ enum Haritalar {
         d 48 32 7
         balta 64 47 11 150
         balta 44 47 11 150
-        dusman cirak 54 34
-        dusman muhafiz 40 34
-        dusman avci 30 34
+        dusman soytari 60 34
+        seckin cirak ofkeli 40 34 1 tas:1 puan:1 : İLK ÇIRAK
         sandik 1 26 34 tas:3 kul:400
         o 24 34 7 24
         i 24 47 7 11

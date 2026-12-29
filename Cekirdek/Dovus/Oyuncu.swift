@@ -199,7 +199,7 @@ extension Dunya {
             if harita == nil || !harita!.carpar(hx, d[i].y + 256, px(7), px(40)) { o.x = sinirla(hx, px(solSinir + 12), px(sagSinir - 12)); if d[i].v.ucan == 0 { o.y = max(o.zem, d[i].y); o.zem = zeminAl(o.x, o.y + 256, px(7)) } }
             o.yon = y; parcaSac(o.x, o.y + px(24), 12, .ruh, 0); efekt("halka", o.x, o.y + px(24), 1, 2)
         }
-        hareketBasla(ad); o.critHazir = 0; ses("yetenek"); titre(.orta); efekt("halka", o.x, o.y + px(26), 1, 2)
+        imz.sonYetenek = (s, ad); hareketBasla(ad); o.critHazir = 0; ses("yetenek"); titre(.orta); efekt("halka", o.x, o.y + px(26), 1, 2)
         o.odenen = bedava ? 0 : h.bedel; if dogru { iadeEt(o.x, o.y + px(52)) }
         if is_ == .kurtul, tutsak { o.dokunulmaz = max(o.dokunulmaz, 16) }
         if !o.yerde { o.vy = max(o.vy, 120) }
@@ -229,13 +229,13 @@ extension Dunya {
     func tutul(_ i: Int, _ hasar: Int) {
         izKopar(); o.hal = .tutulu; o.kare = 0; o.tutan = d[i].no; o.tutHasar = hasar; o.vx = 0; o.zincir = 0; o.zincirSayac = 0; o.cekKare = 0; o.karsilaAni = 0; o.yon = d[i].x >= o.x ? 1 : -1; o.parla = 2
         if o.saldiriN != .degis { o.saldiriN = nil }; o.savunmaN = nil; o.donma = ayar.his.dondur(4); olcum.tutulma += 1; ahenk = ahenk * 3 / 4
-        efekt("kiv_engel", o.x + o.yon * px(8), o.y + px(26), o.yon, 3); sars(2, o.yon, 0); ses("tutuldu"); titre(.guclu)
+        efekt("kiv_engel", o.x + o.yon * px(8), o.y + px(26), o.yon, 3); sars(2, o.yon, 0); ses("tutuldu"); titre(.guclu); firsatVer(i)
     }
     func tutAdim() {
         o.kare += 1; o.kosuKare = 0
         guard let i = d.firstIndex(where: { $0.no == o.tutan && $0.hal == .saldiri }) else { serbest(); return }      // tutan öldü ya da kesildi
         o.vx = sinirla((d[i].x + d[i].yon * px(d[i].v.govde.x1 + 20) - o.x) / 9, -900, 900)
-        guard o.kare >= d[i].s.tutSure else { return }
+        guard o.kare >= d[i].tutSure else { return }
         let y = o.yon; o.hal = .yarali; o.kare = 0; o.vx = -y * 500; o.dokunulmaz = OyuncuVeri.dokunulmazYara; o.donma = ayar.his.dondur(6); o.parla = 2
         efekt("kiv_oyuncu", o.x + y * px(6), o.y + px(26), -y, 3); sars(2, -y, 0); ses("yaralan", cesit: 2); ses("bas", siddet: 60); titre(.orta); canAl(o.tutHasar); ruhEm(i); bossIsabet(i)
     }
@@ -511,6 +511,7 @@ extension Dunya {
         for m in h.mermi where m.kare == o.kare { oyuncuMermisi(m); if m.tur == .hilal, geli(.tirpan, 0) { oyuncuMermisi(m, yon: -o.yon) } }
         if o.silah == .testere, o.ad == .agir { testereAdim(h); if o.hal != .hareket { return } }
         if o.silah == .tabut, o.ad == .yet2, o.kare < h.hazirlik + h.etkin { o.dokunulmaz = max(o.dokunulmaz, 3) }      // gömü
+        if o.kare == h.hazirlik, imz.calinti > 0, !o.ad.yetenek, !o.son { bicakAt() }
         if o.kare == h.hazirlik { kuralTemas(h) } else if o.kare == h.hazirlik + h.etkin { kuralSon() }
         if o.kare == h.hazirlik {
             if h.kutu.x1 > h.kutu.x0 { iz = Iz(ad: izAdi(o.silah, h), no: o.hareketNo) }

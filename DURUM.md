@@ -1,5 +1,7 @@
 # 📍 DURUM (en yeni üstte; kısa tut)
-**Büyük güncelleme (`docs/PLAN.md`): Aşama 3 (boss'lar) yazıldı, Deniz'in onayı bekleniyor.** Sıradaki: Aşama 4 (düşmanlar), onaydan sonra. Aşama 1, 2 ve 3'ün **hiçbir şeyi denenmedi**: yalnız kod derlendi, yeni görsellerin sayfasına bakıldı. Test, bot ölçümü, kare çekimi, IPA ve APK yok (Deniz: yedi aşama bitince bir kez).
+**Büyük güncelleme (`docs/PLAN.md`): Aşama 4 (düşmanlar) yazıldı, Deniz'in onayı bekleniyor.** Sıradaki: Aşama 5 (yol ağacı), onaydan sonra. Aşama 1–4'ün **hiçbir şeyi denenmedi**: yalnız kod derlendi, yeni görsellerin sayfasına bakıldı. Test, bot ölçümü, kare çekimi, IPA ve APK yok (Deniz: yedi aşama bitince bir kez).
+- **Aşama 4 · düşmanlar:** eldeki 22 türün her birine tek imza ve tek cevap (çukur, kapan, gölge, patlama ve şimşek düşmana da işler). **On yeni tür**, her biri yalnız kendi bölümünde: Kan Uşağı, Körükçü, Asılı Madenci, Donmuş Nöbetçi, Dipteki, İpteki, Yıldırımcı, Sancaktar, Yansıma, Soytarı. Bölüm 4–11'de birer **adlı seçkin**. Kuyu havuzlarına hepsi girdi. İlk görülen imzanın adı ve cevabı bir kez yazılır. `docs/DUSMANLAR.md`
+- **Aşama 4'te ölçülmeyen:** bütün imza süreleri ve payları, yeni türlerin canı ve hasarı, seçkinlerin zorluğu, bölümlerin yeni zorluğu, 19 yeni ses (kulakla dinlenmedi). **Yazıldı, çalıştırılmadı:** `test/calistir.sh imza` (her imza oynanıyor mu, dövüş donuyor mu, yerli oranı, seçkin ödülü, eski kayıt).
 - **Aşama 3 · boss'lar:** on boss'un her biri tek fikrin çevresinde yeniden kuruldu (ışık, kan borcu, kardeşler, tırmanış, tempo, yükselen su, gölge, kovalamaca, sen, üç taç), her birinin üç evresi ayrı. **Yeni boss Ayna** bölüm 10'un sonunda, kendi salonu ve sunağıyla. Kaybolma, yer dalgası ve sahte hazırlık öteki boss'lardan çıkarıldı. `docs/DUSMANLAR.md`
 - **Son boss'ların canı** %28 indi (Gölge, Atlı, Çırak, Kral), Zangoç %12, Başrahip %19. İlk 15 saniye vuruşlar az acıtır ve kuralı gösterir. Yenilince boss kapısının önünden en çok 3 saniyede yeniden; 3. yenilgide ipucu, 5.'de Sakin kip.
 - **Aşama 3'te ölçülmeyen:** bütün süreler, canlar ve kazanma oranları; çanın, suyun, bacanın ve sürüşün payları; Ayna'nın yedi anısının uzunluğu; 15 yeni ses (kulakla dinlenmedi). **Yazıldı, çalıştırılmadı:** imza denetimi, orta %60–90, 60–110 saniye, her boss her evresinden, boss kuralıyla oynayan bot.
@@ -24,7 +26,7 @@
 ## Ne var
 - **Dünya:** Sığınak + 11 bağlı bölüm, 7 görünüş, sunak (dinlen, seviye, ağaç, donanım, dövme, geçiş), kestirme, geri alınan kül, mühürlü saray kapısı, yeni yolculuk. `docs/BOLUMLER.md`
 - **Dövüş:** 11 silah × 16 hareket (2 özel yetenek dahil), her silahın kendi kuralı ve ağacı, geçiş vuruşu, Ruh İptali, Büyük Hasat, Son Vuruş, karşılık, ahenk, 4 öz ve durum birleşimleri, duvar ve çift zıplama. `docs/DOVUS.md`
-- **Düşman:** 22 tür, 11 boss dövüşü (12 boss). `docs/DUSMANLAR.md` · **Gelişim:** 40 seviye, 54 düğüm, 18 tılsım. `docs/GELISIM.md`
+- **Düşman:** 32 tür (10'u bölgesel), 8 adlı seçkin, 11 boss dövüşü (12 boss). `docs/DUSMANLAR.md` · **Gelişim:** 40 seviye, 54 düğüm, 18 tılsım. `docs/GELISIM.md`
 - **Işık:** bütün ışıklar tek listeden; kenar ışığı, ışıktan kaçan gölge, sis, karanlık katmanı. `docs/MIMARI.md`
 - **Dipsiz Kuyu:** sonu olmayan dalga kipi; 5 kat ve 5 boss çukuru, 81 lütuf, seçkin düşman, rekor ve eşik ödülleri. Açılış ekranından da girilir. `docs/BOLUMLER.md`
 - **Kol:** Xbox düzeni ×2, bütün menüler kolla, titreşim, kopunca duraklar.
@@ -56,6 +58,10 @@
 - Telefon araması ya da başka uygulamayla kesilince sesin geri gelmesi.
 
 ## Kararlar
+- 29 Ara · Yansıma'nın ayrı görseli yok, oyuncunun kendi karelerini kullanır: hangi silahla gelirsen onunla karşına çıkar. Soytarı bölüm 11'de arena olmadığından yalnız gezer.
+- 29 Ara · Asılı Madenci'nin inişi ⛓, elinde tek silah olana ✖ gelir (tek silahlı tutuştan kurtulamaz). Tavan 6 ile 14 karo arasında değilse yerde dövüşür; İpteki de ip sığmayan yerde yaya.
+- 29 Ara · Karga'nın kaptığı kül azdır (taşıdığının sekizde biri, bölüme göre sınırlı) ve kargayı kaçıran yalnız onu yitirir: ölünce kül düşürme kuralı zaten var, ikinci bir ceza olmasın.
+- 29 Ara · Adlı seçkinler bir kez biçilir: sunakta geri gelselerdi taş ve puan sonsuz olurdu.
 - 29 Ara · Boss'a yenilince son sunak değil boss kapısının önü: 3 saniye kuralı yürüyüşe sığmıyordu. Boss dışında ölünce hâlâ son sunak.
 - 29 Ara · Kral'ın son tacında can bitince her isabet Ruh doldurur: Büyük Hasat beklemek değil, dövüşün sonu olsun.
 - 29 Ara · Ayna'nın canı yok, cevap sayılır: silahı güçlü olan da zayıf olan da aynı yedi soruyu cevaplar. Tek silah takana ⛓ sorusu karşılama olarak gelir.

@@ -47,8 +47,8 @@ extension Dunya {
         }
     }
     func dusmanGorsel(_ q: Dusman) -> String {
-        if q.v.boss, let a = bossGorsel(q) { return a }
-        let v = q.v, g = v.boss ? bossOn(q) : v.gorsel, k = q.kare
+        if q.v.boss { if let a = bossGorsel(q) { return a } } else if let a = imzaGorsel(q) { return a }
+        let v = q.v, g = v.boss ? bossOn(q) : (q.im.silahsiz ? "ors_s" : v.gorsel), k = q.kare
         if q.tur == .kukla {
             guard q.salinim > 40, q.hal == .vuruldu || q.hal == .dolan else { return "kukla_bekle_0" }
             let yas = q.donma > 0 ? 0 : 90 - q.salinim + (q.hal == .vuruldu ? q.kare : q.sersemSure)
@@ -57,7 +57,7 @@ extension Dunya {
         switch q.hal {
         case .dogus: return "\(g)_cokus_\(max(0, 3 - k / 9))"
         case .dolan, .yaklas: return q.yururken ? "\(g)_yuru_\(((q.yuruKare / 6) % 6 + 6) % 6)" : "\(g)_bekle_\((k + q.no * 13) / 11 % 4)"
-        case .saldiri: return q.s.kareAdi(v, k)
+        case .saldiri: return q.im.silahsiz && q.s.gorsel == "tepme" ? "ors_s" + q.s.kareAdi(v, k).dropFirst(3) : q.s.kareAdi(v, k)
         case .vuruldu: return "\(g)_\(["vyukari", "vorta", "vasagi"][q.poz.rawValue])_0"
         case .acik: return "\(g)_acik_\(k < 14 ? 0 : 1)"
         case .siper: return q.tur == .kalkanli ? "\(g)_itme_1" : "\(g)_vorta_0"
@@ -109,10 +109,10 @@ extension Dunya {
                 if let u = Dunya.karsiIsik(c.x, c.y - boy / 2, v.dx, isiklar, tm) { var k = Cizim.gorsel(c.ad, c.x - v.dx, c.y, ters: c.ters, saydam: u.guc); k.siluet = true; k.ton = u.renk; l.append(k) } }      // öbür yanda ikinci, sönük ışık
             l.append(hava && c.tonGuc == 0 && !c.parla && bolum != nil ? c.tonla(tm.ort, 45) : c)
         }
-        for q in d where q.hal != .dogus && !q.gorunmez && !q.bh.sak && gor(q.x, q.y) { golgeCiz(q.x, q.y, q.zem, max(16, q.v.govde.x1 * 2 + 8)) }
+        for q in d where q.hal != .dogus && !q.gorunmez && !q.bh.sak && !q.im.dalgic && q.im.kopya == 0 && gor(q.x, q.y) { golgeCiz(q.x, q.y, q.zem, max(16, q.v.govde.x1 * 2 + 8)) }
         golgeCiz(o.x, o.y, o.zem, 24)
         for a in alanlar where gor(a.x, a.y) { alanCiz(a, &l, ex(a.x), ey(a.y)) }
-        mermiYerIsareti(&l, ex, ey)
+        mermiYerIsareti(&l, ex, ey); imzaArka(&l, ex, ey)
         for g in golgeler { l.append(.gorsel(g.gorsel, ex(g.x), ey(g.y), ters: g.yon < 0, saydam: max(8, 42 - g.kare * 3)).tonla(0x9a80ff, 60)) }
         for p in patlamalar { if let g = p.golge { l.append(.gorsel(g, ex(p.x), ey(p.y) + 22, ters: p.yon < 0, saydam: 40 + p.kare % 6 * 4).tonla(0x9a80ff, 80)) }; if p.tas { l.append(.gorsel("mezartasi_0", ex(p.x), ey(p.y) + 14, parla: p.bekle < 24 && p.bekle / 3 % 2 == 0)) } }
         for y in yankilar where y.bekle == 0 { let h = SilahVeri.tablo[y.silah.rawValue][y.ad.rawValue]; l.append(.gorsel(Dunya.hareketGorsel(y.silah, h, y.kare), ex(y.x), ey(y.y), ters: y.yon < 0, saydam: 58).tonla(0x60e8e8, 85)); if h.kutu.x1 > 0, let g = Dunya.izGorsel(izAdi(y.silah, h), y.kare - h.hazirlik) { l.append(.gorsel(g, ex(y.x), ey(y.y), ters: y.yon < 0, saydam: 60).tonla(0x60e8e8, 60)) } }
@@ -122,12 +122,12 @@ extension Dunya {
             for j in 0...n { let kavis = (n * n / 4 - (j - n / 2) * (j - n / 2)) * 26 / max(1, n * n), X = ex(p.x) + ux * j / n, Y = ey(p.y) - 30 - uy * j / n - kavis, on = abs(j - bas) < 2; l.append(.kutu(on ? X - 1 : X, on ? Y - 1 : Y, on ? 4 : 2, on ? 4 : 2, on ? 0xfff6d0 : SeckinHuy.koruyan.renk, saydam: on ? 100 : 70)) }
         } }
         // düşmanlar: saldıran en önde
-        for q in d.sorted(by: { ($0.saldiriyor ? 1 : 0, $0.no) < ($1.saldiriyor ? 1 : 0, $1.no) }) where gor(q.x, q.y, 110) && !q.gorunmez && !q.bh.sak {
+        for q in d.sorted(by: { ($0.saldiriyor ? 1 : 0, $0.no) < ($1.saldiriyor ? 1 : 0, $1.no) }) where gor(q.x, q.y, 110) && !q.gorunmez && !q.bh.sak && !q.im.dalgic {
             if q.hal == .olu && q.kare > (q.v.boss ? 110 : 40) && q.kare % 4 < 2 { continue }
             let t = q.donma > 0 && q.hal != .saldiri || q.irkil > 0 ? (kare % 2 == 0 ? 1 : -1) : 0        // duraksamada yalnız vurulan titrer
             var c = Cizim.gorsel(dusmanGorsel(q), ex(q.x) + t, ey(q.y), ters: q.yon < 0, parla: q.parla > 0)
             let kor = q.huy == nil && q.canli && koruyan(q) != nil; if let h = kor ? .koruyan : q.huy, q.canli { for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { var k = Cizim.gorsel(c.ad, c.x + dx, c.y + dy, ters: c.ters, saydam: (kor ? 34 : 62) + kare / 7 % 4 * 9); k.siluet = true; k.ton = h.renk; l.append(k) } }      // seçkinin ve korunanın çevresi parlar
-            if q.durum[1] > 0 { c = c.tonla(0x8cc0ff, 75) } else if q.durum[0] > 0 { c = c.tonla(0xffa060, 30 + kare / 5 % 3 * 12) } else if q.durum[2] > 0 { c = c.tonla(0xe090e0, 32) } else if q.durum[3] > 0 { c = c.tonla(0xffe08c, 40) } else if q.hal == .kukre { c = c.tonla(0xffc080, 40) } else if q.v.boss { c = bossTon(q, c) }
+            if q.durum[1] > 0 { c = c.tonla(0x8cc0ff, 75) } else if q.durum[0] > 0 { c = c.tonla(0xffa060, 30 + kare / 5 % 3 * 12) } else if q.durum[2] > 0 { c = c.tonla(0xe090e0, 32) } else if q.durum[3] > 0 { c = c.tonla(0xffe08c, 40) } else if q.hal == .kukre { c = c.tonla(0xffc080, 40) } else if q.v.boss { c = bossTon(q, c) } else { c = imzaTon(q, c) }
             kisi(c, q.govde.y1); if q.canli { isaretlerCiz(q, &l, ex(q.x), ey(q.y)) }; savurusCiz(q, &l, ex(q.x), ey(q.y)); bossEtki(q, &l, ex(q.x), ey(q.y))
             if q.koruma > 0 { l.append(.gorsel("kalkanruh_\(kare / 6 % 3)", ex(q.x), ey(q.y) - q.v.govde.y1 / 2, saydam: 45 + q.koruma * 12)) }
             if q.hal == .saldiri, q.s.ozel == .bekle, q.kare < q.s.hazirlik, q.kare > 8 { let y = ey(q.y) - 30, X = ex(q.x) + q.yon * 14, en = 300; l.append(.kutu(q.yon > 0 ? X : X - en, y, en, 1, 0xffc850, saydam: q.s.hazirlik - q.kare < 10 ? 90 : 35)) }      // nişan çizgisi
@@ -142,12 +142,13 @@ extension Dunya {
         if o.hal == .hareket && o.h.dalis && o.cakmaDus { l.append(.gorsel("iz_\(o.silah == .tirpan ? "" : o.silah.on + "_")cakma_\(kare / 2 % 2)", ex(o.x), oy + 4, ters: o.yon < 0)) }
         if o.hal == .hareket && o.ad == .hafif2 && o.parlamaSayac >= OyuncuVeri.parlamaBasla && o.parlamaSayac < OyuncuVeri.parlamaBasla + 10 { l.append(.gorsel("parilti_\(min(4, (o.parlamaSayac - 3) / 2))", ex(o.x) + o.yon * 14, oy - 64)) }
         if o.critHazir > 0 || o.gecisCrit > 0, kare % 8 < 4 { l.append(.gorsel("parilti_\(kare / 8 % 2)", ex(o.x) + o.yon * 10, oy - 50)) }
+        if imz.calinti > 0 { calintiCiz(&l, ex(o.x), oy) }
         gostergeCiz(&l, ex(o.x), oy); baglarCiz(&l, ex, ey, oy)
         if o.karsilik > 0 { let a = o.karsilik * 14 / OyuncuVeri.karsilikSure; l.append(.kutu(ex(o.x) - a, oy + 4, a * 2, 1, 0xfff0b0)) }
         if o.hal == .tutulu, let q = d.first(where: { $0.no == o.tutan }) {      // ⛓: bağ, kalan süre ve işaret
             let X = ex(o.x), Y = oy - 28, dx = ex(q.x) + q.yon * 8 - X, dy = ey(q.y) - q.v.govde.y1 * 6 / 10 - Y, n = max(2, abs(dx) / 6)
             for i in 0...n { let sark = i * (n - i) * 6 / max(1, n * n / 2), a = X + dx * i / n, b = Y + dy * i / n + sark + (o.kare < 8 ? 0 : kare / 2 % 2); l.append(.kutu(a - 2, b - 1, i % 2 == 0 ? 5 : 3, i % 2 == 0 ? 2 : 3, 0x35305c)); l.append(.kutu(a - 1, b - 1, i % 2 == 0 ? 3 : 1, 1, 0xc3d2e8)) }
-            let kal = max(0, q.s.tutSure - o.kare) * 22 / max(1, q.s.tutSure); l.append(.gorsel("isaret_tut_\(o.kare / 5 % 2 + 1)", X, oy - 66)); l.append(.kutu(X - 12, oy - 54, 24, 3, 0x120d26, saydam: 85)); l.append(.kutu(X - 11, oy - 53, kal, 1, 0xfff0b0))
+            let kal = max(0, q.tutSure - o.kare) * 22 / max(1, q.tutSure); l.append(.gorsel("isaret_tut_\(o.kare / 5 % 2 + 1)", X, oy - 66)); l.append(.kutu(X - 12, oy - 54, 24, 3, 0x120d26, saydam: 85)); l.append(.kutu(X - 11, oy - 53, kal, 1, 0xfff0b0))
         }
         for e in efektler where gor(e.x, e.y, 90) { l.append(.gorsel("\(e.ad)_\(min(e.son - 1, e.kare / e.tut))", ex(e.x), ey(e.y), ters: e.yon < 0)) }
         bossOnde(&l, ex, ey); isikCiz(&l, isiklar, ex, ey)
@@ -156,7 +157,7 @@ extension Dunya {
         havaCiz(&l, isiklar, kx, zy, on: true)
         if bolum != nil || karartma > 0 { karanlikCiz(&l, ex, oy, tm) }; if bs != nil { karanlikIsaret(&l, ex(o.x), oy) }
         parlamaCiz(&l, isiklar, ex(o.x)); vinyetCiz(&l)
-        for q in d where q.canli && !q.gorunmez && !q.bh.sak && !q.uyku && gor(q.x, q.y, 60) && (q.tur != .kukla || q.gorunCubuk > 0) { ustCiz(q, &l, ex(q.x), ey(q.y) - q.govde.y1) }
+        for q in d where q.canli && !q.gorunmez && !q.bh.sak && !q.im.dalgic && !q.uyku && gor(q.x, q.y, 60) && (q.tur != .kukla || q.gorunCubuk > 0) { ustCiz(q, &l, ex(q.x), ey(q.y) - q.govde.y1) }
         for s in sayilar {
             let y = ey(s.y) - (s.kare < 6 ? s.kare * 3 : 18 + (s.kare - 6) / 4)
             if s.crit { l.append(.gorsel("parilti_\(s.kare < 5 ? 1 : 0)", ex(s.x) - Yazi.en("\(s.deger)") / 2 - 7, y + 7)) }
@@ -209,7 +210,7 @@ extension Dunya {
             switch m.tur {
             case .alev, .kor, .mum: ekle(0, ex(m.x), ey(m.y) - (m.tur == .kor ? 20 : 0), 40, 0xff9040)
             case .ruhTopu, .hilal, .cark, .halka: ekle(0, ex(m.x), ey(m.y), 34, m.bizim || m.tur == .hilal || m.tur == .cark ? 0x70f0f0 : 0xc090ff)
-            case .simsek: ekle(1, ex(m.x), ey(m.y) - 40, 50, 0xc0d0ff)
+            case .simsek, .yildirim: ekle(1, ex(m.x), ey(m.y) - 40, 50, 0xc0d0ff)
             case .dalga where m.sarsinti: ekle(0, ex(m.x), ey(m.y) - 8, 30, 0xff9040)
             default: break
             }
@@ -275,7 +276,7 @@ extension Dunya {
             case .yazi: if q.y > 0 { l.append(.gorsel("tabela_0", X, Y)) }
             case .alev:
                 l.append(.gorsel("alevagzi_0", X, Y)); let f = (kare + q.faz) % q.sure
-                if f < 26 { if f % 8 < 4 { l.append(.kutu(X - 4, Y - 6 - f / 6, 8, 2, 0xffc850, saydam: 70)) } } else if f < 74 { l.append(.gorsel("korsutun_\(f < 30 ? 0 : 1 + f / 3 % 3)", X, Y)) }
+                let ek = alevEki(q); if ek != 0, f >= 26, f < 74 { for i in 1...3 { l.append(.gorsel("alev_\((kare / 4 + i) % 4)", X + ek * i / 3, Y - 12)) } }; if f < 26 { if f % 8 < 4 { l.append(.kutu(X - 4, Y - 6 - f / 6, 8, 2, 0xffc850, saydam: 70)) } } else if f < 74 { l.append(.gorsel("korsutun_\(f < 30 ? 0 : 1 + f / 3 % 3)", X, Y)) }
             case .balta:
                 let (bx, by) = baltaYeri(q), ux = bx - kx, uy = zy - by; for i in 0..<max(1, q.h / 12) { let t = i * 12; l.append(.gorsel("baltazincir_0", X + (ux - X) * t / q.h, Y + (uy - Y) * t / q.h)) }
                 l.append(.gorsel("balta_\(sinirla((bx - q.x) * 5 / max(1, q.h) + 2, 0, 4))", ux, uy))
@@ -318,7 +319,8 @@ extension Dunya {
         switch a.tur {
         case .iz: l.append(.kutu(X - a.yar, Y - 1, a.yar * 2, 2, 0x9060c8, saydam: s * 7 / 10)); l.append(.kutu(X - a.yar + (kare / 3 + a.x) % (a.yar * 2), Y - 4 - kare % 3, 2, 3, 0xc494f0, saydam: s))
         case .kan: l.append(.kutu(X - a.yar, Y, a.yar * 2, 2, 0x7a3f8c, saydam: s * 8 / 10)); l.append(.kutu(X - a.yar + 5, Y - 1, a.yar * 2 - 12, 1, 0xc494f0, saydam: s * 7 / 10))
-        case .kor: for i in 0..<2 { l.append(.gorsel("alev_\((kare / 5 + i * 2) % 4)", X - 6 + i * 12, Y - 5, saydam: s)) }
+        case .kor: for i in 0..<2 { l.append(.gorsel("alev_\((kare / 5 + i * 2) % 4)", X - 6 + i * 12, Y - 5, saydam: s)) }; if a.yar > 20 { for i in [-a.yar + 6, a.yar - 6] { l.append(.gorsel("alev_\((kare / 5 + i) % 4 < 0 ? 0 : (kare / 5 + i) % 4)", X + i, Y - 4, saydam: s)) } }      // körüğün uzattığı alev
+        default: imzaAlanCiz(a, &l, X, Y, s)
         }
     }
     /// Düşecek ya da çıkacak şeyin yerdeki izi: şekil + daralan çizgi
@@ -364,7 +366,8 @@ extension Dunya {
             }
         }
         if q.hal == .sersem { let g = q.v.boss ? 24 : 15; for i in 0..<3 { let f = (kare * 2 + i * 40) % 120, a = f < 60 ? f : 120 - f; l.append(.kutu(X - g + a * g / 30, ust - 8 + (f < 60 ? 2 : -1), 3, 3, 0xffc850)); l.append(.kutu(X - g + 1 + a * g / 30, ust - 7 + (f < 60 ? 2 : -1), 1, 1, 0xfff0b0)) }; if o.yerde && abs(q.x - o.x) < px(DusmanVeri.infazMenzil + (q.v.boss ? 24 : 0)) && kare / 6 % 2 == 0 { l.append(.gorsel("parilti_1", X, ust - 24)) } }
-        if let h = q.huy { Yazi.yaz(SeckinHuy.adlar[h.rawValue], X, ust - 24 - (q.hal == .saldiri ? 14 : 0), ton: "k", orta: true, &l) }
+        if !q.v.boss { imzaUst(q, &l, X, ust) }
+        if let h = q.huy { Yazi.yaz(q.adi.isEmpty ? SeckinHuy.adlar[h.rawValue] : q.adi, X, ust - 24 - (q.hal == .saldiri ? 14 : 0), ton: "k", orta: true, &l) }
         if q.gorunCubuk > 0 && q.tur != .kukla && !q.v.boss || q.huy != nil {
             let g = 26, y = ust - 9; l.append(.kutu(X - g / 2 - 1, y - 1, g + 2, 7, 0x0d0b18)); l.append(.kutu(X - g / 2, y, g * max(0, q.gecikenCan) / q.enCok, 3, 0xf7f0dc)); l.append(.kutu(X - g / 2, y, max(1, g * max(0, q.can) / q.enCok), 3, 0xc494f0))
             l.append(.kutu(X - g / 2, y + 4, g * min(q.v.dengeEnCok, q.denge) / q.v.dengeEnCok, 1, 0xffc850))
