@@ -262,7 +262,7 @@ extension Oyun {
         }
         let i = min(secBolum, Oyun.dunyaYer.count - 1); u.kutu(16, 192, 413, 46, 0x1b1636, saydam: 80); u.cerceve(16, 192, 413, 46, 0x352e58); u.yazi(gorulen(i) ? BolumVeri.hepsi[i].ad : "BİLİNMEYEN YER", 26, 196, "k")
         let s = k.sunaklar.filter { $0.hasPrefix("\(i).") }; if s.isEmpty { u.yazi("BURADA YAKTIĞIN SUNAK YOK", 26, 214, "s") }
-        for (j, a) in s.enumerated() { let n = Int(a.split(separator: ".")[1]) ?? 0; u.dugme(i == 0 ? "SUNAK" : (n == 0 ? "GİRİŞ SUNAĞI" : "BOSS SUNAĞI"), 26 + j * 112, 211, 106, 22) { [self] in cal("kapi", .orta); karart { [self] in kahYaz { $0.bolum = i; $0.sunak = n }; bolumeGir(i, sunak: n, tasi: false) } } }
+        for (j, a) in s.enumerated() { let n = Int(a.split(separator: ".")[1]) ?? 0; u.dugme(i == 0 ? "SUNAK" : (n == 0 ? "GİRİŞ SUNAĞI" : (i == 10 && n == 1 ? "ORTA SUNAK" : "BOSS SUNAĞI")), 26 + j * 112, 211, 106, 22) { [self] in cal("kapi", .orta); karart { [self] in kahYaz { $0.bolum = i; $0.sunak = n }; bolumeGir(i, sunak: n, tasi: false) } } }
         geriDugme(u, 356, 212)
     }
     private func haritaEkrani(_ u: Ui) {

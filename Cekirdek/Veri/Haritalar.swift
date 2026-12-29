@@ -1299,7 +1299,7 @@ enum Haritalar {
         fener 172 12
         """,
         """
-        boyut 214 50
+        boyut 269 50
         ad AYNALI SALON
         tema saray
         carpan 240 160 350
@@ -1341,8 +1341,16 @@ enum Haritalar {
         o 170 14 36 19
         i 170 14 36 19 2
         arena 4 172 204 14 32 : cirak@196,14 | muhafiz@180,14 buyucu@198,14 duellocu@194,14 | cirak@180,14 cirak@198,14 > tilsim:olumYemini puan:2 tas:2
-        o 206 14 7 9
-        kapi 2 210 14 1 11.1
+        o 206 14 18 9
+        i 206 14 18 9 2
+        sunak 2 213 14
+        yazi 219 14 SON AYNA HEPSİNİ BİRDEN HATIRLAR
+        o 224 14 36 19
+        i 224 14 36 19 2
+        boss 1 226 258 14 32 : ayna@242,14 > puan:2 tas:2
+        o 260 14 8 9
+        i 260 14 8 9 2
+        kapi 2 265 14 1 11.1
         p 56 24 3
         o 56 27 4 14
         i 56 27 4 14
@@ -1391,6 +1399,17 @@ enum Haritalar {
         s heykel 203 14 -1
         s avize 184 32
         s avize 192 32
+        s vazo 208 14
+        s tablo 217 17
+        s sutun 226 14
+        s perde 228 32
+        s vitray 233 17
+        s vitray 251 17
+        s perde 256 32
+        s sutun 257 14
+        s avize 235 32
+        s avize 249 32
+        s heykel 262 14 -1
         s kitaplik 64 34
         s vazo 69 34
         s kitaplik 80 34
@@ -1410,6 +1429,10 @@ enum Haritalar {
         mesale 173 20
         mesale 203 20
         mesale 209 18
+        mesale 221 18
+        mesale 230 20
+        mesale 254 20
+        mesale 263 18
         mesale 58 34
         mesale 72 38
         mesale 84 38
@@ -1417,6 +1440,7 @@ enum Haritalar {
         fener 72 14
         fener 121 14
         fener 169 14
+        fener 222 14
         """,
         """
         boyut 150 72

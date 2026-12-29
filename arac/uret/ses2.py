@@ -1,5 +1,5 @@
 # Yeni oyun sesleri, hepsi kodla: Kaynak/ses/<ad>_<çeşit>.wav (32 kHz, mono, 16 bit; ortam döngüleri 16 kHz). Örnek kayıt yok.
-# Kullanım: python3 arac/uret/ses2.py [grup ya da ad …]   gruplar: silah etki dusman dunya olum boss ortam (boşsa hepsi, ~7 sn). Sonunda ölçüm tablosu basar.
+# Kullanım: python3 arac/uret/ses2.py [grup ya da ad …]   gruplar: silah kural sahne etki dusman dunya olum boss ortam (boşsa hepsi, ~7 sn). Sonunda ölçüm tablosu basar.
 # Her ses kendi adından tohumlanır: tek başına da üretilse hepsiyle birlikte de üretilse aynı çıkar.
 # Kalıp: tık (ilk 10 ms) + gövde (telefonda duyulan 200–1200 Hz) + malzeme + kısa kuyruk.
 import os, sys, zlib, numpy as np, wave
@@ -139,6 +139,22 @@ yaz('testere_kilit', 0, lambda: oda(top((tik(1800, .016), .9, 0), (vur('demir', 
 yaz('sicak_patla', 0, lambda: oda(top((tik(1500, .02), .8, 0), (bas(240, 52, .4, .04, 4.4), 1, 0), (alev(.5, (0, 3600), (1, 420)) * zarf(int(.5 * H), .003, .12), .9, 0), (sac(14, .26, lambda: vur('celik', rg.uniform(1500, 3600), rg.uniform(.1, .3)), 1.4), .6, .01)), .35, .14), -13)
 yaz('sogut', 0, lambda: oda(top((hava(.7, [(0, 6200), (.15, 5200), (1, 2100)], .7, .05, 1.4), 1, 0), (bas(210, 70, .18, .026, 3), .7, 0), (alev(.4, (0, 2400), (1, 500)) * zarf(int(.4 * H), .004, .1), .6, 0)), .3, .12), -15.5)
 yaz('emir', 0, lambda: top((tik(3600, .006), .4, 0), (cing(784, .06, 1, .26), .6, 0), (islik(.18, (0, 620), (1, 1240), tp=.15), .7, 0), (hava(.12, [(0, 1100), (1, 3400)], .45, .5, 1.4), .5, .02)), -22)
+
+GRUP = 'sahne'   # ---------------------------------------------------------------- boss kuralları: her fikrin kendi sesi (Dovus/BossKural.swift)
+yaz('fener_don', 0, lambda: top((vur('demir', 640, .8), .8, 0), (girtlak(.34, [(0, 60), (.5, 92), (1, 66)], [(0, 'tahta'), (1, 'kapi')], .05, .16, par=.95, oyna=.05), .7, .02), (hava(.3, [(0, 500), (1, 1700)], .5, .5, 1.3), .5, .03)), -20)
+yaz('sis_ses', 0, lambda: oda(top((islik(.4, (0, 990), (.6, 1480), (1, 740), tp=.3), .9, 0), (agiz(boya(.4, lambda F, T: sirt(F, 2100, 1.3)), [(0, 'a'), (.5, 'i'), (1, 'u')], .95) * egri(.4, .5, 1.2), 1, 0), (tik(2600, .01), .4, .3)), .3, .16), -16)
+yaz('arena_can', 0, lambda: oda(top((tik(1700, .016), .7, 0), (dev_can(246.9, 1.5, .8, 1.3), 1, 0), (bas(220, 90, .2, .03, 3.4), .7, 0)), .5, .2), -13.5)
+yaz('can_tempo', 0, lambda: top((bas(190, 98, .12, .018, 3), 1, 0), (dev_can(196, .32, .12), .6, 0), (tik(1500, .008), .3, 0)), -19.5)
+yaz('su_yuksel', 0, lambda: oda(top((boya(1.1, lambda F, T: sirt(F, ara(T, (0, 260), (.5, 900), (1, 520)), 1.1)) * egri(1.1, .45, 1.2), 1, 0), (sac(30, .9, lambda: kabar(rg.uniform(280, 1100), rg.uniform(.012, .03)), .8), .8, .05), (bas(120, 58, .5, .1, 3), .6, .1)), .4, .18), -16.5)
+yaz('kabarcik', 0, lambda: top(*[(kabar(f, .022, .4), g, d) for f, g, d in ((420, 1, 0), (560, .8, .07), (730, .7, .13), (610, .5, .19))]), -21)
+yaz('buz_don', 0, lambda: oda(top((hava(.3, [(0, 1800), (1, 8200)], .6, .8, 1.2), .8, 0), *[(vur('cam', 900 * 2 ** (2.4 * j / 11) * rg.uniform(.96, 1.04), .7), .4 + .04 * j, .26 * (j / 11) ** .8) for j in range(12)], (vur('buz', 620, 2), 1, .28), (bas(200, 84, .2, .03, 3), .7, .28)), .35, .16), -14.5)
+for i in range(2): yaz('nal', i, lambda: top((vur('tas', (520, 610)[i], .6), 1, 0), (vur('demir', (1180, 1320)[i], .25), .5, 0), (bas(180, 80, .1, .016, 3), .8, 0), (vur('tas', (460, 540)[i], .5), .7, .065), (pat(.05, 300, 1600, .012), .5, .002)), -18.5)
+yaz('at_dus', 0, lambda: oda(top((girtlak(.5, [(0, 700), (.15, 1080), (.6, 760), (1, 420)], [(0, 'i'), (.4, 'e'), (1, 'a')], .01, .22, .95, par=.9, nef=.35, puruz=.4, tit=(14, .06)) * titre(.5, 14, .5), .8, 0), (bas(210, 46, .5, .06, 5), 1, .22), *[(vur('levha', f, .9), g, d) for f, g, d in ((520, .8, .24), (410, .7, .33), (350, .6, .45), (480, .35, .58))], (vur('tas', 230, 1.8), .8, .23)), .35, .16), -13)
+yaz('ayna_catla', 0, lambda: oda(top((tik(4600, .008), .8, 0), (vur('cam', 1480, 1.3), 1, 0), (vur('cam', 2350, .8), .7, .012), (sac(16, .28, lambda: vur('cam', rg.uniform(2200, 6400), rg.uniform(.3, .8)), 1.6), .8, .02), (bas(260, 120, .12, .016, 2.6), .5, 0)), .3, .16), -15)
+yaz('ayna_kir', 0, lambda: kes(oda(top((tik(2600, .02), .9, 0), (bas(230, 52, .5, .05, 4.6), .9, 0), (vur('cam', 760, 2), 1, 0), (sac(70, .9, lambda: vur('cam', rg.uniform(1300, 6600), rg.uniform(.4, 1.2)), 1.5), 1, .01), (koro(1.1, (220, 261.6, 329.6), [(0, 'a'), (.5, 'o'), (1, 'u')], 2, .03, .6), .5, .05), (sac(14, .5, lambda: vur('cam', rg.uniform(2600, 5200), .5), 1), .5, .8)), .6, .22), 2, .4), -11.5)
+yaz('tac', 0, lambda: oda(top((tik(2400, .014), .7, 0), (cing(1046.5, .4, 1, .9), .9, 0), (cing(1568, .3, 1, .7), .7, .03), (vur('celik', 1320, 1.6), .8, 0), (bas(220, 92, .18, .026, 3), .6, 0), (sekme(lambda: vur('celik', rg.uniform(1980, 2120), .35), 5, .5, .66), .5, .5)), .5, .2), -14)
+yaz('mum_son', 0, lambda: oda(top((hava(.5, [(0, 3400), (.3, 1500), (1, 260)], .8, .08, 1.3), 1, 0), (bas(170, 44, .7, .12, 4), .9, .06), (koro(.7, (146.8, 155.6), [(0, 'o'), (1, 'u')], 2, .04, .4), .5, .08)), .5, .2), -14.5)
+yaz('karanlik_ses', 0, lambda: oda(top((vur('ahsap', 210, 1.2), 1, 0), (pat(.05, 220, 1100, .014), .7, 0), (girtlak(.22, [(0, 84), (1, 58)], [(0, 'o'), (1, 'u')], .02, .09, .8, par=.94, nef=.4, puruz=.5), .8, .05)), .3, .18), -17)
 
 GRUP = 'etki'   # ---------------------------------------------------------------- patlama, durum, küçük sevinçler
 yaz('patlama', 0, lambda: oda(top((tik(1300, .02), .9, 0), (pat(.09, 500, 3200, .014), .8, 0), (bas(225, 46, .6, .05, 5), 1, 0), (boya(.8, lambda F, T: (F > 110) / (1 + (F / ara(T, (0, 7000), (.12, 2400), (.5, 750), (1, 320))) ** 4)) * zarf(int(.8 * H), .002, .15), .9, 0), (bas(180, 60, .36, .05, 4), .5, .055), (citirti(.7, 130, 1300, 7000, 1.1), .4, .05)), .35, .22), -10.5, 1.9)

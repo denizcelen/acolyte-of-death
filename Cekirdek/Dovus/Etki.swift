@@ -140,7 +140,8 @@ extension Dunya {
     /// Vuruş hissi olmadan can düşürür (yanık, kan)
     func canDus(_ i: Int, _ h: Int, etiket: String = "") {
         guard d[i].canli else { return }
-        d[i].can -= h; d[i].canSayac = HisVeri.canErimeKare; d[i].gorunCubuk = max(d[i].gorunCubuk, 120); olcum.verilen += h
+        if d[i].tur == .ayna { return }
+        d[i].can -= h; if d[i].v.boss { canKilit(i) }; d[i].canSayac = HisVeri.canErimeKare; d[i].gorunCubuk = max(d[i].gorunCubuk, 120); olcum.verilen += h
         if d[i].tur == .kukla { d[i].can = max(1, d[i].can) }
         if h > 2 { sayiEkle(h, d[i].x + px(gorselRast.arasi(-8, 8)), d[i].y + px(d[i].v.govde.y1), crit: !etiket.isEmpty, etiket) }
         if d[i].can <= 0 { oldur(i, d[i].x >= o.x ? 1 : -1, .hafif, firlat: 0) }

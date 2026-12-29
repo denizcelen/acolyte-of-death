@@ -15,7 +15,7 @@
 ### Aşama 2 · Silahlar
 - [x] 7 silahın kuralı ve yetenek işleri · [x] 4 yeni silah (test odası, harita, kuyu) · [x] silah ağacı (+1…+5, biçim A/B) · [x] Ruh iadesi · [x] karşılama ve kaçış dengesi (hepsi 29 Ara; derlendi, denenmedi; ölçütler son turda)
 ### Aşama 3 · Boss'lar
-- [ ] 10 boss'un tek fikri · [ ] Ayna (yeni) · [ ] ortak hareketlerin çıkarılması · [ ] can, süre, ipucu, 3 saniyede yeniden dövüş
+- [x] 10 boss'un tek fikri · [x] Ayna (yeni) · [x] ortak hareketlerin çıkarılması · [x] can, süre, ipucu, 3 saniyede yeniden dövüş (hepsi 29 Ara; derlendi, denenmedi; ölçütler son turda)
 ### Aşama 4 · Düşmanlar
 - [ ] 22 imza · [ ] 10 yeni tür · [ ] yolculukta seçkin düşman · [ ] kuyu havuzları
 ### Aşama 5 · Yol ağacı

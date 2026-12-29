@@ -23,9 +23,9 @@ extension Dunya {
         case .zipkin:
             let vx = q.yon * v.hiz; ekle(bx, by, vx, sinirla((hy - by) * v.hiz / max(px(30), abs(o.x - bx)), -700, 700)); ses("ok_at", perde: 70, x: q.x)
         case .alev, .tas, .mum:
-            for k in 0..<m.adet {      // yay çizer; ortadaki oyuncuya düşer
-                let t = max(26, min(62, abs(piksel(o.x - bx)) * 256 / v.hiz)), sapma = (2 * k - m.adet + 1) * m.yayil / 2
-                ekle(bx, by, (o.x - bx) / t + sapma, (hy - px(12) - by) / t + v.cekim * t / 2)
+            for k in 0..<m.adet {      // yay çizer; ortadaki oyuncuya düşer (Bekçi gördüğü yere atar)
+                let ox = hedefX(i), t = max(26, min(62, abs(piksel(ox - bx)) * 256 / v.hiz)), sapma = (2 * k - m.adet + 1) * m.yayil / 2
+                ekle(bx, by, (ox - bx) / t + sapma, (hy - px(12) - by) / t + v.cekim * t / 2)
             }
             ses(m.tur == .tas ? "savur_orta" : "alev_at", x: q.x)
         case .dalga, .halka:
@@ -111,7 +111,7 @@ extension Dunya {
                 if let h = harita, abs(z - q.y) > px(17) || h.carpar(nx, z + 1, px(3), px(8)) || nx < px(solSinir) || nx > px(sagSinir) { mermiler[m].omur = 0; efekt("toz", q.x, q.y, q.yon, 3); continue }
                 mermiler[m].x = nx; mermiler[m].y = z; if q.kare % 6 == 0 { parcaSac(nx, z + px(4), 1, q.tur == .yarik ? .tas : .ruh, 0) }
             } else {
-                mermiler[m].x += vx; mermiler[m].y += vy
+                mermiler[m].x += vx; mermiler[m].y += vy; if q.tur == .buz, suDondur(m) { continue }
                 let n = mermiler[m]
                 if harita == nil ? (n.y <= 0 && v.cekim + (q.tur == .yagmur ? 1 : 0) > 0) : harita!.carpar(n.x, n.y, px(3), px(4)) {
                     if q.tur == .cark { mermiler[m].kare = max(22, q.kare); mermiler[m].x = q.x; vx = -vx / 2 } else { mermiCarpti(m, q); continue }

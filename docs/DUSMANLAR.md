@@ -36,19 +36,26 @@ Hazırlık karesi ve işaret: ◆ karşılanır · ✖ kaç · ▼ zıpla · ◯
 
 **Seçkin** (yalnız Dipsiz Kuyu; adı ve renkli dış çizgisi görünür): **zırhlı** dengesi kırılana dek hasarın %45'ini keser · **öfkeli** daha hızlı yürür, yarı süre bekler · **lanetli** ölürken patlar, uzaklaş · **ruh emen** (6. derinlik) isabet ederse iyileşir ve Ruh'unu alır · **koruyan** (8.) yakınındakilerin aldığı hasarı %55 keser, altın ışığını izle ve önce onu biç. Ağır, uçan ve patlayan türden seçkin çıkmaz.
 
-## Boss'lar (`Veri/BossVeri.swift`; evre canın yüzdesiyle, her saldırıdan usta bot hasarsız çıkabilir)
-| Boss · can (HV) | Öğrettiği | Saldırılar |
-|---|---|---|
-| **Mezar Bekçisi** 95 | ritim | savurma 34◆ · çakma 46▼ · üçlü 34◆ · fener fırlatma 40◆ · atılma 34◆ |
-| **Ölmeyen Kont** 155 | karşılama zinciri, dinleme, sabır | üçlü 30◆ · atılma 40✖ · geri kesik 32◆ · kaybolma 60◆ · mızrak 44▼ · sahte 58◆ |
-| **Örs Kardeşler** 88 + 62 | iki kişilik sıra | abi: indirme 48✖ · savurma 38◆ · atlama 60✖; kardeş: çekme 38◆ · kesme 28◆ · kor 42✖ |
-| **Ocak Anası** 150 | daralan arena | el 46✖ · süpürme 42▼ · kusma 44✖ · nefes 50✖ · çağırma 80◯ · kor 44✖ |
-| **Zangoç** 215 | halka ritmi | çan 44▼ · savurma 36◆ · ikili 34◆ · atlama 58✖ |
-| **Boğulmuş Başrahip** 235 | su, buz, bekleme | asa 34◆ · dalga 42▼ · buz 44✖ · kaybolma 58◆ · top 40◆ · ikili 32◆ |
-| **Celladın Gölgesi** 300 | sahte hazırlık | balta 36◆ · sahte 62◆ · ikili 34◆ · indirme 48✖ · kaybolma 62✖ |
-| **Fırtına Atlısı** 265 | yarısı havada | mızrak 34◆ · hücum 44◆ · şimşek 46✖ · atlama 64✖ · fırtına 46✖ |
-| **Eski Çırak** 370 | senin silahınla düello | üçlü 28◆ · koşu 30◆ · ağır 46✖ · hilal 36◆ · çakma 54▼ · gölge 50◆ · hasat 56✖ |
-| **Ölümsüz Kral** 690, 3 evre | hepsinin sınavı | üçlü 32◆ · indirme 48✖ · süpürme 40▼ · mızraklar 42▼ · kaybolma 60◆ · yağmur 46 · sahte 64◆ · hüküm 60✖ |
+## Boss'lar: her birinin tek fikri
+Saldırılar `Veri/BossVeri.swift`, kuralın sayıları ve ekran satırları `Veri/BossKuralVeri.swift`, davranış `Dovus/BossKural.swift`, çizim `Arayuz/BossCiz.swift`. Can HV (hafif vuruş) cinsinden; evre canın yüzdesiyle değişir.
+| Boss · can | Fikri | Evre 1 → 2 → 3 | Saldırılar (hazırlık) |
+|---|---|---|---|
+| **Mezar Bekçisi** 100 | **Işık:** yalnız fenerinin aydınlattığını görür | işaretleri öğren → karanlık: ışığın dışından vurulan çok daha ağır yer → feneri kırılır, koşanı duyar, yoksa rastgele vurur | savurma 36◆ · çakma 46▼ · ikili 34◆✖ · iki yana 40✖ |
+| **Ölmeyen Kont** 140 | **Kan borcu:** her isabeti ona can verir | tek vuruşu karşıla → üçlü seriyi sonuna dek karşıla: çaldığını geri verir, dengesi kırılır → sisten çıkacağı yanı sesten bil | üçlü 30◆ · atılma 40✖ · mızrak 44▼ · kaybolma 72◆ |
+| **Örs Kardeşler** 84 + 62 | **Birbirine vurdur** | kesin sırayla vururlar → abinin örsünü kardeşe indirt, kardeşin zincirini abiye değdir → kalan, ölenin silahını alır | abi: indirme 50✖ · atlama 62✖ · kor 42✖ · miras zinciri 44◆; kardeş: çekme, kesme, miras örsü 54✖ |
+| **Ocak Anası** 150 | **Tırmanış:** gövdesi arenanın kendisi, yerinden kalkmaz | saplanan eline bas, koluna çık, kalbine vur (yerden vuruş taşa gelir) → eli bacayı kapatsın: ateş geri teper, kalbi açılır → yer tutuşur, raflar iner | el 48✖ · süpürme 42▼ · kusma 44✖ · nefes 50✖ · çağırma 84◯ · iki yumruk 48✖ |
+| **Zangoç** 190 | **Tempo:** bütün hazırlıklar aynı vuruşa düşer | halkadan atla → asılı üç çana vur: ses dalgası dengesini yer, tempoda vurulan iki katı → tempo hızlanır (48, 41, 34 kare) | çan ▼ · savurma ◆ · ikili ◆▼ · atlama ✖ |
+| **Boğulmuş Başrahip** 190 | **Yükselen su** | su gelince basamağa çık → düşen buz suyu dondurur, duasını ◯ bozarsan hepsi donar ve onu tutar → su altı: nefes, kabarcık | asa 34◆ · ikili 32◆ · buz 44✖ · dua 88◯ · top 40◆ |
+| **Celladın Gölgesi** 215 | **Gölgeye bak** | bekletir → gövdesi başka hareketi oynar, arkasındaki gölge doğruyu söyler → ışıklar söner: ses, titreşim ve geldiği yanda işaret | sahte 62◆ · balta 36◆ · ikili 34◆ · indirme 48✖ |
+| **Fırtına Atlısı** 190 | **Kovalamaca:** ekran akar | üstüne sürer, mızrak değerken karşıla → üçüncü karşılamada attan düşer → yerde bire bir | hücum 46◆ · mızrak 34◆ · şimşek 46✖ · atlama 64✖; yerde: dürtme 32◆ · savurma 34◆▼ · atılma 46✖ · şimşek 48✖ |
+| **Eski Çırak** 265 | **Sen:** taktığın iki silahla gelir | silahını tanı → en çok yaptığın hareketi okur (üstünde yazar), ona karşılık verir → oyununu değiştir: şaşırır, açılır | her silahın hafifi ◆, koşusu ◆, ağırı ✖ (yayda ▼); tırpanda ayrıca hilal, çakma, hasat |
+| **Ayna** (bölüm 10) | **Anılar:** can değil doğru cevap bitirir | yedi anı, her biri iki doğru cevap ister; yanlış cevapta anı sıranın sonuna geçer | eski boss'ların birer hareketi: ◆ ✖ ▼ ◯ ⛓ |
+| **Ölümsüz Kral** 490 | **Üç taç:** canı eşikte durur, taç kopmadan inmez | ◆ taç vuruşunu karşıla → ◯ taç hazırlığını boz → son taç yalnız Büyük Hasat ile kopar (canı bitince her isabet Ruh doldurur) | üçlü 32◆ · indirme 48✖ · süpürme 40▼ · mızraklar 42▼ · kaybolma 60◆ · yağmur 46◆ · sahte 64◆ · hüküm 60✖ |
+
+- **İmza hareket paylaşılmaz:** kaybolma yalnız Kont'un, yer dalgası yalnız Örs Kardeşler'in, sahte hazırlık yalnız Gölge'nin. Kral hepsini ödünç alır, Ayna hatırlar. Denetim: `DusmanSatir.imzalar`, `test veri`.
+- **Öğretme:** ilk 15 saniyede kuralı gösteren saldırı önce gelir ve vuruşlar az acıtır; her evre başında tek satır yazı.
+- **Yenilgi:** basınca ya da kendiliğinden boss kapısının önünde, en çok 3 saniyede yeniden. Üçüncü yenilgide ipucu, beşincide Sakin kip hatırlatması.
+- **Sahne** (su, baca, raf, çan, karanlık) `BossSahne`'de: bölüm, kuyu ve test odasında aynı yoldan kurulur, dövüş bitince kalkar. Ayna Dipsiz Kuyu'nun listesinde değil.
 
 ## Yeni tür kapısı
 Yeni tür ve boss test odasının listesine kendiliğinden düşer (`Veri/TestVeri.swift`): bir bölüme konmadıysa YENİ grubunda, arenası olmayan boss düz odada çıkar. Önce orada denenir, sonra haritaya konur.

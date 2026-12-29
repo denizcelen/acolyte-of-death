@@ -47,7 +47,8 @@ extension Dunya {
         }
     }
     func dusmanGorsel(_ q: Dusman) -> String {
-        let v = q.v, g = v.gorsel, k = q.kare
+        if q.v.boss, let a = bossGorsel(q) { return a }
+        let v = q.v, g = v.boss ? bossOn(q) : v.gorsel, k = q.kare
         if q.tur == .kukla {
             guard q.salinim > 40, q.hal == .vuruldu || q.hal == .dolan else { return "kukla_bekle_0" }
             let yas = q.donma > 0 ? 0 : 90 - q.salinim + (q.hal == .vuruldu ? q.kare : q.sersemSure)
@@ -56,7 +57,7 @@ extension Dunya {
         switch q.hal {
         case .dogus: return "\(g)_cokus_\(max(0, 3 - k / 9))"
         case .dolan, .yaklas: return q.yururken ? "\(g)_yuru_\(((q.yuruKare / 6) % 6 + 6) % 6)" : "\(g)_bekle_\((k + q.no * 13) / 11 % 4)"
-        case .saldiri: let i = Dunya.sira(q.s.tut, k); return "\(g)_\(q.s.gorsel)_\(q.s.sira?[i] ?? i)"
+        case .saldiri: return q.s.kareAdi(v, k)
         case .vuruldu: return "\(g)_\(["vyukari", "vorta", "vasagi"][q.poz.rawValue])_0"
         case .acik: return "\(g)_acik_\(k < 14 ? 0 : 1)"
         case .siper: return q.tur == .kalkanli ? "\(g)_itme_1" : "\(g)_vorta_0"
@@ -92,6 +93,7 @@ extension Dunya {
             // oda kenarı: taş direk
             for (kenar, y) in [(0, -1), (genislik, 1)] { let e = kenar - kx; if e > -20 && e < EKRAN_G + 20 { let a = y < 0 ? e - 14 : e; l.append(.kutu(a, zy - 96, 14, 98, 0x3b3560)); l.append(.kutu(a + (y < 0 ? 11 : 0), zy - 96, 3, 98, 0x5a5284)); l.append(.kutu(a - 3, zy - 102, 20, 7, 0x5a5284)); l.append(.kutu(a - 3, zy - 102, 20, 1, 0x8a80b0)) } }
         }
+        bossArka(&l, ex, ey)
         // gölgeler
         let isiklar = isikTopla(ex, ey, tm)
         zeminIsik(&l, isiklar, kx, zy); havaCiz(&l, isiklar, kx, zy, on: false)
@@ -107,7 +109,7 @@ extension Dunya {
                 if let u = Dunya.karsiIsik(c.x, c.y - boy / 2, v.dx, isiklar, tm) { var k = Cizim.gorsel(c.ad, c.x - v.dx, c.y, ters: c.ters, saydam: u.guc); k.siluet = true; k.ton = u.renk; l.append(k) } }      // öbür yanda ikinci, sönük ışık
             l.append(hava && c.tonGuc == 0 && !c.parla && bolum != nil ? c.tonla(tm.ort, 45) : c)
         }
-        for q in d where q.hal != .dogus && !q.gorunmez && gor(q.x, q.y) { golgeCiz(q.x, q.y, q.zem, max(16, q.v.govde.x1 * 2 + 8)) }
+        for q in d where q.hal != .dogus && !q.gorunmez && !q.bh.sak && gor(q.x, q.y) { golgeCiz(q.x, q.y, q.zem, max(16, q.v.govde.x1 * 2 + 8)) }
         golgeCiz(o.x, o.y, o.zem, 24)
         for a in alanlar where gor(a.x, a.y) { alanCiz(a, &l, ex(a.x), ey(a.y)) }
         mermiYerIsareti(&l, ex, ey)
@@ -120,13 +122,13 @@ extension Dunya {
             for j in 0...n { let kavis = (n * n / 4 - (j - n / 2) * (j - n / 2)) * 26 / max(1, n * n), X = ex(p.x) + ux * j / n, Y = ey(p.y) - 30 - uy * j / n - kavis, on = abs(j - bas) < 2; l.append(.kutu(on ? X - 1 : X, on ? Y - 1 : Y, on ? 4 : 2, on ? 4 : 2, on ? 0xfff6d0 : SeckinHuy.koruyan.renk, saydam: on ? 100 : 70)) }
         } }
         // düşmanlar: saldıran en önde
-        for q in d.sorted(by: { ($0.saldiriyor ? 1 : 0, $0.no) < ($1.saldiriyor ? 1 : 0, $1.no) }) where gor(q.x, q.y, 110) && !q.gorunmez {
+        for q in d.sorted(by: { ($0.saldiriyor ? 1 : 0, $0.no) < ($1.saldiriyor ? 1 : 0, $1.no) }) where gor(q.x, q.y, 110) && !q.gorunmez && !q.bh.sak {
             if q.hal == .olu && q.kare > (q.v.boss ? 110 : 40) && q.kare % 4 < 2 { continue }
             let t = q.donma > 0 && q.hal != .saldiri || q.irkil > 0 ? (kare % 2 == 0 ? 1 : -1) : 0        // duraksamada yalnız vurulan titrer
             var c = Cizim.gorsel(dusmanGorsel(q), ex(q.x) + t, ey(q.y), ters: q.yon < 0, parla: q.parla > 0)
             let kor = q.huy == nil && q.canli && koruyan(q) != nil; if let h = kor ? .koruyan : q.huy, q.canli { for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { var k = Cizim.gorsel(c.ad, c.x + dx, c.y + dy, ters: c.ters, saydam: (kor ? 34 : 62) + kare / 7 % 4 * 9); k.siluet = true; k.ton = h.renk; l.append(k) } }      // seçkinin ve korunanın çevresi parlar
-            if q.durum[1] > 0 { c = c.tonla(0x8cc0ff, 75) } else if q.durum[0] > 0 { c = c.tonla(0xffa060, 30 + kare / 5 % 3 * 12) } else if q.durum[2] > 0 { c = c.tonla(0xe090e0, 32) } else if q.durum[3] > 0 { c = c.tonla(0xffe08c, 40) } else if q.hal == .kukre { c = c.tonla(0xffc080, 40) }
-            kisi(c, q.v.govde.y1); if q.canli { isaretlerCiz(q, &l, ex(q.x), ey(q.y)) }; savurusCiz(q, &l, ex(q.x), ey(q.y)); bossEtki(q, &l, ex(q.x), ey(q.y))
+            if q.durum[1] > 0 { c = c.tonla(0x8cc0ff, 75) } else if q.durum[0] > 0 { c = c.tonla(0xffa060, 30 + kare / 5 % 3 * 12) } else if q.durum[2] > 0 { c = c.tonla(0xe090e0, 32) } else if q.durum[3] > 0 { c = c.tonla(0xffe08c, 40) } else if q.hal == .kukre { c = c.tonla(0xffc080, 40) } else if q.v.boss { c = bossTon(q, c) }
+            kisi(c, q.govde.y1); if q.canli { isaretlerCiz(q, &l, ex(q.x), ey(q.y)) }; savurusCiz(q, &l, ex(q.x), ey(q.y)); bossEtki(q, &l, ex(q.x), ey(q.y))
             if q.koruma > 0 { l.append(.gorsel("kalkanruh_\(kare / 6 % 3)", ex(q.x), ey(q.y) - q.v.govde.y1 / 2, saydam: 45 + q.koruma * 12)) }
             if q.hal == .saldiri, q.s.ozel == .bekle, q.kare < q.s.hazirlik, q.kare > 8 { let y = ey(q.y) - 30, X = ex(q.x) + q.yon * 14, en = 300; l.append(.kutu(q.yon > 0 ? X : X - en, y, en, 1, 0xffc850, saydam: q.s.hazirlik - q.kare < 10 ? 90 : 35)) }      // nişan çizgisi
         }
@@ -148,13 +150,13 @@ extension Dunya {
             let kal = max(0, q.s.tutSure - o.kare) * 22 / max(1, q.s.tutSure); l.append(.gorsel("isaret_tut_\(o.kare / 5 % 2 + 1)", X, oy - 66)); l.append(.kutu(X - 12, oy - 54, 24, 3, 0x120d26, saydam: 85)); l.append(.kutu(X - 11, oy - 53, kal, 1, 0xfff0b0))
         }
         for e in efektler where gor(e.x, e.y, 90) { l.append(.gorsel("\(e.ad)_\(min(e.son - 1, e.kare / e.tut))", ex(e.x), ey(e.y), ters: e.yon < 0)) }
-        isikCiz(&l, isiklar, ex, ey)
+        bossOnde(&l, ex, ey); isikCiz(&l, isiklar, ex, ey)
         for p in parcalar { let b = p.omur < 6 ? 1 : p.boy; l.append(.kutu(ex(p.x), ey(p.y) - b, b, b, p.renk)) }
         for p in kuller { let X = ex(p.x), Y = ey(p.y); l.append(.kutu(X - 1, Y - 1, 2, 2, 0xf7f0dc)); l.append(.kutu(X - piksel(p.vx) / 2, Y + piksel(p.vy) / 2, 1, 1, 0x9af6ee)) }
         havaCiz(&l, isiklar, kx, zy, on: true)
-        if bolum != nil { karanlikCiz(&l, ex, oy, tm) }
+        if bolum != nil || karartma > 0 { karanlikCiz(&l, ex, oy, tm) }; if bs != nil { karanlikIsaret(&l, ex(o.x), oy) }
         parlamaCiz(&l, isiklar, ex(o.x)); vinyetCiz(&l)
-        for q in d where q.canli && !q.gorunmez && !q.uyku && gor(q.x, q.y, 60) && (q.tur != .kukla || q.gorunCubuk > 0) { ustCiz(q, &l, ex(q.x), ey(q.y) - q.v.govde.y1) }
+        for q in d where q.canli && !q.gorunmez && !q.bh.sak && !q.uyku && gor(q.x, q.y, 60) && (q.tur != .kukla || q.gorunCubuk > 0) { ustCiz(q, &l, ex(q.x), ey(q.y) - q.govde.y1) }
         for s in sayilar {
             let y = ey(s.y) - (s.kare < 6 ? s.kare * 3 : 18 + (s.kare - 6) / 4)
             if s.crit { l.append(.gorsel("parilti_\(s.kare < 5 ? 1 : 0)", ex(s.x) - Yazi.en("\(s.deger)") / 2 - 7, y + 7)) }
@@ -168,11 +170,11 @@ extension Dunya {
     func arkaPlan(_ l: inout [Cizim], _ tm: Tema, _ sx: Int, _ sy: Int) {
         l.append(.gorsel("\(tm.on)_gok", (EKRAN_G - Yerlesim.enCok) / 2, 0))
         gokHale(&l, tm, 100)
-        let dikey = bolum == nil ? 0 : sinirla(piksel(kamY) - 100, -160, 420)
+        let akan = piksel(bs?.tur == .atli ? bs!.kay : 0), dikey = bolum == nil ? 0 : sinirla(piksel(kamY) - 100, -160, 420)
         let ilkel = tm.on == "bolge1"      // eski mezarlık katmanları 190 px; yeniler yukarı ve aşağı taşar
         for (ad, bol, en, y) in ilkel ? [("uzak", 6, 640, -8), ("orta", 3, 640, -4), ("yakin", 2, 800, -1)] : [("uzak", 6, 640, -50), ("orta", 3, 640, -80), ("yakin", 2, 800, -110)] {
             let kay = bolum == nil ? 0 : dikey / (bol * 2)
-            var x = -(piksel(kamX) / bol + (bol == 2 ? 120 : 60)) % en; if x > 0 { x -= en }
+            var x = -((piksel(kamX) + akan) / bol + (bol == 2 ? 120 : 60)) % en; if x > 0 { x -= en }
             while x < EKRAN_G { if x + en > 0 { l.append(.gorsel("\(tm.on)_\(ad)", x + (bol == 2 ? sx : 0), y + kay + (bol == 2 ? sy : 0))) }; x += en }
             if bol == 3 { gokHale(&l, tm, 40) }      // ışık orta katmanın kenarlarına taşar
             // katmanların arasında ağır ağır kayan sis: yakın ile uzağı ayırır
@@ -186,7 +188,7 @@ extension Dunya {
             let x = ex(o.x); l.append(.gorsel(ad, x, oy - 26, saydam: s))
             if x > 470 { l.append(.kutu(0, 0, x - 470, EKRAN_Y, 0x07060f, saydam: s)) }; if x + 470 < EKRAN_G { l.append(.kutu(x + 470, 0, EKRAN_G - x - 470, EKRAN_Y, 0x07060f, saydam: s)) }
         }
-        ort("karanlik_0", min(100, tm.karanlik + (sahneKare > 0 ? 30 : 0)))
+        if bolum != nil { ort("karanlik_0", min(100, tm.karanlik + (sahneKare > 0 ? 30 : 0))) }
         if karartma > 0 { ort("karanlik_1", karartma * 95 / KuyuVeri.karanlik) }      // karanlık dalga: fenerden ötesi görünmez
     }
     /// Işıklar: meşale, sunak, mermi, vuruş. Altındakine eklenir; kişilerin kenar ışığını ve gölge yönünü de bunlar belirler.
@@ -295,7 +297,7 @@ extension Dunya {
     /// ◯ çevresindeki on iki nokta (saat yönünde)
     static let bozHalka = [(0, -13), (6, -11), (11, -6), (13, 0), (11, 6), (6, 11), (0, 13), (-6, 11), (-11, 6), (-13, 0), (-11, -6), (-6, -11)]
     func savurusCiz(_ q: Dusman, _ l: inout [Cizim], _ X: Int, _ Y: Int) {
-        guard q.hal == .saldiri, q.s.kutu.x1 > 34 else { return }
+        guard q.hal == .saldiri, q.s.kutu.x1 > 34, !cirakIzi(q, &l, X, Y) else { return }
         let s = q.s, u = s.kutu
         guard let b: Character = q.tur == .duellocu || q.tur == .kont && s.gorsel == "atilma" ? "s" : Dunya.izBicim[s.gorsel] else { return }
         for t in s.temaslar where q.kare >= t && q.kare < t + max(7, s.etkin) {
@@ -349,7 +351,7 @@ extension Dunya {
     /// Düşmanın üstündekiler: işaret, sersem yıldızı, can ve denge
     func ustCiz(_ q: Dusman, _ l: inout [Cizim], _ X: Int, _ ust: Int) {
         if q.uyandi > 0 { Yazi.yaz("!", X, ust - 20 - max(0, q.uyandi - 34), ton: "k", orta: true, &l) }
-        if q.hal == .saldiri {
+        if q.hal == .saldiri, !q.v.boss || !karanlikIz(q, &l, X, ust) {
             let k = q.kare
             for (n, t) in q.s.temaslar.enumerated() {
                 let bas = n == 0 ? 0 : q.s.temaslar[n - 1] + q.s.etkin

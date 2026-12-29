@@ -38,9 +38,10 @@ extension Dunya {
     }
     /// Boss istenen evreden başlar: canı o evrenin eşiğinde
     func testEvre(_ i: Int, _ e: Int) {
-        let l = d[i].v.evreler, n = sinirla(e, 1, l.count + 1); d[i].evre = n; if n > 1 { d[i].can = max(1, d[i].enCok * l[n - 2] / 100); d[i].gecikenCan = d[i].can }
+        let l = d[i].v.evreler, n = sinirla(e, 1, l.count + 1); d[i].evre = e >= 3 && d[i].tur == .orsAbi ? 3 : n      // ikizlerin üçüncü evresi: kardeşi düşmüş sayılır (sahneKur)
+        if n > 1 { d[i].can = max(1, d[i].enCok * l[n - 2] / 100); d[i].gecikenCan = d[i].can }
     }
-    /// Boss kapısının önü: arenaya boss sunağının geldiği yandan girilir
+    /// Boss kapısının önü (test odası ve yenilgiden sonraki dönüş): arenaya boss sunağının geldiği yandan girilir
     func testKapida() {
         guard let b = bolum, let m = harita, let a = b.arenalar.first(where: \.boss) else { return }
         let sx = b.nesneler.filter { $0.tur == .sunak }.map(\.x).min { abs($0 - a.k.ortaX) < abs($1 - a.k.ortaX) } ?? 0, y = px(a.dalgalar[0][0].2), sol = a.k.x0 - 28, sag = a.k.x1 + 28
@@ -53,6 +54,7 @@ extension Dunya {
         guard let b = bolum else { return }; let a = b.arenalar[n]
         o.kilit = 0; o.x = px(a.k.x0 + 60); o.y = px(a.dalgalar[0][0].2); o.zem = zeminAl(o.x, o.y + px(4), px(7)); o.y = o.zem; o.yon = 1; o.guvenX = o.x; o.guvenY = o.y; o.guvenYon = 1; o.hal = .yer
         arenaAdim(b); for i in d.indices where d[i].v.boss && d[i].alan == n + 1 { gec(i, .dolan); d[i].bekleme = 46; testEvre(i, evre) }
+        if evre >= 3 { d.removeAll { $0.tur == .orsKardes && $0.alan == n + 1 } }
         b.adKare = 0; b.bossKare = 0; sarsKare = 0; for _ in 0..<400 { kamAdim() }
     }
 

@@ -131,11 +131,17 @@ final class Oyun {
         return false
     }
     private func bolumAkisi(_ g: Girdi) -> Bool {
-        if w.o.hal == .olu && gecis == nil && (w.olumSayac > 62 && g.basili != 0 || w.olumSayac > 230) {
+        let boss = w.bossta && w.kuyu == nil && w.test == nil      // boss'a yenilen kapının önünden, en çok üç saniyede yeniden dövüşür
+        if w.o.hal == .olu && gecis == nil && (w.olumSayac > (boss ? BossKuralVeri.donusBas : 62) && g.basili != 0 || w.olumSayac > (boss ? BossKuralVeri.donusKendi : 230)) {
             if w.kuyu != nil { karart { [self] in kuyuBitti() }; return false }
             if w.test != nil { karart { [self] in testDonAdim() }; return false }
-            let hatirlat = w.bossta && w.kah.bossOlum[w.bolum!.v.no] == 5 && ayar.oyun.zorluk != .sakin
-            karart { [self] in sonSunaga(); if hatirlat { duyuru = Bildirim(ad: "SAKİN KİP DE VAR", alt: "Duraklat, AYARLAR: vuruşlar daha az acıtır.", ikon: "") } }
+            guard boss else { karart { [self] in sonSunaga() }; return false }
+            let no = w.bolum!.v.no, n = w.kah.bossOlum[no], t = w.d.first { $0.v.boss }?.tur ?? .bekci
+            karart { [self] in
+                bolumeGir(no, sunak: ayar.kah.bolum == no && ayar.kah.sunak >= 0 ? ayar.kah.sunak : 0, tasi: false); w.testKapida(); w.bolum!.adKare = 0; kapanis = 8
+                if n == BossKuralVeri.ipucuEsik { duyuru = Bildirim(ad: "İPUCU", alt: BossKuralVeri.ogret(t).ipucu, ikon: "") }
+                if n == BossKuralVeri.sakinEsik, ayar.oyun.zorluk != .sakin { duyuru = Bildirim(ad: "SAKİN KİP DE VAR", alt: "Duraklat, AYARLAR: vuruşlar daha az acıtır.", ikon: "") }
+            }
         }
         if w.o.hal == .dinlen && w.o.kare > 26 && gecis == nil { yigin = [.oyun, .sunak]; return true }
         return false

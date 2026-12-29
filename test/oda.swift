@@ -20,7 +20,8 @@ func odaDenetle() {
     var kotu: [String] = []
     for q in TestVeri.bosslar { for e in 1...q.evreler {
         let O = kur { $0.kip = .boss; $0.boss = q.kod; $0.evre = e; $0.kural.olmez = true }; for _ in 0..<60 { _ = O.adim() }; let l = O.w.d.filter { $0.v.boss && !$0.uyku }
-        if l.count != q.turler.count || q.bolum != nil && O.w.arena == nil || l.contains(where: { $0.evre != min(e, $0.v.evreler.count + 1) }) || O.w.o.kilit > 0 { kotu.append("\(q.kod) \(e)") }
+        let tek = q.turler.count > 1 && e == 3      // ikizlerin üçüncü evresi: kalan kardeş, ötekinin silahıyla
+        if l.count != (tek ? 1 : q.turler.count) || tek && !l[0].bh.miras || q.kod == "ayna" && O.w.bs?.anilar.count != [7, 5, 2][e - 1] || q.bolum != nil && O.w.arena == nil || l.contains(where: { !tek && $0.evre != min(e, $0.v.evreler.count + 1) }) || O.w.o.kilit > 0 { kotu.append("\(q.kod) \(e)") }
     } }
     ol(kotu.isEmpty, "her boss her evresinden, kendi arenasında başlar \(kotu)")
     // bölüme git: her yer sağlam zemin; boss kapısından yürüyünce dövüş başlar

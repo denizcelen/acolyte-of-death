@@ -6,11 +6,11 @@ struct Temas { var mermi: Int, kare: Int, isaret: String, dogdu: Int }
 struct Pencere { var tur: DusmanTur, ad: String, uzak: Int, say: Int, ilk: Int, son: Int, temas: [Temas] }
 private func kur(_ t: DusmanTur, _ s: Int, _ u: Int) -> Dunya {
     var k = Kahraman(); k.beceri = ["duvar", "cift"]; let w = Dunya(tohum: 3, sahne: 1, bos: true, kah: k); w.disaridan = true; w.o.silahlar = [.tirpan, .hancer]; w.o.can = 90_000; w.o.x = px(320); w.o.yon = 1; w.o.hak = 2; w.hasarTut = true
-    let i = w.dusmanEkle(t, 320 + u); w.d[i].hal = .dolan; w.d[i].yon = -1; w.d[i].can = 90_000; w.d[i].enCok = 90_000; w.d[i].evre = 3; for _ in 0..<3 { w.d[i].bekleme = 999; w.adim(Girdi()) }
-    w.d[i].sIdx = s; w.saldiriBasla(i); return w
+    let i = w.dusmanEkle(t, 320 + u); w.d[i].hal = .dolan; w.d[i].yon = -1; w.d[i].can = 90_000; w.d[i].enCok = 90_000; w.d[i].evre = DusmanVeri.dizi[t.rawValue].boss ? sinirla(DusmanVeri.dizi[t.rawValue].saldirilar[s].evre.lowerBound, 1, 3) : 3; for _ in 0..<3 { w.d[i].bekleme = 999; w.adim(Girdi()) }
+    w.d[i].x = px(320 + u); w.d[i].yon = -1; w.d[i].vx = 0; w.d[i].bh.sak = false; w.d[i].sIdx = s; w.saldiriBasla(i); return w
 }
 private func ilerle(_ w: Dunya, _ g: Girdi, _ sn: Int, _ say: inout Int, _ dogum: inout [Int: Int]) {
-    w.adim(g)
+    w.bs?.su = 0; w.bs?.bacaSay = 0; w.bs?.yangin = 0; w.adim(g)      // yalnız saldırı ölçülür: boss sahnesinin suyu, bacası, yangını durur
     for i in w.d.indices where w.d[i].hal != .saldiri || w.d[i].sIdx != sn { w.d[i].bekleme = 999 }
     for m in w.mermiler.indices where !w.mermiler[m].bizim && w.mermiler[m].no == 0 { say += 1; w.mermiler[m].no = 1000 + say; dogum[1000 + say] = w.d.first?.kare ?? 0 }
 }
@@ -86,7 +86,7 @@ func isaretDenetle() {
         let s = DusmanVeri.dizi[t.rawValue].saldirilar[n], u = max(40, s.menzil.lowerBound + 12)
         if s.isaret == .boz {
             let w = kur(t, n, u); var vurus = 0; while vurus < 40, w.olcum.bozma == 0 { w.d[0].kare = 6; w.alanVurusu(0, hasar: 1, denge: 5, sinif: .hafif, yone: 1); vurus += 1; if w.d[0].hal != .saldiri { break } }
-            ol(w.olcum.bozma == 1 && w.d[0].hal == .sersem && vurus > 1, "\(t).\(s.gorsel): \(vurus) hafif değişte kırılır, düşman açılır")
+            ol(w.olcum.bozma == 1 && w.d[0].hal == (t == .ayna ? .dolan : .sersem) && vurus > 1, "\(t).\(s.gorsel): \(vurus) hafif değişte kırılır, düşman açılır")
             for a in SilahAd.allCases { guard let b = SilahVeri.bilgi[a.rawValue].bozan else { continue }; let w = kur(t, n, u); w.o.silahlar = [a, .tirpan]; w.d[0].kare = 6; w.vur(0, w.kaynak(SilahVeri.tablo[a.rawValue][b.rawValue], b)); ol(w.olcum.bozma == 1, "\(t).\(s.gorsel): \(a) yeteneği tek değişte bozar") }
         } else {
             for kurtul in [true, false] {

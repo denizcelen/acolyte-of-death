@@ -35,7 +35,7 @@ struct TestKurulum: Codable, Equatable {
 }
 struct TestGrup { let ad: String, bolum: Int?; var turler: [DusmanTur] }
 struct TestBoss { let ad: String, turler: [DusmanTur], bolum: Int?, arena: Int
-    var evreler: Int { (turler.map { DusmanVeri.dizi[$0.rawValue].evreler.count }.max() ?? 0) + 1 }
+    var evreler: Int { turler.count > 1 ? 3 : (turler.map { DusmanVeri.dizi[$0.rawValue].evreler.count }.max() ?? 0) + 1 }
     var kod: String { "\(turler[0])" }
 }
 enum TestVeri {

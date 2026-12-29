@@ -5,7 +5,7 @@ enum DusmanTur: Int, CaseIterable { case kukla, ayaklanan, kalkanli, okcu
     case rahip, buzSov, zipkinci, canTas                          // manastır
     case karga, cellat, avci                                      // uçurum
     case muhafiz, duellocu, buyucu, cirak                         // saray
-    case bekci, kont, orsAbi, orsKardes, ana, zangoc, basrahip, golge, atli, eskiCirak, kral      // boss
+    case bekci, kont, orsAbi, orsKardes, ana, zangoc, basrahip, golge, atli, eskiCirak, kral, ayna      // boss
 }
 enum Agirlik: Int { case hafif, orta, agir }
 enum Malzeme: String { case kemik, et, zirh, tas, ahsap }
@@ -42,8 +42,15 @@ struct DusmanSaldiri {
     var ozel: OzelEtki? = nil
     var boz = 30                          // ◯: hazırlıkta bu kadar denge hasarı yiyince kırılır
     var tutSure = 46                      // ⛓: tuttuğu süre
+    // boss kuralları (BossKuralVeri.swift)
+    var kosul = Kosul.yok                 // ne zaman seçilebilir
+    var on: String? = nil                 // görsel öneki satırınkinden başkaysa (Ayna'nın anıları, yaya atlı, Eski Çırak'ın elindeki silah)
+    var silah: SilahAd? = nil, hareket = HareketAd.hafif1      // oyuncunun bu silahı ve hareketiyle vurur (Eski Çırak)
     var boy: Int { hazirlik + etkin + toparlanma }
     var temaslar: [Int] { [hazirlik] + ek }
+    /// Yaşına göre görselin adı; satır: saldırının sahibi
+    func kareAdi(_ v: DusmanSatir, _ k: Int) -> String { var t = 0, i = tut.count - 1; for (n, s) in tut.enumerated() { t += s; if k < t { i = n; break } }; return "\(on ?? v.gorsel)_\(gorsel)_\(sira?[i] ?? i)" }
+    func kareler(_ v: DusmanSatir) -> [String] { Set(sira ?? Array(tut.indices)).sorted().map { "\(on ?? v.gorsel)_\(gorsel)_\($0)" } }
     var sonTemas: Int { ek.last ?? hazirlik }
     func etkinMi(_ k: Int) -> Bool { if k >= hazirlik && k < hazirlik + etkin { return true }; for f in ek where k >= f && k < f + etkin { return true }; return false }
     /// Bu karedeki vuruşun işareti

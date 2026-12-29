@@ -237,7 +237,7 @@ extension Dunya {
         o.vx = sinirla((d[i].x + d[i].yon * px(d[i].v.govde.x1 + 20) - o.x) / 9, -900, 900)
         guard o.kare >= d[i].s.tutSure else { return }
         let y = o.yon; o.hal = .yarali; o.kare = 0; o.vx = -y * 500; o.dokunulmaz = OyuncuVeri.dokunulmazYara; o.donma = ayar.his.dondur(6); o.parla = 2
-        efekt("kiv_oyuncu", o.x + y * px(6), o.y + px(26), -y, 3); sars(2, -y, 0); ses("yaralan", cesit: 2); ses("bas", siddet: 60); titre(.orta); canAl(o.tutHasar); ruhEm(i)
+        efekt("kiv_oyuncu", o.x + y * px(6), o.y + px(26), -y, 3); sars(2, -y, 0); ses("yaralan", cesit: 2); ses("bas", siddet: 60); titre(.orta); canAl(o.tutHasar); ruhEm(i); bossIsabet(i)
     }
     /// Silah değişti: zincir kopar, tutan sendeler
     func tutKurtul() {
@@ -250,7 +250,7 @@ extension Dunya {
 
     // MARK: başlatmalar
     func hareketBasla(_ ad: HareketAd) {
-        izKopar()
+        izKopar(); if ad == .hasat { bs?.hasat = 300 } else if !ad.yetenek { bossOku(ad.hafif || ad == .kosuv || ad == .gecis ? 0 : ad.hava || ad == .cakma ? 2 : 1) }
         let hucum = o.hal == .kacin
         o.hal = .hareket; o.ad = ad; o.kare = 0; o.kosuKare = 0; o.isabet = false; o.vurulanlar = []; o.hareketNo += 1
         o.crit = false; o.agirDolu = false; o.agirSayac = 0; o.cakmaDus = false; o.nisanKalan = 0; o.karsilaAni = 0; o.parlamaSayac = -1; o.cekKare = 0; o.doluSayac = 0; o.zirhHak = true
@@ -298,11 +298,11 @@ extension Dunya {
     func kacinBasla() {
         izKopar()
         if o.gx != 0 { o.yon = o.gx } else if o.duvar != 0 && !o.yerde { o.yon = -o.duvar }
-        o.hal = .kacin; o.kare = 0; o.hak -= 1; o.kacinX = o.x; o.kilPayiVerildi = false; o.zincirSayac = 0; o.siperDenge = max(o.siperDenge, 20); o.kayY = 0
+        bossOku(4); o.hal = .kacin; o.kare = 0; o.hak -= 1; o.kacinX = o.x; o.kilPayiVerildi = false; o.zincirSayac = 0; o.siperDenge = max(o.siperDenge, 20); o.kayY = 0
         ses("kacin", cesit: 2); if o.yerde { efekt("toz", o.x, o.y, o.yon, 3) }
     }
     func karsilaBasla() {
-        izKopar()
+        izKopar(); bossOku(3)
         o.hal = .karsila; o.kare = 0; o.karsilaAni = 0
         // saldırmakta olan en yakına dön
         if let q = d.filter({ $0.saldiriyor && !$0.gizli && abs($0.x - o.x) < px(120) && abs($0.y - o.y) < px(80) }).min(by: { abs($0.x - o.x) < abs($1.x - o.x) }) { o.yon = q.x >= o.x ? 1 : -1 }
@@ -312,7 +312,7 @@ extension Dunya {
     }
     /// Yer, köşe hakkı, duvar, çift sıçrama; aşağı basılıysa platformdan in
     func ziplaDene() {
-        if o.yerde, o.gy < 0, let h = harita, h.altindaki(o.x, o.y, px(6)) == .tek { o.saldiriN = nil; o.gecZemin = 12; o.y -= 256; o.zem = h.zemin(o.x, o.y, px(7), tek: false); o.hal = .hava; o.kare = 0; o.vy = -300; return }
+        if o.yerde, o.gy < 0, platformda || harita?.altindaki(o.x, o.y, px(6)) == .tek { o.saldiriN = nil; o.gecZemin = 12; o.y -= 256; o.zem = zeminAl(o.x, o.y, px(7), tek: false); o.hal = .hava; o.kare = 0; o.vy = -300; return }
         if sirikla() { return }
         if o.yerde || o.koseSayac > 0 { o.saldiriN = nil; zipla(); return }
         if o.duvarSayac > 0, nit.duvar {
@@ -401,15 +401,15 @@ extension Dunya {
             let r = m.yatay(o.x, o.y, o.vx + ruz, yar, boy, basamak: yerdeydi)
             if r.1 != o.y { o.kayY = o.y - r.1; o.y = r.1 }
             o.x = sinirla(r.0, px(solSinir + 12), px(sagSinir - 12)); if r.2 != 0 && o.vx * r.2 > 0 && !yerdeydi && o.duvarKilit == 0 { o.vx = 0 }
-            o.zem = m.zemin(o.x, o.y, yar, tek: o.gecZemin == 0)
+            o.zem = zeminAl(o.x, o.y, yar, tek: o.gecZemin == 0)
             // aşağı basamağa yapış: merdivenden sekerek inme
             if yerdeydi, o.vy <= 0, o.y > o.zem, o.y - o.zem <= px(16), o.hal != .kacin { o.kayY = o.y - o.zem; o.y = o.zem }
-        } else { o.x = sinirla(o.x + o.vx, px(solSinir + 12), px(sagSinir - 12)) }
+        } else { o.x = sinirla(o.x + o.vx, px(solSinir + 12), px(sagSinir - 12)); o.zem = zeminAl(o.x, o.y, yar, tek: o.gecZemin == 0) }
         // dikey
         if o.y > o.zem || o.vy > 0 {
             if yerdeydi && o.vy <= 0 { o.koseSayac = OyuncuVeri.koseHakki; if o.hal == .yer { o.hal = .hava; o.kare = 0 } }
             let asili = o.hal == .kacin && o.kare < 14 || o.hal == .hareket && o.ad.yetenek && !o.h.dalis && o.kare < o.h.hazirlik + o.h.etkin
-            if !asili { o.vy = max(o.vy - (o.vy > 0 && o.hal == .hava && o.basili & Girdi.zipla == 0 && o.duvarKilit == 0 ? OyuncuVeri.cekimBirak : OyuncuVeri.cekim), -OyuncuVeri.enHizliDusus) }
+            if !asili { o.vy = max(o.vy - (o.vy > 0 && o.hal == .hava && o.basili & Girdi.zipla == 0 && o.duvarKilit == 0 ? OyuncuVeri.cekimBirak : OyuncuVeri.cekim) * (suda ? BossKuralVeri.suCekim : 100) / 100, -(suda ? BossKuralVeri.suDusus : OyuncuVeri.enHizliDusus)) }
             if o.duvar != 0 && o.hal == .hava && o.vy < -OyuncuVeri.duvarKayma { o.vy = -OyuncuVeri.duvarKayma }
             if o.vy > 0, let m = harita, let t = m.tavan(o.x, o.y + o.vy, yar, boy) { o.y = max(o.y, t); o.vy = 0 } else { o.y += o.vy }
             if o.y <= o.zem && o.vy <= 0 { o.y = o.zem; let v = o.vy; o.vy = 0; kondu(v) }

@@ -41,29 +41,21 @@ extension Oyun {
     }
     private func bolumHud(_ b: Bolum, _ l: inout [Cizim]) {
         // boss canı: ayak çizgisinin altında, ortada
-        let boss = w.d.filter { $0.v.boss && !$0.uyku }
-        if !boss.isEmpty, b.arenalar.contains(where: { $0.boss && $0.durum == 1 }) {
-            let top = 190, g = (top - (boss.count - 1) * 8) / boss.count
-            for (i, q) in boss.enumerated() {
-                let x = 210 - top / 2 + i * (g + 8), y = 238; if boss.count == 1 || i == 0 { Yazi.yaz(b.bossAd, 210, y - 17, ton: "a", orta: true, &l) }
-                l.append(.kutu(x - 2, y - 2, g + 4, 10, 0x0d0b18)); l.append(.kutu(x - 1, y - 1, g + 2, 8, 0x5a5284)); l.append(.kutu(x, y, g, 6, 0x1b1636))
-                l.append(.kutu(x, y, g * max(0, q.gecikenCan) / q.enCok, 4, 0xf7f0dc)); l.append(.kutu(x, y, g * max(0, q.can) / q.enCok, 4, 0xc494f0)); l.append(.kutu(x, y, g * max(0, q.can) / q.enCok, 1, 0xf0d8ff))
-                l.append(.kutu(x, y + 5, g * min(q.v.dengeEnCok, q.denge) / q.v.dengeEnCok, 1, 0xffc850))
-            }
-        }
+        if b.arenalar.contains(where: { $0.boss && $0.durum == 1 }) { bossHud(b.bossAd, &l) }
         if let k = w.kuyu { kuyuHud(k, b, &l) }
         // bölüm adı; bildirim varsa onun altında durur
-        let bildirim = b.bildirimler.first ?? duyuru, baslikY = bildirim == nil ? 74 : 104
+        let bildirim = b.bildirimler.first ?? duyuru, kural = bossYazisi, baslikY = bildirim == nil && kural == nil ? 74 : 104
         if b.adKare > 0, b.bossKare == 0, w.o.hal != .olu { let s = min(100, min(b.adKare * 4, (151 - min(150, b.adKare)) * 5)); adYaz(b.v.ad, baslikY, s, &l) }
         if b.bossKare > 0 { let s = min(100, min(b.bossKare * 4, (170 - b.bossKare) * 6)); adYaz(b.bossAd, baslikY, s, &l) }
         // bildirim: bulunan eşya, açılan yol
         if let q = bildirim { bildirimCiz(q, &l) }
+        else if let k = kural { yaziPanel(k.0, k.1, &l) }
         else if b.yaziKare > 0, !b.yazi.isEmpty, b.adKare < 20 || b.v.no != 0 { yaziPanel(b.yazi, b.yaziKare * 100 / 12, &l) }
         else if let i = ipucu, b.adKare < 20 { yaziPanel(i.satir.metin, min(12, i.kare, IpucuVeri.sure - i.kare) * 100 / 12, &l) }
         if b.kararma > 0 { l.append(.kutu(-Yerlesim.orta, 0, EKRAN_G, EKRAN_Y, 0x0d0b18, saydam: min(100, b.kararma * 9))) }
         if w.o.hal == .olu, w.olumSayac > 26 {
             let s = min(100, (w.olumSayac - 26) * 4); l.append(.kutu(-Yerlesim.orta, 58, EKRAN_G, 46, 0x0d0b18, saydam: s * 7 / 10)); adYaz("BİÇİLDİN", 68, s, &l)
-            if w.olumSayac > 62 { Yazi.yaz(w.kuyu != nil ? "KÜLÜN SENDE KALDI" : (w.kah.dusenKul > 0 ? "KÜLÜN DÜŞTÜĞÜN YERDE BEKLİYOR" : "BİR DAHA"), 222, 88, ton: sayac / 20 % 2 == 0 ? "s" : "a", orta: true, &l) }
+            if w.olumSayac > (w.bossta && w.kuyu == nil ? 34 : 62) { Yazi.yaz(w.kuyu != nil ? "KÜLÜN SENDE KALDI" : (w.kah.dusenKul > 0 ? (w.bossta ? "KÜLÜN KAPININ İÇİNDE, BİR DAHA" : "KÜLÜN DÜŞTÜĞÜN YERDE BEKLİYOR") : "BİR DAHA"), 222, 88, ton: sayac / 20 % 2 == 0 ? "s" : "a", orta: true, &l) }
         }
     }
     /// Tabela ve ipucu yazısı
@@ -89,7 +81,8 @@ extension Oyun {
         if w.sahne > 0 && w.turSayac < 70 { Yazi.yaz("TUR \(w.sahne)", 222, 70, ton: "a", orta: true, &l) }
         if w.turBitti > 24 { Yazi.yaz("TEMİZ", 222, 66, ton: "r", orta: true, &l); Yazi.yaz("SIRADAKİ GELİYOR", 222, 82, ton: "s", orta: true, &l) }
         if w.o.hal == .olu && w.olumSayac > 36 || w.o.hal == .olu && w.sahne == 0 { Yazi.yaz("BİÇİLDİN", 222, 64, ton: "a", orta: true, &l); if w.olumSayac > 45 { Yazi.yaz("BİR DAHA", 222, 82, ton: sayac / 20 % 2 == 0 ? "k" : "a", orta: true, &l) } }
-        if let d = duyuru { bildirimCiz(d, &l) }
+        if w.bs != nil, let q = w.d.first(where: { $0.v.boss && !$0.uyku }) { bossHud(w.d.contains { $0.tur == .orsAbi } && w.d.contains { $0.tur == .orsKardes } ? "ÖRS KARDEŞLER" : q.v.ad, &l) }
+        if let d = duyuru { bildirimCiz(d, &l) } else if let k = bossYazisi { yaziPanel(k.0, k.1, &l) }
     }
     func dugmeler(_ l: inout [Cizim]) {
         let z = ayar.duzen, b = dok.parmak.values, tasi = ekran == .duzen, gizli = tasi ? [] : gizliDugmeler, o = w.o

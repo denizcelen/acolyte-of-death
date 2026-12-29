@@ -205,6 +205,7 @@ extension Dunya {
     }
     /// Kırılabilenler: fener, haç, çatlak duvar. Kutu değen her vuruştan gelir.
     func kirVurus(_ k: Kutu) {
+        if bs != nil { canVurus(k) }
         guard let b = bolum else { return }
         for n in b.nesneler.indices where b.nesneler[n].durum == 0 {
             let q = b.nesneler[n]
@@ -237,8 +238,8 @@ extension Dunya {
                 for i in d.indices where d[i].hal != .olu && piksel(d[i].x) > a.k.x0 && piksel(d[i].x) < a.k.x1 && piksel(d[i].y) >= a.k.y0 - 8 && piksel(d[i].y) < a.k.y1 { d[i].alan = n + 1; if !a.boss { d[i].uyku = false } }
                 titre(.orta); sars(2, 0, -1)
                 if a.boss {
-                    for i in d.indices where d[i].uyku && d[i].v.boss { d[i].uyku = false; d[i].bekleme = 30; d[i].yon = o.x >= d[i].x ? 1 : -1; gec(i, .kukre); d[i].kare = -20 }
-                    b.bossAd = a.dalgalar[0].count > 1 ? "ÖRS KARDEŞLER" : DusmanVeri.dizi[a.dalgalar[0][0].0.rawValue].ad; b.bossKare = 170
+                    for i in d.indices where d[i].uyku && d[i].v.boss { d[i].uyku = false; d[i].bekleme = 30; d[i].yon = o.x >= d[i].x ? 1 : -1; gec(i, .kukre); d[i].kare = kah.bossOlum[b.v.no] > 0 ? 4 : -20 }      // yeniden gelene kısa kükreme
+                    b.bossAd = a.dalgalar[0].count > 1 ? "ÖRS KARDEŞLER" : DusmanVeri.dizi[a.dalgalar[0][0].0.rawValue].ad; b.bossKare = kah.bossOlum[b.v.no] > 0 ? 100 : 170
                 } else { arenaDalga(b, n) }
             } else if a.durum == 1 {
                 b.arenalar[n].kare += 1

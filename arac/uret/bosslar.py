@@ -796,6 +796,46 @@ H['atla'] = [at0 | dict(k=(-4, 28), eg=-3, b1=(16, 0), b2=(8, 0), b3=(-14, 0), b
 h = at0 | dict(k=(-4, 38), eg=-12, b1=(20, 12), b2=(12, 3), re=0, bas=-14, e1=(-6, 79), sil=168, bo=62, ba=-30, ce=10, du=200, ku=1.15, pe=1.2, yb=1.4, yu=2, faz=1, fn=-10); v = at0 | dict(k=(-9, 43), eg=-46, b1=(26, 54), b2=(24, 38), b3=(-15, 0), b4=(-24, 0), re=2, bas=-26, e1=(-11, 70), sil=84, bo=68, ba=-8, ce=32, du=200, ku=1.2, pe=1.25, yb=2.1, yu=3, faz=2)
 H['firtina'] = [ara(at0, h, .5) | dict(sil=118, e1=(0, 74)), h, h | dict(k=(-5, 39), eg=-16, sil=18, e1=(0, 78), b1=(20, 4), b2=(14, 14), yu=3, yb=1.7, du=170, fn=14, faz=2.6), v, v | dict(k=(-8, 42), eg=-38, b1=(28, 44), b2=(20, 48), e1=(-10, 68), sil=80, yu=2, yb=1.5, ce=14, faz=3.6), ara(v, at0, .6) | dict(b1=(23, 6), b2=(14, 0), yu=0)]
 TUR['atli'] = (atli, H, ('havada', ('atla', 1), ('atla', 2), ('hucum', 3), ('hucum', 4)))
+# --- Atından düşen Fırtına Atlısı: aynı zırh, aynı mızrak, bu kez iki ayağının üstünde; pelerini attan kalan bulut
+def atliyaya(p):
+    T = Genis(440, 230, 190, 44); k, e, sn, F, D_ = p['k'], p['eg'], p['sn'], p['faz'], 'demir'; Q = yerel(k, -e); S = silah_(p); o1, o2 = Q(3, 18.4), Q(-4, 19.4)
+    seritler(T, Q(-8, 20), Q(-6, 8), (30 * p['pe'], 37 * p['pe'], 34 * p['pe'], 27 * p['pe']), p['du'] + p['fn'] * .5, 'bulut', -10, 9, 7, -1.4, 12, F, ((0, 1, 0), (1, 2, 1)), .8)
+    n = bacaklar(T, p, 12.6, 5., D_, None, D_, 4.4, -1, 7.6, 3.8, z=(1, -14), ku=3.8)
+    for (a, b, c), z in zip(n, (8, -8)): T.kapsul(lerp(b, c, .1), lerp(b, c, .85), 4.2, 3.4, D_, z, kay=.04); T.elips(b, 4.2, 4, D_, z + 2, kay=.14); T.nokta(*top(b, (.6, .6)), 'tunc', 3, z + 12, 2, 2)
+    tu = p['iki']; d2, h2 = uzuv(T, o2, S(tu) if tu else p['e2'], 14.4, 14.6, (5, 4.2, 3.8), D_, -6, 26 if tu else 4); yumruk(T, h2, p['sil'] if tu else 60, 3.8, D_, 33 if tu else 6)
+    T.kapsul(Q(0, 1), Q(.4, 16), 7.4, 9.8, D_, 6); plaka(T, [Q(-7, 4), Q(-8.8, 16), Q(-3.4, 22), Q(6, 21), Q(11, 14.6), Q(8, 5), Q(2.4, 2)], D_, 14.6, 2.8, 1, .06); g = T.grup - 1; cizik(T, Q(4.8, 20.4), Q(6.4, 11), Q(4.2, 2.6), g=g); cizik(T, Q(5.6, 20.4), Q(7.2, 11), Q(5, 2.6), d=1, g=g); leke(T, [Q(-10, 18), Q(-5, 22), Q(-4, 3), Q(-9, 3)], -1, g)
+    [T.kapsul(Q(-7 + i * .4, 3.6 - i * 3.6), Q(8.6 + i * .3, 2.8 - i * 3.4), 2.4, 2.4, D_, 15 + i, kay=.08) for i in (0, 1, 2)]; T.kapsul(Q(-7, 5), Q(8.8, 4.2), 1.3, 1.3, 'tunc', 19)
+    sn < 2 and simsek_(T, Q(-3, 17), Q(7, 8), F, 2.6, 24, 2 - sn, 4)      # göğsündeki çatlakta fırtına
+    R = yerel(Q(3, 28.4), -(e * .3) - p['bas'], 1.04); T.kapsul(Q(0, 18), R(-1, -5), 5.6, 5.4, D_, 13); migfer_(T, R, 26, sn, F)
+    mizrak_(T, S, 29, p['yu'], F, sn)
+    d1, h = uzuv(T, o1, p['e1'], 14.4, 14.6, (5.4, 4.6, 4), D_, 31, 36); T.elips(d1, 4.6, 4.4, D_, 38, kay=.12); T.kapsul(lerp(d1, h, .3), lerp(d1, h, .8), 4.6, 4, D_, 38); g = T.grup - 1; cizik(T, lerp(d1, h, .2), lerp(d1, h, .9), d=1, g=g); yumruk(T, h, p['sil'] if not p['dus'] else aci(d1, h) + 90, 4.2, D_, 42, .1)
+    P_ = yerel(o1, -(e * .4) + min(0, aci(o1, d1) + 50) * .3, 1.16); [plaka(T, [P_(*q) for q in l], D_, 40 + i, 2, 2 - i % 2, .1) for i, l in enumerate((((-7, -5), (-7.4, 0), (6.4, 0), (7, -5), (0, -7.6)), ((-7.8, -1), (-7, 4), (-2, 7.4), (3, 7), (7.4, 2.6), (7, -2), (0, -3))))]; cizgi(T, P_(-7.4, -1), P_(0, -3), P_(6.8, -2), m='tunc', t=2, z=42)
+    cozul(T, p['coz'], 11, 26); return T
+_ay = dict(faz=0, du=186, pe=1., yu=0, coz=0, dus=None)
+AY_ = lambda **q: I_(**q) | _ay | {a: v for a, v in q.items() if a in _ay}
+ay0 = AY_(k=(0, 25), eg=6, e1=(15, 30), e2=(-10, 22), on=(9, 0), ar=(-9, 0), sil=66, iki=0); H = {}
+H['bekle'] = [ay0 | dict(k=(0, 25 - d * .7), eg=6 + d, e1=(15, 30 - d * .7), sil=66 - d, bas=d * 2, faz=i * 1.55, du=186 + (5, 0, -5, 0)[i], fn=(6, 0, -6, 0)[i]) for i, d in enumerate((0, .8, 1.6, .8))]
+H['yuru'] = [ay0 | adim(f, hiz=9, kal=4.4, boy=23.6, sek=1.8) | dict(eg=12 + don(2 * f, 1.4), e1=(14 + don(f, 1.6, 1.6), 29 + don(2 * f, 1)), e2=(-9 + don(f, 6, -1.6), 20), sil=40 + don(f, 4, .6), du=190 + don(f, 6), fn=don(f, 12, 1), faz=f * 1.0472) for f in range(6)]
+y_ = dict(dus=(20, 3, 2, .6), iki=0)
+H |= agir_(ay0, 1.3, vyukari=dict(sil=88, du=204), vorta=dict(sil=58, du=196), vasagi=dict(sil=36), havada=[dict(e1=(-4, 48), sil=112, du=230), dict(e1=(-16, 36), sil=146, du=250)],
+           sersem=[dict(k=(-4, 15), eg=36, e1=(17, 7), e2=(5, 5), bas=14, faz=1, du=200, **y_), dict(k=(-3.4, 14.4), eg=40, e1=(17.4, 6.6), e2=(5, 5), bas=22, faz=2, du=202, **y_)],
+           acik=[dict(e1=(-12, 46), sil=134, du=206), dict(e1=(-20, 32), sil=164, du=196)], yerde=dict(k=(7, 8), e1=(-20, 6), dus=(-40, 3, 176, .6), du=176, pe=.8),
+           olum=[dict(e1=(6, 52), e2=(-20, 42), sil=82, yu=3, du=216, pe=1.2, faz=1), dict(e1=(14, 18), e2=(-10, 14), dus=(26, 22, 40, 1), eg=18, bas=30, faz=2), dict(dus=(18, 4, 4, .6), coz=.25, pe=.8, faz=3), dict(k=(7, 7), dus=(18, 3, 2, .6), coz=.6, pe=.6, faz=4)],
+           cokus=[{}, dict(k=(-3, 11), eg=52, e1=(22, 5), dus=(20, 3, 2, .6), faz=3), dict(k=(-4, 8.4), dus=(20, 3, 2, .6), coz=.3, pe=.8, faz=4), dict(k=(-5, 7), dus=(20, 3, 2, .6), coz=.62, pe=.6, faz=5)])
+H['kukre'] = [ay0 | dict(k=(-1, 18), eg=34, e1=(14, 18), sil=80, e2=(2, 14), bas=26, on=(12, 0), ar=(-12, 0), pe=.8), ay0 | dict(k=(-1, 26), eg=-12, e1=(12, 54), sil=84, e2=(-26, 44), bas=-20, on=(12, 0), ar=(-13, 0), yu=2, du=200, pe=1.2, faz=1, fn=8), ay0 | dict(k=(-1.6, 26.6), eg=-16, e1=(12, 56), sil=82, e2=(-28, 46), bas=-26, on=(12, 0), ar=(-13, 0), yu=3, du=206, pe=1.3, faz=2.7, fn=14)]
+# durt: mızrak koltuk altında geri çekilir, tek saplama
+h = ay0 | dict(k=(-6, 23), eg=-4, e1=(-17, 29), sil=2, iki=17, on=(9, 0), ar=(-15, 0), ay=(6, 0), bas=0, du=178, fn=-10, faz=1); v = ay0 | dict(k=(9, 20.6), eg=26, e1=(13, 32), sil=-3, iki=-13, on=(23, 0), ar=(-14, 0), ay=(0, -28), bas=-12, du=184, pe=1.15, yu=1, fn=16, faz=2)
+H['durt'] = vur(ay0, h, v, v | dict(k=(8, 21), eg=20, e1=(9, 31), sil=2, bas=-4, yu=0, fn=-6, faz=3), dict(k=(-7.4, 22), eg=-7, e1=(-20, 29), fn=-16, faz=2.6))
+# savur: mızrağın gövdesiyle geniş süpürüş
+h = ay0 | dict(k=(-7, 23), eg=-6, e1=(-12, 36), sil=168, iki=-13, on=(9, 0), ar=(-15, 0), ay=(8, 0), bas=0, du=164, fn=-14, faz=1); v = ay0 | dict(k=(8, 21), eg=26, e1=(19, 31), sil=-7, iki=-14, on=(21, 0), ar=(-13, 0), ay=(0, -24), bas=-12, du=192, pe=1.2, fn=18, faz=2)
+H['savur'] = vur(ay0, h, v, v | dict(k=(8, 20), eg=32, e1=(16, 22), sil=-24, bas=-2, fn=-8, faz=3), dict(k=(-8.4, 22), eg=-9, e1=(-15, 37), sil=176, fn=-20, faz=2.6))
+# atil: yere çöker, bütün gövdesiyle uçar
+h = ay0 | dict(k=(-6, 16), eg=26, e1=(-17, 19), sil=6, iki=16, on=(12, 0), ar=(-15, 0), ay=(0, -24), bas=-16, du=172, yu=1, fn=-8, faz=1); v = ay0 | dict(k=(11, 19), eg=46, e1=(15, 28), sil=-4, iki=-14, on=(26, 3), ar=(-20, 2), ay=(10, -50), bas=-30, du=178, pe=1.35, yu=2, fn=12, faz=2)
+H['atil'] = vur(ay0, h, v, v | dict(k=(10, 17), eg=40, e1=(12, 25), on=(24, 0), ar=(-17, 0), bas=-14, yu=0, faz=3), dict(k=(-7.4, 14.6), eg=30, e1=(-20, 18), yu=2, fn=-14, faz=2.6))
+# cagri: mızrağı göğe diker, dibini yere vurur; şimşek iner
+h = ay0 | dict(k=(-2, 26), eg=-12, e1=(8, 54), sil=86, e2=(-22, 36), on=(9, 0), ar=(-11, 0), bas=-16, du=198, yu=2, faz=1, fn=-8); v = ay0 | dict(k=(3, 19), eg=22, e1=(17, 26), sil=88, e2=(-18, 26), on=(14, 0), ar=(-12, 0), ay=(0, -20), bas=2, du=196, pe=1.2, yu=3, faz=2, fn=14)
+H['cagri'] = vur(ay0, h, v, v | dict(k=(3, 18.4), eg=25, yu=2, faz=3, fn=-6), dict(k=(-2.6, 26.6), eg=-16, e1=(7, 56), yu=3, faz=2.6, fn=-14))
+TUR['atliyaya'] = (atliyaya, H, ('havada',))
 # ============ SARAY ============
 # --- Eski Çırak: oyuncunun ustası ve aynası; onun pozlarıyla dövüşür ama daha uzun, dik ve sakin. Kemik-gri cüppe, geriye düşmüş başlık, çatlak maske (bir göz ruh, bir göz kor), yarısı yanmış uzun kan kırmızısı atkı, S biçimli iki ağızlı tırpan
 import oyuncu

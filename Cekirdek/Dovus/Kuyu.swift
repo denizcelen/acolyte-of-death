@@ -108,7 +108,7 @@ extension Dunya {
         efekt("halka", d[i].x, d[i].y + px(24), 1, 4); parcaSac(o.x, o.y + px(26), 14, .ruh, d[i].x > o.x ? 1 : -1, guc: 4, yukari: 1); ses("iyiles", siddet: 60, x: d[i].x)
     }
     func kuyuAdim(_ b: Bolum) {
-        kuyu!.kare += 1; kuyu!.sure += 1; let k = kuyu!; karartma += ((k.olay == .karanlik && !k.gecildi ? KuyuVeri.karanlik : 0) - karartma).signum()
+        kuyu!.kare += 1; kuyu!.sure += 1; let k = kuyu!; karartma += (max(k.olay == .karanlik && !k.gecildi ? KuyuVeri.karanlik : 0, bs.map { $0.bitti > 0 ? 0 : $0.karanlik } ?? 0) - karartma).signum()
         switch k.faz {
         case .bekle:
             if k.kare == 6, k.secim == 0, let z = k.olay { b.bildirimler = [Bildirim(ad: DalgaOlay.adlar[z.rawValue], alt: DalgaOlay.sozler[z.rawValue], ikon: "")]; ses("uyandi") }

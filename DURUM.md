@@ -1,5 +1,8 @@
 # 📍 DURUM (en yeni üstte; kısa tut)
-**Büyük güncelleme (`docs/PLAN.md`): Aşama 2 (silahlar) yazıldı, Deniz'in onayı bekleniyor.** Sıradaki: Aşama 3 (boss'lar), onaydan sonra. Aşama 1 ve 2'nin **hiçbir şeyi denenmedi**: yalnız kod derlendi, yeni görsellerin sayfasına bakıldı, iz ile vuruş kutusu ölçüldü. Test, bot ölçümü, kare çekimi, IPA ve APK yok (Deniz: yedi aşama bitince bir kez).
+**Büyük güncelleme (`docs/PLAN.md`): Aşama 3 (boss'lar) yazıldı, Deniz'in onayı bekleniyor.** Sıradaki: Aşama 4 (düşmanlar), onaydan sonra. Aşama 1, 2 ve 3'ün **hiçbir şeyi denenmedi**: yalnız kod derlendi, yeni görsellerin sayfasına bakıldı. Test, bot ölçümü, kare çekimi, IPA ve APK yok (Deniz: yedi aşama bitince bir kez).
+- **Aşama 3 · boss'lar:** on boss'un her biri tek fikrin çevresinde yeniden kuruldu (ışık, kan borcu, kardeşler, tırmanış, tempo, yükselen su, gölge, kovalamaca, sen, üç taç), her birinin üç evresi ayrı. **Yeni boss Ayna** bölüm 10'un sonunda, kendi salonu ve sunağıyla. Kaybolma, yer dalgası ve sahte hazırlık öteki boss'lardan çıkarıldı. `docs/DUSMANLAR.md`
+- **Son boss'ların canı** %28 indi (Gölge, Atlı, Çırak, Kral), Zangoç %12, Başrahip %19. İlk 15 saniye vuruşlar az acıtır ve kuralı gösterir. Yenilince boss kapısının önünden en çok 3 saniyede yeniden; 3. yenilgide ipucu, 5.'de Sakin kip.
+- **Aşama 3'te ölçülmeyen:** bütün süreler, canlar ve kazanma oranları; çanın, suyun, bacanın ve sürüşün payları; Ayna'nın yedi anısının uzunluğu; 15 yeni ses (kulakla dinlenmedi). **Yazıldı, çalıştırılmadı:** imza denetimi, orta %60–90, 60–110 saniye, her boss her evresinden, boss kuralıyla oynayan bot.
 - **Aşama 2 · silahlar:** 7 silahın her birine tek kural (iz, dikiş, kuruluş, uçta kal, bağ, saplanan ok, nabız) ve yeteneklerine tek iş. **Dört yeni silah:** Cenaze Çanı (bölüm 5, Zangoç), Tabut Kalkanı (bölüm 7 sandığı), Ruh Feneri (bölüm 9 sandığı), Kemik Testere (kuyu 15). Eski kayıt, yerini geçtiyse silahı açılışta alır.
 - **Silah ağacı** dövmenin yerine: +1…+5, biçim A/B ve geliştirme ücretsiz değişir. Test odasında ikisi de seçilir, ağaç oradan da açılır. Her silahın kuralı ilk kez ele alınınca ipucuyla hatırlatılır (11 yeni ipucu).
 - **Ruh iadesi:** doğru işarete kullanılan yetenek yarısını geri verir. **◆'den kaçmak** çeyrek Ruh verir, crit vermez.
@@ -21,7 +24,7 @@
 ## Ne var
 - **Dünya:** Sığınak + 11 bağlı bölüm, 7 görünüş, sunak (dinlen, seviye, ağaç, donanım, dövme, geçiş), kestirme, geri alınan kül, mühürlü saray kapısı, yeni yolculuk. `docs/BOLUMLER.md`
 - **Dövüş:** 11 silah × 16 hareket (2 özel yetenek dahil), her silahın kendi kuralı ve ağacı, geçiş vuruşu, Ruh İptali, Büyük Hasat, Son Vuruş, karşılık, ahenk, 4 öz ve durum birleşimleri, duvar ve çift zıplama. `docs/DOVUS.md`
-- **Düşman:** 22 tür, 10 boss dövüşü (11 boss). `docs/DUSMANLAR.md` · **Gelişim:** 40 seviye, 54 düğüm, 18 tılsım. `docs/GELISIM.md`
+- **Düşman:** 22 tür, 11 boss dövüşü (12 boss). `docs/DUSMANLAR.md` · **Gelişim:** 40 seviye, 54 düğüm, 18 tılsım. `docs/GELISIM.md`
 - **Işık:** bütün ışıklar tek listeden; kenar ışığı, ışıktan kaçan gölge, sis, karanlık katmanı. `docs/MIMARI.md`
 - **Dipsiz Kuyu:** sonu olmayan dalga kipi; 5 kat ve 5 boss çukuru, 81 lütuf, seçkin düşman, rekor ve eşik ödülleri. Açılış ekranından da girilir. `docs/BOLUMLER.md`
 - **Kol:** Xbox düzeni ×2, bütün menüler kolla, titreşim, kopunca duraklar.
@@ -53,6 +56,12 @@
 - Telefon araması ya da başka uygulamayla kesilince sesin geri gelmesi.
 
 ## Kararlar
+- 29 Ara · Boss'a yenilince son sunak değil boss kapısının önü: 3 saniye kuralı yürüyüşe sığmıyordu. Boss dışında ölünce hâlâ son sunak.
+- 29 Ara · Kral'ın son tacında can bitince her isabet Ruh doldurur: Büyük Hasat beklemek değil, dövüşün sonu olsun.
+- 29 Ara · Ayna'nın canı yok, cevap sayılır: silahı güçlü olan da zayıf olan da aynı yedi soruyu cevaplar. Tek silah takana ⛓ sorusu karşılama olarak gelir.
+- 29 Ara · Ayna Dipsiz Kuyu'ya konmadı: kuyunun gücü hasarla büyür, Ayna hasar saymaz.
+- 29 Ara · Gölge'nin karanlığında işaret geldiği yanda belirir: ses kapalı oynayan da okuyabilsin.
+- 29 Ara · Eski Çırak öteki silahlarda oyuncunun kendi görsellerini kullanır: gerçekten senin silahınla gelir, yeni çizim gerekmez.
 - 29 Ara · Eski silahların kuralı yeni düğme istemez: hepsi basılı tutma, zamanlama ya da silah değiştirmeden doğar.
 - 29 Ara · Zincirin kancası ağır düşmanı ve boss'u çekmez, bağlar; yön + saldır oyuncuyu ona uçurur: boss'u sürüklemek dövüşü bozuyordu.
 - 29 Ara · Çanın temposu gerçek zamanda akar (vuruş donması onu durdurmaz): kulakla tutulan tempo kaymasın. Ses kapalıyken ayaktaki çizgiler ve titreşim aynı şeyi söyler.

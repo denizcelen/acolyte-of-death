@@ -543,6 +543,62 @@ def _(i):   # yatay kayan sis şeridi: 640 pikselde döner; üstü ve altı sön
 @cizim('isik', 'pus')
 def _(i):   # hava perdesi: arka plan ile oyun katmanı arasına girer, yere doğru yoğunlaşır; kişiler arkadaki eşyadan ayrılsın (yalnız ak, tonu oyunda)
     h, w = 200, 560; y = (np.arange(h) + .5)[:, None] / h * np.ones((1, w)); d = np.roll(basamak(np.clip(y / .62, 0, 1) ** 1.25 * 8, BAY4, 1.3), 57, 1); a = np.full((h, w, 4), 255, np.uint8); a[..., 3] = np.clip(np.clip(d, 0, 8) * 32, 0, 255); a[a[..., 3] == 0] = 0; a[0, 0] = a[-1, -1] = (255, 255, 255, 2); return a, 0, 0
+# ============ BOSS SAHNELERİ (atlas sahne): yalnız boss dövüşünde yüklenir ============
+@cizim('sahne', 'basamak')
+def _(i):   # manastırın su üstünde kalan basamağı: iki yontma taş, altında sarkan yosun; kök üst orta
+    T = Tuval(76, 40, 38, 30); blok(T, -28, -9, -1, 0, 'tas', 4, 2, (0,), 1.5); blok(T, -1, -9, 28, 0, 'tas', 4.4, 1, (1,), 1.5); g = T.grup - 1; cizik(T, (8, 0), (10, -4), (7, -8), d=-2, g=g); cizik(T, (-18, -1), (-16, -5), g=g - 1); [T.cokgen([(x - 2, -8), (x + 2, -8), (x + .4, -8 - b)], 'curuk', 1, 3) for x, b in ((-22, 6), (-14, 4), (-3, 7), (9, 4), (19, 8), (24, 5))]; T.elips((-20, .2), 5, 1.2, 'curuk', 12, 0, -.1); T.elips((17, .2), 7, 1.2, 'curuk', 12, 0, -.1); return tas_(T, -99)
+@cizim('sahne', 'raf')
+def _(i):   # Ocak Anası'nın sırtına çıkan demir çıkıntı: perçinli levha, altında iki destek; kök üst orta
+    T = Tuval(72, 40, 36, 30); plaka(T, [(-26, -6), (26, -6), (26, 0), (-26, 0)], 'demir', 6, 1.6, 2, .06); g = T.grup - 1; [T.nokta(x, -3, 'pas', 3, 40) for x in (-22, -11, 0, 11, 22)]; leke(T, [(-27, -7), (-12, -7), (-15, -3), (-27, -2)], -1, g); [T.kapsul((s * 20, -6), (s * 9, -16), 1.7, 1.5, 'demir', 2) for s in (-1, 1)]; isikc(T, [(-25, -5.6), (25, -5.6), (25, -6.4), (-25, -6.4)], 'kor', 1, 30); return tas_(T, -99)
+@cizim('sahne', 'buzkat', 3)
+def _(i):   # donan su: 16 piksellik parça; 0 sol uç, 1 orta, 2 sağ uç; kök sol üst
+    A = Alan(16, 14, 0, 12); y = -A.Y; x = A.X; alt = np.array([7, 8, 6, 9, 7, 6, 8, 10, 7, 6, 8, 7, 9, 6, 7, 8])[np.clip(A.i, 0, 15)]; m = (y > -.5) & (y < alt)
+    if i == 0: m &= x > 5 - y * .5
+    if i == 2: m &= x < 11 + y * .5
+    A.boya(m, BUZ8[3]); A.boya(m & (y < 3), BUZ8[5]); A.boya(m & (y < 1), BUZ8[7]); A.boya(m & (y > alt - 2), BUZ8[1]); [A.boya(m & (A.i == a) & (y > 2) & (y < b), BUZ8[4]) for a, b in ((3, 6), (9, 7), (12, 5))]; return A
+@cizim('sahne', 'arenacan', 4)
+def _(i):   # asılı tunç çan: 0 sola, 1 düz, 2 sağa sallanır, 3 sönük (bekliyor); kök asıldığı nokta
+    q = (-12, 0, 12, 0)[i]; T = Tuval(64, 56, 32, 48); R = yerel((0, 0), q); M = 'tunc' if i < 3 else 'demir'; halka(T, R(0, -3), 2.8, 2.8, 1.2, 'demir', 12); T.cokgen([R(-12, -29), R(-9.4, -24), R(-8, -13), R(-4.4, -7.4), R(4.4, -7.4), R(8, -13), R(9.4, -24), R(12, -29)], M, 2, 6); g = T.grup; T.kapsul(R(-12, -29), R(12, -29), 1.8, 1.8, M, 10); T.kapsul(R(-9, -23), R(9, -23), .9, .9, M, 9, kay=.12); T.kapsul(R(-5, -9), R(5, -9), 1.4, 1.4, M, 9)
+    leke(T, [R(-13, -30), R(-6, -30), R(-4, -8), R(-9, -10)], -1, g); T.cokgen([R(3, -21), R(5.4, -21), R(4, -11), R(2.4, -11)], M, 3, 10); T.elips(R(0 - q * .3, -32), 2.8, 3, 'demir', 4); return tas_(T, -99)
+@cizim('sahne', 'baca', 2)
+def _(i):   # yerdeki ocak ağzı: demir ızgaralı taş bilezik; 1 el kapatmış, taşla tıkalı
+    T = Tuval(60, 36, 30, 12); blok(T, -19, -1, -10, 6, 'kayatas', 6, 1, (3,), 1.4); blok(T, 10, -1, 19, 6, 'kayatas', 6, 2, (2,), 1.4); plaka(T, [(-10, -1), (10, -1), (10, 4), (-10, 4)], 'demir', 4, 1.2, 1); isikc(T, [(-8, 0), (8, 0), (8, 3), (-8, 3)], 'kor', 0 if i else 2, 6); [T.kapsul((x, -.6), (x, 5), 1, 1, 'demir', 9) for x in (-6, -2, 2, 6)]
+    if i: plaka(T, [(-14, 3), (-9, 8), (-1, 10), (8, 8.6), (13, 4), (6, 3)], 'kayatas', 12, 2, 2); g = T.grup - 1; cizik(T, (-6, 9), (-3, 6), (-5, 3), g=g); cizik(T, (4, 9), (6, 6), g=g)
+    return tas_(T, -1.4)
+@cizim('sahne', 'ors')
+def _(i):   # abinin örsü: miras kalan silah
+    T = Tuval(60, 48, 30, 12); plaka(T, [(-10, -1), (10, -1), (8, 3), (4.6, 6), (4.6, 11), (-4.6, 11), (-4.6, 6), (-8, 3)], 'demir', 4, 2, 1); plaka(T, [(-13, 11), (12, 11), (20, 15.6), (13, 19), (-14, 19), (-15, 14)], 'demir', 6, 2, 2, .1); g = T.grup - 1; leke(T, [(-16, 10), (-6, 10), (-8, 15), (-16, 16)], -1, g); isikc(T, [(-13, 18.6), (13, 18.6), (12, 17.6), (-13, 17.6)], 'kor', 2, 30); return tas_(T, -1.4)
+@cizim('sahne', 'tac', 3)
+def _(i):   # Ölümsüz Kral'ın tacı: 0–1 dönerek düşer, 2 can çubuğundaki küçüğü
+    if i == 2: return harita(('k.kk.k', 'ykyyky', 'kyyyyk', 'kyryyk', 'kkkkkk'), {'k': (*CIZGI, 255), 'y': (*hx(MAL['altin'][2]), 255), 'r': (0xe0, 0x48, 0x68, 255)}, 0, 0)
+    T = Tuval(40, 36, 20, 14); w = (9.6, 6)[i]; R = yerel((0, 0), (0, 34)[i]); T.cokgen([R(-w, 0), R(w, 0), R(w + 1.4, 11), R(w * .5, 6), R(0, 13), R(-w * .5, 6), R(-w - 1.4, 11)], 'altin', 2, 4); g = T.grup; T.kapsul(R(-w, 1), R(w, 1), 1.7, 1.7, 'altin', 6, kay=.1); leke(T, [R(-w - 2, -1), R(-w * .3, -1), R(-w * .4, 12), R(-w - 2, 12)], -1, g); T.nokta(*R(0, 4), 'kan', 3, 30, 2, 2); [T.nokta(*R(x, 1), 'kan', 2, 30) for x in (-w * .6, w * .6)]; return tas_(T, -99)
+@cizim('sahne', 'akan')
+def _(i):   # atlının altında akan yol: çakıl, ot ve iz çizgileri; 128 pikselde döner; kök sol üst
+    rg = np.random.RandomState(8); A = Alan(128, 12, 0, 11); y = -A.Y; x = A.X; h = 4 + np.round(1.6 * np.sin(x * 2 * np.pi / 128 * 3) + 1.1 * np.sin(x * 2 * np.pi / 128 * 7 + 1)); t = [(*hx(c), 255) for c in (0x2a2440, 0x4a3e62, 0x74608a, 0xb090a8)]
+    A.boya(y > h, t[0]); A.boya((y > h) & (y < h + 1.1), t[2])
+    for k in range(26): a, b, w = rg.randint(0, 120), rg.randint(7, 11), rg.randint(2, 8); A.boya((A.i >= a) & (A.i < a + w) & (np.abs(y - b) < .6), t[1 + k % 2])
+    for k in range(9): a = rg.randint(2, 124); A.boya((np.hypot((x - a) / 2.4, (y - 5) / 1.7) < 1), t[1]); A.boya((np.hypot((x - a) / 2, (y - 4.4) / 1) < 1), t[2])
+    for k in range(12): a = rg.randint(2, 122); A.boya((A.i == a) & (y > 1) & (y < 6), t[2]); A.boya((A.i == a + 1) & (y > 2.4) & (y < 6), t[3])
+    return A
+@cizim('sahne', 'ayna', 5)
+def _(i):   # Kral'ın aynası: insan boyundan uzun, karaaltın çerçeveli; 0 sağlam … 3 çatlak ağı, 4 boş çerçeve
+    T = Tuval(120, 160, 60, 16); K = 'altin'; ic = [(-25, 12), (-25, 84), (-21, 98), (-12, 108), (0, 112), (12, 108), (21, 98), (25, 84), (25, 12)]
+    blok(T, -36, -1, 36, 6, 'tas', 8, 2, (3,), 1.6); blok(T, -31, 6, 31, 12, 'tas', 6, 1, (), 1.6)
+    dis = [(-32, 12), (-32, 85), (-27, 102), (-15.6, 114.6), (0, 119.4), (15.6, 114.6), (27, 102), (32, 85), (32, 12)]
+    for k in range(8): plaka(T, [dis[k], dis[k + 1], ic[k + 1], ic[k]], K, 4 + k * .1, 2, 2 if k in (1, 2, 3) else 1, .02)
+    for s in (-1, 1): [T.elips((s * 28.6, y), 3.4, 3.4, K, 9, kay=.1) for y in (22, 48, 74)]; [T.nokta(s * 28.6 - .5, y + .5, 'kan', 3, 40, 2, 2) for y in (22, 48, 74)]; T.cokgen([(s * 27, 100), (s * 36, 112), (s * 33, 122), (s * 24, 108)], K, 2, 3)
+    A = tas_(T, -1.6); r = A.a[..., 3] > 0; m = cok(A, ic) & ~r; v = (A.Y - 12) / 100; e = A.X * .5 + A.Y * .8
+    B = R8(0x0b1020, 0x14203a, 0x1e3458, 0x2e527e, 0x4a7ea6, 0x86bcd4, 0xc8ecf4)
+    if i == 4: A.boya(m, B[0]); A.boya(m & (np.abs(A.X) < 18) & (v > .08) & (v < .84), (0x07, 0x07, 0x12, 255))
+    else:
+        for t in range(1, 4): A.boya(m, B[1]) if t == 1 else A.boya(m & (np.hypot(A.X / 22, (A.Y - 58) / 46) < (1.02, .72)[t - 2]), B[t])
+        for c, w, t in ((48, 5, 4), (57, 2, 5), (84, 7, 3), (30, 2, 3)): A.boya(m & (np.abs(e - c) < w), B[t])
+    L = [[(0, 60), (-9, 74), (-14, 92)], [(0, 60), (12, 70), (24, 74)], [(0, 60), (-12, 48), (-24, 44)], [(0, 60), (6, 40), (3, 22), (9, 12)], [(12, 70), (9, 88), (15, 102)], [(-12, 48), (-10, 30), (-18, 14)], [(6, 40), (18, 34), (25, 24)], [(-9, 74), (-22, 72)], [(9, 88), (-2, 96), (-4, 110)]][:(0, 2, 5, 9, 0)[i]]
+    for l in L:
+        for a, b in zip(l, l[1:]): A.cizgi(a, b, .7, .5, B[6]); A.cizgi((a[0] + 1, a[1] - 1), (b[0] + 1, b[1] - 1), .4, .3, B[1])
+    if i == 4:
+        for q in ([(-25, 12), (-25, 30), (-16, 12)], [(25, 84), (25, 62), (17, 80)], [(-21, 98), (-12, 108), (-13, 95)], [(9, 12), (25, 12), (25, 25)], [(-25, 60), (-25, 74), (-19, 66)]): k = cok(A, q) & m; A.boya(k, B[4]); A.boya(k & (np.abs(e - 40) % 9 < 2), B[6])
+    A.a[r] = A.a[r]; return A
 def karanlik_(ic=95, adim=20, ad='karanlik_0'):   # oyuncunun çevresini açık bırakan örtü: ortası tam saydam, yedi basamakta tam koyu, yatık elips
     y, x = np.mgrid[0:560, 0:940]; h = np.hypot((x + .5 - 470) / 1.12, (y + .5 - 280) / .92); d = basamak(np.clip((h - ic) / adim + .5, 0, 7), BAY4, 1.6); a = np.zeros((560, 940, 4), np.uint8); a[..., :3] = (0x07, 0x06, 0x0f); a[..., 3] = np.array([0, 22, 52, 90, 132, 176, 218, 255])[np.clip(d, 0, 7)]; return {ad: (a, 470, 280)}
 DUZ = {'karanlik': karanlik_, 'karanlik2': lambda: karanlik_(44, 13, 'karanlik_1')}      # ikincisi kuyunun karanlık dalgası

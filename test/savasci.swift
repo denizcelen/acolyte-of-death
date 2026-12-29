@@ -6,6 +6,7 @@ struct Savasci {
     var karar: [Int: (Bool, Int)] = [:], sayac: [Int: (kare: Int, s: Int, say: Int)] = [:]
     var son: UInt16 = 0, tut = 0, tutTus: UInt16 = 0, bekle = 0, sonHedef = 0
     var okunan = 0, yanlis = 0
+    var ziplaX = 9                          // zıplarken gidilecek yan; 9: hedefe
     var yetenek = true, hepKac = false       // ölçüm için: yetenek kapalı · işarete bakmadan her vuruştan kaçan
     init(dogru: Int, tohum: UInt64) { r = Rastgele(tohum &* 91 &+ 7); self.dogru = dogru; gecikme = dogru >= 100 ? 12 : 19; sapma = dogru >= 100 ? 0 : 2; tempo = dogru >= 100 ? 1 : 6 }
 
@@ -37,6 +38,11 @@ struct Savasci {
             if t >= 0 { l.append(Tehlike(no: -(m.sahip * 4096 + (w.kare + m.omur) / 3 % 4096), kalan: t, isaret: v.isaret, yon: dx >= 0 ? 1 : -1, yerden: yerden)) }
         }
         for p in w.patlamalar where p.dusmanca && abs(p.x - o.x) < px(p.r + 8) && abs(p.y - o.y) < px(p.r + 30) { l.append(Tehlike(no: -(p.x / 512 * 64 + 9), kalan: p.bekle, isaret: .kac, yon: p.x >= o.x ? 1 : -1, yerden: true)) }
+        // Ocak Anası'nın sahnesi: tutuşan yer ve alev atan baca
+        if let b = w.bs, b.tur == .ana, b.bitti == 0 {
+            let y = BossKuralVeri.yanginSure - b.yangin; if b.asama >= 3, y > -BossKuralVeri.yanginAlev, y < 40, o.y - b.zem < px(16) { l.append(Tehlike(no: -(1 << 40) - w.kare / 240, kalan: y, isaret: .zipla, yon: 1)) }
+            for (n, q) in b.bacalar.enumerated() where q.kare >= 0 && q.kapali == 0 && abs(q.x - o.x) < px(24) { l.append(Tehlike(no: -(1 << 41) - n * 4096 - w.kare / 240, kalan: max(0, BossKuralVeri.bacaUyari - q.kare), isaret: .kac, yon: q.x >= o.x ? 1 : -1, yerden: true)) }
+        }
         // tuzaklar: bıçağın ya da alevin gövdeye değeceği ilk kare
         if let b = w.bolum { for (n, q) in b.nesneler.enumerated() where q.tur == .balta || q.tur == .alev || q.tur == .sarkit && q.durum == 1 {
             let dx = q.x - piksel(o.x); guard abs(dx) < 90, abs(q.y - piksel(o.y)) < 260 else { continue }
@@ -118,16 +124,47 @@ struct Savasci {
         }
         return nil
     }
+    /// Boss'un kendi oyunu: tırman, hava al, bekle, Ayna'ya vurma, son tacı hasatla kopar. nil: olağan dövüş
+    mutating func bossOyun(_ w: Dunya, _ i: Int, _ u: Int, _ yone: Int, _ men: Int) -> Girdi? {
+        guard let b = w.bs else { return nil }
+        var g = Girdi(); let o = w.o, q = w.d[i]
+        func bas(_ d: UInt16) { if son & d == 0 { g.basili |= d } }
+        func sicra(_ n: Int) { if o.hal == .yer { bas(Girdi.zipla); tutTus = Girdi.zipla; tut = n; ziplaX = 0 } }
+        switch q.tur {
+        case .ayna:      // vurmak boşa: yalnız ◯ hazırlığına vurulur
+            if q.saldiriyor, q.s.isaret == .boz { return nil }
+            if o.yon != yone, !q.gizli { g.x = yone }; return g
+        case .ana:
+            guard q.hal != .sersem, u < men + 40, o.y - q.y < px(BossKuralVeri.kalpYuksek) || !o.yerde else { return nil }
+            if !o.yerde { if o.y - q.y > px(BossKuralVeri.kalpYuksek - 6), w.kare % 5 == 0 { bas(Girdi.saldir) }; return g }      // havadan kalbine
+            if let p = w.zeminler.filter({ $0.tur != .buz && $0.y - o.y > px(8) && $0.y - o.y < px(54) && abs(($0.x0 + $0.x1) / 2 - o.x) < px(80) }).min(by: { abs(($0.x0 + $0.x1) / 2 - o.x) < abs(($1.x0 + $1.x1) / 2 - o.x) }) { let h = (p.x0 + p.x1) / 2 - o.x; if abs(h) > (p.x1 - p.x0) / 2 - px(4) { g.x = h > 0 ? 1 : -1; return g }; sicra(18); return g }
+            if u > men { return nil }; if !q.saldiriyor || q.temasaKalan > 40 { sicra(14) }; return g
+        case .zangoc:
+            guard q.hal != .sersem, !q.saldiriyor, let c = b.canlar.filter({ $0.bekle == 0 && abs($0.x - o.x) < px(70) }).min(by: { abs($0.x - o.x) < abs($1.x - o.x) }) else { return nil }
+            if !o.yerde { if w.kare % 4 == 0 { bas(Girdi.saldir) }; return g }
+            if abs(c.x - o.x) > px(16) { g.x = c.x > o.x ? 1 : -1 } else { sicra(12) }; return g
+        case .basrahip:
+            if w.suda { guard b.nefes < BossKuralVeri.nefes / 2, let k = b.kabarciklar.min(by: { abs($0.x - o.x) < abs($1.x - o.x) }) else { return nil }; if abs(k.x - o.x) > px(10) { g.x = k.x > o.x ? 1 : -1 } else if o.yerde, k.y > o.y + px(50) { sicra(16) }; return g }
+            guard b.su > px(12), o.yerde, o.y - b.zem < px(8), let p = w.zeminler.filter({ $0.y > o.y + px(4) }).min(by: { abs(sinirla(o.x, $0.x0, $0.x1) - o.x) < abs(sinirla(o.x, $1.x0, $1.x1) - o.x) }) else { return nil }
+            if o.x < p.x0 + px(6) || o.x > p.x1 - px(6) { g.x = (p.x0 + p.x1) / 2 > o.x ? 1 : -1 } else { sicra(18) }; return g      // sudan çık: basamak ya da buz
+        case .atli where q.evre < 3: if u > men + 16 { if o.yon != yone { g.x = yone }; return g }; return nil      // sürerken kovalanmaz, beklenir
+        case .kral where q.evre >= 3 && q.bh.kilit:
+            guard o.ruh >= OyuncuVeri.ruhEnCok, u < 100, o.yerde else { return nil }; if o.yon != yone { g.x = yone } else { bas(Girdi.ruh) }; return g
+        default: return nil
+        }
+    }
     mutating func saldir(_ w: Dunya, _ i: Int, yururken: (Int) -> Bool = { _ in true }) -> Girdi {
         var g = Girdi(); let o = w.o, q = w.d[i], f = piksel(q.x - o.x), u = abs(f), yone = f >= 0 ? 1 : -1, dy = piksel(q.y - o.y), men = Savasci.uzaklik[o.silah.rawValue]
         func bas(_ d: UInt16) { if son & d == 0 { g.basili |= d } }
-        if tut > 0 { tut -= 1; g.basili |= tutTus; if tutTus == Girdi.zipla { g.x = u > men ? yone : 0 }; return g }
+        if tut > 0 { tut -= 1; g.basili |= tutTus; if tutTus == Girdi.zipla { g.x = ziplaX == 9 ? (u > men ? yone : 0) : ziplaX }; if tut == 0 { ziplaX = 9 }; return g }
         // iksir: canı azalınca açılır, uzaksa içer
         if o.can * 100 < w.nit.can * 48, o.iksir > 0, o.yerde {
             if u > 78 || q.hal == .sersem || q.hal == .yerde || w.d.filter({ $0.canli && !$0.uyku }).allSatisfy({ !$0.saldiriyor && abs($0.x - o.x) > px(52) }) { if o.hal == .yer { bas(Girdi.iksir); return g } }
             else if o.hal == .yer, o.hak > 0, yururken(-yone) { g.x = -yone; bas(Girdi.kacin); return g }
         }
         if o.hal == .iksir { return g }
+        if q.v.boss, let k = bossOyun(w, i, u, yone, men) { return k }
+        let sakla = q.tur == .kral && q.evre >= 3 && q.bh.kilit      // son taç: Ruh Büyük Hasat'a
         if u > men { if yururken(yone) { g.x = yone } } else if o.yon != yone, o.hal == .yer || o.hal == .hava { g.x = yone; return g }
         // yukarıdaki hedef: zıpla, havada vur
         if dy > 34, u < men + 26 { if o.yerde { if dy < 70, u < 34, r.yuzde(30) { g.y = 1; bas(Girdi.saldir); return g }; if o.hal == .yer { bas(Girdi.zipla); tutTus = Girdi.zipla; tut = dy > 60 ? 20 : 10 } } else if w.kare % 4 == 0 { bas(Girdi.saldir) }; return g }
@@ -137,8 +174,8 @@ struct Savasci {
         if q.hal == .sersem, w.infazAdayi() != nil { bas(Girdi.saldir); return g }
         if let k = kural(w, i, u, yone) { return k }
         let ruhVar = o.ruh / 100
-        if ruhVar >= 5, r.yuzde(12) { bas(Girdi.ruh); return g }
-        if yetenek, ruhVar >= 1, r.yuzde(ruhVar >= 3 ? 10 : 3) { let ik = w.nit.yet2[o.silah.rawValue] && ruhVar >= 2 && r.yuzde(50); bas(ik ? Girdi.yet2 : Girdi.yet1); bekle = 6; return g }
+        if ruhVar >= 5, !sakla, r.yuzde(12) { bas(Girdi.ruh); return g }
+        if yetenek, !sakla, ruhVar >= 1, r.yuzde(ruhVar >= 3 ? 10 : 3) { let ik = w.nit.yet2[o.silah.rawValue] && ruhVar >= 2 && r.yuzde(50); bas(ik ? Girdi.yet2 : Girdi.yet1); bekle = 6; return g }
         if o.silahlar.count > 1, o.gecisBekle == 0, o.hal == .hareket, o.isabet, r.yuzde(5) { bas(Girdi.degis); return g }
         if q.kalkanli || r.yuzde(2) { tutTus = Girdi.agir; tut = 26; g.basili |= Girdi.agir; bekle = 8; return g }
         if son & Girdi.saldir == 0 { bas(Girdi.saldir); bekle = tempo == 1 ? 1 : (r.yuzde(26) ? r.arasi(24, 60) : r.arasi(3, 5 + tempo)) }      // insan zincirin ardından soluklanır

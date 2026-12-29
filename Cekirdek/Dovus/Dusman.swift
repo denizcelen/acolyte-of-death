@@ -25,15 +25,19 @@ struct Dusman {
     var dalisX = 0, dalisY = 0, uyandi = 0
     var alan = 0                        // bağlı olduğu kilitli dövüş alanı (sıra no + 1), 0 yok
     var huy: SeckinHuy? = nil           // seçkin düşman
+    var bh = BossHal()                  // boss'un kendi kuralı (BossKural.swift)
     var iz = 0, izSayac = 0, dikis = 0, dikisSayac = 0, ok = 0, carpPatlar = false      // silah kurallarının bıraktığı
     var v: DusmanSatir { DusmanVeri.dizi[tur.rawValue] }
     var s: DusmanSaldiri { v.saldirilar[sIdx] }
-    var gizli: Bool { gorunmez || hal == .dogus || hal == .kukre }      // vurulamaz
+    var gizli: Bool { gorunmez || bh.sak || hal == .dogus || hal == .kukre }      // vurulamaz
     var canli: Bool { hal != .olu && hal != .dogus }
     var saldiriyor: Bool { hal == .saldiri && kare < s.sonTemas + s.etkin }
     /// Sıradaki temasa kalan kare (bot ve arayüz için)
     var temasaKalan: Int { for t in s.temaslar where kare < t + (t == s.sonTemas ? 999 : s.etkin) { return t - kare }; return s.sonTemas - kare }
-    var govdeK: Kutu { v.govde.tasi(piksel(x), piksel(y), yon) }
+    /// Attan düşünce gövde küçülür
+    var yaya: Bool { tur == .atli && evre >= 3 }
+    var govde: Kutu { yaya ? BossKuralVeri.yayaGovde : v.govde }
+    var govdeK: Kutu { govde.tasi(piksel(x), piksel(y), yon) }
     var jetonlu: Bool { hal == .yaklas || saldiriyor }
     var ucuyor: Bool { v.ucan > 0 }
     /// Önü kapalı mı: kalkan yalnız dururken, yürürken ve hazırlıkta tutulur.
@@ -58,7 +62,8 @@ extension Dunya {
         if d[i].denge > 0 && d[i].hal != .sersem { d[i].dengeSayac += 1; if d[i].dengeSayac > DusmanVeri.dengeBosalma && kare % 3 == 0 { d[i].denge -= d[i].v.boss ? 2 : 1; d[i].denge = max(0, d[i].denge) } }
         d[i].kare += 1; d[i].yururken = false
         if d[i].uyku { uykuAdim(i); dusmanFizik(i); return }
-        let fark = o.x - d[i].x, u = abs(piksel(fark)), yone = d[i].sasirma > 0 ? d[i].yon : (fark >= 0 ? 1 : -1), v = d[i].v
+        if d[i].v.boss, bossAdim(i) { dusmanFizik(i); return }
+        let fark = hedefX(i) - d[i].x, u = abs(piksel(fark)), yone = d[i].sasirma > 0 ? d[i].yon : (fark >= 0 ? 1 : -1), v = d[i].v
         switch d[i].hal {
         case .dogus: if d[i].kare > 34 { gec(i, .dolan) }
         case .dolan:
@@ -76,9 +81,9 @@ extension Dunya {
         case .yaklas:
             d[i].yon = yone
             let s = d[i].s, m = s.menzil, dy = abs(piksel(o.y - d[i].y))
-            if m.contains(u) && ekrandaMi(d[i].x) && dy < s.yMenzil && (v.boss || !v.uzak || harita == nil || harita!.gorur(d[i].x, d[i].y + px(30), o.x, o.y + px(24))) { d[i].ofke = false; saldiriBasla(i); return }
+            if m.contains(u) && (v.hiz == 0 || ekrandaMi(d[i].x)) && dy < s.yMenzil && bossHazir(i) && (v.boss || !v.uzak || harita == nil || harita!.gorur(d[i].x, d[i].y + px(30), o.x, o.y + px(24))) { d[i].ofke = false; saldiriBasla(i); return }
             if d[i].kare > 130 { d[i].bekleme = v.boss ? 6 : 30; gec(i, .dolan); return }
-            yuru(i, m.contains(u) ? (dy >= s.yMenzil ? yone : 0) : (u > m.upperBound ? yone : -yone), 150)
+            yuru(i, m.contains(u) ? (dy >= s.yMenzil || v.boss && !ekrandaMi(d[i].x) ? yone : 0) : (u > m.upperBound ? yone : -yone), 150)
             atlaDene(i, yone)
             if u < m.lowerBound && (d[i].x < px(solSinir + 26) || d[i].x > px(sagSinir - 26) || d[i].engel != 0) { d[i].bekleme = v.boss ? 4 : 20; gec(i, .dolan) }
         case .saldiri: saldiriAdim(i)
@@ -137,8 +142,8 @@ extension Dunya {
         d[i].x = harita == nil || icte ? sinirla(yeni, sol, sag) : yeni
         // dikey
         if harita != nil {
-            let ay = d[i].y + (yerde ? px(2) : 0); d[i].zem = zeminAl(d[i].x, ay, px(6))
-            if v.ucan > 0, o.zem < d[i].zem - px(30) { d[i].zem = zeminAl(d[i].x, ay, px(6), tek: false) }      // uçan, altındaki ince platformun içinden oyuncuya iner
+            let ay = d[i].y + (yerde ? px(2) : 0); d[i].zem = zeminAl(d[i].x, ay, px(6), canli: false)
+            if v.ucan > 0, o.zem < d[i].zem - px(30) { d[i].zem = zeminAl(d[i].x, ay, px(6), tek: false, canli: false) }      // uçan, altındaki ince platformun içinden oyuncuya iner
         }
         let z = d[i].zem
         if v.ucan > 0 && ![.havada, .yerde, .sersem, .olu, .acik].contains(hal) {      // süzülür
@@ -174,10 +179,10 @@ extension Dunya {
         if d[i].carpPatlar { d[i].carpPatlar = false; patlamaEkle(x, y, 58, 26, gecikme: 1, ruh: true, denge: 36) }
         if let j = j { d[i].vx = d[i].vx / 4; alanVurusu(j, hasar: h, denge: 30, sinif: .agir, yone: yone) }
     }
-    func saldiriBasla(_ i: Int) { d[i].degdi = false; d[i].gorunmez = false; d[i].bozDenge = 0; gec(i, .saldiri); d[i].vx = 0; olcum.saldiri += 1; ses("uyari_" + d[i].s.isaret.rawValue, x: d[i].x) }
+    func saldiriBasla(_ i: Int) { d[i].degdi = false; d[i].gorunmez = false; d[i].bozDenge = 0; gec(i, .saldiri); d[i].vx = 0; olcum.saldiri += 1; if d[i].v.boss { bossBasla(i) }; ses("uyari_" + d[i].s.isaret.rawValue, x: d[i].x) }
     func gec(_ i: Int, _ h: DHal) { if d[i].gorunmez && h != .saldiri { d[i].gorunmez = false }; d[i].hal = h; d[i].kare = 0; if h == .dolan { d[i].vx = 0 } }
     func yuru(_ i: Int, _ yone: Int, _ yuzde: Int) {
-        var yone = yone
+        var yone = yone; if d[i].v.hiz == 0 { d[i].vx = 0; return }
         if yone != 0, let m = harita, d[i].v.ucan == 0, d[i].y <= d[i].zem {      // kenardan kendi düşmez
             if m.zemin(d[i].x + yone * px(d[i].v.govde.x1 + 5), d[i].y + px(17), px(2)) < d[i].y - px(20) || m.deger(.diken, d[i].x + yone * px(16), d[i].y - px(2), px(3), px(8)) { d[i].engel = yone; yone = 0 }
         }
@@ -218,13 +223,14 @@ extension Dunya {
     func saldiriAdim(_ i: Int) {
         if tutuyor(i) { d[i].kare = min(d[i].kare, d[i].s.hazirlik + d[i].s.etkin); d[i].vx = 0; return }      // ⛓ tutarken bekler
         let s = d[i].s, k = d[i].kare, v = d[i].v
-        func don() { if d[i].sasirma == 0 { d[i].yon = o.x >= d[i].x ? 1 : -1 } }
+        func don() { if d[i].sasirma == 0 { d[i].yon = hedefX(i) >= d[i].x ? 1 : -1 } }
         if k == 1 || (v.boss && s.isinla == nil && k < s.hazirlik * 4 / 10) { don() }
+        if v.boss, bossSaldiriAdim(i) { return }
         // ışınlanma: kaybolur, arkanda belirir; kalan süre tepki payıdır
         if let (a, b) = s.isinla {
             if k == a { d[i].gorunmez = true; parcaSac(d[i].x, d[i].y + px(v.govde.y1 / 2), 16, .lila, 0, guc: 2); ses("kaybol", x: d[i].x) }
             if k == b {
-                var hx = o.x - o.yon * px(v.boss ? 62 : 40), y = o.zem
+                var hx = d[i].bh.taraf != 0 ? o.x + d[i].bh.taraf * px(BossKuralVeri.sisUzak) : o.x - o.yon * px(v.boss ? 62 : 40), y = o.zem; if v.boss, platformda { y = zeminAl(o.x, o.y, px(6), canli: false) }
                 if let m = harita { if m.carpar(hx, y, px(8), px(36)) || abs(m.zemin(hx, y + px(4), px(6)) - y) > px(30) { hx = o.x + o.yon * px(v.boss ? 62 : 40); if m.carpar(hx, y, px(8), px(36)) || abs(m.zemin(hx, y + px(4), px(6)) - y) > px(30) { hx = d[i].x; y = d[i].y } }; y = m.zemin(hx, y + px(20), px(6)) }
                 d[i].x = sinirla(hx, px(solSinir + 14), px(sagSinir - 14)); d[i].y = y; d[i].zem = y; d[i].gorunmez = false; don()
                 parcaSac(d[i].x, d[i].y + px(v.govde.y1 / 2), 16, .lila, 0, guc: 2); efekt("halka_yer", d[i].x, d[i].y, 1, 3); ses("belir", x: d[i].x)
@@ -288,7 +294,7 @@ extension Dunya {
         let bosslar = d.indices.filter { d[$0].v.boss && d[$0].canli && !d[$0].uyku }
         if !bosslar.isEmpty {
             let izin = bosslar.contains { d[$0].evre > 1 } || ayar.zorluk == .usta ? 2 : 1
-            for i in bosslar where d[i].hal == .dolan && d[i].bekleme == 0 && bosslar.filter({ d[$0].jetonlu }).count < izin { let l = evreSaldirilari(i); d[i].sIdx = saldiriSec(i, abs(piksel(d[i].x - o.x))) ?? l[rast.arasi(0, l.count - 1)]; gec(i, .yaklas); if bosslar.count > 1 { jetonBekle = 26 } }
+            for i in bosslar where d[i].hal == .dolan && d[i].bekleme == 0 && bosslar.filter({ d[$0].jetonlu }).count < izin && bossSirasi(i) { let l = evreSaldirilari(i); d[i].sIdx = saldiriSec(i, abs(piksel(d[i].x - hedefX(i)))) ?? l[rast.arasi(0, l.count - 1)]; gec(i, .yaklas); if bosslar.count > 1 { jetonBekle = 26 } }
         }
         for uzak in [false, true] {
             let kullanan = d.filter { $0.v.uzak == uzak && $0.jetonlu && !$0.v.boss }.count
@@ -302,11 +308,12 @@ extension Dunya {
     }
     func evreSaldirilari(_ i: Int) -> [Int] { let l = d[i].v.saldirilar, r = l.indices.filter { l[$0].evre.contains(d[i].evre) && secilir(i, $0) }; return r.isEmpty ? l.indices.filter { l[$0].evre.contains(d[i].evre) } : r }
     /// ⛓ tek silahı olana gelmez: kurtulacak silahı yok
-    func secilir(_ i: Int, _ q: Int) -> Bool { d[i].v.saldirilar[q].isaret != .tut || o.silahlar.count > 1 }
+    func secilir(_ i: Int, _ q: Int) -> Bool { (d[i].v.saldirilar[q].isaret != .tut || o.silahlar.count > 1) && (!d[i].v.boss || bossUygun(i, q)) }
     func tutuyor(_ i: Int) -> Bool { o.hal == .tutulu && o.tutan == d[i].no }
     /// Uzaklığa uyan saldırılardan ağırlıklı seçim
     func saldiriSec(_ i: Int, _ u: Int) -> Int? {
         if let q = testSaldiri(i), secilir(i, q) { return q }
+        if d[i].v.boss, let q = bossSecimi(i) { return q }
         let l = d[i].v.saldirilar, dy = abs(piksel(o.y - d[i].y)), uyan = l.indices.filter { l[$0].menzil.contains(u) && l[$0].evre.contains(d[i].evre) && secilir(i, $0) && (dy < l[$0].yMenzil || !d[i].v.boss) }
         guard !uyan.isEmpty else { return nil }
         // boss aynı hareketi art arda ikiden çok yapmaz
@@ -318,6 +325,7 @@ extension Dunya {
     func ekrandaMi(_ x: Int) -> Bool { let e = piksel(x) - piksel(kamX); return e > 14 && e < EKRAN_G - 14 }
     /// Boss canı eşiğin altına indi: kükrer, yeni evreye geçer
     func evreDene(_ i: Int) -> Bool {
+        if let r = bossEvre(i) { return r }
         let e = d[i].v.evreler; guard d[i].evre <= e.count, d[i].can * 100 <= d[i].enCok * e[d[i].evre - 1], d[i].hal != .sersem else { return false }
         d[i].evre += 1; d[i].denge = 0; d[i].durum = [0, 0, 0, 0]; if d[i].y > d[i].zem { d[i].y = d[i].zem; d[i].vy = 0 }
         gec(i, .kukre); yavasHepsi = max(yavasHepsi, 20); parcaSac(d[i].x, d[i].y + px(40), 16, .kor, 0, guc: 3); mermiSustur()

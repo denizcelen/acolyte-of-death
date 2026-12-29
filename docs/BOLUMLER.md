@@ -13,7 +13,7 @@ Yan görünüm, elle çizilmiş, birbirine bağlı **12 bölüm** (Sığınak + 
 | 7 | Darağacı Uçurumu | Celladın Gölgesi | **Tabut Kalkanı** (sandık), Kan Özü, mühür | yüksek hava dövüşü, düşme |
 | 8 | Fırtına Sırtı | Fırtına Atlısı | mühür | rüzgâr |
 | 9 | Saray Kapısı (3 mühür ister) | Eski Çırak | **Ruh Feneri** (sandık), yol puanı, taş | düello eden düşmanlar |
-| 10 | Aynalı Salon | dört arena art arda | Ölüm Yemini | bütün bölgelerin düşmanı karışık |
+| 10 | Aynalı Salon | dört arena art arda, sonunda **Ayna** (kendi sunağı var) | Ölüm Yemini | bütün bölgelerin düşmanı karışık |
 | 11 | Ölümsüz Taht | Ölümsüz Kral | son | öğrenilen her şey |
 
 Sıra: 0→1→2→3→4→0; Sığınak'tan 5–6 ve 7–8 kolları **istenen sırayla**; üç mühürle 9→10→11. Kestirmeler açık kalır. Beceriyle açılan yerler (duvardan sıçrama, çift zıplama) geri dönüşü ödüllendirir.
@@ -40,9 +40,9 @@ Sığınaktaki kuyudan ya da açılış ekranından girilir. Dalga → üç lüt
 Hedef duygu: "bir daha denersem olur". Varsayılan kip **Çırak**. Orta bot = 350 ms gecikme, doğru savunmayı %65 seçer.
 | Ölçüt (Çırak) | Hedef |
 |---|---|
-| Boss, orta bot kazanma (beklenen gelişimle, 11 silahın ortalaması) | %75–100; son boss en zoru |
+| Boss, orta bot kazanma (beklenen gelişimle, 11 silahın ortalaması) | %60–90 (hedef 3–6 deneme) |
 | Boss, usta bot kazanma | %100: her saldırıdan kaçılabilir |
-| Boss süresi | 40–135 sn |
+| Boss süresi | 60–110 sn, Kral en çok 140 |
 | Silahlar arası süre farkı | ±%15 |
 | Bütün oyunu bot bitirir | her silah ve yolla |
 - **Sakin:** alınan hasar −%35, karşılama 18 kare. **Usta:** 2 yakın jeton, hasar +%15, karşılama 11 kare; hazırlık süreleri aynı.

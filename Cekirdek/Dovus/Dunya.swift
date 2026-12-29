@@ -56,6 +56,7 @@ final class Dunya {
     var hayalet: Hayalet? = nil                    // fenerin hayaleti
     var yankilar: [Yanki] = [], patlamalar: [Patlama] = [], alanlar: [Alan] = []
     var ahenk = 0, ahenkBekle = 0, enAhenk = 0     // çeşitli ve kesintisiz dövüş ölçeri
+    var bs: BossSahne? = nil, zeminler: [CanliZemin] = []      // boss'un kuralı ve dövüş boyunca var olan platformlar (BossKural.swift)
     var karartma = 0                               // karanlık dalgada ek karanlık, yavaşça iner kalkar
     var sahneKare = 0                              // son vuruşta kararan sahne
     var sonVurulan: [Int] = []                     // ruh bağı
@@ -76,7 +77,14 @@ final class Dunya {
     }
     var solSinir: Int { arena?.x0 ?? 0 }
     var sagSinir: Int { arena?.x1 ?? genislik }
-    func zeminAl(_ x: Int, _ y: Int, _ yar: Int = 2048, tek: Bool = true) -> Int { harita?.zemin(x, y, yar, tek: tek) ?? 0 }
+    /// Altındaki zemin; canli: boss dövüşünün platformları da sayılır (yalnız oyuncu ve mermiler için)
+    func zeminAl(_ x: Int, _ y: Int, _ yar: Int = 2048, tek: Bool = true, canli: Bool = true) -> Int {
+        var z = harita?.zemin(x, y, yar, tek: tek) ?? 0
+        if tek, canli, !zeminler.isEmpty { for q in zeminler where q.y <= y && q.y > z && x + yar > q.x0 && x - yar < q.x1 { z = q.y } }
+        return z
+    }
+    /// Oyuncu bir canlı platformun üstünde mi
+    var platformda: Bool { zeminler.contains { $0.y == o.y && o.x + px(6) > $0.x0 && o.x - px(6) < $0.x1 } }
 
     @discardableResult func dusmanEkle(_ t: DusmanTur, _ x: Int, y: Int = 0, dogus: Bool = false, uyku: Bool = false, huy: SeckinHuy? = nil) -> Int {
         sonNo += 1
@@ -109,7 +117,7 @@ final class Dunya {
         if sahneKare > 0 { sahneKare -= 1 }
         if o.silah == .can { ritimAdim() }             // tempo gerçek zamanda akar: duraksama da yavaşlama da bozmaz
         if hepsi {
-            kuralAdim()
+            bossSahneAdim(); kuralAdim()
             if o.donma > 0 { o.donma -= 1 } else { oyuncuAdim(); izAdim() }
         }
         if hepsi && dus { jetonDagit() }
@@ -248,8 +256,8 @@ final class Dunya {
     var ozet: UInt64 {
         var h: UInt64 = 0xcbf2_9ce4_8422_2325
         func e(_ v: Int) { h = (h ^ UInt64(bitPattern: Int64(v))) &* 0x100_0000_01b3 }
-        for v in [kare, o.x, o.y, o.vx, o.vy, o.yon, o.hal.rawValue, o.kare, o.can, o.ruh, o.donma, o.zincir, o.hak, o.elde, o.gecisBekle, kamX, kamY, yavasDusman, jetonBekle, sahne, dalga, ahenk, kah.kul, o.ritim, o.uc, o.nabiz, o.isi, o.sakli, o.bagSayac, hayalet?.x ?? 0, hayalet?.kare ?? 0, yankilar.count, patlamalar.count, alanlar.count, Int(truncatingIfNeeded: rast.durum)] { e(v) }
-        for q in d { for v in [q.no, q.x, q.y, q.vx, q.vy, q.can, q.hal.rawValue, q.kare, q.denge, q.donma, q.bekleme, q.evre, q.iz, q.dikis, q.ok, q.durum[0], q.durum[1], q.durum[2], q.durum[3]] { e(v) } }
+        for v in [kare, o.x, o.y, o.vx, o.vy, o.yon, o.hal.rawValue, o.kare, o.can, o.ruh, o.donma, o.zincir, o.hak, o.elde, o.gecisBekle, kamX, kamY, yavasDusman, jetonBekle, sahne, dalga, ahenk, bs?.sure ?? 0, bs?.su ?? 0, bs?.sira ?? 0, zeminler.count, kah.kul, o.ritim, o.uc, o.nabiz, o.isi, o.sakli, o.bagSayac, hayalet?.x ?? 0, hayalet?.kare ?? 0, yankilar.count, patlamalar.count, alanlar.count, Int(truncatingIfNeeded: rast.durum)] { e(v) }
+        for q in d { for v in [q.no, q.x, q.y, q.vx, q.vy, q.can, q.hal.rawValue, q.kare, q.denge, q.donma, q.bekleme, q.evre, q.bh.hx, q.bh.ard, q.bh.borc, q.bh.taraf, q.iz, q.dikis, q.ok, q.durum[0], q.durum[1], q.durum[2], q.durum[3]] { e(v) } }
         for m in mermiler { e(m.x); e(m.y); e(m.omur) }
         return h
     }
