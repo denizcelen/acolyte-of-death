@@ -4,7 +4,7 @@
 #   ANAHTAR=dosya SIFRE=…           kalıcı imza (depoda DURMAZ); yoksa bu makineye özel deneme anahtarı
 set -euo pipefail; cd "$(dirname "$0")"; A=${ANDROID_ARAC:-/opt/android}; SDK=$A/sdk; BT=$SDK/build-tools/35.0.0; PLT=$SDK/platforms/android-35/android.jar
 # her paylaşılan APK'da SAYI bir artar: küçük sayı büyüğün üstüne kurulmaz
-SAYI=${SAYI:-2}; SURUM=$(sed -n 's/.*MARKETING_VERSION = \([0-9.]*\);.*/\1/p' ../AcolyteOfDeath.xcodeproj/project.pbxproj | head -1)
+SAYI=${SAYI:-3}; SURUM=$(sed -n 's/.*MARKETING_VERSION = \([0-9.]*\);.*/\1/p' ../AcolyteOfDeath.xcodeproj/project.pbxproj | head -1)
 export ANDROID_NDK_HOME=$A/ndk/android-ndk-r30; Y=$PWD/yapi; mkdir -p $Y; MIM=${*:-arm64-v8a}; S=swift-6.4.4-RELEASE_android; U=android28
 rm -rf $Y/apk; mkdir -p $Y/apk/lib $Y/varlik/ses $Y/res/drawable $Y/sinif $Y/dex
 for m in $MIM; do
