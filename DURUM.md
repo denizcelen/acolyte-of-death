@@ -1,5 +1,5 @@
 # 📍 DURUM (en yeni üstte; kısa tut)
-**Büyük güncelleme (`docs/PLAN.md`): yedi aşamanın yedisi de yazıldı ve botla baştan sona denendi (29 Ara).** Sıradaki: Deniz isteyince IPA ve APK, sonra onun telefonda denemesi. Yayımdaki sürüm hâlâ 0.4 · 122; güncelleme hiçbir telefona kurulmadı, Mac'te derlenmedi.
+**Büyük güncelleme (`docs/PLAN.md`): yedi aşamanın yedisi de yazıldı ve botla baştan sona denendi (29 Ara).** **APK A3 çıktı** (29 Ara, Deniz istedi; yalnız APK): sanal Android 12'de A2'nin üstüne kuruldu, açılış, test odası ve Celladın Gölgesi dövüşü görüldü, çökme yok; gerçek tablette denenmedi. Sıradaki: Deniz'in tablette denemesi; IPA o isteyince. iPhone'da yayımdaki sürüm hâlâ 0.4 · 122, güncelleme Mac'te derlenmedi.
 - **Ne geldi:** test odası, ◯ boz ve ⛓ tut · her silaha tek kural, 4 yeni silah, silah ağacı · tek fikirli boss'lar, Ayna ve Taçsız · 22 imza, 12 yeni tür, adlı seçkinler · 36 davranışlı yol ağacı · uzayan bölümler, 15 silah kapısı, Kemiklik, Sessiz Kule, dört mühür, gerçek son, Yeni Yolculuk +. Ayrıntı `docs/`.
 - **Aşama 7'de bulunup düzelen hatalar:** Kemik Yumruk'un bağı oyunu kapatıyordu · silah kapılarının görselleri önceden yüklenmiyordu · hayalet fener kapısının arkasına geçiyordu · bölüm 1'deki hançer odasına düşen çıkamıyordu · kuyuda aynı lütuf iki kez çıkıyordu · asılı madenci ötekilerin saldırı sırasını tutuyordu · Dipteki ıskalıyordu · Fırtına Atlısı ve Ayna tabutla yenilemiyordu · yol ağacında yazılar sıkışıyor, Taçsız'ın mühürleri düğmenin altında kalıyordu.
 
@@ -10,7 +10,7 @@
 - **Kuyu** (orta / usta): yeni başlayan 9 / 15 · yolun ortası 12 / 32 · son bölüm 21 / 48. İşarete bakmadan hep kaçan, işareti okuyanın yarısı kadar iniyor (önceden %81).
 - **Kaçış penceresi** her saldırıda en az 7 kare; her durağa gerçek fizikle ulaşılıyor; eski ve bozuk kayıt açılıyor; rastgele dokunuş ve kol geçti.
 - **Görüldü** (kare aracı): 12 boss, 10 yeni tür, yeni yerlerin girişi, dört yeni silah, test odası, yol ve silah ağacı, bitiş ekranı; SE ve uzun ekran.
-- **Denenmedi:** telefonda hiçbir şey (dokunma, titreşim, fps, ısınma), Mac derlemesi ve sanal telefonlar, Android, ~50 yeni sesin hiçbiri kulakla. Boss 1–3'ün son küçük ayarı yalnız botla görüldü.
+- **Denenmedi:** telefonda hiçbir şey (dokunma, titreşim, fps, ısınma), Mac derlemesi ve sanal telefonlar, ~50 yeni sesin hiçbiri kulakla. Boss 1–3'ün son küçük ayarı yalnız botla görüldü.
 
 **Yayında:** 0.4 · 122 yayımda (yeni ışık, kayıt aktarma). Önceki 0.3 · 117: bütün iPhone boyları, ilk kez oynayana ipuçları, Dipsiz Kuyu ve olay dalgaları.
 **Android tam sürüm A2 (27 Ara, Deniz istedi):** iPhone'daki her işlev tablette: yolculuk, kuyu, kayıt, müzik, ortam sesi, titreşim, Xbox kolu, yeni ışık. Düğmeler tablette köşeye doğru dörtte bir küçülür. `docs/MIMARI.md` "Android"

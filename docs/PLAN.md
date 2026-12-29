@@ -23,7 +23,7 @@
 ### Aşama 6 · Haritalar
 - [x] yollar %20 uzar · [x] silah kapıları · [x] iki isteğe bağlı alan · [x] dört mühür · [x] Yeni Yolculuk + (hepsi 29 Ara; botla denendi)
 ### Aşama 7 · Toparlama
-- [x] denge tabloları · [x] acemi ölçümü · [x] soğuk göz · [x] tek seferlik tam test (29 Ara; sayılar `DURUM.md`) · [ ] IPA ve APK (Deniz isteyince)
+- [x] denge tabloları · [x] acemi ölçümü · [x] soğuk göz · [x] tek seferlik tam test (29 Ara; sayılar `DURUM.md`) · [x] APK A3 (29 Ara) · [ ] IPA (Deniz isteyince)
 - Tutmayan ölçütler: yetenekler kapanınca kayıp 15 yerine 13 puan. Bot yolculuğu 60–75 dakika yerine ~35. Boss 1 ve 2 orta botta %90'ın üstünde (acemi ölçümü kötüleşmesin diye).
 
 ---
