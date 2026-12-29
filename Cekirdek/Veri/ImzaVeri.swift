@@ -25,7 +25,7 @@ enum ImzaVeri {
         .buyucu: .init(imza: "İKİ KOPYASI ÇIKAR", cevap: "Gölgesi olan gerçeğidir."),
         .cirak: .init(imza: "SON YETENEĞİNİ KULLANIR", cevap: "Önce zayıf yeteneğini harca."),
         .usak: .init(imza: "DOSTUNUN KANINI İÇER", cevap: "Yaralıyı bitir ya da içişini boz."),
-        .korukcu: .init(imza: "HAVAYLA İTER, ALEVİ UZATIR", cevap: "Rüzgârı arkana al."),
+        .korukcu: .init(imza: "HAVAYLA İTER, ALEVİ UZATIR", cevap: "Rüzgarı arkana al."),
         .madenci: .init(imza: "TAVANDAN ÜSTÜNE İNER", cevap: "Yukarı bak, toz dökülünce çekil."),
         .nobetci: .init(imza: "SIRTINI DÖNÜNCE YÜRÜR", cevap: "Yüzünü ona dönük tut."),
         .dipteki: .init(imza: "SUYUN ALTINDAN YAKALAR", cevap: "Çıktığı anı bekle."),
@@ -46,8 +46,8 @@ enum ImzaVeri {
         .muhafiz: [9, 11], .duellocu: [9, 11], .buyucu: [9, 11], .cirak: [9, 11], .sancaktar: [9], .yansima: [10], .soytari: [11], .yalan: [22], .suskun: [23],
     ]
     static let ogretAra = 900                     // alan dışında yeni bir imza tanıtıldıktan sonra ikincisi bu kadar bekler
-    // Ayaklanan: tutunma yüzdesi, sonra bekleme · Kalkanlı: duvarın kurulduğu ve bozulduğu uzaklık, dağılınca bekleme, dönmesi, hızı
-    static let tutunma = 60, tutunBekle = 260
+    // Ayaklanan: yerde yatarken kare başına tutunma yüzdesi, sonra bekleme · Kalkanlı: duvarın kurulduğu ve bozulduğu uzaklık, dağılınca bekleme, dönmesi, hızı
+    static let tutunma = 14, tutunKare = 18...25, tutunBekle = 260, tutunUzak = 104, tutunDur = 26      // sürünerek yetişir, bacağına gelince durur
     static let duvarKur = 30, duvarBoz = 46, duvarAra = 27, duvarBekle = 260, duvarDonus = 46, duvarHiz = 55
     // Okçu: gölge sayısı ve arası; düşene değince düşmanın kaybettiği can (yüzde) ve denge (bütün ortak tehlikeler)
     static let yagmurSay = 5, yagmurAra = 40, ortakCan = 22, ortakDenge = 45
@@ -60,7 +60,7 @@ enum ImzaVeri {
     static let korSavur = 1500, korFitil = 34, korYar = 50, korHasar = 34, korDenge = 60
     // Örs: eli boş kaldığı en az süre · Zincirci: başkası varken tutuş ve çağırdığı uzaklık · Yığın: birleşme süresi, son birleşme, yeniden kurulanın canı
     static let orsBekle = 230, orsKal = 1500, tutUzun = 96, firsatUzak = 210
-    static let birlesBas = 260, birlesUyar = 120, birlesSon = 46, birlesUzak = 280, birlesCan = 60
+    static let birlesBas = 120, birlesSon = 46, birlesUzak = 280, birlesCan = 60
     // Rahip: birikintinin yarısı, ömrü, donuk kaldığı süre · Zıpkın: basamağın boyu, ömrü, sayısı · Çan zırhı: süre, kesilen hasar
     static let suYar = 30, suSure = 560, buzSure = 420, buzDenge = 30
     static let zipkinBoy = 34, zipkinSure = 900, zipkinSay = 4, zirhSure = 420, zirhKes = 40
@@ -80,6 +80,7 @@ enum ImzaVeri {
     static let tavanEn = 96, tavanCok = 190, tavanHiz = 210, yerdeKal = 260, dusHiz = 2200
     static let bakUzak = 320, heykelHasar = 45, heykelDenge = 170, kirikHiz = 210
     // Dipteki: dışarıda kalışı, dalışı · İpteki: ipin boyu, salınım (dururken, vururken), dönem, kesilip düşünce verdiği
+    static let dipYol = 14, dipHiz = 430          // Dipteki: vuruştan kaç kare önce yerinde kalır, suyun altındaki hızı
     static let disarida = 130, dalis = 22, ipBoy = 118, ipYuksek = 20, ipSalla = 14, ipSavur = 78, ipDonem = 150, ipHasar = 30, ipDenge = 70, ipYar = 36
     // Yıldırımcı: çubuk sayısı, ömrü, attığı en uzak · Sancaktar: sancağın erişimi, ömrü, devrilme vuruşu, atılış aralığı ve arası
     static let cubukSay = 2, cubukSure = 900, cubukUzak = 170, sancakUzak = 230, sancakSure = 1500, sancakCan = 2, atilYer = 76...175, atilBekle = 210

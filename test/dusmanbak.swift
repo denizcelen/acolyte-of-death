@@ -31,11 +31,12 @@ func dusmanDenetle() {
     // her imza kendi koşulunda oynanır: acemi bot, iki aynı tür ve yanlarında üçüncü biri
     var r = [Int](repeating: 0, count: turler.count), takilan = [Int](repeating: 0, count: turler.count); let kilit = NSLock()
     DispatchQueue.concurrentPerform(iterations: turler.count) { z in
-        let t = turler[z]; var say = 0, ask = 0
-        for n in 1...4 {
-            let w = Dunya(tohum: UInt64(n * 7 + z), sahne: 1, bos: true, kah: .beklenen(6, 1)); w.disaridan = true; var s = Savasci(dogru: 45, tohum: UInt64(n + z)), dur = 0
+        let t = turler[z]; var say = 0, ask = 0; var k0 = Kahraman.beklenen(t == .ayaklanan ? 1 : 6, 1); k0.kul = 400      // Karga kül arar; Ayaklanan güçlü oyuncuda yere düşmeden biter
+        for n in 1...6 {
+            let w = Dunya(tohum: UInt64(n * 7 + z), sahne: 1, bos: true, kah: k0); w.disaridan = true; var s = Savasci(dogru: 45, tohum: UInt64(n + z)), dur = 0
             for k in 0..<3000 {
                 if k % 60 == 0, w.d.filter(\.canli).count < 3 { let sira: DusmanTur = w.d.filter { $0.canli && $0.tur == t }.count < 2 ? t : [.ayaklanan, .kalkanli, .okcu][n % 3]; w.dusmanEkle(sira, piksel(w.o.x) + (k / 60 % 2 == 0 ? 130 : -130)) }
+                for i in w.d.indices where t == .yigin && w.d[i].tur == t && w.d[i].hal == .olu && w.d[i].kare == 8 { w.bicildi(i) }      // dalgasız sahnede bölünme elle
                 if w.o.can < 60 { w.o.can = 90 }; var g = Girdi()
                 if let q = s.savun(w) { g = q } else if k / 300 % 3 != 1, let i = w.d.indices.filter({ w.d[$0].canli && !w.d[$0].gorunmez }).min(by: { abs(w.d[$0].x - w.o.x) < abs(w.d[$1].x - w.o.x) }) { g = s.saldir(w, i) }      // ara ara bekler: selam, kapan, zıpkın buna bağlı
                 let once = w.olcum.vurus + w.olcum.alinanVurus + w.olcum.saldiri; w.adim(g); s.son = g.basili; dur = w.olcum.vurus + w.olcum.alinanVurus + w.olcum.saldiri == once ? dur + 1 : 0; if dur == 900 { ask += 1 }

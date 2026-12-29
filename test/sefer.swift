@@ -5,7 +5,7 @@ enum AgDepo {
     static func ozet(_ s: String) -> UInt64 { var h: UInt64 = 0xcbf2_9ce4_8422_2325; for b in s.utf8 { h = (h ^ UInt64(b)) &* 0x100_0000_01b3 }; return h }
     static func fizik(_ kok: String) -> String { ["Cekirdek/Dovus/Harita.swift", "Cekirdek/Dovus/Oyuncu.swift", "Cekirdek/Veri/HareketVeri.swift", "test/gezgin.swift"].map { (try? String(contentsOfFile: kok + "/" + $0, encoding: .utf8)) ?? "" }.joined() }
     static func al(_ kok: String, _ no: Int, _ b: [String], _ fizik: String) -> Gezgin {
-        let g = Gezgin(no, duvar: b.contains("duvar"), cift: b.contains("cift")), v = g.v, yol = kok + "/yapi/ag/\(no)_\(b.count).txt", an = "\(ozet(fizik + Haritalar.metin[no]))"
+        let g = Gezgin(no, duvar: b.contains("duvar"), cift: b.contains("cift"), kapili: true), v = g.v, yol = kok + "/yapi/ag/\(no)_\(b.count).txt", an = "\(ozet(fizik + Haritalar.metin[no]))"
         if let s = try? String(contentsOfFile: yol, encoding: .utf8) {
             let q = s.split(separator: "\n", omittingEmptySubsequences: false)
             if q.count > 3, q[0] == an {
@@ -35,12 +35,12 @@ final class Seferci {
     /// Tam rota isteğe bağlı üç yere de uğrar ve son mührün ardına geçer
     static let tamRota = [(1, 2), (2, 2), (3, 2), (4, 2), (0, 3), (5, 3), (23, 1), (5, 2), (6, 2), (0, 8), (22, 1), (0, 4), (7, 2), (8, 2), (0, 7), (9, 2), (10, 2), (11, 3), (24, 2)]
     static let rota = [(1, 2), (2, 2), (3, 2), (4, 2), (0, 3), (5, 2), (6, 2), (0, 4), (7, 2), (8, 2), (0, 7), (9, 2), (10, 2), (11, 2)]
-    let O: Oyun, aglar: [String: Gezgin], tohum: Int, gezi: [(Int, Int)], iz = ProcessInfo.processInfo.environment["IZ"] != nil
+    let O: Oyun, aglar: [String: Gezgin], tohum: Int, tam: Bool, gezi: [(Int, Int)], iz = ProcessInfo.processInfo.environment["IZ"] != nil
     var s: Savasci, r: Rastgele, ayak = 0, olcu: [Int: Olcu] = [:], bitti = false, takildi = "", toplam = 0, notlar: [String] = []
     var G: Gezgin!, gAd = "", yol: [(Int, Gezgin.Kenar)] = [], hamle: Hamle? = nil, hk = 0, havada = false, ceza: [Int: Int] = [:], yasak = Set<String>()
     var amac = "", amacKare = 0, bekledi = 0, oldu = false, bolumKare = 0, sonDunya: ObjectIdentifier? = nil, savrul = 0, bosArena = 0, yolsuz = 0
     init(_ aglar: [String: Gezgin], tohum: Int, dogru: Int, zorluk: Zorluk = .cirak, tam: Bool = false) {
-        gezi = tam ? Seferci.tamRota : Seferci.rota; self.aglar = aglar; self.tohum = tohum; s = Savasci(dogru: dogru, tohum: UInt64(tohum)); r = Rastgele(UInt64(tohum) &* 7919 &+ 3)
+        self.tam = tam; gezi = tam ? Seferci.tamRota : Seferci.rota; self.aglar = aglar; self.tohum = tohum; s = Savasci(dogru: dogru, tohum: UInt64(tohum)); r = Rastgele(UInt64(tohum) &* 7919 &+ 3)
         var a = Ayarlar(); a.oyun.zorluk = zorluk; O = Oyun(ayar: a, tohum: UInt64(tohum) &* 131 &+ 9); O.yeniYolculuk()
     }
     var no: Int { O.w.sahne - 100 }
@@ -70,6 +70,8 @@ final class Seferci {
         if gezi[ayak].0 != no, ayak + 1 < gezi.count, gezi[ayak + 1].0 == no { ayak += 1 }
         if gAd.split(separator: "_").first.map({ Int($0)! }) != no { bolumKare = 0; yasak = []; olcu[no, default: Olcu()].ziyaret += 1 }
         gAd = ""; yol = []; hamle = nil; ceza = [:]; amac = ""
+        // tam rotada iki ek alanın silah kapısı açılmış sayılır (açılmaları: engelDenetle)
+        if tam, no == 0 || no == 5, let b = O.w.bolum { for (n, q) in b.nesneler.enumerated() where q.tur == .engel && q.durum == 0 { O.w.engelAc(b, n, GizliVeri.kapi[SilahAd(rawValue: q.silah)!]!) } }
     }
     /// Sunakta: seviye, ağaç, dövme, donanım (kabuğun kendi yollarıyla)
     func gelis() {
@@ -100,7 +102,7 @@ final class Seferci {
     func hedef(_ w: Dunya) -> Int? {
         let o = w.o; var en: Int? = nil, p = Int.max
         for (i, q) in w.d.enumerated() where q.canli && !q.uyku && !q.gorunmez && q.tur != .kukla {
-            let dx = abs(piksel(q.x - o.x)), dy = abs(piksel(q.y - o.y)); if w.arena == nil { guard dx < 170, dy < (q.ucuyor ? 90 : 30) else { continue }; if !q.ucuyor, !duz(w, q.x, q.y) { continue } }
+            let dx = abs(piksel(q.x - o.x)), dy = abs(piksel(q.y - o.y)); if w.arena == nil { guard dx < 170, dy < (q.ucuyor ? 90 : 30) else { continue }; if !q.ucuyor, !duz(w, q.x, q.y) { continue }; if q.ucuyor, !w.harita!.gorur(q.x, q.y + px(30), o.x, o.y + px(24)) { continue } }
             let u = dx + dy * 2 + (q.v.boss ? 0 : (q.hal == .sersem ? -60 : 0)); if u < p { p = u; en = i }
         }
         return en
@@ -110,7 +112,7 @@ final class Seferci {
     // MARK: yürüyüş
     func kenarNo(_ n: Int, _ h: Int) -> Int { n * 100_000 + h }
     func gecit(_ w: Dunya, _ a: Gezgin.Dugum, _ b: Gezgin.Dugum) -> Bool {      // kapalı kestirme ya da çatlak duvar arada mı
-        for q in w.bolum!.nesneler where q.durum == 0 && (q.tur == .kisayol || q.tur == .kirik) {
+        for q in w.bolum!.nesneler where q.durum == 0 && (q.tur == .kisayol || q.tur == .kirik || q.tur == .engel) {
             let k = q.tur == .kisayol ? Kutu(q.g * 16, q.h * 16, q.g * 16 + 16, q.h * 16 + 64) : Kutu(q.sure * 16, q.faz * 16, (q.sure + q.g) * 16, (q.faz + q.h) * 16)
             let x0 = min(piksel(a.x), piksel(b.x)) - 7, x1 = max(piksel(a.x), piksel(b.x)) + 7, y0 = min(piksel(a.y), piksel(b.y)), y1 = max(piksel(a.y), piksel(b.y)) + 60
             if x0 < k.x1 && x1 > k.x0 && y0 < k.y1 && y1 > k.y0 { return true }

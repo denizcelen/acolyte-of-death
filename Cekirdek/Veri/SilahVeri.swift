@@ -33,7 +33,7 @@ enum SilahVeri {
         return r
     }
     /// Silah dengesi (yüzde hasar): test/calistir.sh boss sürelerini ±%15 içinde tutar
-    static let guc = [98, 128, 86, 100, 104, 95, 104, 100, 98, 84, 98]
+    static let guc = [86, 152, 89, 102, 107, 91, 106, 86, 112, 102, 110]
     static let bilgi: [Silah] = [
         Silah(ad: "ÇIRAK TIRPANI", acik: "Dengeli. Her mesafede işe yarar.", critAcik: "Ağız parlarken üçüncü vuruşu bas.", crit: .parlama, agiz: .kes, yetAd: ["HİLAL", "RUH ÇARKI"], yetAcik: ["Ruhtan bir ay uçar, deldiğine iz bırakır.", "Gider ve gelir, dönerken izleri toplar."]),
         Silah(ad: "ÇİFT HANÇER", acik: "Çok hızlı, kısa. Düşmanın içinden geçer.", critAcik: "Arkadan ya da kıl payından sonra vur.", crit: .arkadan, agiz: .kes, yetAd: ["BİN KESİK", "GÖLGE ADIMI"], yetAcik: ["İçlerinden keserek geçersin, her kesik bir dikiş atar.", "En yakının arkasında belirirsin. Tutulunca da kurtarır."], saldiriAra: 1),
@@ -190,7 +190,7 @@ enum SilahVeri {
         .infaz: h("infaz", .uzun, 13, 4, 24, Kutu(-20, 0, 78, 64), 60, 0, .sonVurus, .asagi, ilerle: [(9, 14, 900)], ara: 34),
         .hasat: h("hasat", .uzun, 26, 6, 30, Kutu(-108, -2, 112, 84), 66, 100, .sonVurus, .asagi, firlat: 900, zirh: true),
         .gecis: h("gecis", .kisa, 7, 5, 17, Kutu(-6, 0, 54, 58), 18, 28, .ucuncu, .orta, ilerle: [(0, 10, 1200)], ara: 30, itme: 24),
-        .yet1: h("yet1", .uzun, 14, 5, 22, Kutu(0, 0, 168, 60), 20, 38, .ucuncu, .orta, ara: 40, cek: true, bedel: 100),
+        .yet1: h("yet1", .uzun, 14, 5, 22, Kutu(0, 0, 168, 60), 32, 48, .ucuncu, .orta, ara: 40, cek: true, bedel: 100),
         .yet2: h("yet2", .cok, 8, 56, 14, Kutu(0, 0, 0, 0), 0, 0, .ucuncu, .orta, ara: 0, tekrar: 14, bedel: 100),
     ]
     // FENER: yerdeki ve havadaki vuruşlar emirdir (kutusuz); vuran hayalettir (Kurallar.swift)
@@ -210,7 +210,7 @@ enum SilahVeri {
         .hasat: h("hasat", .uzun, 24, 6, 28, Kutu(-104, 0, 104, 84), 46, 60, .sonVurus, .orta, firlat: 700, zirh: true),
         .gecis: h("gecis", .kisa, 6, 4, 15, Kutu(-8, 0, 52, 54), 12, 16, .ucuncu, .orta, ilerle: [(0, 8, 900)], ara: 34),
         .yet1: h("yet1", .uzun, 6, 3, 13, Kutu(0, 0, 0, 0), 0, 0, .ucuncu, .orta, ara: 0, bedel: 100),
-        .yet2: h("yet2", .uzun, 16, 5, 22, Kutu(-96, 0, 96, 80), 26, 40, .agir, .orta, ara: 30, itme: 14, bedel: 100),
+        .yet2: h("yet2", .uzun, 16, 5, 22, Kutu(-96, 0, 96, 80), 34, 46, .agir, .orta, ara: 30, itme: 14, bedel: 100),
     ]
     // TESTERE: iki elle önde tutulan kemik dişli bıçak; ağır vuruş basılı tutuldukça döner
     static let testere: [HareketAd: Hareket] = [
@@ -228,8 +228,8 @@ enum SilahVeri {
         .infaz: h("infaz", .uzun, 13, 4, 22, Kutu(-20, 0, 84, 60), 60, 0, .sonVurus, .asagi, ilerle: [(9, 14, 900)], ara: 48),
         .hasat: h("hasat", .cok, 22, 32, 24, Kutu(-100, 0, 100, 80), 16, 20, .ucuncu, .orta, firlat: 300, itme: 0, tekrar: 8, zirh: true),
         .gecis: h("gecis", .kisa, 7, 5, 17, Kutu(-8, 0, 66, 58), 16, 18, .ucuncu, .orta, ilerle: [(0, 10, 1150)], ara: 42),
-        .yet1: h("yet1", .cok, 8, 28, 18, Kutu(-10, 0, 66, 52), 9, 10, .ucuncu, .orta, ilerle: [(8, 35, 1500)], ara: 0, itme: 2, tekrar: 5, zirh: true, gecer: true, bedel: 100),
-        .yet2: h("yet2", .uzun, 14, 5, 20, Kutu(-78, 0, 78, 44), 18, 24, .ucuncu, .orta, ara: 30, itme: 16, bedel: 100),
+        .yet1: h("yet1", .cok, 8, 28, 18, Kutu(-10, 0, 66, 52), 11, 11, .ucuncu, .orta, ilerle: [(8, 35, 1500)], ara: 0, itme: 2, tekrar: 5, zirh: true, gecer: true, bedel: 100),
+        .yet2: h("yet2", .uzun, 14, 5, 20, Kutu(-78, 0, 78, 44), 26, 32, .ucuncu, .orta, ara: 30, itme: 16, bedel: 100),
     ]
     static let kaynak: [[HareketAd: Hareket]] = [HareketVeri.tirpan, hancer, tokmak, mizrak, zincir, yay, yumruk, can, tabut, fener, testere]
     /// [silah][hareket]: sözlük araması kare başına onlarca kez yapılmasın

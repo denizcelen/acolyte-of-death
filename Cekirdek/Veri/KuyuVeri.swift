@@ -6,8 +6,8 @@ enum KuyuVeri {
     static func bossMu(_ d: Int) -> Bool { d % kat == 0 }
     static func bolum(_ d: Int) -> Int { ilkBolum + (d - 1) / kat % havuz.count * 2 + (bossMu(d) ? 1 : 0) }
     /// Derinliğe göre can, hasar ve kül yüzdeleri
-    static func can(_ d: Int) -> Int { 100 + 12 * (d - 1) + 9 * (d - 1) * (d - 1) / 10 }
-    static func hasar(_ d: Int) -> Int { 100 + 6 * (d - 1) + 3 * (d - 1) * (d - 1) / 10 }
+    static func can(_ d: Int) -> Int { 100 + 17 * (d - 1) + 26 * (d - 1) * (d - 1) / 10 }
+    static func hasar(_ d: Int) -> Int { 100 + 11 * (d - 1) + 7 * (d - 1) * (d - 1) / 10 }
     static func kul(_ d: Int) -> Int { 9 + d }
     /// Bir dalganın toplam tehdidi ve aynı anda en çok düşman
     static func butce(_ d: Int) -> Int { min(34, 4 + d * 5 / 4) }

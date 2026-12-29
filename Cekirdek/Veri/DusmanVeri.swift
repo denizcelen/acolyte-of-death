@@ -82,6 +82,7 @@ struct DusmanSatir {
     var kabuk = 0                         // dengesi kırılana dek hasarın yüzde kaçı kesilir
     var evreler: [Int] = []               // boss: canın yüzde kaçında evre değişir
     var dengeEnCok = 100
+    var guc = 100                         // boss: sahnesindeki bütün vuruşların gücü (yüzde)
     var bolun: (DusmanTur, Int)? = nil    // ölünce bölünür
     var patlar = false                    // ölünce patlar
     var boss: Bool { !evreler.isEmpty }
@@ -104,7 +105,7 @@ enum DusmanVeri {
             // çift pençe: ilkini kaçıran ikincisini yer
             DusmanSaldiri(gorsel: "pence", hazirlik: 30, etkin: 4, toparlanma: 56, tut: [10, 14, 6, 4, 6, 12, 4, 14, 20], sira: [0, 1, 2, 3, 4, 2, 3, 4, 5], ek: [52], isaret: .karsila, menzil: 0...44, kutu: Kutu(0, 0, 38, 42), hasar: 15, ilerle: [(28, 32, 620), (48, 54, 760)], agirlik: 60),
             // imza: yere serilince kalkmadan bacağına tutunur (Imza.swift başlatır)
-            DusmanSaldiri(gorsel: "tutun", hazirlik: 36, etkin: 6, toparlanma: 40, tut: [12, 16, 8, 6, 20, 20], isaret: .tut, menzil: 0...62, kutu: Kutu(2, 0, 34, 14), hasar: 9, ilerle: [(30, 40, 640)], kosul: .kural),
+            DusmanSaldiri(gorsel: "tutun", hazirlik: 36, etkin: 6, toparlanma: 40, tut: [12, 16, 8, 6, 20, 20], isaret: .tut, menzil: 0...104, kutu: Kutu(2, 0, 34, 14), hasar: 9, ilerle: [(10, 40, 640)], kosul: .kural),
         ]),
         .kalkanli: DusmanSatir(ad: "KALKANLI", gorsel: "kalkanli", canHV: 11, sinif: .orta, malzeme: .zirh, hiz: 190, govde: Kutu(-10, 0, 10, 46), onuKapali: true, mesafe: 50...84, tehdit: 2, saldirilar: [
             DusmanSaldiri(gorsel: "itme", hazirlik: 30, etkin: 5, toparlanma: 34, tut: [8, 16, 6, 5, 16, 18], isaret: .karsila, menzil: 0...44, kutu: Kutu(0, 0, 38, 44), hasar: 13, ilerle: [(28, 34, 900)]),

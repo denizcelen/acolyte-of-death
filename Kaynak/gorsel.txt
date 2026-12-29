@@ -5520,11 +5520,8 @@ kose_0 ikon 642 83 12 12 0 0
 ayrac_0 ikon 870 83 121 7 60 3
 bolum_0 bolum_0 0 0 1824 800 80 752
 bolum_2 bolum_2 0 0 3664 1120 80 1072
-bolum_1 bolum_1 0 0 4512 928 80 880
-bolum_3 bolum_3 0 0 3664 1056 80 1008
 bolum_4 bolum_4 0 0 2144 2112 80 2064
 bolum_5 bolum_5 0 0 4544 1088 80 1040
-bolum_7 bolum_7 0 0 4704 1152 80 1104
 bolum_6 bolum_6 0 0 3936 1120 80 1072
 bolum_8 bolum_8 0 0 4640 1312 80 1264
 bolum_9 bolum_9 0 0 4448 1088 80 1040
@@ -5543,6 +5540,9 @@ bolum_21 bolum_21 0 0 960 544 80 496
 bolum_24 bolum_24 0 0 1824 640 80 592
 bolum_23 bolum_23 0 0 1280 1248 80 1200
 bolum_22 bolum_22 0 0 1440 832 80 784
+bolum_7 bolum_7 0 0 4704 1152 80 1104
+bolum_3 bolum_3 0 0 3664 1056 80 1008
+bolum_1 bolum_1 0 0 4512 928 80 880
 harita_0 haritalar 0 0 200 88 0 0
 harita_1 haritalar 0 90 536 104 0 0
 harita_2 haritalar 0 196 430 128 0 0

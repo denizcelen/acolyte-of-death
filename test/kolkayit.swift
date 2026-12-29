@@ -76,7 +76,7 @@ func kayitDenetle() {
     for i in 1...7 {
         let O = Oyun(ayar: ay, tohum: UInt64(i), sahne: 101), w = O.w, n = w.bolum!.arenalar.firstIndex { $0.boss }!, a = w.bolum!.arenalar[n].k
         w.o.x = px(a.x0 + 60); w.o.y = px(w.bolum!.arenalar[n].dalgalar[0][0].2); w.o.kilit = 0; w.o.can = 1
-        for _ in 0..<2400 where O.duyuru == nil && !(O.w !== w && O.gecis == nil) { _ = O.adim(); if w.arena != nil { w.o.can = min(w.o.can, 1) } }
+        for _ in 0..<2400 where O.duyuru == nil && !(O.w !== w && O.gecis == nil) { let b = w.d.first { $0.v.boss && !$0.uyku }; _ = O.adim(Girdi(x: b.map { abs($0.x - w.o.x) > px(40) ? ($0.x > w.o.x ? 1 : -1) : 0 } ?? 0)); if w.arena != nil { w.o.can = min(w.o.can, 1) } }      // üstüne yürür: Bekçi ışığın dışındakini görmez
         if O.duyuru != nil { hatir.append(i) }; ay = O.ayar
     }
     ol(hatir == [3, 5] && ay.kah.bossOlum[1] == 7, "aynı boss'ta 7 yenilgi sayıldı, ipucu 3., Sakin kip 5. yenilgide geldi \(hatir) \(ay.kah.bossOlum[1])")

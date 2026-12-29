@@ -74,7 +74,7 @@ extension Dunya {
         if ad == .hasat { kat(o.hasatGuc) }
         if v.boss { let (a, b, c) = bossYuzde(i, k); kat(a); denge = denge * b / 100; if etiket.isEmpty { etiket = c } }
         if k.karsilik { kat(nit.karsilik); if etiket.isEmpty { etiket = "KARŞILIK" } }
-        if ad.yetenek { kat(nit.yetenek) }
+        if ad.yetenek { kat(nit.yetenek); kat(KuralVeri.yetenekHasar * dengeDene.yet / 100); denge = denge * KuralVeri.yetenekDenge / 100 }
         if nit.tilsim.contains(.oluGoz) && o.can * 100 < nit.can * 35 { kat(100 + nit.buyut(30, Kume.adak)) }
         if nit.tilsim.contains(.sessizYemin) { kat(100 + nit.buyut(GizliVeri.yeminEn, .biriktiren) * o.yemin / GizliVeri.yeminSure) }
         if nit.tilsim.contains(.ilkKan) && q.can == q.enCok { kat(100 + nit.buyut(50, .sirt)) }
@@ -269,7 +269,7 @@ extension Dunya {
     func saldiriDeger(_ k: Kutu, isaret: Isaret, hasar: Int, agir: Bool, x: Int, sahip: Int?, mermi: Int? = nil, ozel: OzelEtki? = nil) -> Bool {
         if o.hal == .olu || o.kilit > 0 || o.hal == .dinlen { return false }
         let yone = x >= o.x ? 1 : -1       // saldıranın yönü
-        let hasar = max(1, hasar * hasarYuzde / 100 * (ogretiyor ? BossKuralVeri.ogretmeHasar : 100) / 100)
+        let hasar = max(1, hasar * hasarYuzde / 100 * bossGuc / 100 * (ogretiyor ? BossKuralVeri.ogretmeHasar : 100) / 100)
         if o.hal == .kacin && o.kare >= OyuncuVeri.dokunulmazBas && o.kare <= OyuncuVeri.dokunulmazSon + nit.dokunulmazEk {
             let eski = OyuncuVeri.govde.tasi(piksel(o.kacinX), piksel(o.y), o.yon)
             guard k.kesisir(o.govde) || k.kesisir(eski) else { return false }
@@ -292,7 +292,7 @@ extension Dunya {
             if test != nil { olcerYedi(isaret, ters: false, siper: true) }
             let tabut = o.silah == .tabut, dayandi = tabut && sakla(hasar), h = dayandi ? 0 : hasar * (100 - nit.siperKesme) / 100
             if !tabut { o.siperDenge -= hasar * 2 }; o.vx = nit.etki.contains(.siperdenItme) ? 0 : -yone * 700; o.donma = ayar.his.dondur(4); if let i = sahip { d[i].donma = ayar.his.dondur(4) }
-            efekt("kiv_engel", o.x + yone * px(14), o.y + px(26), yone, 2); ses("siper", cesit: 2); titre(.hafif); sars(1, -yone, 0); if !dayandi { canAl(h) }
+            efekt("kiv_engel", o.x + yone * px(14), o.y + px(26), yone, 2); ses("siper", cesit: 2); titre(.hafif); sars(1, -yone, 0); if !dayandi { canAl(h) } else if isaret == .karsila, let i = sahip, d[i].v.boss { _ = bossKarsilandi(i, yone) }      // tabutun yuttuğu ◆ boss kuralında karşılama sayılır
             if o.hal != .olu && o.siperDenge <= 0 { o.siperDenge = 0; o.hal = .sersem; o.kare = 0; efekt("kirik", o.x, o.y + px(26), 1, 3); ses("denge_kir", perde: 80) } else if o.hal != .olu { o.hal = .siper; o.kare = 0 }
             return true
         }

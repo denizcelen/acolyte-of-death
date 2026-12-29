@@ -9,21 +9,22 @@
 
 ## İlerleme
 ### Aşama 1 · Test odası, kuyu kaydı, iki yeni işaret
-- [x] 1.1 Test odası (29 Ara; derlendi, denenmedi; biçim A/B ve yetenek geliştirmesi Aşama 2'de eklendi): düşman · boss ve evre · silah · gelişim ve hazır ayarlar · kurallar · ölçüm · bölüme git · yeniden · yalnız karşılaştıkların
-- [x] 1.2 Kuyu inişi kaydı, İNİŞE DEVAM ET (29 Ara; derlendi, denenmedi)
-- [x] 1.3 ◯ boz ve ⛓ tut (29 Ara; derlendi, denenmedi)
+- [x] 1.1 Test odası (29 Ara; botla denendi; biçim A/B ve yetenek geliştirmesi Aşama 2'de eklendi): düşman · boss ve evre · silah · gelişim ve hazır ayarlar · kurallar · ölçüm · bölüme git · yeniden · yalnız karşılaştıkların
+- [x] 1.2 Kuyu inişi kaydı, İNİŞE DEVAM ET (29 Ara; botla denendi)
+- [x] 1.3 ◯ boz ve ⛓ tut (29 Ara; botla denendi)
 ### Aşama 2 · Silahlar
-- [x] 7 silahın kuralı ve yetenek işleri · [x] 4 yeni silah (test odası, harita, kuyu) · [x] silah ağacı (+1…+5, biçim A/B) · [x] Ruh iadesi · [x] karşılama ve kaçış dengesi (hepsi 29 Ara; derlendi, denenmedi; ölçütler son turda)
+- [x] 7 silahın kuralı ve yetenek işleri · [x] 4 yeni silah (test odası, harita, kuyu) · [x] silah ağacı (+1…+5, biçim A/B) · [x] Ruh iadesi · [x] karşılama ve kaçış dengesi (hepsi 29 Ara; botla denendi)
 ### Aşama 3 · Boss'lar
-- [x] 10 boss'un tek fikri · [x] Ayna (yeni) · [x] ortak hareketlerin çıkarılması · [x] can, süre, ipucu, 3 saniyede yeniden dövüş (hepsi 29 Ara; derlendi, denenmedi; ölçütler son turda)
+- [x] 10 boss'un tek fikri · [x] Ayna (yeni) · [x] ortak hareketlerin çıkarılması · [x] can, süre, ipucu, 3 saniyede yeniden dövüş (hepsi 29 Ara; botla denendi)
 ### Aşama 4 · Düşmanlar
-- [x] 22 imza · [x] 10 yeni tür · [x] yolculukta seçkin düşman (bölüm 4–11) · [x] kuyu havuzları (hepsi 29 Ara; derlendi, denenmedi; ölçütler son turda)
+- [x] 22 imza · [x] 10 yeni tür · [x] yolculukta seçkin düşman (bölüm 4–11) · [x] kuyu havuzları (hepsi 29 Ara; botla denendi)
 ### Aşama 5 · Yol ağacı
-- [x] 36 davranış düğümü · [x] Adak, Çağıran, Biriktiren · [x] eski kayda puan ve taş iadesi · [x] kuyu güçleri kümelenir (hepsi 29 Ara; derlendi, denenmedi; ölçütler son turda)
+- [x] 36 davranış düğümü · [x] Adak, Çağıran, Biriktiren · [x] eski kayda puan ve taş iadesi · [x] kuyu güçleri kümelenir (hepsi 29 Ara; botla denendi)
 ### Aşama 6 · Haritalar
-- [x] yollar %20 uzar · [x] silah kapıları · [x] iki isteğe bağlı alan · [x] dört mühür · [x] Yeni Yolculuk + (hepsi 29 Ara; derlendi, denenmedi; ölçütler son turda, `sefer` tohum 5 de orada bakılacak)
+- [x] yollar %20 uzar · [x] silah kapıları · [x] iki isteğe bağlı alan · [x] dört mühür · [x] Yeni Yolculuk + (hepsi 29 Ara; botla denendi)
 ### Aşama 7 · Toparlama
-- [ ] denge tabloları · [ ] acemi ölçümü · [ ] soğuk göz · [ ] tek seferlik tam test · [ ] IPA ve APK (Deniz isteyince)
+- [x] denge tabloları · [x] acemi ölçümü · [x] soğuk göz · [x] tek seferlik tam test (29 Ara; sayılar `DURUM.md`) · [ ] IPA ve APK (Deniz isteyince)
+- Tutmayan ölçütler: yetenekler kapanınca kayıp 15 yerine 13 puan. Bot yolculuğu 60–75 dakika yerine ~35. Boss 1 ve 2 orta botta %90'ın üstünde (acemi ölçümü kötüleşmesin diye).
 
 ---
 # BÜYÜK GÜNCELLEME: silahlar, düşmanlar, boss'lar, gelişim, test odası

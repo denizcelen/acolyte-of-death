@@ -302,6 +302,7 @@ extension Dunya {
             // ağır arkasına geçer: oyuncunun karşı yanı; hafif bulunduğu yandan vurur
             let yan = n == .agir ? (q.x >= o.x ? 1 : -1) : (h.x >= q.x ? 1 : -1); h.hedef = q.no; h.hx = q.x + yan * px(v.ara); h.hy = q.y; h.yon = -yan
             if let m = harita, m.carpar(h.hx, q.y + px(2), px(6), px(30)) { h.hx = q.x - yan * px(v.ara); h.yon = yan }
+        } else if let e = bolum?.nesneler.first(where: { $0.tur == .engel && $0.durum == 0 && $0.silah == SilahAd.fener.rawValue && abs(px($0.x) - o.x) < px(150) && (px($0.x) - o.x) * yn > 0 && abs(px($0.y) - o.y) < px(70) }) { h.hedef = 0; h.hx = px(e.x) - yn * px(v.ara); h.hy = o.y; h.yon = yn      // gölge duvarının önünde durur, arkasına geçmez
         } else { h.hedef = 0; h.hx = sinirla(o.x + yn * px(110), px(solSinir + 14), px(sagSinir - 14)); h.hy = zeminAl(h.hx, o.y + px(30), px(6)); if abs(h.hy - o.y) > px(60) { h.hy = o.y }; h.yon = yn }
         if ad.hafif { h.zincir += 1; h.zincirSayac = 60 } else { h.zincir = 0 }
         h.ad = ad; h.kare = 0; h.vurulan = []; h.yolda = true; sonNo += 1; h.no = -sonNo; ses("emir", perde: n == .agir ? 84 : 100); golgeler.append(Golge(gorsel: "oyuncu_kos_2", x: h.x, y: h.y, yon: h.yon)); hayalet = h
@@ -399,7 +400,7 @@ extension Dunya {
             let once = o.uc; o.uc = bicimi(.mizrak, 1) ? o.uc / 2 : 0; o.ucKoru = KuralVeri.ucKoru; if once > 1 { ses("uc_hiz", perde: 60, siddet: 60) }
         }
         if o.bagSayac > 0 {
-            o.bagSayac -= 1; o.baglar.removeAll { n in !d.contains { $0.no == n && $0.canli && abs($0.x - o.x) < px(KuralVeri.bagUzak) } }
+            o.bagSayac -= 1; let x = o.x; o.baglar.removeAll { n in !d.contains { $0.no == n && $0.canli && abs($0.x - x) < px(KuralVeri.bagUzak) } }
             if o.baglar.isEmpty || o.silah != .zincir || o.hal == .olu { o.baglar = []; o.bagSayac = 0; o.bagYon = 0 }
         }
         if o.atlayis, o.yerde { o.atlayis = false; if bicimi(.mizrak, 0) { efekt("halka_yer", o.x, o.y, 1, 3); ses("yer_vur"); sars(2, 0, -1); for i in d.indices where d[i].canli && !d[i].gizli && abs(d[i].x - o.x) < px(72) && abs(d[i].y - o.y) < px(30) { alanVurusu(i, hasar: 12, denge: 26, sinif: .ucuncu, yone: d[i].x >= o.x ? 1 : -1) } } }

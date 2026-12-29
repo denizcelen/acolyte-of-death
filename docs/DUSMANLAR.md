@@ -87,22 +87,22 @@ Hazırlık karesi ve işaret: ◆ karşılanır · ✖ kaç · ▼ zıpla · ◯
 **Huylar** (kuyuda rastgele; adı ve renkli dış çizgisi görünür): **zırhlı** dengesi kırılana dek hasarın %45'ini keser · **öfkeli** daha hızlı yürür, yarı süre bekler · **lanetli** ölürken patlar, uzaklaş · **ruh emen** (6. derinlik) isabet ederse iyileşir ve Ruh'unu alır · **koruyan** (8.) yakınındakilerin aldığı hasarı %55 keser, altın ışığını izle ve önce onu biç. Kuyuda ağır, uçan ve patlayan türden seçkin çıkmaz.
 
 ## Boss'lar: her birinin tek fikri
-Saldırılar `Veri/BossVeri.swift`, kuralın sayıları ve ekran satırları `Veri/BossKuralVeri.swift`, davranış `Dovus/BossKural.swift`, çizim `Arayuz/BossCiz.swift`. Can HV (hafif vuruş) cinsinden; evre canın yüzdesiyle değişir.
+Saldırılar `Veri/BossVeri.swift`, kuralın sayıları ve ekran satırları `Veri/BossKuralVeri.swift`, davranış `Dovus/BossKural.swift`, çizim `Arayuz/BossCiz.swift`. Can HV (hafif vuruş) cinsinden (yetenekler Aşama 7'de üç katına çıktı, canlar ona göre); `guc` boss'un bütün vuruşlarının yüzdesi. Evre canın yüzdesiyle değişir.
 | Boss · can | Fikri | Evre 1 → 2 → 3 | Saldırılar (hazırlık) |
 |---|---|---|---|
-| **Mezar Bekçisi** 100 | **Işık:** yalnız fenerinin aydınlattığını görür | işaretleri öğren → karanlık: ışığın dışından vurulan çok daha ağır yer → feneri kırılır, koşanı duyar, yoksa rastgele vurur | savurma 36◆ · çakma 46▼ · ikili 34◆✖ · iki yana 40✖ |
-| **Ölmeyen Kont** 140 | **Kan borcu:** her isabeti ona can verir | tek vuruşu karşıla → üçlü seriyi sonuna dek karşıla: çaldığını geri verir, dengesi kırılır → sisten çıkacağı yanı sesten bil | üçlü 30◆ · atılma 40✖ · mızrak 44▼ · kaybolma 72◆ |
-| **Örs Kardeşler** 84 + 62 | **Birbirine vurdur** | kesin sırayla vururlar → abinin örsünü kardeşe indirt, kardeşin zincirini abiye değdir → kalan, ölenin silahını alır | abi: indirme 50✖ · atlama 62✖ · kor 42✖ · miras zinciri 44◆; kardeş: çekme, kesme, miras örsü 54✖ |
-| **Ocak Anası** 150 | **Tırmanış:** gövdesi arenanın kendisi, yerinden kalkmaz | saplanan eline bas, koluna çık, kalbine vur (yerden vuruş taşa gelir) → eli bacayı kapatsın: ateş geri teper, kalbi açılır → yer tutuşur, raflar iner | el 48✖ · süpürme 42▼ · kusma 44✖ · nefes 50✖ · çağırma 84◯ · iki yumruk 48✖ |
-| **Zangoç** 190 | **Tempo:** bütün hazırlıklar aynı vuruşa düşer | halkadan atla → asılı üç çana vur: ses dalgası dengesini yer, tempoda vurulan iki katı → tempo hızlanır (48, 41, 34 kare) | çan ▼ · savurma ◆ · ikili ◆▼ · atlama ✖ |
-| **Boğulmuş Başrahip** 190 | **Yükselen su** | su gelince basamağa çık → düşen buz suyu dondurur, duasını ◯ bozarsan hepsi donar ve onu tutar → su altı: nefes, kabarcık | asa 34◆ · ikili 32◆ · buz 44✖ · dua 88◯ · top 40◆ |
-| **Celladın Gölgesi** 215 | **Gölgeye bak** | bekletir → gövdesi başka hareketi oynar, arkasındaki gölge doğruyu söyler → ışıklar söner: ses, titreşim ve geldiği yanda işaret | sahte 62◆ · balta 36◆ · ikili 34◆ · indirme 48✖ |
-| **Fırtına Atlısı** 190 | **Kovalamaca:** ekran akar | üstüne sürer, mızrak değerken karşıla → üçüncü karşılamada attan düşer → yerde bire bir | hücum 46◆ · mızrak 34◆ · şimşek 46✖ · atlama 64✖; yerde: dürtme 32◆ · savurma 34◆▼ · atılma 46✖ · şimşek 48✖ |
-| **Eski Çırak** 265 | **Sen:** taktığın iki silahla gelir | silahını tanı → en çok yaptığın hareketi okur (üstünde yazar), ona karşılık verir → oyununu değiştir: şaşırır, açılır | her silahın hafifi ◆, koşusu ◆, ağırı ✖ (yayda ▼); tırpanda ayrıca hilal, çakma, hasat |
+| **Mezar Bekçisi** 285 | **Işık:** yalnız fenerinin aydınlattığını görür | işaretleri öğren → karanlık: ışığın dışından vurulan çok daha ağır yer → feneri kırılır, koşanı duyar, yoksa rastgele vurur | savurma 36◆ · çakma 46▼ · ikili 34◆✖ · iki yana 40✖ |
+| **Ölmeyen Kont** 442 | **Kan borcu:** her isabeti ona can verir | tek vuruşu karşıla → üçlü seriyi sonuna dek karşıla: çaldığını geri verir, dengesi kırılır → sisten çıkacağı yanı sesten bil | üçlü 30◆ · atılma 40✖ · mızrak 44▼ · kaybolma 72◆ |
+| **Örs Kardeşler** 295 + 218 | **Birbirine vurdur** | kesin sırayla vururlar → abinin örsünü kardeşe indirt, kardeşin zincirini abiye değdir → kalan, ölenin silahını alır | abi: indirme 50✖ · atlama 62✖ · kor 42✖ · miras zinciri 44◆; kardeş: çekme, kesme, miras örsü 54✖ |
+| **Ocak Anası** 262 | **Tırmanış:** gövdesi arenanın kendisi, yerinden kalkmaz | saplanan eline bas, koluna çık, kalbine vur (yerden vuruş taşa gelir) → eli bacayı kapatsın: ateş geri teper, kalbi açılır → yer tutuşur, raflar iner | el 48✖ · süpürme 42▼ · kusma 44✖ · nefes 50✖ · çağırma 84◯ · iki yumruk 48✖ |
+| **Zangoç** 405 | **Tempo:** bütün hazırlıklar aynı vuruşa düşer | halkadan atla → asılı üç çana vur: ses dalgası dengesini yer, tempoda vurulan iki katı → tempo hızlanır (48, 41, 34 kare) | çan ▼ · savurma ◆ · ikili ◆▼ · atlama ✖ |
+| **Boğulmuş Başrahip** 315 | **Yükselen su** | su gelince basamağa çık → düşen buz suyu dondurur, duasını ◯ bozarsan hepsi donar ve onu tutar → su altı: nefes, kabarcık | asa 34◆ · ikili 32◆ · buz 44✖ · dua 88◯ · top 40◆ |
+| **Celladın Gölgesi** 548 | **Gölgeye bak** | bekletir → gövdesi başka hareketi oynar, arkasındaki gölge doğruyu söyler → ışıklar söner: ses, titreşim ve geldiği yanda işaret | sahte 62◆ · balta 36◆ · ikili 34◆ · indirme 48✖ |
+| **Fırtına Atlısı** 525 | **Kovalamaca:** ekran akar | üstüne sürer, mızrak değerken karşıla → üçüncü karşılamada attan düşer → yerde bire bir | hücum 46◆ · mızrak 34◆ · şimşek 46✖ · atlama 64✖; yerde: dürtme 32◆ · savurma 34◆▼ · atılma 46✖ · şimşek 48✖ |
+| **Eski Çırak** 495 | **Sen:** taktığın iki silahla gelir | silahını tanı → en çok yaptığın hareketi okur (üstünde yazar), ona karşılık verir → oyununu değiştir: şaşırır, açılır | her silahın hafifi ◆, koşusu ◆, ağırı ✖ (yayda ▼); tırpanda ayrıca hilal, çakma, hasat |
 | **Ayna** (bölüm 10) | **Anılar:** can değil doğru cevap bitirir | yedi anı, her biri iki doğru cevap ister; yanlış cevapta anı sıranın sonuna geçer | eski boss'ların birer hareketi: ◆ ✖ ▼ ◯ ⛓ |
-| **Ölümsüz Kral** 490 | **Üç taç:** canı eşikte durur, taç kopmadan inmez | ◆ taç vuruşunu karşıla → ◯ taç hazırlığını boz → son taç yalnız Büyük Hasat ile kopar (canı bitince her isabet Ruh doldurur) | üçlü 32◆ · indirme 48✖ · süpürme 40▼ · mızraklar 42▼ · kaybolma 60◆ · yağmur 46◆ · sahte 64◆ · hüküm 60✖ |
+| **Ölümsüz Kral** 815 | **Üç taç:** canı eşikte durur, taç kopmadan inmez | ◆ taç vuruşunu karşıla → ◯ taç hazırlığını boz → son taç yalnız Büyük Hasat ile kopar (canı bitince her isabet Ruh doldurur) | üçlü 32◆ · indirme 48✖ · süpürme 40▼ · mızraklar 42▼ · kaybolma 60◆ · yağmur 46◆ · sahte 64◆ · hüküm 60✖ |
 
-| **Taçsız** (24, gerçek son) 480 | **Dört mühür:** her çeyrekte bir mühür kırılır, onu taşıyan boss'un kuralı geri gelir | çan: her vuruş tempoda → su: basamağa ya da buza çık → gölge: karanlıkta sesi dinle → fırtına: ekranı aşan atılışını karşıla | mühre göre: üçlü ◆ · halka ▼ · buz ✖ · dua ◯ · kaybolma ◆ · indirme ✖ · şimşek ✖ · hüküm ✖ |
+| **Taçsız** (24, gerçek son) 645 | **Dört mühür:** her çeyrekte bir mühür kırılır, onu taşıyan boss'un kuralı geri gelir | çan: her vuruş tempoda → su: basamağa ya da buza çık → gölge: karanlıkta sesi dinle → fırtına: ekranı aşan atılışını karşıla | mühre göre: üçlü ◆ · halka ▼ · buz ✖ · dua ◯ · kaybolma ◆ · indirme ✖ · şimşek ✖ · hüküm ✖ |
 
 ### Yeni Yolculuk + (29 Ara)
 Her boss yalnız burada gelen bir hareket öğrenir (`BossVeri` `.kos(.yeni)`; arka arkaya gelenler `.sur("ad")`). Test odasında BOSS sekmesindeki "YOLCULUK +" ile açılır.
@@ -112,7 +112,7 @@ Her boss yalnız burada gelen bir hareket öğrenir (`BossVeri` `.kos(.yeni)`; a
 | Ölmeyen Kont | sisten çıkıp karşılanan vuruşun ardından hemen atılır ✖ |
 | Örs Kardeşler | abi örsü iki kez indirir ✖✖; kardeş zinciri artık bırakmaz ⛓ |
 | Ocak Anası | kolu gider ve döner ▼▼ |
-| Zangoç | aralarında yarım vuruş olan üç halka ▼ |
+| Zangoç | üç halka ▼; sonuncusu yarım vuruş gecikir |
 | Başrahip | ruh topunun ardından buz: önce karşıla, sonra çekil |
 | Celladın Gölgesi | uzun bekletip indirir ✖, ardından balta ◆ |
 | Fırtına Atlısı | geçer, döner, bir daha sürer ◆◆ |

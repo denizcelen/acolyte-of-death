@@ -59,18 +59,18 @@ Sığınaktaki kuyudan ya da açılış ekranından girilir. Dalga → üç lüt
 - **Seçkin** düşman 3. derinlikten sonra, beş huy (`docs/DUSMANLAR.md`). Bölgesel türler kendi katlarının havuzunda (uşak 3., körükçü 7., madenci 8., nöbetçi 12., dipteki 13., ipteki 17., yıldırımcı 18., sancaktar 22., yansıma ve soytarı 23. derinlikten sonra). Hiç yara almadan geçilen dalga bir Ruh ve çift kül verir.
 - Düşünce sonuç ekranı gelir; **toplanan kül kalır**. İlk kez inilen 5, 10, 15, 20, 25, 30, 40 ve 50. derinlik kalıcı ödül verir; geçilen katın altından başlanabilir, atlanan kat başına iki lütuf.
 - **Yarım kalan iniş kaybolmaz** (`Dovus/KuyuKayit.swift`): dalga başında, dalga bitince ve lütuf seçince yazılır; açılışta İNİŞE DEVAM ET. Dalganın ortasında çıkılırsa o dalga baştan, eksilen can ve iksirle gelir. Düşünce kayıt silinir.
-- Botla ortalama derinlik (orta / usta): yeni başlayan 9 / 13 · yolun ortası 15 / 29 · son bölüm 29 / 62. Orta botta iniş 3–12 dk.
+- Botla ortalama derinlik (orta / usta): yeni başlayan 9 / 15 · yolun ortası 12 / 32 · son bölüm 21 / 48. Orta botta iniş 3–7 dk; hep kaçan bot işareti okuyanın yarısı kadar iner.
 - Haritaları 12…21 numaralı bölümlerdir (kat, çukur, kat…): kapısız, tek arena. Yolculuk ve harita denetimi onları saymaz (`KuyuVeri.kuyuMu`).
 
 ## Zorluk: hafif zorlayıcı
 Hedef duygu: "bir daha denersem olur". Varsayılan kip **Çırak**. Orta bot = 350 ms gecikme, doğru savunmayı %65 seçer.
 | Ölçüt (Çırak) | Hedef |
 |---|---|
-| Boss, orta bot kazanma (beklenen gelişimle, 11 silahın ortalaması) | %60–90 (hedef 3–6 deneme) |
+| Boss, orta bot kazanma (beklenen gelişimle, 11 silahın ortalaması) | %60–90 (hedef 3–6 deneme); ilk iki boss öğretir, daha kolaydır (%95) |
 | Boss, usta bot kazanma | %100: her saldırıdan kaçılabilir |
-| Boss süresi | 60–110 sn, Kral ve Taçsız en çok 140 |
-| Bütün yolculuk, orta bot | 60–75 dk |
-| Silahlar arası süre farkı | ±%15 |
+| Boss süresi | 60–110 sn (ilk boss ~48), Kral ve Taçsız en çok 140 |
+| Bütün yolculuk, orta bot | hedef 60–75 dk, **ölçülen ~35** (önceden 32): bot durmaz, okumaz, gezmez. Can şişirmeden uzamadı |
+| Silahlar arası süre farkı | ±%20 |
 | Bütün oyunu bot bitirir | her silah ve yolla |
 - **Sakin:** alınan hasar −%35, karşılama 18 kare. **Usta:** 2 yakın jeton, hasar +%15, karşılama 11 kare; hazırlık süreleri aynı.
 - Aynı boss'ta 5 ölümden sonra bir kez Sakin önerilir. Gizlice kolaylaştırma yok.

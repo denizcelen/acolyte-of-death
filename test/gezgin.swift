@@ -8,10 +8,10 @@ final class Gezgin {
     let no: Int, v: BolumVeri
     var dugum: [Dugum] = [], sira: [Int: Int] = [:], kenar: [[Kenar]] = []
     var acik = Set<String>()                              // açılan kestirme ve kırılan duvar
-    let hamleler: [Hamle], silahli: Bool                 // silahlı gezgin: her silah kapısını açar, zincirle halkaya, mızrakla yuvaya çıkar
+    let hamleler: [Hamle], silahli: Bool, kapili: Bool      // kapılı: silah kapılarını açar · silahlı: ayrıca zincirle halkaya, mızrakla yuvaya çıkar
     static func anahtar(_ x: Int, _ y: Int) -> Int { (piksel(y) / 8) * 100000 + piksel(x) / 12 }
-    init(_ no: Int, duvar: Bool, cift: Bool, silahli: Bool = false) {
-        self.no = no; self.silahli = silahli; v = BolumVeri.hepsi[no]
+    init(_ no: Int, duvar: Bool, cift: Bool, silahli: Bool = false, kapili: Bool = false) {
+        self.no = no; self.silahli = silahli; self.kapili = silahli || kapili; v = BolumVeri.hepsi[no]
         var h: [Hamle] = []
         let Z = Girdi.zipla, K = Girdi.kacin
         for y in [1, -1] {
@@ -66,7 +66,7 @@ final class Gezgin {
         switch q.tur {
         case .kisayol: return abs(y - q.y) < 20 && abs(x - q.x) < 26 && (x - q.x) * q.yon < 0
         case .kirik: return abs(y - q.y) < 20 && abs(x - q.x) < 50 + q.g * 8
-        case .engel where silahli: return q.hedef > 0 ? abs(x - q.hedef) < 260 && y > q.hedefKapi - 70 && y < q.hedefKapi + 8 : x > q.sure * KARO - 40 && x < (q.sure + q.g) * KARO + 40 && y > q.faz * KARO - 40 && y < (q.faz + q.h) * KARO + 8
+        case .engel where kapili: return q.hedef > 0 ? abs(x - q.hedef) < 260 && y > q.hedefKapi - 70 && y < q.hedefKapi + 8 : x > q.sure * KARO - 40 && x < (q.sure + q.g) * KARO + 40 && y > q.faz * KARO - 40 && y < (q.faz + q.h) * KARO + 8
         default: return false
         }
     }
@@ -133,7 +133,7 @@ func haritaDenetle() {
         }
         for q in v.nesneler {
             switch q.tur {
-            case .kapi: bak("kapı \(q.no)→\(q.hedef).\(q.hedefKapi)", q.x, q.y, v.no != 0 && v.no != 4 && BolumVeri.derece(q.hedef) == q.hedef)
+            case .kapi: bak("kapı \(q.no)→\(q.hedef).\(q.hedefKapi)", q.x, q.y, v.no != 0 && v.no != 4 && BolumVeri.derece(q.hedef) == q.hedef, gizli: BolumVeri.derece(q.hedef) != q.hedef)
             case .sunak: bak("sunak \(q.no)", q.x, q.y, true)
             case .sandik: bak("sandık \(q.no)", q.x, q.y, false, gizli: true)
             case .kisayol: if !A.acik.contains("kisayol\(q.no)") { yok.append("kestirme \(q.no) açılamıyor") }
@@ -151,6 +151,8 @@ func haritaDenetle() {
         func geri(_ s: [Int]) -> Set<Int> { var g = Set(s), y = s; while let n = y.popLast() { for m in ters[n] where g.insert(m).inserted { y.append(m) } }; return g }
         let cik = v.nesneler.filter { $0.tur == .kapi || $0.tur == .sunak }.compactMap { S.yakinDugum($0.x, $0.y) }, dondu = geri(cik), kapan = S.dugum.indices.filter { !dondu.contains($0) }
         if !kapan.isEmpty { let d = S.dugum[kapan[0]]; yok.append("çıkışsız \(kapan.count) yer, ilki karo \(piksel(d.x) / 16),\(piksel(d.y) / 16)") }
+        // silahı olmayan da düştüğü yerden çıkar: kapalı kapının ardına üstten inilmez
+        if kapili { var t = [[Int]](repeating: [], count: B.dugum.count); for (i, k) in B.kenar.enumerated() { for e in k { t[e.hedef].append(i) } }; var g = Set(v.nesneler.filter { $0.tur == .kapi || $0.tur == .sunak }.compactMap { B.yakinDugum($0.x, $0.y) }), y = Array(g); while let n = y.popLast() { for m in t[n] where g.insert(m).inserted { y.append(m) } }; if let n = B.dugum.indices.first(where: { !g.contains($0) }) { yok.append("silahsız çıkışsız yer: karo \(piksel(B.dugum[n].x) / 16),\(piksel(B.dugum[n].y) / 16)") } }
         // ana yol: girişten boss arenasına en kısa süre, dövüş ve tuzak sayılmaz (Aşama 6: eski haritadan %15–25 uzun)
         var boss = ""; if let a = v.arenalar.first(where: \.boss), let n = A.dugum.indices.filter({ piksel(A.dugum[$0].x) > a.k.x0 + 26 && piksel(A.dugum[$0].x) < a.k.x1 - 26 && piksel(A.dugum[$0].y) >= a.k.y0 && piksel(A.dugum[$0].y) < a.k.y1 }).compactMap({ A.yol(0, $0)?.reduce(0) { $0 + $1.1.sure } }).min() { boss = ", boss'a \(n / 60) sn" }
         let r = (yok.isEmpty && v.hatalar.isEmpty, "\(v.no) \(v.ad): \(A.dugum.count)/\(B.dugum.count) durak\(boss)\(sonra.isEmpty ? "" : ", sonraki beceriyle: \(sonra.joined(separator: ", "))")\(silahla.isEmpty ? "" : ", silahla: \(silahla.joined(separator: ", "))")\(yok.isEmpty ? "" : " · ULAŞILMAYAN: \(yok.joined(separator: ", "))")"); kilit.lock(); satir[n] = r; kilit.unlock()
@@ -160,11 +162,39 @@ func haritaDenetle() {
     let kapilar = hepsi.flatMap { v in v.nesneler.compactMap { q in q.tur == .engel ? SilahAd(rawValue: q.silah) : q.tur == .halka ? .zincir : q.tur == .yuva ? .mizrak : nil } }, bos = SilahAd.allCases.filter { $0 != .tirpan && !kapilar.contains($0) }
     ol(bos.isEmpty, "\(kapilar.count) silah kapısı, her yeni silahın en az bir gizli yeri var \(bos)")
 }
+/// Silah kapıları gerçek düğmelerle açılır, yanlış silahla açılmaz; açılan kayıtta kalır
+func engelDenetle() {
+    print("KAPI: silah kapıları"); var kotu: [String] = [], say = 0
+    for v in BolumVeri.yolculuk { for q in v.nesneler where q.tur == .engel {
+        say += 1; let s = SilahAd(rawValue: q.silah)!
+        func dene(_ s: SilahAd) -> (Bool, Int, Dunya) {
+            var son: Dunya! = nil
+            for yer in 0..<(q.hedef > 0 ? 24 : 3) {      // soldan, sağdan, üstünden; nişana aynı boydan, uzaktan
+                var k = Kahraman.beklenen(9, s.rawValue); k.beceri = ["duvar", "cift"]; let w = Dunya(tohum: 3, sahne: 100 + v.no, kah: k), b = w.bolum!, m = b.harita, n = b.nesneler.firstIndex { $0.tur == .engel && $0.no == q.no }!; son = w
+                for a in b.arenalar.indices { b.arenalar[a].durum = 2 }; w.d = []; w.o.kilit = 0; w.o.silahlar = [s]; w.o.can = 9999
+                let x = q.hedef > 0 ? q.hedef + (yer % 2 == 0 ? -1 : 1) * (60 + yer / 2 * 30) : yer == 0 ? q.sure * KARO - 24 : yer == 1 ? (q.sure + q.g) * KARO + 24 : q.x, ust = q.hedef > 0 ? q.hedefKapi + 6 : yer == 2 ? (q.faz + q.h) * KARO + 8 : q.faz * KARO + 20, z = m.zemin(px(x), px(ust), px(7))
+                guard z > px(ust - (q.hedef > 0 ? 24 : 60)), !m.carpar(px(x), z + 256, px(8), px(40)) else { continue }
+                w.o.x = px(x); w.o.y = z; w.o.zem = z; w.o.guvenX = w.o.x; w.o.guvenY = z; let hx = q.hedef > 0 ? q.hedef : q.x
+                for t in 0..<900 where b.nesneler[n].durum == 0 {
+                    var g = Girdi(); w.o.can = max(w.o.can, 500); let y = px(hx) >= w.o.x ? 1 : -1, f = t % 60
+                    if w.o.yon != y, w.o.hal == .yer, abs(px(hx) - w.o.x) > px(6) { g.x = y } else { switch s { case .tokmak: g.basili = f < 40 ? Girdi.agir : 0; case .tabut: g.basili = Girdi.karsila; case .yay: g.basili = f % 24 == 0 ? Girdi.saldir : 0; default: g.basili = f % 12 == 0 ? Girdi.saldir : 0 } }
+                    w.adim(g)
+                }
+                if b.nesneler[n].durum != 0 { return (true, yer, w) }
+            }
+            return (false, 0, son)
+        }
+        let (acti, _, w) = dene(s); if !acti { kotu.append("\(v.no).\(q.no) \(s) açmıyor") }
+        else { let y = Dunya(tohum: 4, sahne: 100 + v.no, kah: w.kah); y.bolumKur(kapi: 1); if y.bolum!.nesneler.first(where: { $0.tur == .engel && $0.no == q.no })!.durum == 0 { kotu.append("\(v.no).\(q.no) kayıtta kapandı") } }
+        if dene(.tirpan).0 { kotu.append("\(v.no).\(q.no) tırpanla açıldı") }
+    } }
+    ol(kotu.isEmpty, "\(say) engel kendi silahıyla açılır, tırpanla açılmaz, açık kalır \(kotu)")
+}
 /// Dört mühür, isteğe bağlı üç yer ve iki son: kapılar çift yönlü, şartları doğru, eski kayıt da varır
 func sonDenetle() {
     print("SON: kapılar, mühürler, iki son"); var kotu: [String] = []
     for v in BolumVeri.yolculuk { for q in v.nesneler where q.tur == .kapi && BolumVeri.varMi(q.hedef) { let y = BolumVeri.hepsi[q.hedef].nesneler.first { $0.tur == .kapi && $0.no == q.hedefKapi }; if y?.hedef != v.no || y?.hedefKapi != q.no { kotu.append("\(v.no).\(q.no)→\(q.hedef).\(q.hedefKapi)") } } }
-    ol(kotu.isEmpty, "her kapı karşısındakine, o da geri açılır \(kotu)")
+    ol(kotu == ["6.2→0.3", "8.2→0.4"], "her kapı karşısındakine, o da geri açılır; yalnız iki kolun sonu Sığınak'a tek yönlü iner \(kotu)")
     let muhur = BolumVeri.yolculuk.filter { v in v.arenalar.contains { $0.odul.contains("muhur:1") } }.map(\.no); ol(muhur.count == 4 && muhur.allSatisfy { $0 < 9 }, "dört mühür dört boss'ta, hepsi saraydan önce: \(muhur)")
     func dunya(_ no: Int, _ m: Int) -> Dunya { var k = Kahraman.beklenen(no, 0); k.bayrak = (0..<m).map { "\(5 + $0):muhur1" }; return Dunya(tohum: 3, sahne: 100 + no, kah: k) }
     func kapi(_ w: Dunya, _ n: Int) -> Nesne { w.bolum!.nesneler.first { $0.tur == .kapi && $0.no == n }! }

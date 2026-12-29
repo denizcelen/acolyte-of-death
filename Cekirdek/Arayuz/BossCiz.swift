@@ -166,7 +166,7 @@ extension Oyun {
             if q.bh.borc > 0, q.can > 0 { let b = min(c, max(2, g * q.bh.borc / q.enCok)); l.append(.kutu(x + c - b, y, b, 4, 0xe04868)); l.append(.kutu(x + c - b, y, b, 1, 0xff98a8)) }      // senden aldığı can
             if q.tur == .ayna { let n = w.aniSay; for k in 1..<n { l.append(.kutu(x + g * k / n, y, 1, 4, 0x0d0b18)) } } else { l.append(.kutu(x, y + 5, g * min(q.v.dengeEnCok, q.denge) / q.v.dengeEnCok, 1, 0xffc850)) }
             if q.tur == .kral { for k in 0..<3 { l.append(.gorsel("tac_2", x + g + 12 + k * 13, y + 7, saydam: k < 4 - q.evre ? 100 : 22)) } }
-            if q.tur == .tacsiz { for k in 0..<4 { l.append(.gorsel("muhur", x + g + 6 + k * 19, y - 26, saydam: k < 5 - q.evre ? 100 : 22)) } }
+            if q.tur == .tacsiz { for k in 0..<4 { l.append(.gorsel("muhur", x - 80 + k * 19, y - 20, saydam: k < 5 - q.evre ? 100 : 22)) } }
             if q.tur == .atli, q.evre < 3 { for k in 0..<BossKuralVeri.dusur { l.append(.kutu(x + g + 8 + k * 9, y, 6, 4, k < q.bh.surus ? 0xffc850 : 0x3b3560)) } }
             if q.tur == .zangoc || q.tur == .tacsiz && q.evre == 1, w.bs != nil { let T = w.tempoBoyu(q), n = q.bh.tempo / T % 4, f = q.bh.tempo % T; for k in 0..<4 { let r = k == n && f < 10 ? 6 : 4; l.append(.kutu(x + g + 14 + k * 11 - r / 2, y + 2 - r / 2, r, r, k == n ? 0xffc850 : 0x5a5284)) } }
         }

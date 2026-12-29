@@ -1,20 +1,16 @@
 # 📍 DURUM (en yeni üstte; kısa tut)
-**Büyük güncelleme (`docs/PLAN.md`): Aşama 6 (haritalar) yazıldı, Deniz'in onayı bekleniyor.** Sıradaki: Aşama 7 (toparlama), onaydan sonra. Aşama 1–6'nın **hiçbir şeyi denenmedi**: yalnız kod derlendi, yeni görsellerin sayfasına bakıldı. Test, bot ölçümü, kare çekimi, IPA ve APK yok (Deniz: yedi aşama bitince bir kez).
-- **Aşama 6 · haritalar:** 11 bölümün ana yolu uzadı (yeni karşılaşma, yerlinin öğretildiği oda, platform bölümü, gizli yer; sunak ile boss arası aynı). **15 silah kapısı:** on yeni silahın her biri eski bölümlerde en az bir gizli yer açar, hiçbiri ana yolda gerekmez. **İki isteğe bağlı alan:** Kemiklik (Sığınak'ın altı; Yalan Sandık, tılsım Yalan Dişi) ve Sessiz Kule (Donuk Avlu'nun sonu; Suskun, tılsım Sessizlik Yemini). **Dört mühür:** üçü sarayı, dördü Kral'ın ardını açar; orada yeni boss **Taçsız** (dört evre, dört eski boss'un kuralı) ve gerçek son. **Yeni Yolculuk +:** her boss'a yalnız orada gelen bir hareket; test odasında da açılır. `docs/BOLUMLER.md`, `docs/DUSMANLAR.md`
-- **Aşama 6'da ölçülmeyen:** yolların süresi (hedef %15–25 uzun; harita dosyasında oda uzunlukları bölüme göre %7–30, çoğunda %16–22 arttı, gizli yerler dahil; botun süresi ölçülmedi), her yere fizikle ulaşılması, silah kapılarının açılması, Taçsız'ın canı ve süresi, yeni hareketlerin zorluğu, iki yeni düşman, 4 yeni ses (kulakla dinlenmedi), `sefer` tohum 5 (bölüm 10 baştan değişti, düzelip düzelmediği bilinmiyor). **Yazıldı, çalıştırılmadı:** `harita` (silahlı gezgin, mühürler, iki son), `boss` (Taçsız, Yolculuk +), `imza`, `oda`, `adil`, `sefer` (60–75 dk ve gerçek sona giden tam sefer).
-- **Aşama 5 · yol ağacı:** 54 düğüm → **36, hepsi davranış**; her birinin simgesi ve dokunmadan okunan sözü var. Yüzdeler niteliklere, durum etkileri özlere, silah yankısı +3 dövmeye geçti. Seviye 40'ta 24 yol puanı (13 seviyeden, 11 boss'tan). **Ruh yolu baştan:** Adak, Çağıran, Biriktiren. Eski kayıt harcadığı puanı, taşı ve külü geri alır, bir kez söylenir. Kuyuda güçler on kümede toplanır, ikincisi bütün kümeyi %35 büyütür. `docs/GELISIM.md`, `docs/BOLUMLER.md`
-- **Aşama 5'te ölçülmeyen:** nitelik yüzdeleri, adağın bedeli, hayaletlerin hasarı, kabuğun yumuşatması, yangının süresi, kümenin %35'i ve kuyu derinliğine etkisi; 5 yeni ses (kulakla dinlenmedi). **Yazıldı, çalıştırılmadı:** `test/calistir.sh agac` (ağaç, puan bütçesi, iade, kümeler, üç biçim).
-- **Aşama 4 · düşmanlar:** eldeki 22 türün her birine tek imza ve tek cevap (çukur, kapan, gölge, patlama ve şimşek düşmana da işler). **On yeni tür**, her biri yalnız kendi bölümünde: Kan Uşağı, Körükçü, Asılı Madenci, Donmuş Nöbetçi, Dipteki, İpteki, Yıldırımcı, Sancaktar, Yansıma, Soytarı. Bölüm 4–11'de birer **adlı seçkin**. Kuyu havuzlarına hepsi girdi. İlk görülen imzanın adı ve cevabı bir kez yazılır. `docs/DUSMANLAR.md`
-- **Aşama 4'te ölçülmeyen:** bütün imza süreleri ve payları, yeni türlerin canı ve hasarı, seçkinlerin zorluğu, bölümlerin yeni zorluğu, 19 yeni ses (kulakla dinlenmedi). **Yazıldı, çalıştırılmadı:** `test/calistir.sh imza` (her imza oynanıyor mu, dövüş donuyor mu, yerli oranı, seçkin ödülü, eski kayıt).
-- **Aşama 3 · boss'lar:** on boss'un her biri tek fikrin çevresinde yeniden kuruldu (ışık, kan borcu, kardeşler, tırmanış, tempo, yükselen su, gölge, kovalamaca, sen, üç taç), her birinin üç evresi ayrı. **Yeni boss Ayna** bölüm 10'un sonunda, kendi salonu ve sunağıyla. Kaybolma, yer dalgası ve sahte hazırlık öteki boss'lardan çıkarıldı. `docs/DUSMANLAR.md`
-- **Son boss'ların canı** %28 indi (Gölge, Atlı, Çırak, Kral), Zangoç %12, Başrahip %19. İlk 15 saniye vuruşlar az acıtır ve kuralı gösterir. Yenilince boss kapısının önünden en çok 3 saniyede yeniden; 3. yenilgide ipucu, 5.'de Sakin kip.
-- **Aşama 3'te ölçülmeyen:** bütün süreler, canlar ve kazanma oranları; çanın, suyun, bacanın ve sürüşün payları; Ayna'nın yedi anısının uzunluğu; 15 yeni ses (kulakla dinlenmedi). **Yazıldı, çalıştırılmadı:** imza denetimi, orta %60–90, 60–110 saniye, her boss her evresinden, boss kuralıyla oynayan bot.
-- **Aşama 2 · silahlar:** 7 silahın her birine tek kural (iz, dikiş, kuruluş, uçta kal, bağ, saplanan ok, nabız) ve yeteneklerine tek iş. **Dört yeni silah:** Cenaze Çanı (bölüm 5, Zangoç), Tabut Kalkanı (bölüm 7 sandığı), Ruh Feneri (bölüm 9 sandığı), Kemik Testere (kuyu 15). Eski kayıt, yerini geçtiyse silahı açılışta alır.
-- **Silah ağacı** dövmenin yerine: +1…+5, biçim A/B ve geliştirme ücretsiz değişir. Test odasında ikisi de seçilir, ağaç oradan da açılır. Her silahın kuralı ilk kez ele alınınca ipucuyla hatırlatılır (11 yeni ipucu).
-- **Ruh iadesi:** doğru işarete kullanılan yetenek yarısını geri verir. **◆'den kaçmak** çeyrek Ruh verir, crit vermez.
-- **Ölçülmeyen denge:** 11 silahın süreleri ve hasarları, silah hasar artışı %10 yerine %6, zincirin ağırı artık çekmemesi, kazıkların bir buçuk saniye durması, soğuk yumruğun zayıflığı. Aşama 1'den: Ağıtçı, Zincirci, Ocak Anası.
-- **Yazıldı, çalıştırılmadı:** silahın kuralıyla oynayan bot, yeteneksiz boss karşılaştırması, silah süresi ±%20, hep kaçan bot, taş hesabı, eski kayıt; Aşama 1'den `oda` ve `adil`.
-- **Aşama 1:** test odası (yedi sekme, yolculuğa yazmaz), kuyu inişi kaydı (İNİŞE DEVAM ET), ◯ boz ve ⛓ tut işaretleri.
+**Büyük güncelleme (`docs/PLAN.md`): yedi aşamanın yedisi de yazıldı ve botla baştan sona denendi (29 Ara).** Sıradaki: Deniz isteyince IPA ve APK, sonra onun telefonda denemesi. Yayımdaki sürüm hâlâ 0.4 · 122; güncelleme hiçbir telefona kurulmadı, Mac'te derlenmedi.
+- **Ne geldi:** test odası, ◯ boz ve ⛓ tut · her silaha tek kural, 4 yeni silah, silah ağacı · tek fikirli boss'lar, Ayna ve Taçsız · 22 imza, 12 yeni tür, adlı seçkinler · 36 davranışlı yol ağacı · uzayan bölümler, 15 silah kapısı, Kemiklik, Sessiz Kule, dört mühür, gerçek son, Yeni Yolculuk +. Ayrıntı `docs/`.
+- **Aşama 7'de bulunup düzelen hatalar:** Kemik Yumruk'un bağı oyunu kapatıyordu · silah kapılarının görselleri önceden yüklenmiyordu · hayalet fener kapısının arkasına geçiyordu · bölüm 1'deki hançer odasına düşen çıkamıyordu · kuyuda aynı lütuf iki kez çıkıyordu · asılı madenci ötekilerin saldırı sırasını tutuyordu · Dipteki ıskalıyordu · Fırtına Atlısı ve Ayna tabutla yenilemiyordu · yol ağacında yazılar sıkışıyor, Taçsız'ın mühürleri düğmenin altında kalıyordu.
+
+### Ölçülen (29 Ara, bot; Çırak)
+- **Boss'lar** (11 silah × 4 dövüş): orta bot %72–95, ilk iki boss %95, öbürleri %90'a kadar; usta bot %95–100. Süre 48–105 sn. Bütün yetenekler kapanınca orta bot ortalama **13 puan** kaybediyor (eskiden hiç; hedef 15, `boss` grubunun geçmeyen tek satırı; önceki ayarda 15'ti, ölçüm birkaç puan oynuyor). Silahların süresi ortalamanın %90–119'u.
+- **Yolculuk:** 8 denemenin 8'i bitti (bölüm 10'da takılan tohum 5 dahil), ortanca 35 dk; iki tam sefer gerçek sona vardı. **Hedef 60–75 dakikaydı, tutmadı.** Boss'a giden yol eskisinden ~%17 uzun (hedef %15–25).
+- **Acemi, ilk iki bölüm:** isabet %20 → 1,2 ve 16,3 ölüm (eski 2,8 ve 18,8) · %35 → 0 ve 4,5 (0,2 ve 4,5) · %50 → 0,1 ve 0,7 (0 ve 1,3).
+- **Kuyu** (orta / usta): yeni başlayan 9 / 15 · yolun ortası 12 / 32 · son bölüm 21 / 48. İşarete bakmadan hep kaçan, işareti okuyanın yarısı kadar iniyor (önceden %81).
+- **Kaçış penceresi** her saldırıda en az 7 kare; her durağa gerçek fizikle ulaşılıyor; eski ve bozuk kayıt açılıyor; rastgele dokunuş ve kol geçti.
+- **Görüldü** (kare aracı): 12 boss, 10 yeni tür, yeni yerlerin girişi, dört yeni silah, test odası, yol ve silah ağacı, bitiş ekranı; SE ve uzun ekran.
+- **Denenmedi:** telefonda hiçbir şey (dokunma, titreşim, fps, ısınma), Mac derlemesi ve sanal telefonlar, Android, ~50 yeni sesin hiçbiri kulakla. Boss 1–3'ün son küçük ayarı yalnız botla görüldü.
 
 **Yayında:** 0.4 · 122 yayımda (yeni ışık, kayıt aktarma). Önceki 0.3 · 117: bütün iPhone boyları, ilk kez oynayana ipuçları, Dipsiz Kuyu ve olay dalgaları.
 **Android tam sürüm A2 (27 Ara, Deniz istedi):** iPhone'daki her işlev tablette: yolculuk, kuyu, kayıt, müzik, ortam sesi, titreşim, Xbox kolu, yeni ışık. Düğmeler tablette köşeye doğru dörtte bir küçülür. `docs/MIMARI.md` "Android"
@@ -37,7 +33,7 @@
 - **Telefon boyları:** 16:9 (SE, 8) ve uzun ekran (çentik, ada, Pro Max), iOS 16+. `docs/MIMARI.md` "Telefon boyları"
 - **İlk dakikalar:** ilk bölümün tabelaları + 24 ipucu (gerektiği anda çıkar, düğmesi parlar, yapılınca bir daha gelmez).
 
-## Denenen ve görülen (25 Ara, bu makinede)
+## Önceki sürümde denenen (25 Ara, bu makinede)
 - Bot bütün oyunu 20 yolculuğun 20'sinde bitirdi (silah ve yol karışık). Her durağa gerçek fizikle gidilebildi.
 - 301 saldırı ve uzaklıkta kaçış penceresi en az 7 kare, ortalama 15; 16 tuzağın hepsi iki yönden geçilir.
 - Boss, orta bot kazanma %: 100 · 95 · 83 · 95 · 90 · 95 · 97 · 92 · 92 · son 80; usta bot hepsinde 100. Süre 42–130 sn. Silah süresi farkı 88–115 (ortalama 100).
@@ -62,6 +58,10 @@
 - Telefon araması ya da başka uygulamayla kesilince sesin geri gelmesi.
 
 ## Kararlar
+- 29 Ara · Yetenekler üç kat vurur, boss'ların canı ona göre arttı: önceden yetenek kullanmak düz vurmaktan iyi değildi.
+- 29 Ara · İlk iki boss %90 sınırının üstünde kaldı: sertleşince yeni başlayan ikinci boss'ta eskisinden çok ölüyordu.
+- 29 Ara · Yolculuğu 60 dakikaya çıkarmak için düşman canı şişirilmedi; bot durmadan koşar, Deniz aynı yolu ~3 saatte bitirmişti.
+- 29 Ara · ◆ saldırıdan kaçmak çeyrek değil onda bir Ruh verir: karşılamak belirgin biçimde kârlı olsun.
 - 29 Ara · Dördüncü mühür ayrı bir eşya değil, dört kol boss'unun hepsi: hangi üçünü önce yeneceğin yine sana kalır, gerçek son da kimseyi aynı yere bir daha göndermez.
 - 29 Ara · Kemiklik ve Sessiz Kule'nin düşmanları kuyuda çıkmaz: iki alanın ödülü görülmemiş bir soru olsun.
 - 29 Ara · Silah kapısında yanlış silah tıkırdar, ne istediği yazıyla söylenir: gizli yer aranır, kural aranmaz.

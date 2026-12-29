@@ -524,7 +524,7 @@ extension Dunya {
             if o.ad == .agir, o.agirDolu, nit.etki.contains(.mezarTasi) { patlamaEkle(o.x + o.yon * px(50), o.y + px(14), 58, nit.buyut(26, .mezarTasi), gecikme: 90, ruh: true, denge: nit.buyut(40, .mezarTasi), tas: true) }
         }
         if o.kare >= h.hazirlik && o.kare < h.hazirlik + h.etkin {
-            if h.tekrar > 0, o.kare > h.hazirlik, (o.kare - h.hazirlik) % h.tekrar == 0 { o.vurulanlar = []; iz = Iz(ad: izAdi(o.silah, h), no: o.hareketNo); ses(h.sinif == .hafif ? "savur" : "savur_orta", cesit: 2, siddet: 70) }
+            if h.tekrar > 0, o.kare > h.hazirlik, (o.kare - h.hazirlik) % h.tekrar == 0 { o.vurulanlar = []; if h.kutu.x1 > h.kutu.x0 { iz = Iz(ad: izAdi(o.silah, h), no: o.hareketNo) }; ses(h.sinif == .hafif ? "savur" : "savur_orta", cesit: 2, siddet: 70) }
             vuruslariBul()
         }
         o.kare += 1

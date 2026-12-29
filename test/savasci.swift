@@ -6,6 +6,7 @@ struct Savasci {
     var karar: [Int: (Bool, Int)] = [:], sayac: [Int: (kare: Int, s: Int, say: Int)] = [:]
     var son: UInt16 = 0, tut = 0, tutTus: UInt16 = 0, bekle = 0, sonHedef = 0
     var okunan = 0, yanlis = 0
+    var yakinTehdit = 999                  // görülen en yakın vuruşa kalan kare: yetenek arada biter mi
     var ziplaX = 9                          // zıplarken gidilecek yan; 9: hedefe
     var yetenek = true, hepKac = false       // ölçüm için: yetenek kapalı · işarete bakmadan her vuruştan kaçan
     init(dogru: Int, tohum: UInt64) { r = Rastgele(tohum &* 91 &+ 7); self.dogru = dogru; gecikme = dogru >= 100 ? 12 : 19; sapma = dogru >= 100 ? 0 : 2; tempo = dogru >= 100 ? 1 : 6 }
@@ -26,7 +27,7 @@ struct Savasci {
             guard k.kesisir(ben) else { continue }
             let say = s.temaslar.filter { q.kare >= $0 + s.etkin }.count
             // ilerleyen saldırı gövdeye daha geç varır
-            var kal = kalan; if !s.kutu.tasi(piksel(q.x), y, q.yon).kesisir(ben), let i = s.ilerle.last, i.2 > 0, kalan <= 2, s.sicra == nil { let uz = max(0, abs(piksel(o.x - q.x)) - s.kutu.x1 - 7); kal = max(kalan, uz * 256 / i.2) }
+            var kal = kalan; if !s.kutu.tasi(piksel(q.x), y, q.yon).kesisir(ben), let i = s.ilerle.last, i.2 > 0, kalan <= 2 || s.ilerle.count == 1, s.sicra == nil { let uz = max(0, abs(piksel(o.x - q.x)) - s.kutu.x1 - 7); kal = max(kalan, max(0, i.0 - q.kare) + uz * 256 / i.2) }
             l.append(Tehlike(no: q.no * 4096 + sayac[q.no]!.say * 8 + say, kalan: kal, isaret: s.isaretAl(q.kare), yon: q.x >= o.x ? 1 : -1, uzak: piksel(q.x - o.x)))
         }
         for m in w.mermiler where !m.bizim {
@@ -64,7 +65,7 @@ struct Savasci {
     }
     /// nil: tehlike yok, istediğini yap
     mutating func savun(_ w: Dunya) -> Girdi? {
-        let o = w.o; let l = tehditler(w)
+        let o = w.o; let l = tehditler(w); yakinTehdit = l.first?.kalan ?? 999
         func bas(_ g: inout Girdi, _ d: UInt16) { if son & d == 0 { g.basili |= d } }
         if o.hal == .tutulu { var g = Girdi(); if o.kare >= gecikme, dogru >= 100 || r.yuzde(12) { bas(&g, Girdi.degis) }; return g }      // ⛓: silah değiştirip kurtulur
         // yerdeki kordan çık
@@ -175,7 +176,7 @@ struct Savasci {
         if let k = kural(w, i, u, yone) { return k }
         let ruhVar = o.ruh / 100
         if ruhVar >= 5, !sakla, r.yuzde(12) { bas(Girdi.ruh); return g }
-        if yetenek, !sakla, ruhVar >= 1, r.yuzde(ruhVar >= 3 ? 10 : 3) { let ik = w.nit.yet2[o.silah.rawValue] && ruhVar >= 2 && r.yuzde(50); bas(ik ? Girdi.yet2 : Girdi.yet1); bekle = 6; return g }
+        if yetenek, !sakla, ruhVar >= 1, r.yuzde(q.hal == .sersem || q.hal == .acik || q.hal == .saldiri && !q.saldiriyor ? 90 : yakinTehdit < 40 || q.saldiriyor && q.temasaKalan < 40 ? 0 : 60) { let ik = w.nit.yet2[o.silah.rawValue] && ruhVar >= 2 && r.yuzde(50); bas(ik ? Girdi.yet2 : Girdi.yet1); bekle = 6; return g }
         if o.silahlar.count > 1, o.gecisBekle == 0, o.hal == .hareket, o.isabet, r.yuzde(5) { bas(Girdi.degis); return g }
         if q.kalkanli || r.yuzde(2) { tutTus = Girdi.agir; tut = 26; g.basili |= Girdi.agir; bekle = 8; return g }
         if son & Girdi.saldir == 0 { bas(Girdi.saldir); bekle = tempo == 1 ? 1 : (r.yuzde(26) ? r.arasi(24, 60) : r.arasi(3, 5 + tempo)) }      // insan zincirin ardından soluklanır

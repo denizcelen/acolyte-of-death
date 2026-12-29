@@ -15,6 +15,7 @@ struct SilahKural {
     var usta: String                     // +5: Büyük Hasat değişir
 }
 enum KuralVeri {
+    static let yetenekHasar = 300, yetenekDenge = 160      // yetenek, harcadığı Ruh'a değsin: hareketin hasarı ve denge hasarı (yüzde)
     static let basamak = ["KURAL GÜÇLENİR", "İKİNCİ YETENEK", "BİÇİM SEÇ", "YETENEĞİ GELİŞTİR", "USTALIK"]
     static let hepsi: [SilahKural] = [
         SilahKural(ad: "İZ", acik: "Parladığı an basılan üçüncü vuruş düşmanda iz bırakır. Ağır vuruş bütün izleri aynı anda biçer.", isler: [.alan, .topla], guclu: "Parlayan vuruş iki iz bırakır.",
@@ -66,7 +67,7 @@ enum KuralVeri {
     static let isiDolu = 1000, isiKilit = 1190, isiHiz = 15, isiSogu = 5, isiPatlama = 62, kilitKare = 34
     static let iade = 50                                                // doğru işarete kullanılan yetenek harcadığının yarısını geri verir
     static let yankiYuzde = 60                                          // +3 silahın elden çıkarken attığı son vuruş (yüzde)
-    static let kacRuh = 25                                              // ◆ saldırıdan son anda kaçış (✖ ve ▼ tam Ruh verir)
+    static let kacRuh = 10                                              // ◆ saldırıdan son anda kaçış (✖ ve ▼ tam Ruh verir)
 }
 /// Seviyeden ve seçimden çıkan hâl; dövüş yalnız bunu okur
 struct SilahHal: Equatable {

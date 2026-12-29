@@ -2,7 +2,7 @@
 iPhone için yatay, piksel sanat, dövüş odaklı rol yapma oyunu; tamamen Swift (SpriteKit + SwiftUI). Sahibi ve oyuncusu Deniz; yalnız kendi telefonunda oynanır. Deniz ile Türkçe konuş: en üstte tek satır sonuç, sonra kısa maddeler; suçlama yok, önemli ayrıntı atlanmaz.
 **Öncelik sırası:** 1. dövüş mekaniği ve vuruş hissi · 2. düşman çeşitleri · 3. bölümler · 4. hafif zorlayıcı denge · 5. gelişim. **Hikâye şimdilik yok** (yalnız ad ve tema). Çelişkide üstteki kazanır.
 
-**Büyük güncelleme sürüyor: `docs/PLAN.md`.** Her iş başlamadan oku, biten maddeyi işaretle; bu dosya ve öteki belgelerle çelişirse PLAN.md geçerli. Aşama bitince dur ve Deniz'in onayını bekle; o söyleyene kadar derleme (`[ipa]`, APK) ve test yok, tam test yedi aşama bitince bir kez.
+**Büyük güncelleme yazıldı ve botla denendi, IPA ve APK Deniz'i bekliyor: `docs/PLAN.md`.** Her iş başlamadan oku, biten maddeyi işaretle; bu dosya ve öteki belgelerle çelişirse PLAN.md geçerli. Aşama bitince dur ve Deniz'in onayını bekle; o söyleyene kadar derleme (`[ipa]`, APK) ve test yok, tam test yedi aşama bitince bir kez.
 
 **Önce oku:** `docs/PLAN.md` · `DURUM.md` (neredeyiz, sıradaki) · `docs/YOL.md` (aşamalar). Sonra işe göre: `docs/DOVUS.md` (his §8) · `docs/DUSMANLAR.md` · `docs/BOLUMLER.md` · `docs/GELISIM.md` · `docs/MIMARI.md` · `docs/DESIGN.md` (görünen iş) · `docs/ARASTIRMA.md` (neden böyle).
 **Yeni makine:** `arac/kur.sh` (Swift, ~2,5 dk) · piksel görsel basılacaksa `arac/kur.sh --model` (numpy, pillow, scipy) · Android APK'sı için `arac/kur.sh --android`.

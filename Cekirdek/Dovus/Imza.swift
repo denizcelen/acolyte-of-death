@@ -73,6 +73,10 @@ extension Dunya {
         default: return true
         }
     }
+    /// Test odasında seçilen imza koşulu beklemeden oynanır; kendi yeri ya da aleti gereken yine onu bekler
+    func imzaZorla(_ i: Int, _ q: Int) -> Bool {
+        let a = d[i], s = a.v.saldirilar[q]; return !a.v.boss && s.kosul != .yok && a.im.kopya == 0 && (s.isaret != .tut || o.silahlar.count > 1) && ![.ors, .ipteki, .soytari, .dipteki, .madenci, .buyucu].contains(a.tur)
+    }
     func alanSay(_ t: Alan.Tur, _ no: Int) -> Int { alanlar.reduce(0) { $0 + ($1.tur == t && $1.sahip == no ? 1 : 0) } }
     /// Sıra beklerken saldırı hakkı alabilir mi
     func jetonUygun(_ i: Int) -> Bool {
@@ -139,7 +143,7 @@ extension Dunya {
         switch q.tur {
         case .ayaklanan:
             if q.im.sayac > 0 { d[i].im.sayac -= 1 }
-            if q.hal == .yerde, q.kare == 24, q.im.sayac == 0, o.yerde, seviye, u < 62, o.silahlar.count > 1, yakinHakki, jetonUygun(i), imzaOlur(q.tur), rast.yuzde(ImzaVeri.tutunma), let k = q.v.saldirilar.firstIndex(where: { $0.kosul == .kural }) {
+            if q.hal == .yerde, ImzaVeri.tutunKare.contains(q.kare), q.im.sayac == 0, o.yerde, seviye, u < ImzaVeri.tutunUzak, o.silahlar.count > 1, yakinHakki, jetonUygun(i), imzaOlur(q.tur), rast.yuzde(ImzaVeri.tutunma), let k = q.v.saldirilar.firstIndex(where: { $0.kosul == .kural }) {
                 d[i].im.sayac = ImzaVeri.tutunBekle; d[i].havaVurus = 0; d[i].ardisik = 0; d[i].yon = yone; d[i].sIdx = k; saldiriBasla(i); return true
             }
         case .kalkanli: return duvarAdim(i, u, yone)

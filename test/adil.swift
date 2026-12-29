@@ -12,6 +12,7 @@ private func kur(_ t: DusmanTur, _ s: Int, _ u: Int) -> Dunya {
 private func ilerle(_ w: Dunya, _ g: Girdi, _ sn: Int, _ say: inout Int, _ dogum: inout [Int: Int]) {
     w.bs?.su = 0; w.bs?.bacaSay = 0; w.bs?.yangin = 0; w.adim(g)      // yalnız saldırı ölçülür: boss sahnesinin suyu, bacası, yangını durur
     if let q = w.d.first, q.hal == .saldiri, q.sIdx != sn, q.v.saldirilar[sn].ardil != nil { w.d[0].hal = .dolan; w.d[0].kare = 0 }      // ardından gelen hareket kendi başına ölçülür
+    if let q = w.d.first, q.tur == .ayna, q.hal != .saldiri { w.d[0].bh.ara = 0; w.d[0].bh.soruda = false }      // Ayna sıradaki soruya geçmez
     for i in w.d.indices where w.d[i].hal != .saldiri || w.d[i].sIdx != sn { w.d[i].bekleme = 999 }
     for m in w.mermiler.indices where !w.mermiler[m].bizim && w.mermiler[m].no == 0 { say += 1; w.mermiler[m].no = 1000 + say; dogum[1000 + say] = w.d.first?.kare ?? 0 }
 }
@@ -50,15 +51,15 @@ private func dene(_ t: DusmanTur, _ sn: Int, _ u: Int, _ sure: Int, _ temas: [Te
             break
         }
         // vuruşun ardından yayılan yer dalgası/çan halkası: görülünce üstünden atlanır
-        if yuru == 0, zip == 0, oldu.count == temas.count, w.o.yerde, w.o.hal != .kacin, let m = w.mermiler.first(where: { !$0.bizim && $0.v.yerde && $0.vx != 0 && !temas.map(\.mermi).contains($0.no) }), (w.o.x - m.x) * m.vx > 0, abs(w.o.x - m.x) < px(34) { zip = 18; g.basili = Girdi.zipla }
+        if yuru == 0, zip == 0, oldu.count == temas.count || !oldu.isEmpty && temas[oldu.count].mermi == 0 && (q?.kare ?? 999) < temas[oldu.count].kare - d - 30, w.o.yerde, w.o.hal != .kacin, let m = w.mermiler.first(where: { !$0.bizim && $0.v.yerde && $0.vx != 0 && !temas.map(\.mermi).contains($0.no) }), (w.o.x - m.x) * m.vx > 0, abs(w.o.x - m.x) < px(34) { zip = 18; g.basili = Girdi.zipla }
         son = g.basili; w.o.hak = 2; ilerle(w, g, sn, &say, &dogum)
         if w.olcum.alinanVurus > 0 || w.olcum.tutulma > 0 { return false }
     }
     return true
 }
-func adilDenetle(_ ayrinti: Bool = false) {
+func adilDenetle(_ ayrinti: Bool = false, yalniz: [String] = []) {
     print("ADİL: işarete uyunca vuruş boşa çıkar mı (pencere: kaç ayrı karede basmak kurtarır)")
-    var l: [(DusmanTur, Int)] = []; for t in DusmanTur.allCases where t != .kukla { for s in DusmanVeri.dizi[t.rawValue].saldirilar.indices { l.append((t, s)) } }
+    var l: [(DusmanTur, Int)] = []; for t in DusmanTur.allCases where t != .kukla && (yalniz.isEmpty || yalniz.contains("\(t)")) { for s in DusmanVeri.dizi[t.rawValue].saldirilar.indices { l.append((t, s)) } }
     var r = [[Pencere]](repeating: [], count: l.count), bos = [Bool](repeating: false, count: l.count); let kilit = NSLock()
     DispatchQueue.concurrentPerform(iterations: l.count) { z in
         let (t, sn) = l[z], s = DusmanVeri.dizi[t.rawValue].saldirilar[sn]; if s.ozel == .cagir || s.ozel == .dirilt || s.ozel == .koru { return }; var c: [Pencere] = []
@@ -84,7 +85,7 @@ func isaretDenetle() {
     print("İŞARET: ◯ boz ve ⛓ tut")
     var l: [(DusmanTur, Int)] = []; for t in DusmanTur.allCases { for (n, s) in DusmanVeri.dizi[t.rawValue].saldirilar.enumerated() where s.isaret == .boz || s.isaret == .tut { l.append((t, n)) } }
     for (t, n) in l {
-        let s = DusmanVeri.dizi[t.rawValue].saldirilar[n], u = max(40, s.menzil.lowerBound + 12)
+        let s = DusmanVeri.dizi[t.rawValue].saldirilar[n], u = min(max(40, s.menzil.lowerBound + 12), s.menzil.upperBound - 4)
         if s.isaret == .boz {
             let w = kur(t, n, u); var vurus = 0; while vurus < 40, w.olcum.bozma == 0 { w.d[0].kare = 6; w.alanVurusu(0, hasar: 1, denge: 5, sinif: .hafif, yone: 1); vurus += 1; if w.d[0].hal != .saldiri { break } }
             ol(w.olcum.bozma == 1 && w.d[0].hal == (t == .ayna ? .dolan : .sersem) && vurus > 1, "\(t).\(s.gorsel): \(vurus) hafif değişte kırılır, düşman açılır")
@@ -109,8 +110,8 @@ func tuzakDenetle(_ ayrinti: Bool = false) {
         let (no, n, yon) = l[z]; var k = Kahraman(); k.basladi = true; k.beceri = beceriler(no); let w = Dunya(tohum: 1, sahne: 100 + no, kah: k), b = w.bolum!, q = b.nesneler[n]
         w.bolumKur(sunak: nil); w.d.removeAll(); for a in b.arenalar.indices { b.arenalar[a].durum = 2 }; w.o.kilit = 0; let cift = k.beceri.contains("cift")
         // iki yanda sağlam zemin: tuzağın 60–130 piksel ötesi
-        func yer(_ y: Int) -> (Int, Int)? { for u in stride(from: 104, through: q.tur == .alev ? 28 : 40, by: -8) { let x = q.x + y * u; for h in stride(from: 0, through: 64, by: 16) { let ust = px(q.tur == .balta ? q.y - q.h + 40 - h : q.y + 40 - h), zm = w.zeminAl(px(x), ust, px(6)); if zm > 0, !w.harita!.carpar(px(x), zm + 256, px(7), px(40)), !w.harita!.deger(.diken, px(x), zm + 256, px(20), px(8)) { return (x, zm) } } }; return nil }
-        guard let bas = yer(-yon), let bit = yer(yon), abs(bas.1 - bit.1) < px(60) else { kilit.lock(); r[z] = (-1, "yanında durulacak yer yok"); kilit.unlock(); return }
+        func yer(_ y: Int) -> [(Int, Int)] { var l: [(Int, Int)] = []; for u in stride(from: 104, through: q.tur == .alev ? 28 : 40, by: -8) { let x = q.x + y * u; for h in stride(from: 0, through: 64, by: 16) { let ust = px(q.tur == .balta ? q.y - q.h + 40 - h : q.y + 40 - h), zm = w.zeminAl(px(x), ust, px(6)); if zm > 0, !w.harita!.carpar(px(x), zm + 256, px(7), px(40)), !w.harita!.deger(.diken, px(x), zm + 256, px(20), px(8)), q.tur != .alev || w.harita!.gorur(px(x), zm + px(20), px(q.x), zm + px(20)) { l.append((x, zm)) } } }; return l }
+        let bitler = yer(yon); guard let (bas, bit) = yer(-yon).lazy.compactMap({ a in bitler.first { abs($0.1 - a.1) < px(60) }.map { (a, $0) } }).first else { kilit.lock(); r[z] = (-1, "yanında durulacak yer yok"); kilit.unlock(); return }
         let P = q.sure, faz = Array(stride(from: 0, to: P, by: 6)); var iyi = (0, "geçilemiyor")
         for zip in [-1, 0, 4, 8, 12, 16, 20, 24, 28, 34] { for ikinci in cift && zip >= 0 ? [-1, 16, 24, 32] : [-1] { for kac in [-1, 6, 14, 22, 30] {
             var ok = [Bool](repeating: false, count: faz.count)

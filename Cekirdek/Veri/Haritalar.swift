@@ -240,9 +240,9 @@ enum Haritalar {
         fener 128 24
         o 129 2 3 4
         p 129 3 2
-        o 132 2 7 4
+        o 132 2 7 3
         i 129 2 10 4
-        engel 2 132 2 1 4 hancer
+        engel 2 132 2 1 3 hancer
         sandik 3 137 2 tas:1 kul:60
         s tabut 124 6
         s kemik 134 6
@@ -599,8 +599,8 @@ enum Haritalar {
         sandik 4 45 12 tas:2 kul:120
         s kemikyigin 47 12
         mesale 48 15
-        dusman kemikcik 64 12
-        dusman kemikcik 68 12
+        dusman yigincik 64 12
+        dusman yigincik 68 12
         s kazan 72 12
         s iskele 62 12
         mesale 66 16
@@ -1290,7 +1290,7 @@ enum Haritalar {
         yazi 16 30 İPİNİ KES: DÜŞTÜĞÜ YER DE YIKILIR
         o 20 0 5 66
         dusman ipteki 29 30
-        dusman kemikcik 31 30
+        dusman yigincik 31 30
         s direk 17 30
         s direk 27 30
         s kutuk 32 30
@@ -2235,8 +2235,8 @@ enum Haritalar {
         dusman yalan 57 20 -1
         dusman usak 62 20
         o 66 8 5 22
-        i 66 8 8 22 1
-        o 71 8 3 6
+        i 66 8 9 22 1
+        o 71 8 4 6
         p 68 16 3
         p 66 13 3
         p 68 10 3

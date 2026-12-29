@@ -191,14 +191,14 @@ extension Oyun {
         u.panel(8, 6, 429, 238); for y in Yol.allCases { u.dugme(Yol.adlar[y.rawValue], 16 + y.rawValue * 66, 11, 62, 20, sec: y == yol) { [self] in secYol = y.rawValue; secDugum = ""; cal("menu") } }
         u.yazi("YOL PUANI", 366, 15, "s", sag: true); u.yazi("\(k.agacPuan)", 374, 15, k.agacPuan > 0 ? "k" : "s"); u.yazi("\(k.agac.count) AÇIK", 428, 15, "s", sag: true)
         for q in g {
-            let x = 14 + q.sutun * 140, y = 46 + (son - q.sira) * 36, v = acik.contains(q.kod), olur = AgacVeri.acilir(yol, q, acik), al = olur && k.agacPuan > 0, sec = secDugum == q.kod
+            let x = 14 + q.sutun * 140, y = 45 + (son - q.sira) * 37, v = acik.contains(q.kod), olur = AgacVeri.acilir(yol, q, acik), al = olur && k.agacPuan > 0, sec = secDugum == q.kod
             if q.sira == son { u.yazi(q.kume.ad, x + 68, 33, "r", orta: true) } else { u.kutu(x + 14, y - 2, 2, 2, acik.contains("\(q.sira + 1)\(q.sutun)") ? 0x9af6ee : 0x453d70) }
-            u.kutu(x, y, 137, 34, v ? 0x1f4a5c : 0x1b1636); u.cerceve(x, y, 137, 34, sec ? 0xffffff : (v ? 0x9af6ee : (al ? 0xffc850 : 0x352e58))); if q.buyuk { u.cerceve(x + 2, y + 2, 133, 30, v ? 0x58e0e0 : 0x453d70) }
-            u.gorsel(q.ikon, x + 5, y + 6, saydam: v || olur ? 100 : 50); u.yazi(q.ad, x + 32, y + 3, v ? "r" : (olur ? "k" : "s")); u.metin(q.kisa, x + 32, y + 13, 103, v || olur ? "a" : "s", ara: 9)
-            u.bolge(x, y, 137, 34, ilk: q.sira == 0 && q.sutun == 0) { [self] in if secDugum == q.kod && al { dugumAc(on + q.kod) } else { secDugum = q.kod; cal("tak") } }
+            u.kutu(x, y, 137, 36, sec ? 0xffffff : (v ? 0x9af6ee : (al ? 0xffc850 : 0x352e58))); u.kutu(x + 1, y + 1, 135, 34, v ? 0x1f4a5c : 0x1b1636); if q.buyuk { u.cerceve(x + 2, y + 2, 133, 32, v ? 0x58e0e0 : 0x453d70) }
+            u.gorsel(q.ikon, x + 5, y + 7, saydam: v || olur ? 100 : 50); u.yazi(q.ad, x + 32, y + 2, v ? "r" : (olur ? "k" : "s")); u.metin(q.kisa, x + 32, y + 13, 103, v || olur ? "a" : "s", ara: 10)
+            u.bolge(x, y, 137, 36, ilk: q.sira == 0 && q.sutun == 0) { [self] in if secDugum == q.kod && al { dugumAc(on + q.kod) } else { secDugum = q.kod; cal("tak") } }
         }
         let q = g.first { $0.kod == secDugum }
-        if let q { u.metin(q.acik, 16, 193, 414, acik.contains(q.kod) ? "r" : "a", ara: 10) } else { u.metin("Yol aşağıdan yukarı açılır. Üst sıradaki üç büyük güçten yalnız biri senindir. Geri almak ücretsiz.", 16, 193, 414, "s", ara: 10) }
+        if let q { u.metin(q.acik, 16, 195, 414, acik.contains(q.kod) ? "r" : "a", ara: 10) } else { u.metin("Yol aşağıdan yukarı açılır. Üst sıradaki üç büyük güçten yalnız biri senindir. Geri almak ücretsiz.", 16, 195, 414, "s", ara: 10) }
         let v = q.map { acik.contains($0.kod) } ?? false, olur = q.map { AgacVeri.acilir(yol, $0, acik) } ?? false
         geriDugme(u, 14, 217); u.dugme("PUANLARI GERİ AL", 84, 217, 134, acik: !k.agac.isEmpty) { [self] in kahYaz { $0.agacPuan += $0.agac.count; $0.agac = [] }; cal("geri") }
         u.dugme(q == nil ? "BİR GÜCE DOKUN" : (v ? "AÇIK" : (olur ? (k.agacPuan > 0 ? "AÇ" : "PUANIN YOK") : (q!.buyuk && acik.contains("\(son - 1)\(q!.sutun)") ? "YOLDA TEK BÜYÜK GÜÇ" : "ÖNCE ALTINDAKİ"))), 224, 217, 207, acik: olur && k.agacPuan > 0) { [self] in dugumAc(on + q!.kod) }

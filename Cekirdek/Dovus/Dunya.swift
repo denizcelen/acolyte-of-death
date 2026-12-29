@@ -32,6 +32,7 @@ final class Dunya {
     var o = Oyuncu()
     var d: [Dusman] = []
     var mermiler: [Mermi] = []
+    var dengeDene = (can: 100, guc: 100, yet: 100)      // yalnız ölçüm: boss tablosu derlemeden denenir (test/bossbak.swift DENGE)
     var efektler: [Efekt] = [], golgeler: [Golge] = [], parcalar: [Parca] = [], sayilar: [Sayi] = [], kuller: [KulTane] = []
     var iz: Iz? = nil
     var olaylar: [Olay] = [], gecikmeli: [(Int, Olay)] = []

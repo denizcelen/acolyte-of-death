@@ -252,7 +252,9 @@ extension Dunya {
         else {
             var hz = 0
             for (a, b, h) in s.ilerle where k >= a && k <= b { hz = h * d[i].yon }
-            if hz != 0 && abs(d[i].x + hz - o.x) < px(v.boss ? 24 + v.govde.x1 : 30) && isaretli(o.x - d[i].x) == isaretli(hz) && abs(o.y - d[i].y) < px(30) && o.hal != .kacin && s.gorsel != "hucum" && s.gorsel != "yuvar" { hz = 0 }
+            if d[i].tur == .dipteki, d[i].im.dalgic, k < s.hazirlik - ImzaVeri.dipYol, abs(d[i].x - o.x) > px(3) { hz = isaretli(o.x - d[i].x) * ImzaVeri.dipHiz }      // suyun altından ayağının dibine süzülür, sonra yerinde kalır
+            if s.kosul == .kural, d[i].tur == .ayaklanan, abs(d[i].x - o.x) < px(ImzaVeri.tutunDur) { hz = 0 }
+            if hz != 0 && abs(d[i].x + hz - o.x) < px(v.boss ? 24 + v.govde.x1 : d[i].im.dalgic ? 0 : 30) && isaretli(o.x - d[i].x) == isaretli(hz) && abs(o.y - d[i].y) < px(30) && o.hal != .kacin && s.gorsel != "hucum" && s.gorsel != "yuvar" { hz = 0 }
             if hz != 0, let m = harita, v.ucan == 0, m.zemin(d[i].x + hz * 3, d[i].y + px(17), px(4)) < d[i].y - px(20) { hz = 0 }      // hamleyle uçurumdan atlamaz
             d[i].vx = hz
         }
@@ -296,6 +298,7 @@ extension Dunya {
     }
 
     // MARK: jeton
+    /// Tavandaki madenci kendi iner: sırayı alıp ötekileri bekletmez
     func jetonDagit() {
         if jetonBekle > 0 { jetonBekle -= 1; return }
         guard o.hal != .olu, o.kilit == 0, sahne != 0 || disaridan || harita != nil || test != nil, test?.saldirmaz != true else { return }
@@ -308,10 +311,11 @@ extension Dunya {
         for uzak in [false, true] {
             let kullanan = d.filter { $0.v.uzak == uzak && $0.jetonlu && !$0.v.boss }.count
             guard kullanan < (uzak ? 1 : ayar.zorluk.yakinJeton) else { continue }
-            let aday = d.indices.filter { d[$0].hal == .dolan && d[$0].tur != .kukla && !d[$0].v.boss && !d[$0].uyku && d[$0].v.uzak == uzak && d[$0].bekleme == 0 && ekrandaMi(d[$0].x) && abs(d[$0].y - o.y) < px(d[$0].im.asili ? 230 : 130) && jetonUygun($0) }
+            let aday = d.indices.filter { d[$0].hal == .dolan && d[$0].tur != .kukla && !(d[$0].tur == .madenci && d[$0].im.asili) && !d[$0].v.boss && !d[$0].uyku && d[$0].v.uzak == uzak && d[$0].bekleme == 0 && ekrandaMi(d[$0].x) && abs(d[$0].y - o.y) < px(d[$0].im.asili ? 230 : 130) && jetonUygun($0) }
             guard let i = aday.min(by: { (abs(d[$0].x - o.x), d[$0].no) < (abs(d[$1].x - o.x), d[$1].no) }) else { continue }
             let u = abs(piksel(d[i].x - o.x))
-            d[i].sIdx = saldiriSec(i, u) ?? { let l = d[i].v.saldirilar.indices.filter { secilir(i, $0) }; return l.isEmpty ? 0 : l[rast.arasi(0, l.count - 1)] }()
+            let sec = saldiriSec(i, u); if sec == nil, testSaldiri(i) != nil { d[i].bekleme = 10; continue }
+            d[i].sIdx = sec ?? { let l = d[i].v.saldirilar.indices.filter { secilir(i, $0) }; return l.isEmpty ? 0 : l[rast.arasi(0, l.count - 1)] }()
             gec(i, .yaklas); jetonBekle = 8
         }
     }
@@ -321,7 +325,7 @@ extension Dunya {
     func tutuyor(_ i: Int) -> Bool { o.hal == .tutulu && o.tutan == d[i].no }
     /// Uzaklığa uyan saldırılardan ağırlıklı seçim
     func saldiriSec(_ i: Int, _ u: Int) -> Int? {
-        if let q = testSaldiri(i), secilir(i, q) { return q }
+        if let q = testSaldiri(i) { if secilir(i, q) || imzaZorla(i, q) { return q }; if !d[i].v.boss { return nil } }      // test odası: seçilen hareket hazır değilse beklenir
         if d[i].v.boss, let q = bossSecimi(i) { return q }
         let l = d[i].v.saldirilar, dy = abs(piksel(o.y - d[i].y)), uyan = l.indices.filter { l[$0].menzil.contains(u) && l[$0].evre.contains(d[i].evre) && secilir(i, $0) && (dy < l[$0].yMenzil || !d[i].v.boss) }
         guard !uyan.isEmpty else { return nil }

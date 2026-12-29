@@ -51,7 +51,7 @@ enum BossKuralVeri {
     // 7 · Celladın Gölgesi: karanlıkta görünürlüğü (yüzde)
     static let golgeGor = 16
     // 8 · Fırtına Atlısı: akan ekranın hızı (1/256 piksel), karşılanan sürüşün götürdüğü can ve denge (yüzde), kaç karşılamada düşer, düşünce en çok kalan can, yerdeki gövdesi
-    static let akis = [1500, 2100, 0], surusCan = 8, surusDenge = 34, dusur = 3, dususCan = 55, duvarPay = 46, kosu = 1500, yayaGovde = Kutu(-13, 0, 13, 66)
+    static let akis = [1500, 2100, 0], surusCan = 8, surusDenge = 34, dusur = 3, dususCan = 55, duvarPay = 46, kosu = 1500, yakinDur = 200, yayaGovde = Kutu(-13, 0, 13, 66)
     // 9 · Eski Çırak: silah değiştirme arası, okuma penceresi (hareket sayısı), okuduğunu bırakma, şaşırma oranı (yüzde)
     static let silahAra = 420, okuSay = 10, okuEnAz = 4, okuKal = 420, sasirOran = 20, sasirSay = 6, karsilikAra = 90
     static let okuAd = ["HAFİF VURUŞ", "AĞIR VURUŞ", "HAVA", "KARŞILAMA", "KAÇINMA"]

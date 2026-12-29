@@ -51,7 +51,7 @@ Hazırlık → etkin → toparlanma. Her hareket veri satırıdır: kare sayıla
 ## 4. Savunma
 | Hareket | Kural | Ödül |
 |---|---|---|
-| **Kaçın** | 24 kare; 3–14 arası dokunulmaz; 2 hak, biri 50 karede dolar | Son 7 karede kaçış = **Kıl payı**: dünya 24 kare yavaşlar, sonraki vuruş crit, +1 Ruh. **◆ saldırıda yalnız çeyrek Ruh, crit yok** (hançer hariç): karşılanacak olanı karşılamak daha kârlı |
+| **Kaçın** | 24 kare; 3–14 arası dokunulmaz; 2 hak, biri 50 karede dolar | Son 7 karede kaçış = **Kıl payı**: dünya 24 kare yavaşlar, sonraki vuruş crit, +1 Ruh. **◆ saldırıda yalnız onda bir Ruh, crit yok** (hançer hariç): karşılanacak olanı karşılamak daha kârlı |
 | **Karşıla** | 12 kare pencere (200 ms) (K) + 3 kare dokunma gecikmesi payı. Ayar: 18 / 15 / 11 | **Cenaze çanı** (oyunun imza sesi), düşmanın dengesi kırılır, +1 Ruh; mermi geri döner |
 | **Siper** | tutarken hasarın %70'i kesilir, kendi dengen düşer | denge biterse 45 kare sersemlersin |
 Dayanıklılık (stamina) çubuğu **yok**; sınırlayan şey harekete bağlanmaktır, bekleme değil.
@@ -62,7 +62,7 @@ Dayanıklılık (stamina) çubuğu **yok**; sınırlayan şey harekete bağlanma
 **Ruh (0–5):** karşılama, kıl payı ve **çeşitli** vuruşla dolar; aynı hareketi üst üste yapmak gittikçe az verir. Harcama:
 - Ruh yolunun üç biçimi bu üçlüyü değiştirir (can verip Ruh almak, hayalet çağırmak, harcamadan taşımak): `GELISIM.md`
 - 1 Ruh: **Ruh İptali** = her hareketin herhangi bir karesini kes, 6 kare zaman yavaşlat, komboyu sürdür
-- 1–2 Ruh: yetenek; **doğru işarete kullanılırsa yarısı geri döner** (◯'yi bozan, ✖ ve ⛓'den kurtaran) · 5 Ruh: **Büyük Hasat** (silaha özgü final)
+- 1–2 Ruh: yetenek, komboya göre üç kat hasar (`KuralVeri.yetenekHasar`): Ruh biriktirip harcamak düz vurmaktan iyidir; **doğru işarete kullanılırsa yarısı geri döner** (◯'yi bozan, ✖ ve ⛓'den kurtaran) · 5 Ruh: **Büyük Hasat** (silaha özgü final)
 
 **İki silah:** her an iki silah takılı. Kombo ortasında değiştirmek **Geçiş Vuruşu** yapar ve yeni silahın crit koşulunu hazırlar. +3 dövülmüş silah elden çıkarken bir kez daha vurur (%60). En derin oyun burada: 11 silahtan 55 çift.
 
@@ -84,7 +84,7 @@ Dayanıklılık (stamina) çubuğu **yok**; sınırlayan şey harekete bağlanma
 | Kemik Yay | **Saplanan ok:** oklar düşmanda kalır, tam gerilen ağır atış hepsini patlatır | Ok Yağmuru · alan | Delici Ok · alan | Kurmalı Yay · Avcı Yayı |
 | Kemik Yumruk | **Nabız:** karşılama yumruğu ısıtır; sıcakken zincir bitmez, soğukken zayıf | Yüz Yumruk · bozar | Fırlatma · alan | Demir Eldiven · Çıplak Kemik |
 | Cenaze Çanı (bölüm 5, Zangoç) | **Ritim:** 34 karelik tempo (ses, titreşim, ayaktaki çizgiler); tempoda vuruş dalga yayar | Büyük Çınlama · bozar | Ağıt · alan | Kule Çanı · El Çanı |
-| Tabut Kalkanı (bölüm 7) | **Saklama:** siperde yenen hasar birikir, bırakınca salınır; taşarsa kırılır | Kapak: çeker · toplar | Gömü: tabuta girer · kurtarır | Kurşun Tabut · Boş Tabut |
+| Tabut Kalkanı (bölüm 7) | **Saklama:** siperde yenen hasar birikir, bırakınca salınır; taşarsa kırılır; siperin yuttuğu ◆ boss kuralında karşılama sayılır | Kapak: çeker · toplar | Gömü: tabuta girer · kurtarır | Kurşun Tabut · Boş Tabut |
 | Ruh Feneri (bölüm 9) | **Emir:** hayalet vurur, sen yön ve hedef verirsin; ağır arkasına geçirir | Yer Değiştir · kurtarır | Parla · bozar | İki Ruh · Aç Ruh |
 | Kemik Testere (kuyu, 15. derinlik) | **Isınma:** basılı tuttukça keser, ısınır; tam sıcakta bırakmak patlatır, geç kalan kilitlenir | Biçme · yaklaşır | Soğutma · alan | Kör Diş · Kızgın Diş |
 

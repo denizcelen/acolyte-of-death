@@ -30,6 +30,7 @@ func kuyuGirdi(_ w: Dunya, _ s: inout Savasci) -> Girdi {
     var g = Girdi()
     if let q = s.savun(w) { g = q }
     else if let q = w.d.first(where: { $0.canli }), !w.d.contains(where: { $0.canli && abs($0.y - w.o.y) < px(44) }), q.y < w.o.y - px(30), w.o.yerde, w.o.zem > px(w.arena!.y0 + 20) { g.y = -1; g.basili = w.kare % 12 < 3 ? Girdi.zipla : 0 }      // hedef altta: platformdan in
+    else if w.kare % 1200 < 200, let q = w.d.filter(\.canli).min(by: { abs($0.x - w.o.x) < abs($1.x - w.o.x) }), q.y > w.o.y + px(40), q.zem > w.o.zem + px(40) { g.x = q.x > w.o.x ? -1 : 1 }      // hedef üst rafta: uzaklaş ki insin
     else if let i = w.d.indices.filter({ w.d[$0].canli && !w.d[$0].gorunmez }).min(by: { abs(w.d[$0].x - w.o.x) + abs(w.d[$0].y - w.o.y) * 2 < abs(w.d[$1].x - w.o.x) + abs(w.d[$1].y - w.o.y) * 2 }) { g = s.saldir(w, i) }
     if w.o.can * 100 < w.nit.can * 38, w.o.iksir > 0, w.o.hal == .yer, !w.d.contains(where: { $0.saldiriyor && abs($0.x - w.o.x) < px(90) }) { g.basili |= Girdi.iksir }
     return g
@@ -113,6 +114,6 @@ func kuyuDenetle(_ kez: Int = 12) {
     ol(ort[1][0] > ort[0][0] && ort[2][0] > ort[1][0], "gelişen daha derine iner")
     ol(ort[0][1] > ort[0][0] && ort[2][1] > ort[2][0], "iyi oynayan daha derine iner")
     // karşılama kaçmaktan değerli mi: işarete bakmadan hep kaçan kusursuz bot, işareti okuyanın en çok %65'i kadar iner
-    var der = [0, 0]; DispatchQueue.concurrentPerform(iterations: 2) { z in let n = (1...kez).map { kuyuIn(beklenen(5, 1), tohum: $0 + 700, dogru: 100, hepKac: z == 1).derinlik }.reduce(0, +); kilit.lock(); der[z] = n; kilit.unlock() }
+    var der = [0, 0]; DispatchQueue.concurrentPerform(iterations: kez * 6) { z in let n = kuyuIn(beklenen(5, 1), tohum: z / 2 + 700, dogru: 100, hepKac: z % 2 == 1).derinlik; kilit.lock(); der[z % 2] += n; kilit.unlock() }
     ol(yuzde(der[1], der[0]) <= 65, "hep kaçan bot, işareti okuyanın %\(yuzde(der[1], der[0])) derinliğine iner (en çok %65)")
 }

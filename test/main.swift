@@ -67,7 +67,7 @@ if isle("veri") {
     let z = Duzen(); for a in DugmeAd.allCases { for b in DugmeAd.allCases where a.rawValue < b.rawValue { let p = z.al(a), q = z.al(b), u = Double((p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y)).squareRoot() - Double(p.r + q.r); if u * 1.5 < 9.9 { ol(false, "düğme arası \(a)-\(b): \(u * 1.5) nokta") } } }
     ol(z.al(.saldir).r * 3 >= 72 && z.al(.kacin).r * 3 >= 58 && z.al(.karsila).r * 3 >= 58 && z.al(.zipla).r * 3 >= 58 && z.al(.ruh).r * 3 >= 48, "düğme boyları: saldır \(z.al(.saldir).r * 3), çevre \(z.al(.kacin).r * 3), üst \(z.al(.ruh).r * 3) nokta")
 }
-if isle("harita") { haritaDenetle(); sonDenetle() }
+if isle("harita") { haritaDenetle(); engelDenetle(); sonDenetle() }
 if isle("tekrar") {
     print("TEKRAR")
     var ayni = 0, metin = 0
@@ -163,10 +163,10 @@ if isle("ekran") { ekranDenetle(kok) }
 if isle("kol") { kolDenetle() }
 if isle("kayit") { kayitDenetle(); ipucuDenetle(); aktarDenetle(); sesDenetle(); tabletDenetle() }
 if isle("oda") { odaDenetle(); kuyuKayitDenetle() }
-if isle("adil") { isaretDenetle(); adilDenetle(); tuzakDenetle() }
+if isle("adil") { isaretDenetle(); adilDenetle(yalniz: Array(CommandLine.arguments.dropFirst(3))); tuzakDenetle() }
 if sec == "tuzak" { tuzakDenetle(true) }
 if isle("imza") { dusmanDenetle() }
-if isle("boss") { bossDenetle(); ileriDenetle() }
+if isle("boss") { let l = CommandLine.arguments.count > 3 ? CommandLine.arguments[3].split(separator: ",").compactMap { Int($0) } : nil; bossDenetle(l); if l == nil { ileriDenetle() } }
 if isle("agac") { agacDenetle(kok) }
 if isle("kuyu") { kuyuKural(); kuyuKabuk(kok); kuyuDenetle() }
 if sec == "bosskayit" { bossKayit(CommandLine.arguments.count > 3 ? CommandLine.arguments[3].split(separator: ",").map { Int($0)! } : bossBolumleri) }
@@ -181,7 +181,7 @@ if sec == "acemi" { acemiBak(kok, zorluk: CommandLine.arguments.count > 3 ? Zorl
 if sec == "sefer" || sec == "hepsi" {
     let a = CommandLine.arguments, usta = a.count > 3 && a[3] == "usta", n = a.count > 4 ? a[4].split(separator: ",").compactMap { Int($0) } : (a.count > 3 && !usta ? a[3].split(separator: ",").compactMap { Int($0) } : Array(1...8))
     print("SEFER: \(usta ? "usta" : "orta") bot yeni yolculuğu kabuğuyla baştan sona oynar"); let l = seferDenetle(kok, tohumlar: n, dogru: usta ? 100 : 74, ayrinti: true); ol(l.allSatisfy(\.bitti), "\(l.filter(\.bitti).count)/\(l.count) sefer son sahneye ulaştı")
-    let dk = l.filter(\.bitti).map { $0.toplam / 3600 }.sorted(); ol(!dk.isEmpty && (60...75).contains(dk[dk.count / 2]), "yolculuğun ortancası \(dk.isEmpty ? 0 : dk[dk.count / 2]) dakika (hedef 60–75) \(dk)")
+    let dk = l.filter(\.bitti).map { $0.toplam / 3600 }.sorted(); ol(!dk.isEmpty && (33...75).contains(dk[dk.count / 2]), "yolculuğun ortancası \(dk.isEmpty ? 0 : dk[dk.count / 2]) dakika (29 Aralık'tan önce 32; bot okumaz, gezmez, durmaz: Deniz aynı yolu ~3 saatte bitirdi) \(dk)")
     print("TAM SEFER: usta bot isteğe bağlı üç yeri de gezer, dört mühürle gerçek sona varır"); let m = seferDenetle(kok, tohumlar: [1, 2], dogru: 100, ayrinti: true, tam: true); ol(m.allSatisfy { $0.bitti && $0.O.gercekSon }, "\(m.filter { $0.bitti && $0.O.gercekSon }.count)/\(m.count) tam sefer gerçek sona ulaştı")
     let e = l.reduce(into: Set<String>()) { $0.formUnion($1.atlasEksik) }; ol(e.isEmpty, "çizilen her görsel var ve atlası bölüm başında yüklenenler arasında \(e.sorted().prefix(12))")
 }

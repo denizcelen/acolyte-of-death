@@ -45,6 +45,7 @@ extension Dunya {
     func karanlikta(_ q: Dusman) -> Bool { q.tur == .golge && q.evre >= 3 || q.tur == .tacsiz && q.evre == 3 }
     /// Dövüşün ilk 15 saniyesi: vuruşlar az acıtır, ilk saldırı kuralı öğretir
     var ogretiyor: Bool { guard let b = bs else { return false }; return b.bitti == 0 && b.sure < BossKuralVeri.ogretme && b.asama <= 1 }
+    var bossGuc: Int { bs.map { DusmanVeri.dizi[$0.tur.rawValue].guc * dengeDene.guc / 100 } ?? 100 }
     func bossYaz(_ s: String) { bs?.yazi = s; bs?.yaziKare = BossKuralVeri.yaziSure }
 
     // MARK: sahne
@@ -409,6 +410,7 @@ extension Dunya {
     /// At üstünde: duvara sürer, döner, bekler. Saldırı olağan yoldan gelir
     private func surusAdim(_ i: Int) -> Bool {
         guard d[i].evre < 3, d[i].hal == .dolan else { return false }
+        if let q = testSaldiri(i), d[i].v.saldirilar[q].menzil.upperBound < BossKuralVeri.yakinDur { return false }      // test odası: yakın saldırıyı seçtiysen yanına gelir
         let pay = px(BossKuralVeri.duvarPay), sol = px(solSinir) + pay, sag = px(sagSinir) - pay
         if d[i].bh.taraf == 0 { d[i].bh.taraf = d[i].x - sol < sag - d[i].x ? -1 : 1; if abs((d[i].bh.taraf < 0 ? sol : sag) - o.x) < px(110) { d[i].bh.taraf = -d[i].bh.taraf } }      // sırtını oyuncusuz duvara verir
         let h = (d[i].bh.taraf < 0 ? sol : sag) - d[i].x
@@ -430,6 +432,7 @@ extension Dunya {
     // MARK: 9 · senin silahların
     private func cirakAdim(_ i: Int) -> Bool {
         d[i].bh.silahKare += 1; if d[i].bh.karsilikAra > 0 { d[i].bh.karsilikAra -= 1 }
+        if let q = testSaldiri(i), let s = d[i].v.saldirilar[q].silah, d[i].hal == .dolan { d[i].bh.silah = s; return false }      // test odası: seçilen hareketin silahını alır
         if d[i].bh.okuKare > 0 { d[i].bh.okuKare -= 1; if d[i].bh.okuKare == 0 { d[i].bh.okunan = -1; d[i].bh.yeni = 0; bs!.oyun = [] } }
         guard d[i].hal == .dolan, o.silahlar.count > 1 || d[i].bh.silah != o.silahlar[0] else { return false }
         if d[i].bh.silahKare > (ileri ? BossKuralVeri.ileriSilahAra : BossKuralVeri.silahAra) || !o.silahlar.contains(d[i].bh.silah) {

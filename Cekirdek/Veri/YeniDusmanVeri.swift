@@ -87,7 +87,7 @@ enum YeniDusman {
             s("sapla", .karsila, 34, 5, 36, 30...110, Kutu(4, 12, 84, 38), 20, ilerle: [(32, 39, 1200)]),
             s("supur", .zipla, 40, 5, 40, 0...76, Kutu(-20, 0, 78, 20), 20, ilerle: [(37, 42, 600)]),
             s("ikili", .karsila, 34, 4, 38, 0...80, Kutu(-4, 0, 74, 56), 17, ilerle: [(31, 36, 700), (56, 62, 900)], ek: [60], pay: 80, son: .zipla),
-            s("karsi", .karsila, 16, 5, 40, 0...90, Kutu(4, 10, 82, 40), 17, ilerle: [(13, 20, 1300)], kosul: .kural),
+            s("karsi", .karsila, 26, 5, 40, 0...90, Kutu(4, 10, 82, 40), 17, ilerle: [(23, 30, 1300)], kosul: .kural),
         ]),
         .duellocu: DusmanSatir(ad: "DÜELLOCU", gorsel: "duellocu", canHV: 11, sinif: .orta, malzeme: .et, hiz: 330, govde: Kutu(-9, 0, 9, 52), mesafe: 60...110, tehdit: 3, saldirilar: [
             s("uclu", .karsila, 28, 3, 38, 0...78, Kutu(4, 14, 72, 40), 12, ilerle: [(26, 31, 900), (44, 50, 900), (64, 70, 1100)], ek: [48, 68]),

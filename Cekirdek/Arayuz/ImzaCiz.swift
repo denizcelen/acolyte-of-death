@@ -7,7 +7,7 @@ extension Dunya {
         case .yansima: return yansimaGorsel(q)
         case .muhafiz where q.im.pusu > 0 && q.hal == .siper: return "muhafiz_karsi_\(k < 3 ? 0 : 1)"
         case .duellocu where q.im.selam > 0: let g = ImzaVeri.selam - q.im.selam; return "duellocu_selam_\(g < 8 || q.im.selam < 8 ? 0 : 1)"
-        case .madenci where q.im.asili && [.dolan, .yaklas].contains(q.hal): return "madenci_asili_\(q.yururken ? q.yuruKare / 9 % 2 : 0)"
+        case .madenci where q.im.asili && [.dolan, .yaklas].contains(q.hal): return "madenci_asili_\(q.yururken ? (q.yuruKare / 9) & 1 : 0)"
         case .nobetci where q.im.donuk: return "nobetci_heykel_0"
         case .ipteki where q.im.asili && [.dolan, .yaklas].contains(q.hal): return "ipteki_asili_\((kare + q.no * 17) / 22 % 2)"
         case .yalan where q.uyku: return "sandik_\((kare + q.no * 37) % ImzaVeri.yalanNefes < 14 ? 1 : 0)"      // kapağı arada nefes alır

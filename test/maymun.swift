@@ -28,7 +28,7 @@ func maymunDenetle(_ kok: String, _ kez: Int = 24, _ dakika: Int = 6) {
             if r.arasi(0, 6000) == 0 { O.duraklat() }
             if r.arasi(0, 9000) == 0 {      // uygulama kapandı, yeniden açıldı
                 guard let d = try? JSONEncoder().encode(O.ayar), let k = try? JSONDecoder().decode(Ayarlar.self, from: d) else { hata["kayıt yazılmadı", default: 0] += 1; break }
-                if k != O.ayar { hata["kayıt değişti", default: 0] += 1 }; O = Oyun(ayar: k, tohum: UInt64(kare)); parmak = [:]
+                if k != O.ayar { func soz(_ a: Ayarlar) -> [String: String] { let j = (try? JSONSerialization.jsonObject(with: (try? JSONEncoder().encode(a)) ?? Data())) as? [String: Any] ?? [:]; var r: [String: String] = [:]; for (x, y) in j { if let z = y as? [String: Any] { for (p, q) in z { r[x + "." + p] = "\(q)" } } else { r[x] = "\(y)" } }; return r }; let a = soz(O.ayar), b = soz(k); hata["kayıt değişti \(a.filter { b[$0.key] != $0.value }.map { "\($0.key): \($0.value.prefix(60)) → \((b[$0.key] ?? "yok").prefix(60))" })", default: 0] += 1 }; O = Oyun(ayar: k, tohum: UInt64(kare)); parmak = [:]
             }
             let w = O.w, o = w.o; gez[O.ekran, default: 0] += 1; sh.insert(w.sahne)
             func bak(_ v: Bool, _ s: @autoclosure () -> String) { if !v { hata[s(), default: 0] += 1 } }
@@ -42,5 +42,5 @@ func maymunDenetle(_ kok: String, _ kez: Int = 24, _ dakika: Int = 6) {
         kilit.lock(); for (k, v) in hata { kotu["\(z): " + k, default: 0] += v }; for (k, v) in gez { gezilen[k, default: 0] += v }; sahneler.formUnion(sh); if enC > enCizim { enCizim = enC; enYer = enS }; kilit.unlock()
     }
     ol(kotu.isEmpty, "sayılar sınırda, görseller yüklü, hiçbir ekranda takılma yok; \(sahneler.count) sahne, en çok \(enCizim) çizim (\(enYer)) \(kotu.sorted { $0.value > $1.value }.prefix(10).map { "\($0.key) ×\($0.value)" })")
-    ol(Ekran.allCases.allSatisfy { $0 == .son || gezilen[$0] != nil }, "her ekrana girildi, girilmeyen: \(Ekran.allCases.filter { gezilen[$0] == nil })")
+    ol(Ekran.allCases.allSatisfy { [.son, .iade].contains($0) || gezilen[$0] != nil }, "her ekrana girildi (son ve iade kendi denetiminde), girilmeyen: \(Ekran.allCases.filter { gezilen[$0] == nil })")
 }

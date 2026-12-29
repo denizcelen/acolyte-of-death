@@ -156,7 +156,7 @@ extension Dunya {
         let tilsim = sec(TilsimAd.allCases.filter { !nit.tilsim.contains($0) }.map(Lutuf.tilsim)), oz = karistir(Oz.allCases.filter { nit.oz[o.silah.rawValue] != $0 }.map(Lutuf.oz)), silah = karistir(SilahAd.allCases.filter { !o.silahlar.contains($0) }.map(Lutuf.silah))
         let guc = sec(Lutuf.Guc.allCases.filter { k.say(.sayi($0)) < Lutuf.gucler[$0.rawValue].enCok && ($0 != .nefes || o.can * 100 < nit.can * 70) && ($0 != .sise || o.iksir < 5) }.map(Lutuf.sayi))
         if buyuk { return Array((yol + guc + tilsim + oz).prefix(3)) }      // özler hiç tükenmez
-        var r = [yol.first ?? guc.last, rast.yuzde(28) ? oz.first : tilsim.first ?? oz.first, rast.yuzde(24) ? silah.first : guc.first].compactMap { $0 }
+        var r: [Lutuf] = []; for l in [yol.first ?? guc.last, rast.yuzde(28) ? oz.first : tilsim.first ?? oz.first, rast.yuzde(24) ? silah.first : guc.first] { if let l, !r.contains(l) { r.append(l) } }
         if o.can * 100 < nit.can * 40, !r.contains(.sayi(.nefes)), rast.yuzde(65) { r[r.count - 1] = .sayi(.nefes) }
         for l in guc + tilsim + oz where r.count < 3 && !r.contains(l) { r.append(l) }
         return karistir(r)

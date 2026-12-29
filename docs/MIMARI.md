@@ -59,10 +59,10 @@ Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci
 | `acemi [0-2]` | düşük isabetli bot ilk iki bölümde kaç kez düşer (tek başına çalıştırılır) |
 | `kuyu` | Dipsiz Kuyu: kurallar, kabuğuyla uçtan uca, altı bot iniş dağılımı |
 | `oda` | test odası: listeler veriden türer, kurallar tutar, yolculuğa yazmaz; yarım kalan kuyu inişi |
-| `dovus` `zorluk` `adil` | §9 ölçütleri, her saldırıdan kaçılabilirlik |
-| `boss` | 12 boss dövüşü, 11 silah × 4 tohum, süre ve kazanma; yetenekli ve yeteneksiz; Yeni Yolculuk + hareketleri |
+| `dovus` `zorluk` `adil` | §9 ölçütleri, her saldırıdan kaçılabilirlik (`adil <tür> …` yalnız o türler) |
+| `boss [1,2,…]` | 12 boss dövüşü (`DENGE="bölüm:can%:güç%,…"` ile derlemeden denge denenir), 11 silah × 4 tohum, süre ve kazanma; yetenekli ve yeteneksiz; Yeni Yolculuk + hareketleri |
 | `ekran` `kol` `kayit` | bütün menü hâlleri, Xbox tuşları, bozuk ve eski kayıt |
-| `sefer [usta] 1,2,3` | bot bütün oyunu oynar (süre hedefi 60–75 dk); iki usta sefer ek alanlardan geçip gerçek sona varır |
+| `sefer [usta] 1,2,3` | bot bütün oyunu oynar (süreyi ve ölümleri yazar); iki usta sefer ek alanlardan geçip gerçek sona varır |
 
 ## Mac derlemesi
 `main`'e `[ipa]`'lı push iki Mac türünde (Apple ve Intel) birden sıraya girer, ilk biten yayımlar. Dört iPhone boyunda (SE 3, ada, büyük, çentik) ilk açılış, dövüş ve düğme düzeni çekilir; açılışın zaman çizgisi `gunluk.txt`'de. Uzun sürdüğü için ara sonuç hemen yayıma gider (`ara-arm64.txt`, `ara-x86_64.txt`, çekimler, `AcolyteOfDeath-aday.ipa`); telefona giden `AcolyteOfDeath.ipa` yalnız `SONUC: PASS`'ten sonra değişir. Dönmeyen benzetimci çağrısı süresinde kesilir, o telefon atlanır. İlk kareyi çizmeyen telefon `DENENEMEDİ` satırında yazar. İletiye `[ipa] [deneme]` yazılırsa aynı kod yeniden denenir, yayımdaki IPA değişmez. Derleme sürerken `main`'e bir şey gönderme: süreni iptal eder.
