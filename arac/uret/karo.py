@@ -263,7 +263,7 @@ def arka_duvar(tm, w, h, n, rg):   # -> (h × w dizin, [(x, y, r, tür) ışık]
             for i in range(s):
                 cx = bay * (i + .5); m = kemer(h, w, cx, h, gen - 6, boy, bas); r = _cerceve(a, m, 7, D, 4); orgu(a, r, cx, h, bas, boy, D, 4); kemer_ici(tm, a, m, cx, h, gen - 6, boy, bas, rg, L)
             for i in range(s + 1): ayak(tm, a, round(bay * i), h, py, int(boy - bas), h if i % 1 == 0 else 0, rg)
-    elif n == 1:
+    elif n == 1 and h > 50:      # alçak geçitte niş yok
         s = max(1, round((w - 30) / 118)); bay = w / s
         for i in range(s):
             cx = int(bay * (i + .5)); nis(tm, a, cx, h, min(h - 10, 150), rg, L, (i + rg.randint(2)) % 3)

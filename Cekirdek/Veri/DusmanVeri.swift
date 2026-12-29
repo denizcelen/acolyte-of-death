@@ -6,7 +6,8 @@ enum DusmanTur: Int, CaseIterable { case kukla, ayaklanan, kalkanli, okcu
     case karga, cellat, avci                                      // uçurum
     case muhafiz, duellocu, buyucu, cirak                         // saray
     case usak, korukcu, madenci, nobetci, dipteki, ipteki, yildirimci, sancaktar, yansima, soytari      // yalnız kendi bölümünde (2…11)
-    case bekci, kont, orsAbi, orsKardes, ana, zangoc, basrahip, golge, atli, eskiCirak, kral, ayna      // boss
+    case yalan, suskun                                            // isteğe bağlı iki alanın yerlileri (22, 23)
+    case bekci, kont, orsAbi, orsKardes, ana, zangoc, basrahip, golge, atli, eskiCirak, kral, ayna, tacsiz      // boss
 }
 enum Agirlik: Int { case hafif, orta, agir }
 enum Malzeme: String { case kemik, et, zirh, tas, ahsap }
@@ -45,6 +46,7 @@ struct DusmanSaldiri {
     var tutSure = 46                      // ⛓: tuttuğu süre
     // boss kuralları (BossKuralVeri.swift)
     var kosul = Kosul.yok                 // ne zaman seçilebilir
+    var ardil: String? = nil              // boşa gitse de hemen ardından gelen hareket (görsel adı)
     var on: String? = nil                 // görsel öneki satırınkinden başkaysa (Ayna'nın anıları, yaya atlı, Eski Çırak'ın elindeki silah)
     var silah: SilahAd? = nil, hareket = HareketAd.hafif1      // oyuncunun bu silahı ve hareketiyle vurur (Eski Çırak)
     var boy: Int { hazirlik + etkin + toparlanma }
@@ -60,7 +62,7 @@ struct DusmanSaldiri {
 /// Saldırının kural değiştiren yanı
 enum OzelEtki { case cek, koru, cagir, bekle, yavaslat
     case ulu, cukur, dirilt, orsAt, sapla, zirhla                              // imzalar (Dovus/Imza.swift)
-    case kanIc, ufle, dus, salla, cubuk, simsek, sancak, bicakAt               // bölgeye özgü türler (Dovus/Bolgesel.swift)
+    case kanIc, ufle, dus, salla, cubuk, simsek, sancak, bicakAt, sus          // bölgeye özgü türler (Dovus/Bolgesel.swift)
 }
 struct DusmanSatir {
     var ad: String, gorsel: String

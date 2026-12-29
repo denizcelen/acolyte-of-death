@@ -29,7 +29,7 @@ extension Dunya {
     func bossTon(_ q: Dusman, _ c: Cizim) -> Cizim {
         if q.tur == .eskiCirak, q.bh.silah != .tirpan { return c.tonla(0xff8a90, 62) }
         if q.tur == .ayna { return c.tonla(0xa8e8f4, 46) }
-        if q.tur == .golge, q.evre >= 3, q.canli { var c = c; c.saydam = 55; return c }
+        if karanlikta(q), q.canli { var c = c; c.saydam = 55; return c }
         return c
     }
     /// Taşların arkasında kalanlar
@@ -58,8 +58,10 @@ extension Dunya {
             else if y >= 0, y < 20 { for x in stride(from: 0, to: G, by: 14) { let X = S + x + 7; if X > -20, X < EKRAN_G + 20 { l.append(.gorsel("alev_\((kare / 3 + x) % 4)", X, Z - 6, saydam: 100 - y * 4)) } } }
         case .ayna:
             let X = ex(px((b.sol + b.sag) / 2)), top = b.cevap.reduce(0, +)
-            l.append(.isik("hale_0", X, Z - 60, saydam: 26 + (b.sonuc > 0 && b.sonucIyi ? b.sonuc : 0), ton: 0x80d8f0)); if b.bitti == 0 || b.bitti < 60 { l.append(.gorsel("ayna_\(b.bitti > 0 ? 4 : min(3, top * 4 / 14))", X, Z)) }
+            l.append(.isik("hale_0", X, Z - 60, saydam: 26 + (b.sonuc > 0 && b.sonucIyi ? b.sonuc : 0), ton: 0x80d8f0)); if b.bitti == 0 || b.bitti < 60 { l.append(.gorsel("ayna_\(b.bitti > 0 ? 4 : min(3, top * 4 / (aniSay * BossKuralVeri.aniCevap)))", X, Z)) }
         case .golge: duvarGolgesi(&l, ex, ey)
+        case .tacsiz where b.asama == 4 && b.bitti == 0:      // fırtına: eğik yağan ince çizgiler
+            for i in 0..<26 { let y = (kare * (7 + i % 3) + i * 83) % (EKRAN_Y + 40) - 20, x = Dunya.sar(i * 61 - kare * 3, EKRAN_G + 20) - 10; l.append(.kutu(x, y, 1, 7 + i % 3 * 3, 0xb8c8f0, saydam: 26)); l.append(.kutu(x - 1, y + 7 + i % 3 * 3, 1, 4, 0xb8c8f0, saydam: 18)) }
         default: break
         }
         for z in zeminler {
@@ -97,6 +99,7 @@ extension Dunya {
                 if q.bh.miras, q.hal == .saldiri, q.s.kosul == .miras { mirasCiz(q, &l, X, Y) }
             case .kral where q.bh.kilit && q.evre < 3 || q.evre >= 3 && q.bh.kilit:
                 let y = Y - q.v.govde.y1 - 4; l.append(.isik("isik_1", X, y, saydam: 40 + kare / 4 % 4 * 6, ton: q.evre == 1 ? 0xfff0c0 : (q.evre == 2 ? 0xffb050 : 0x70f0f0))); l.append(.gorsel("parilti_\(kare / 6 % 3)", X + (kare / 18 % 3 - 1) * 9, y))
+            case .tacsiz: l.append(.isik("isik_1", X, Y - q.v.govde.y1, saydam: 34 + kare / 6 % 4 * 4, ton: [0xffc850, 0x60d8e0, 0x9a80ff, 0xd0e0ff][min(3, q.evre - 1)]))      // hangi mührün kuralı sürüyor
             case .eskiCirak where q.bh.okunan >= 0: Yazi.yaz("OKUDU: " + BossKuralVeri.okuAd[q.bh.okunan], X, Y - q.v.govde.y1 - 44, ton: "k", orta: true, &l)
             default: break
             }
@@ -105,7 +108,7 @@ extension Dunya {
             if let q = d.first(where: { $0.tur == .kral }) { let t = 90 - b.tacKare, h = 104 + t * 3 - t * t / 14; if h > 0 { l.append(.gorsel("tac_\(t / 5 % 2)", ex(q.x) - q.yon * t, ey(q.y) - h, ters: t / 10 % 2 == 0)) } }
         }
         if b.tur == .kont, let q = d.first(where: { $0.tur == .kont && $0.canli }), q.evre >= 3, b.bitti == 0 { for i in 0..<4 { let x = Dunya.sar(i * 190 + kare / 3 * (i % 2 == 0 ? 1 : -1), 760) - 160; l.append(.gorsel("sis_0", x, Z - 20 - i * 6, saydam: 26).tonla(0xc07090, 100)) } }
-        guard b.tur == .basrahip else { return }
+        guard b.tur == .basrahip || b.tur == .tacsiz && b.su > 0 else { return }
         // su: üstü dalgalı, altı koyulaşan örtü; donan yer buz
         let h = piksel(b.su), Y = Z - h
         if h > 1 {
@@ -132,12 +135,12 @@ extension Dunya {
     }
     /// Karanlıkta gelen vuruş: ses ve titreşimin yanında, ışığın kenarında boss'un geldiği yanda işaret
     func karanlikIz(_ q: Dusman, _ l: inout [Cizim], _ X: Int, _ Y: Int) -> Bool {
-        guard bs != nil, q.tur == .golge, q.evre >= 2, q.hal == .saldiri else { return false }
+        guard bs != nil, q.hal == .saldiri, q.tur == .golge && q.evre == 2 || karanlikta(q) else { return false }
         if q.evre == 2 { if yalanKare(q) != nil { Yazi.yaz("?", X, Y - 16, ton: "s", orta: true, &l); return true }; return q.kare < q.s.hazirlik }      // gövdenin işareti yoktur, gölgeye bak
         return true
     }
     func karanlikIsaret(_ l: inout [Cizim], _ ox: Int, _ oy: Int) {
-        guard let q = d.first(where: { $0.tur == .golge && $0.canli && $0.hal == .saldiri }), bs != nil, q.evre >= 3 else { return }
+        guard bs != nil, let q = d.first(where: { karanlikta($0) && $0.canli && $0.hal == .saldiri }) else { return }
         let s = q.s, k = q.kare, y = q.x >= o.x ? 1 : -1; guard let t = s.temaslar.first(where: { k < $0 }) else { return }
         let kal = t - k, X = ox + y * 46; guard kal < 34 else { return }
         for i in 0..<3 { l.append(.kutu(X + y * (12 + i * 5) - 1, oy - 40 + i * 4, 2, 24 - i * 8, 0xffd0a0, saydam: 90 - kal * 2)) }
@@ -161,10 +164,11 @@ extension Oyun {
             l.append(.kutu(x - 2, y - 2, g + 4, 10, 0x0d0b18)); l.append(.kutu(x - 1, y - 1, g + 2, 8, 0x5a5284)); l.append(.kutu(x, y, g, 6, 0x1b1636))
             l.append(.kutu(x, y, g * max(0, q.gecikenCan) / q.enCok, 4, 0xf7f0dc)); l.append(.kutu(x, y, c, 4, 0xc494f0)); l.append(.kutu(x, y, c, 1, 0xf0d8ff))
             if q.bh.borc > 0, q.can > 0 { let b = min(c, max(2, g * q.bh.borc / q.enCok)); l.append(.kutu(x + c - b, y, b, 4, 0xe04868)); l.append(.kutu(x + c - b, y, b, 1, 0xff98a8)) }      // senden aldığı can
-            if q.tur == .ayna { for k in 1..<7 { l.append(.kutu(x + g * k / 7, y, 1, 4, 0x0d0b18)) } } else { l.append(.kutu(x, y + 5, g * min(q.v.dengeEnCok, q.denge) / q.v.dengeEnCok, 1, 0xffc850)) }
+            if q.tur == .ayna { let n = w.aniSay; for k in 1..<n { l.append(.kutu(x + g * k / n, y, 1, 4, 0x0d0b18)) } } else { l.append(.kutu(x, y + 5, g * min(q.v.dengeEnCok, q.denge) / q.v.dengeEnCok, 1, 0xffc850)) }
             if q.tur == .kral { for k in 0..<3 { l.append(.gorsel("tac_2", x + g + 12 + k * 13, y + 7, saydam: k < 4 - q.evre ? 100 : 22)) } }
+            if q.tur == .tacsiz { for k in 0..<4 { l.append(.gorsel("muhur", x + g + 6 + k * 19, y - 26, saydam: k < 5 - q.evre ? 100 : 22)) } }
             if q.tur == .atli, q.evre < 3 { for k in 0..<BossKuralVeri.dusur { l.append(.kutu(x + g + 8 + k * 9, y, 6, 4, k < q.bh.surus ? 0xffc850 : 0x3b3560)) } }
-            if q.tur == .zangoc, w.bs != nil { let T = BossKuralVeri.tempo[min(2, q.evre - 1)], n = q.bh.tempo / T % 4, f = q.bh.tempo % T; for k in 0..<4 { let r = k == n && f < 10 ? 6 : 4; l.append(.kutu(x + g + 14 + k * 11 - r / 2, y + 2 - r / 2, r, r, k == n ? 0xffc850 : 0x5a5284)) } }
+            if q.tur == .zangoc || q.tur == .tacsiz && q.evre == 1, w.bs != nil { let T = w.tempoBoyu(q), n = q.bh.tempo / T % 4, f = q.bh.tempo % T; for k in 0..<4 { let r = k == n && f < 10 ? 6 : 4; l.append(.kutu(x + g + 14 + k * 11 - r / 2, y + 2 - r / 2, r, r, k == n ? 0xffc850 : 0x5a5284)) } }
         }
     }
     /// Boss'un kural satırı gösterilecekse

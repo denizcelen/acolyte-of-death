@@ -120,6 +120,14 @@ def _(i):   # gölge pelerin: boş başlık, tokası altın, eteği lime lime
 def _(i):   # ölüm yemini: açık parşömen, kafatası mührü, kızıl mum
     T = Y(); plaka(T, [(-6.6, -7), (6.2, -7), (6.8, 7), (-6, 7)], 'saman', 3, 1.2, 2, .1); [cizik(T, (x0, y), (x1, y), d=-1, g=0) for x0, x1, y in ((-3.6, 4.4, 4.6), (-3.6, 2, 2.8))]; T.kapsul((-7, 7.6), (7.4, 7.6), 1.9, 1.9, 'saman', 6); T.kapsul((-7.4, -7.6), (7, -7.6), 1.9, 1.9, 'saman', 6); [T.elips(p, .9, 1.1, 'ahsap', 9) for p in ((7.8, 7.6), (-7.8, -7.6))]
     T.elips((0, -2.4), 5, 4.8, 'kan', 9, 0, -.1); [T.kapsul((x, -6), (x * 1.3, -9.4), 1.4, 1., 'kan', 8) for x in (-2.4, 2.4)]; return ust_(T, (0, 1.4, ('.23333.', '2333333', '2gg3gg3', '1gg3gg2', '.12g21.', '.2.2.2.'), KP))
+@simge('tilsim_18')
+def _(i):   # yalan dişi: sandık kapağından sökülmüş eğri diş, kökünde altın menteşe
+    T = Y(); T.cokgen([(-5.4, 4), (4.6, 5), (5.4, .6), (3.4, -4.4), (-1.6, -8.6), (-7.4, -10), (-3.4, -6), (-2.4, -1.4), (-4, 2)], 'kemik', 2, 4); T.cokgen([(-5.4, 4), (-1, 4.4), (.4, 0), (-1, -5), (-5.8, -8.8), (-3.4, -6), (-2.4, -1.4), (-4, 2)], 'kemik', 3, 4.1, False); cizik(T, (2.4, 3), (2.6, -.6), (.6, -4.4), d=-1, g=0)
+    plaka(T, [(-7.6, 3.6), (7, 4.8), (6.6, 9.4), (-7.8, 8.4)], 'altin', 5, 1.4, 2); [T.elips((x, 6.4 + x * .06), 1., 1., 'gece', 8) for x in (-4.8, 0, 4.2)]; T.cokgen([(-7, -10), (-3.4, -7.6), (-3.6, -5.2)], 'kan', 2, 6, False); return T
+@simge('tilsim_19')
+def _(i):   # sessizlik yemini: dili sökülmüş küçük çan, ağzı mor bezle bağlı
+    T = Y(); T.kapsul((0, 8.6), (0, 9.4), 2.2, 2.2, 'demir', 1); T.elips((0, 9), 1., 1., 'gece', 2); T.cokgen([(-2.4, 7.6), (2.4, 7.6), (4.8, 4), (5.4, -2.6), (8, -6.4), (-8, -6.4), (-5.4, -2.6), (-4.8, 4)], 'altin', 1, 3); T.cokgen([(-2.4, 7.6), (-.6, 7.6), (-2.2, 3.6), (-3, -2.6), (-5, -6.4), (-8, -6.4), (-5.4, -2.6), (-4.8, 4)], 'altin', 3, 3.1, False)
+    T.elips((0, -6.6), 8, 1.9, 'gece', 4); T.kapsul((-6.4, -.6), (6.4, 1.6), 1.9, 1.9, 'pelerin', 6); T.kapsul((-6.4, 1.8), (6.4, -.8), 1.5, 1.5, 'pelerin', 7); T.elips((.4, .6), 2.4, 2.2, 'pelerin', 8); [T.kapsul((.6, -.4), p, 1.3, .8, 'pelerin', 7.5) for p in ((-2.4, -6.4), (3.6, -7.4))]; return T
 @simge('nitelik', 4)
 def _(i):
     if i == 0:   # güç: yukarı sıkılmış zırhlı yumruk, parmak boğumları kor

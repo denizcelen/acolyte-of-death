@@ -34,6 +34,8 @@ enum ImzaVeri {
         .sancaktar: .init(imza: "SANCAĞI HERKESİ ATILTIR", cevap: "Sancağı devir."),
         .yansima: .init(imza: "HAREKETİNİ TERS YAPAR", cevap: "Duvara, çukura, kapana sür."),
         .soytari: .init(imza: "ÜÇ BIÇAK ÇEVİRİR", cevap: "Karşıladığın senin olur, geri at."),
+        .yalan: .init(imza: "SANDIK GİBİ BEKLER", cevap: "Kapağı nefes alana önce sen vur."),
+        .suskun: .init(imza: "ÇEVRESİNDE YETENEK SUSAR", cevap: "Halkasından çık ya da dengesini kır."),
     ]
     /// Bir bölümün ya da bölgesinin yerlisi: bir tür en çok iki bölümde. Bölüm 10 karışıktır, yerlisi yalnız Yansıma. Denetim: test "imza"
     static let yerli: [DusmanTur: [Int]] = [
@@ -41,7 +43,7 @@ enum ImzaVeri {
         .korKafa: [3, 4], .ors: [3, 4], .zincirci: [3, 4], .yigin: [3, 4], .korukcu: [3], .madenci: [4],
         .rahip: [5, 6], .buzSov: [5, 6], .zipkinci: [5, 6], .canTas: [5, 6], .nobetci: [5], .dipteki: [6],
         .karga: [7, 8], .cellat: [7, 8], .avci: [7, 8], .ipteki: [7], .yildirimci: [8],
-        .muhafiz: [9, 11], .duellocu: [9, 11], .buyucu: [9, 11], .cirak: [9, 11], .sancaktar: [9], .yansima: [10], .soytari: [11],
+        .muhafiz: [9, 11], .duellocu: [9, 11], .buyucu: [9, 11], .cirak: [9, 11], .sancaktar: [9], .yansima: [10], .soytari: [11], .yalan: [22], .suskun: [23],
     ]
     static let ogretAra = 900                     // alan dışında yeni bir imza tanıtıldıktan sonra ikincisi bu kadar bekler
     // Ayaklanan: tutunma yüzdesi, sonra bekleme · Kalkanlı: duvarın kurulduğu ve bozulduğu uzaklık, dağılınca bekleme, dönmesi, hızı
@@ -83,6 +85,8 @@ enum ImzaVeri {
     static let cubukSay = 2, cubukSure = 900, cubukUzak = 170, sancakUzak = 230, sancakSure = 1500, sancakCan = 2, atilYer = 76...175, atilBekle = 210
     // Yansıma: kaç kare koşunca duvarda çatlar, sonra bekleme, vuruşuna uzaklık · Soytarı: bıçak, yenileme, geri atılan bıçağın hasarı
     static let catlaKosu = 12, catlaBekle = 220, yansiUzak = 104, bicakSay = 3, bicakYenile = 280, bicakHasar = 24
+    // Yalan Sandık: ağzını açtığı uzaklık, nefes arası, uyurken yediği vuruş (yüzde) · Suskun: susturan halkanın yarısı, ağzını kapatırsa süresi ve götürdüğü Ruh
+    static let yalanUzak = 32, yalanNefes = 190, yalanPusu = 170, susUzak = 110, susSure = 300, susRuh = 100
     /// Çürümüş Çırak'ın taklidi: yeteneğin sınıfı → saldırı sırası (taklitBas + 0 atılan, 1 yerden çıkan, 2 çevresine, 3 atılma)
     static let taklitBas = 3
     static let taklit: [SilahAd: [Int]] = [.tirpan: [0, 0], .hancer: [3, 3], .tokmak: [1, 2], .mizrak: [3, 1], .zincir: [2, 0], .yumruk: [3, 2], .yay: [1, 0], .can: [2, 0], .tabut: [2, 1], .fener: [3, 2], .testere: [3, 2]]

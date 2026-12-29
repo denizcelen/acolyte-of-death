@@ -26,7 +26,7 @@ func odaDenetle() {
     ol(kotu.isEmpty, "her boss her evresinden, kendi arenasında başlar \(kotu)")
     // bölüme git: her yer sağlam zemin; boss kapısından yürüyünce dövüş başlar
     kotu = []
-    for v in BolumVeri.hepsi.prefix(KuyuVeri.ilkBolum) { for y in 0..<3 where y < 2 || v.arenalar.contains(where: \.boss) {
+    for v in BolumVeri.yolculuk { for y in 0..<3 where y < 2 || v.arenalar.contains(where: \.boss) {
         let O = kur { $0.kip = .bolum; $0.bolum = v.no; $0.yer = y; $0.kural.olmez = true; $0.kural.saldirmaz = true }, w = O.w; if w.harita!.carpar(w.o.x, w.o.y + px(1), px(6), px(36)) || w.bolum!.v.no != v.no { kotu.append("\(v.no).\(y) yer") }
         if y == 2 { let yon = w.o.yon; for k in 0..<360 where w.arena == nil { var g = Girdi(); g.x = yon; if k % 40 == 20 { g.basili = Girdi.zipla }; _ = O.adim(g) }; if !w.bossta { kotu.append("\(v.no) kapıdan girilmedi") } }
     } }
@@ -35,7 +35,7 @@ func odaDenetle() {
     func oyna(_ O: Oyun, _ m: Int, _ f: (Dunya) -> Girdi = { _ in Girdi() }) { for _ in 0..<m { _ = O.adim(f(O.w)) } }
     var O = kur { $0.turler = ["ayaklanan"]; $0.sayi = 5; $0.kural.olmez = true; $0.kural.ruh = true; $0.kural.iksir = true }; oyna(O, 3000); ol(O.w.o.hal != .olu && O.w.o.can > 0 && O.w.olcum.alinanVurus > 3 && O.w.o.ruh == OyuncuVeri.ruhEnCok && O.w.o.iksir >= 3, "ölmezlik, bitmeyen Ruh ve iksir: \(O.w.olcum.alinanVurus) vuruş yedi, ayakta")
     O = kur { $0.turler = ["ayaklanan", "okcu", "kalkanli"]; $0.sayi = 3; $0.kural.saldirmaz = true }; oyna(O, 1800); ol(O.w.olcum.saldiri == 0, "saldırmasınlar: \(O.w.olcum.saldiri) saldırı")
-    kotu = []; for t in DusmanTur.allCases where t != .kukla { let v = DusmanVeri.dizi[t.rawValue]; for i in v.saldirilar.indices { let O = kur { $0.turler = ["\(t)"]; $0.kural.olmez = true; $0.kural.saldiriTur = "\(t)"; $0.kural.saldiri = i }; var baska = 0, yapti = 0; for _ in 0..<900 { _ = O.adim(); for q in O.w.d where q.tur == t && q.hal == .saldiri && q.kare == 1 { if q.sIdx == i { yapti += 1 } else { baska += 1 } } }; if baska > 0 || yapti == 0 { kotu.append("\(t).\(v.saldirilar[i].gorsel) \(yapti)/\(baska)") } } }
+    kotu = []; for t in DusmanTur.allCases where t != .kukla { let v = DusmanVeri.dizi[t.rawValue]; for i in v.saldirilar.indices { let O = kur { $0.turler = ["\(t)"]; $0.kural.olmez = true; $0.kural.saldiriTur = "\(t)"; $0.kural.saldiri = i }; var baska = 0, yapti = 0; for _ in 0..<900 { _ = O.adim(); for q in O.w.d where q.tur == t && q.hal == .saldiri && q.kare == 1 { if q.sIdx == i { yapti += 1 } else if v.saldirilar[i].ardil != v.saldirilar[q.sIdx].gorsel { baska += 1 } } }; if baska > 0 || yapti == 0 { kotu.append("\(t).\(v.saldirilar[i].gorsel) \(yapti)/\(baska)") } } }
     ol(kotu.isEmpty, "yalnız seçilen saldırı tekrarlanır \(kotu.prefix(10))")
     let hiz = (0..<3).map { h -> Int in let O = kur { $0.kural.hiz = h }; let k = O.w.kare; oyna(O, 400); return O.w.kare - k }; ol(hiz == [400, 200, 100], "tam, yarım, çeyrek hız: \(hiz)")
     O = kur { $0.kural.hiz = 2 }; oyna(O, 4 - O.testSay % 4); _ = O.adim(Girdi(Girdi.saldir)); oyna(O, 7); ol(O.w.o.hal == .hareket, "ağır çekimde tek karelik basış kaybolmaz")

@@ -32,12 +32,17 @@ struct BossSahne {
     var bacalar: [Baca] = [], bacaSay = 0, yangin = 0, kalp = 0
     var kay = 0, kayHiz = 0                            // Atlı: akan ekranın yolu ve hızı
     var oyun: [Int] = []                               // Eski Çırak: senin son hareketlerin (BossKuralVeri.okuAd)
-    var anilar: [Int] = [], cevap = [Int](repeating: 0, count: 7), sonuc = 0, sonucIyi = false
+    var anilar: [Int] = [], cevap = [Int](repeating: 0, count: BossVeri.anilar.count), sonuc = 0, sonucIyi = false
     var hasat = 0, tacKare = 0, tacSay = 0
 }
 
 extension Dunya {
-    var suda: Bool { bs?.tur == .basrahip && (bs?.su ?? 0) > px(100) }
+    var suda: Bool { (bs?.su ?? 0) > px(100) }
+    /// Yeni Yolculuk +: her boss bir hareket daha bilir. Kuyuda derin dalgalarda, test odasında anahtarla
+    var ileri: Bool { if let t = test { return t.ileri }; if let k = kuyu { return k.derinlik > BossKuralVeri.ileriKuyu }; return kah.tur > 0 }
+    var aniSay: Int { BossVeri.anilar.count - (ileri ? 0 : 1) }
+    /// Işığı söndüren evre: Gölge'nin sonu, Taçsız'ın üçüncü mührü
+    func karanlikta(_ q: Dusman) -> Bool { q.tur == .golge && q.evre >= 3 || q.tur == .tacsiz && q.evre == 3 }
     /// Dövüşün ilk 15 saniyesi: vuruşlar az acıtır, ilk saldırı kuralı öğretir
     var ogretiyor: Bool { guard let b = bs else { return false }; return b.bitti == 0 && b.sure < BossKuralVeri.ogretme && b.asama <= 1 }
     func bossYaz(_ s: String) { bs?.yazi = s; bs?.yaziKare = BossKuralVeri.yaziSure }
@@ -64,14 +69,14 @@ extension Dunya {
         case .orsAbi, .orsKardes: mirasDene()
         case .ana: ocakAdim(i)
         case .zangoc: canAdim(i)
-        case .basrahip: suAdim(i)
+        case .basrahip, .tacsiz: suAdim(i)
         case .atli: bs!.kayHiz += (BossKuralVeri.akis[min(2, d[i].evre - 1)] - bs!.kayHiz) / 24; bs!.kay += bs!.kayHiz
         default: break
         }
     }
     /// Kuralın hangi satırı geçerli: çoğunda evre, ikizlerde kimin kaldığı
     func asama(_ i: Int) -> Int {
-        guard d[i].tur == .orsAbi || d[i].tur == .orsKardes else { return min(3, d[i].evre) }
+        guard d[i].tur == .orsAbi || d[i].tur == .orsKardes else { return min(BossKuralVeri.ogret(d[i].tur).evre.count, d[i].evre) }
         return d[i].bh.miras ? 3 : (d.contains { $0.v.boss && $0.evre > 1 } || bs!.sure > BossKuralVeri.ogretme ? 2 : 1)
     }
     func sahneKur(_ i: Int) {
@@ -79,7 +84,7 @@ extension Dunya {
         var b = BossSahne(tur: t, zem: z, sol: solSinir, sag: sagSinir); let en = b.sag - b.sol; zeminler = []
         func yer(_ yuzde: Int) -> Int { b.sol + en * yuzde / 100 }
         switch t {
-        case .basrahip: for y in BossKuralVeri.basamak { let g = BossKuralVeri.basamakGenis; zeminler.append(CanliZemin(x0: px(yer(y) - g), x1: px(yer(y) + g), y: z + px(BossKuralVeri.basamakY), tur: .basamak)) }
+        case .basrahip: basamakKur(b)
         case .zangoc: b.canlar = BossKuralVeri.canYer.map { Asili(x: px(yer($0)), y: z + px(BossKuralVeri.canYuksek)) }
         case .orsAbi: b.ikiz = d[i].evre > 2      // test odası üçüncü evreden açtı: miras hemen gelir
         case .ayna:
@@ -90,13 +95,20 @@ extension Dunya {
         for j in d.indices where d[j].v.boss { d[j].bh.hx = o.x; d[j].bh.silah = o.silahlar[0]; d[j].bh.sak = d[j].tur == .ayna }
         bs = b
     }
-    private func anisira() -> [Int] { var a = Array(1..<BossVeri.anilar.count); for i in stride(from: a.count - 1, to: 0, by: -1) { a.swapAt(i, rast.arasi(0, i)) }; return a }
+    /// Suyun üstünde kalan üç basamak
+    private func basamakKur(_ b: BossSahne) { for y in BossKuralVeri.basamak { let g = BossKuralVeri.basamakGenis, x = b.sol + (b.sag - b.sol) * y / 100; zeminler.append(CanliZemin(x0: px(x - g), x1: px(x + g), y: b.zem + px(BossKuralVeri.basamakY), tur: .basamak)) } }
+    private func anisira() -> [Int] { var a = Array(1..<aniSay); for i in stride(from: a.count - 1, to: 0, by: -1) { a.swapAt(i, rast.arasi(0, i)) }; return a }
     /// Yeni kural başladı: tek satır yazı ve sahnenin değişen yanı
     private func asamaBasla(_ i: Int, _ a: Int) {
         let o = BossKuralVeri.ogret(d[i].tur); bossYaz(o.evre[min(a, o.evre.count) - 1])
         switch d[i].tur {
         case .bekci: bs!.karanlik = a == 1 ? 0 : BossKuralVeri.bekciKaranlik; if a == 3 { parcaSac(d[i].x, d[i].y + px(76), 18, .kor, 0, guc: 3, yukari: 3); ses("fener_kir", perde: 70, x: d[i].x) }
-        case .golge: bs!.karanlik = a == 3 ? KuyuVeri.karanlik : 0; if a == 3 { ses("mum_son"); titre(.guclu) }
+        case .golge, .tacsiz:
+            bs!.karanlik = karanlikta(d[i]) ? KuyuVeri.karanlik : 0; if a == 3 { ses("mum_son"); titre(.guclu) }
+            guard d[i].tur == .tacsiz else { break }
+            if a > 1 { ses("tac"); sayiEkle(0, d[i].x, d[i].y + px(108), crit: true, "MÜHÜR KIRILDI"); sahneKare = max(sahneKare, 24); efekt("halka", d[i].x, d[i].y + px(60), 1, 6) }
+            zeminler.removeAll { $0.tur == .basamak || $0.tur == .buz }; if a == 2 || a == 4 && ileri { basamakKur(bs!); ses("su_yuksel") }
+            if a == 4 { ses("simsek"); sars(4, 0, 1) }
         case .ana:
             let yan = d[i].x < px((bs!.sol + bs!.sag) / 2) ? 1 : -1
             if a >= 2, bs!.bacalar.isEmpty { for u in BossKuralVeri.baca { let x = piksel(d[i].x) + (u == BossKuralVeri.baca.last ? u * yan : u); if x > bs!.sol + 18, x < bs!.sag - 18 { bs!.bacalar.append(Baca(x: px(x))) } }; sars(4, 0, 1) }
@@ -114,23 +126,23 @@ extension Dunya {
         guard bs != nil, d[i].canli else { return false }
         switch d[i].tur {
         case .bekci: isikAdim(i)
-        case .zangoc: d[i].bh.tempo += 1; if d[i].bh.tempo % tempoBoyu(i) == 0, d[i].hal != .sersem { ses("can_tempo", perde: d[i].bh.tempo / tempoBoyu(i) % 4 == 0 ? 84 : 100, x: d[i].x) }
+        case .zangoc, .tacsiz: guard d[i].tur == .zangoc || d[i].evre == 1 else { break }; d[i].bh.tempo += 1; if d[i].bh.tempo % tempoBoyu(i) == 0, d[i].hal != .sersem { ses("can_tempo", perde: d[i].bh.tempo / tempoBoyu(i) % 4 == 0 ? 84 : 100, x: d[i].x) }
         case .atli: return surusAdim(i)
-        case .eskiCirak: cirakAdim(i)
+        case .eskiCirak: return cirakAdim(i)
         case .ayna: return aniAdim(i)
         default: break
         }
         return false
     }
-    /// Zangoç vuruşa vuruşun başında başlar
-    func bossHazir(_ i: Int) -> Bool { d[i].tur != .zangoc || bs == nil || d[i].bh.tempo % tempoBoyu(i) == 0 }
+    /// Zangoç (ve çanın mührü) vuruşa vuruşun başında başlar
+    func bossHazir(_ i: Int) -> Bool { !(d[i].tur == .zangoc || d[i].tur == .tacsiz && d[i].evre == 1) || bs == nil || d[i].bh.tempo % tempoBoyu(i) == 0 }
     /// Bu saldırı şimdi seçilebilir mi
     func bossUygun(_ i: Int, _ q: Int) -> Bool {
-        let s = d[i].v.saldirilar[q], b = d[i].bh
+        let s = d[i].v.saldirilar[q], b = d[i].bh; if s.kosul == .yeni, !ileri, testSaldiri(i) != q { return false }
         switch d[i].tur {
         case .orsAbi, .orsKardes: return s.kosul != .miras || b.miras
         case .eskiCirak: return s.silah == b.silah
-        case .kral: return b.kilit && d[i].evre < 3 ? s.kosul == (d[i].evre == 1 ? .tac1 : .tac2) : s.kosul == .yok
+        case .kral: return b.kilit && d[i].evre < 3 ? s.kosul == (d[i].evre == 1 ? .tac1 : .tac2) : s.kosul == .yok || s.kosul == .yeni
         default: return true
         }
     }
@@ -173,7 +185,7 @@ extension Dunya {
                 var y = rast.yuzde(50) ? 1 : -1; let hx = piksel(o.x) + y * BossKuralVeri.sisUzak; if hx < solSinir + 20 || hx > sagSinir - 20 { y = -y }; d[i].bh.taraf = y; ses("sis_ses", x: o.x + y * px(150))
             }
             if k > a, k < b, d[i].bh.taraf != 0, k % 5 == 0 { parcaSac(o.x + d[i].bh.taraf * px(BossKuralVeri.sisUzak), o.y + px(3), 2, .lila, 0, yavas: true) }
-        case .golge where d[i].evre >= 3:      // karanlıkta adımı duyulur, vuruşu titreşimle gelir
+        case .golge where d[i].evre >= 3, .tacsiz where d[i].evre == 3:      // karanlıkta adımı duyulur, vuruşu titreşimle gelir
             if k == s.hazirlik - 18 { titre(.orta); ses("karanlik_ses", x: d[i].x) } else if k == s.hazirlik - 40 { ses("karanlik_ses", siddet: 60, x: d[i].x) }
         case .atli where s.gorsel == "hucum": surusSaldiri(i)
         case .ayna: if s.gorsel == "hucum" { surusSaldiri(i) }
@@ -232,6 +244,9 @@ extension Dunya {
             if n >= BossKuralVeri.dusur { atDusur(i, yone) } else { d[i].denge += d[i].v.dengeEnCok * BossKuralVeri.surusDenge / 100; d[i].dengeSayac = 0; if d[i].denge >= d[i].v.dengeEnCok { dengeKir(i, yone) } }
             return true
         case .ayna: d[i].degdi = true; return true
+        case .tacsiz where d[i].evre >= 4 && s.gorsel == "sahte":      // fırtına: atılışı karşılandı
+            d[i].degdi = true; canDus(i, d[i].enCok * BossKuralVeri.atilisCan / 100, etiket: "DURDURDUN"); guard d[i].canli else { return true }
+            d[i].denge += d[i].v.dengeEnCok * BossKuralVeri.atilisDenge / 100; d[i].dengeSayac = 0; if d[i].denge >= d[i].v.dengeEnCok { dengeKir(i, yone) }; return true
         case .kral where s.kosul == .tac1 && d[i].bh.kilit: tacKopar(i, yone); return true
         default: return false
         }
@@ -338,7 +353,8 @@ extension Dunya {
     }
 
     // MARK: 5 · tempo ve çanlar
-    func tempoBoyu(_ i: Int) -> Int { BossKuralVeri.tempo[min(2, d[i].evre - 1)] }
+    func tempoBoyu(_ i: Int) -> Int { tempoBoyu(d[i]) }
+    func tempoBoyu(_ q: Dusman) -> Int { q.tur == .tacsiz ? BossKuralVeri.muhurTempo : BossKuralVeri.tempo[min(2, q.evre - 1)] }
     /// Oyuncunun vuruşu asılı çana değdi mi
     func canVurus(_ k: Kutu) {
         guard bs?.tur == .zangoc, let i = d.firstIndex(where: { $0.tur == .zangoc && $0.canli }) else { return }
@@ -360,7 +376,9 @@ extension Dunya {
 
     // MARK: 6 · su
     private func suAdim(_ i: Int) {
-        let e = min(3, d[i].evre), f = bs!.sure % BossKuralVeri.suDonem, hedef = px(e == 1 ? (f >= BossKuralVeri.suBas && f < BossKuralVeri.suSon ? BossKuralVeri.su : 0) : (e == 2 ? BossKuralVeri.su : BossKuralVeri.suTam))
+        // Taçsız'da su yalnız ikinci mühürle gelir (Yeni Yolculuk +'da son mühürde dalgalanır). e: 0 yok · 1 dalgalanır · 2 durur · 3 her yer
+        let m = d[i].tur == .tacsiz, e = m ? (d[i].evre == 2 ? 2 : (d[i].evre >= 4 && ileri ? 1 : 0)) : min(3, d[i].evre), f = bs!.sure % BossKuralVeri.suDonem
+        let hedef = px([0, f >= BossKuralVeri.suBas && f < BossKuralVeri.suSon ? BossKuralVeri.su : 0, BossKuralVeri.su, BossKuralVeri.suTam][e])
         if e == 1, f == BossKuralVeri.suBas { ses("su_yuksel") }; if bs!.su == 0, hedef > 0 { efekt("toz_buyuk", o.x, bs!.zem, 1, 3) }
         bs!.su += sinirla(hedef - bs!.su, -px(1), e == 3 ? px(1) : 110)
         let derin = bs!.zem + bs!.su - o.y
@@ -380,7 +398,7 @@ extension Dunya {
     }
     /// Düşen buz suya değdi: çevresini dondurur
     func suDondur(_ m: Int) -> Bool {
-        guard bs?.tur == .basrahip, !suda, bs!.su > px(20), mermiler[m].y <= bs!.zem + bs!.su + px(8) else { return false }
+        guard bs != nil, !suda, bs!.su > px(20), mermiler[m].y <= bs!.zem + bs!.su + px(8) else { return false }
         let x = mermiler[m].x, y = bs!.zem + bs!.su, g = px(BossKuralVeri.buzYar); mermiler[m].omur = 0; parcaSac(x, y, 8, .buz, 0, guc: 2, yukari: 2); ses("buz_kir", siddet: 60, x: x)
         if let n = zeminler.firstIndex(where: { $0.tur == .buz && x + g >= $0.x0 && x - g <= $0.x1 }) { zeminler[n].x0 = min(zeminler[n].x0, max(px(bs!.sol), x - g)); zeminler[n].x1 = max(zeminler[n].x1, min(px(bs!.sag), x + g)); zeminler[n].omur = max(zeminler[n].omur, BossKuralVeri.buzSure) }
         else { zeminler.append(CanliZemin(x0: max(px(bs!.sol), x - g), x1: min(px(bs!.sag), x + g), y: y, tur: .buz, omur: BossKuralVeri.buzSure)); ses("buz_don", siddet: 60, x: x) }
@@ -410,13 +428,16 @@ extension Dunya {
     }
 
     // MARK: 9 · senin silahların
-    private func cirakAdim(_ i: Int) {
+    private func cirakAdim(_ i: Int) -> Bool {
         d[i].bh.silahKare += 1; if d[i].bh.karsilikAra > 0 { d[i].bh.karsilikAra -= 1 }
         if d[i].bh.okuKare > 0 { d[i].bh.okuKare -= 1; if d[i].bh.okuKare == 0 { d[i].bh.okunan = -1; d[i].bh.yeni = 0; bs!.oyun = [] } }
-        guard d[i].hal == .dolan, o.silahlar.count > 1 || d[i].bh.silah != o.silahlar[0] else { return }
-        if d[i].bh.silahKare > BossKuralVeri.silahAra || !o.silahlar.contains(d[i].bh.silah) {
+        guard d[i].hal == .dolan, o.silahlar.count > 1 || d[i].bh.silah != o.silahlar[0] else { return false }
+        if d[i].bh.silahKare > (ileri ? BossKuralVeri.ileriSilahAra : BossKuralVeri.silahAra) || !o.silahlar.contains(d[i].bh.silah) {
             d[i].bh.silahKare = 0; d[i].bh.silah = o.silahlar.first { $0 != d[i].bh.silah } ?? o.silahlar[0]; ses("silah_degis", perde: 84, x: d[i].x); parcaSac(d[i].x, d[i].y + px(30), 12, .lila, 0, guc: 2)
+            // Yeni Yolculuk +: silahı değiştiği anda koşarak vurur (senin değişim vuruşun)
+            if ileri, bs!.ilkOldu, o.hal != .olu, test?.saldirmaz != true, testSaldiri(i) == nil, abs(d[i].x - o.x) < px(260), let n = d[i].v.saldirilar.firstIndex(where: { $0.silah == d[i].bh.silah && $0.hareket == .kosuv }) { d[i].yon = o.x >= d[i].x ? 1 : -1; d[i].sIdx = n; saldiriBasla(i); return true }
         }
+        return false
     }
 
     // MARK: 10 · anılar
@@ -443,7 +464,7 @@ extension Dunya {
         d[i].bh.ara = 0; bs!.sonuc = 50; bs!.sonucIyi = dogru
         if dogru {
             bs!.cevap[n] += 1; if bs!.cevap[n] >= BossKuralVeri.aniCevap { bs!.anilar.removeFirst() }
-            let top = bs!.cevap.reduce(0, +), hep = BossVeri.anilar.count * BossKuralVeri.aniCevap
+            let top = bs!.cevap.reduce(0, +), hep = aniSay * BossKuralVeri.aniCevap
             d[i].can = max(0, d[i].enCok * (hep - top) / hep); d[i].canSayac = HisVeri.canErimeKare; ses("ayna_catla"); titre(.cift); sars(3, 0, 1); parcaSac(d[i].x, d[i].y + px(40), 20, .buz, 0, guc: 3); sayiEkle(0, d[i].x, d[i].y + px(80), crit: true, "DOĞRU")
             if top >= hep { ses("ayna_kir"); d[i].bh.sak = true; oldur(i, d[i].x >= o.x ? 1 : -1, .agir, firlat: 0); return }
             while d[i].evre <= d[i].v.evreler.count, d[i].can * 100 <= d[i].enCok * d[i].v.evreler[d[i].evre - 1] { d[i].evre += 1 }

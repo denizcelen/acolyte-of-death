@@ -143,7 +143,7 @@ struct Savasci {
             guard q.hal != .sersem, !q.saldiriyor, let c = b.canlar.filter({ $0.bekle == 0 && abs($0.x - o.x) < px(70) }).min(by: { abs($0.x - o.x) < abs($1.x - o.x) }) else { return nil }
             if !o.yerde { if w.kare % 4 == 0 { bas(Girdi.saldir) }; return g }
             if abs(c.x - o.x) > px(16) { g.x = c.x > o.x ? 1 : -1 } else { sicra(12) }; return g
-        case .basrahip:
+        case .basrahip, .tacsiz:      // Taçsız'ın su mührü de böyle geçilir
             if w.suda { guard b.nefes < BossKuralVeri.nefes / 2, let k = b.kabarciklar.min(by: { abs($0.x - o.x) < abs($1.x - o.x) }) else { return nil }; if abs(k.x - o.x) > px(10) { g.x = k.x > o.x ? 1 : -1 } else if o.yerde, k.y > o.y + px(50) { sicra(16) }; return g }
             guard b.su > px(12), o.yerde, o.y - b.zem < px(8), let p = w.zeminler.filter({ $0.y > o.y + px(4) }).min(by: { abs(sinirla(o.x, $0.x0, $0.x1) - o.x) < abs(sinirla(o.x, $1.x0, $1.x1) - o.x) }) else { return nil }
             if o.x < p.x0 + px(6) || o.x > p.x1 - px(6) { g.x = (p.x0 + p.x1) / 2 > o.x ? 1 : -1 } else { sicra(18) }; return g      // sudan çık: basamak ya da buz

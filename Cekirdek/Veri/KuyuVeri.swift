@@ -1,6 +1,8 @@
 // Dipsiz Kuyu: sonu olmayan dalga kipi (docs/BOLUMLER.md "Dipsiz Kuyu"). Her dalgadan sonra bir lütuf, her beşinci dalgada boss ve yeni kat. Kurallar: Dovus/Kuyu.swift
 enum KuyuVeri {
     static let ilkBolum = 12, kat = 5             // haritalar bu bölüm numarasından başlar (kat, boss çukuru, kat…); bir katta kaç dalga var, sonuncusu boss
+    /// Bu numaradaki harita kuyunun mu (öteki numaralar yolculuğun yerleri: BolumVeri.yolculuk)
+    static func kuyuMu(_ no: Int) -> Bool { no >= ilkBolum && no < ilkBolum + havuz.count * 2 }
     static func bossMu(_ d: Int) -> Bool { d % kat == 0 }
     static func bolum(_ d: Int) -> Int { ilkBolum + (d - 1) / kat % havuz.count * 2 + (bossMu(d) ? 1 : 0) }
     /// Derinliğe göre can, hasar ve kül yüzdeleri

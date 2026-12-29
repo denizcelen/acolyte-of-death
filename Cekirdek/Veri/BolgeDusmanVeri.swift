@@ -1,4 +1,4 @@
-// Yalnız kendi bölümünde görülen on düşman. Her biri tek bir soru sorar (docs/DUSMANLAR.md). Kuralları: Dovus/Bolgesel.swift, sayıları: ImzaVeri.swift.
+// Yalnız kendi bölümünde görülen on iki düşman (son ikisi isteğe bağlı alanların). Her biri tek bir soru sorar (docs/DUSMANLAR.md). Kuralları: Dovus/Bolgesel.swift, sayıları: ImzaVeri.swift.
 enum BolgeDusman {
     private static func s(_ g: String, _ i: Isaret, _ haz: Int, _ etk: Int, _ top: Int, _ m: ClosedRange<Int>, _ k: Kutu, _ hasar: Int, ilerle: [(Int, Int, Int)] = [], agir: Bool = false, pay: Int = 100, bekleme: Int = 14, mermi: [MermiAt] = [], y: Int = 56, ozel: OzelEtki? = nil, boz: Int = 30, kosul: Kosul = .yok) -> DusmanSaldiri {
         YeniDusman.s(g, i, haz, etk, top, m, k, hasar, ilerle: ilerle, agir: agir, pay: pay, bekleme: bekleme, mermi: mermi, y: y, ozel: ozel, boz: boz, kosul: kosul)
@@ -57,6 +57,18 @@ enum BolgeDusman {
             s("at", .karsila, 34, 3, 32, 50...280, yok, 12, bekleme: 22, mermi: [MermiAt(kare: 34, tur: .soyBicak, dy: 30)], ozel: .bicakAt, kosul: .imza),
             s("yaylim", .karsila, 44, 26, 56, 70...260, yok, 11, pay: 70, bekleme: 30, mermi: [MermiAt(kare: 44, tur: .soyBicak, dy: 34), MermiAt(kare: 56, tur: .soyBicak, dy: 26), MermiAt(kare: 68, tur: .soyBicak, dy: 30)], ozel: .bicakAt, kosul: .imza),
             s("tekme", .karsila, 26, 4, 32, 0...42, Kutu(0, 0, 44, 40), 10, ilerle: [(24, 29, 800)]),
+        ]),
+        // 22 · KEMİKLİK — sandığa inanma
+        .yalan: DusmanSatir(ad: "YALAN SANDIK", gorsel: "yalan", canHV: 13, sinif: .orta, malzeme: .ahsap, hiz: 330, govde: Kutu(-13, 0, 13, 34), mesafe: 40...86, tehdit: 3, saldirilar: [
+            s("isir", .kac, 34, 5, 42, 0...48, Kutu(-2, 0, 50, 38), 19, ilerle: [(31, 36, 1000)]),
+            s("yut", .tut, 46, 8, 54, 44...106, Kutu(4, 6, 110, 32), 12, pay: 70, bekleme: 24),
+            s("tukur", .karsila, 36, 3, 36, 70...230, yok, 12, pay: 70, bekleme: 30, mermi: [MermiAt(kare: 36, tur: .tas, adet: 2, yayil: 200, dy: 24)]),
+        ], kul: 60),
+        // 23 · SESSİZ KULE — halkasından çık ya da önce onu biç
+        .suskun: DusmanSatir(ad: "SUSKUN", gorsel: "suskun", canHV: 13, sinif: .orta, malzeme: .zirh, hiz: 175, govde: Kutu(-11, 0, 11, 56), mesafe: 40...80, tehdit: 3, saldirilar: [
+            s("avuc", .karsila, 32, 5, 38, 0...60, Kutu(0, 10, 62, 50), 16, ilerle: [(29, 35, 800)]),
+            s("etek", .zipla, 36, 5, 40, 0...74, Kutu(-6, 0, 78, 18), 14, pay: 80),
+            s("sus", .boz, 74, 4, 44, 0...ImzaVeri.susUzak, yok, 0, pay: 160, bekleme: 50, y: 80, ozel: .sus, boz: 26, kosul: .imza),
         ]),
     ]
 }

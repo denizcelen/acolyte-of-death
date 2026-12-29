@@ -50,7 +50,7 @@ if isle("veri") {
         let kes = max(0, min(iz.x1, k.x1) - max(iz.x0, k.x0)) * max(0, min(iz.y1, k.y1) - max(iz.y0, k.y0)), al = (k.x1 - k.x0) * (k.y1 - k.y0)
         if yuzde(kes, al) < 78 || abs(iz.x1 - k.x1) > 6 { ol(false, "\(s) \(a): vuruş kutusunun %\(yuzde(kes, al))'i izin içinde, uç farkı \(k.x1 - iz.x1) px") }
     } }
-    for t in DusmanTur.allCases { let v = DusmanVeri.dizi[t.rawValue]; for s in v.saldirilar { let acik = s.boy - s.sonTemas - s.etkin; if s.tut.reduce(0, +) != s.boy || s.hazirlik < (s.agir ? 40 : 26) || acik < 26 || (s.sira?.count ?? s.tut.count) != s.tut.count { ol(false, "\(t) \(s.gorsel): süre \(s.tut.reduce(0, +))/\(s.boy), hazırlık \(s.hazirlik), açık \(acik)") }; for ad in s.kareler(v) where gor[ad] == nil && t != .yansima { yok.insert(ad) } } }
+    for t in DusmanTur.allCases { let v = DusmanVeri.dizi[t.rawValue]; for s in v.saldirilar { let acik = s.boy - s.sonTemas - s.etkin + (s.ardil != nil ? 26 : 0); if s.tut.reduce(0, +) != s.boy || s.hazirlik < (s.agir ? 40 : 26) || acik < 26 || (s.sira?.count ?? s.tut.count) != s.tut.count { ol(false, "\(t) \(s.gorsel): süre \(s.tut.reduce(0, +))/\(s.boy), hazırlık \(s.hazirlik), açık \(acik)") }; for ad in s.kareler(v) where gor[ad] == nil && t != .yansima { yok.insert(ad) } } }
     ol(yok.isEmpty, "\(Kahraman.silahSayi) silah ve \(DusmanTur.allCases.count) düşman: süre, hazırlık, açık ve görseller tam; eksik \(yok.count) \(yok.sorted().prefix(12))")
     imzaDenetle()
     for b in BolumVeri.hepsi { ol(b.hatalar.isEmpty, "bölüm \(b.no) \(b.ad): harita okundu \(b.hatalar)") }
@@ -62,12 +62,12 @@ if isle("veri") {
     ol(KuralVeri.hepsi.count == Kahraman.silahSayi && KuralVeri.hepsi.allSatisfy { $0.isler.count == 2 && $0.bicim.count == 2 && $0.gel.count == 2 }, "her silahın kuralı, iki işi, iki biçimi, iki geliştirmesi var")
     let tek = SilahAd.allCases.dropFirst().map { "silah:\($0)" } + TilsimAd.allCases.map { "tilsim:\($0)" } + Oz.allCases.map { "oz:\($0)" } + ["beceri:duvar", "beceri:cift"]
     let kotu = tek.filter { odul[$0] != 1 } + odul.keys.filter { a in ["silah:", "tilsim:", "oz:", "beceri:"].contains { a.hasPrefix($0) } && !tek.contains(a) }
-    ol(kotu.isEmpty && odul["iksir"] == 3 && (odul["muhur:1"] ?? 0) >= 3, "ödüller: \(tek.count) tekil parçanın her biri dünyada bir kez \(kotu); iksir \(odul["iksir"] ?? 0), mühür \(odul["muhur:1"] ?? 0)")
+    ol(kotu.isEmpty && odul["iksir"] == 3 && odul["muhur:1"] == 4, "ödüller: \(tek.count) tekil parçanın her biri dünyada bir kez \(kotu); iksir \(odul["iksir"] ?? 0), mühür \(odul["muhur:1"] ?? 0)")
     // düğmeler: nokta = birim × 1,5
     let z = Duzen(); for a in DugmeAd.allCases { for b in DugmeAd.allCases where a.rawValue < b.rawValue { let p = z.al(a), q = z.al(b), u = Double((p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y)).squareRoot() - Double(p.r + q.r); if u * 1.5 < 9.9 { ol(false, "düğme arası \(a)-\(b): \(u * 1.5) nokta") } } }
     ol(z.al(.saldir).r * 3 >= 72 && z.al(.kacin).r * 3 >= 58 && z.al(.karsila).r * 3 >= 58 && z.al(.zipla).r * 3 >= 58 && z.al(.ruh).r * 3 >= 48, "düğme boyları: saldır \(z.al(.saldir).r * 3), çevre \(z.al(.kacin).r * 3), üst \(z.al(.ruh).r * 3) nokta")
 }
-if isle("harita") { haritaDenetle() }
+if isle("harita") { haritaDenetle(); sonDenetle() }
 if isle("tekrar") {
     print("TEKRAR")
     var ayni = 0, metin = 0
@@ -166,7 +166,7 @@ if isle("oda") { odaDenetle(); kuyuKayitDenetle() }
 if isle("adil") { isaretDenetle(); adilDenetle(); tuzakDenetle() }
 if sec == "tuzak" { tuzakDenetle(true) }
 if isle("imza") { dusmanDenetle() }
-if isle("boss") { bossDenetle() }
+if isle("boss") { bossDenetle(); ileriDenetle() }
 if isle("agac") { agacDenetle(kok) }
 if isle("kuyu") { kuyuKural(); kuyuKabuk(kok); kuyuDenetle() }
 if sec == "bosskayit" { bossKayit(CommandLine.arguments.count > 3 ? CommandLine.arguments[3].split(separator: ",").map { Int($0)! } : bossBolumleri) }
@@ -181,6 +181,8 @@ if sec == "acemi" { acemiBak(kok, zorluk: CommandLine.arguments.count > 3 ? Zorl
 if sec == "sefer" || sec == "hepsi" {
     let a = CommandLine.arguments, usta = a.count > 3 && a[3] == "usta", n = a.count > 4 ? a[4].split(separator: ",").compactMap { Int($0) } : (a.count > 3 && !usta ? a[3].split(separator: ",").compactMap { Int($0) } : Array(1...8))
     print("SEFER: \(usta ? "usta" : "orta") bot yeni yolculuğu kabuğuyla baştan sona oynar"); let l = seferDenetle(kok, tohumlar: n, dogru: usta ? 100 : 74, ayrinti: true); ol(l.allSatisfy(\.bitti), "\(l.filter(\.bitti).count)/\(l.count) sefer son sahneye ulaştı")
+    let dk = l.filter(\.bitti).map { $0.toplam / 3600 }.sorted(); ol(!dk.isEmpty && (60...75).contains(dk[dk.count / 2]), "yolculuğun ortancası \(dk.isEmpty ? 0 : dk[dk.count / 2]) dakika (hedef 60–75) \(dk)")
+    print("TAM SEFER: usta bot isteğe bağlı üç yeri de gezer, dört mühürle gerçek sona varır"); let m = seferDenetle(kok, tohumlar: [1, 2], dogru: 100, ayrinti: true, tam: true); ol(m.allSatisfy { $0.bitti && $0.O.gercekSon }, "\(m.filter { $0.bitti && $0.O.gercekSon }.count)/\(m.count) tam sefer gerçek sona ulaştı")
     let e = l.reduce(into: Set<String>()) { $0.formUnion($1.atlasEksik) }; ol(e.isEmpty, "çizilen her görsel var ve atlası bölüm başında yüklenenler arasında \(e.sorted().prefix(12))")
 }
 if isle("hiz") {

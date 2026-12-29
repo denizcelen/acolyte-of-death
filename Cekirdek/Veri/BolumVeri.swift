@@ -2,7 +2,7 @@
 /* Satırlar:
  boyut g h · ad … · tema t · carpan can hasar kül (yüzde)
  o x y g h  boşluk aç      b x y g h  doldur        p x y g  tek yönlü platform      d x y g  diken      z x y g  buz
- k x y g h no  kırılır duvar
+ k x y g h no  kırılır duvar      engel no x y g h silah [hx hy]  yalnız o silahın açtığı engel (hx hy: yayın vuracağı nişan)      halka x y  zincirin tutunduğu ruh halkası      yuva x y  mızrağın saplandığı yuva
  kapi no x y yon hedefBölüm.kapı [muhur=n] [boss=n]  (yon 0: önden girilir, düğme ister; boss=n: o bölümün boss'u yenilince açılır)      sunak no x y      sandik no x y ödül      kisayol no x y yon
  dusman tür x y [yön]      seckin tür huy x y yön ödül… : AD (bölümün tek adlı düşmanı; bir kez biçilir)
  arena no x0 x1 y0 y1 : tür@x,y … | … > ödül      boss no x0 x1 y0 y1 : tür@x,y … > ödül
@@ -10,10 +10,10 @@
  mesale x y (duvar meşalesi)
  Yalnız çizim aracı okur (arac/bolum.py): i x y g h [n] arka duvar · s ad x y [yön] süs · isik x y yarıçap */
 struct Nesne {
-    enum Tur: Int { case kapi, sunak, sandik, kisayol, fener, hac, yazi, alev, balta, sarkit, kul, kirik, mesale }
+    enum Tur: Int { case kapi, sunak, sandik, kisayol, fener, hac, yazi, alev, balta, sarkit, kul, kirik, mesale, engel, halka, yuva }
     var tur: Tur, no = 0, x: Int, y: Int, yon = 1          // piksel; ayak ortası
     var g = 0, h = 0, metin = "", durum = 0, kare = 0
-    var hedef = 0, hedefKapi = 0, muhur = 0, bossNo = 0, sure = 0, faz = 0, deger = 0, vuran = 0
+    var hedef = 0, hedefKapi = 0, muhur = 0, bossNo = 0, sure = 0, faz = 0, deger = 0, vuran = 0, silah = 0
 }
 struct Arena {
     var no: Int, k: Kutu, dalgalar: [[(DusmanTur, Int, Int)]], odul: [String], boss: Bool
@@ -29,6 +29,11 @@ struct BolumVeri {
     var ruzgarlar: [(Kutu, Int)] = []
     var hatalar: [String] = []
     static let hepsi: [BolumVeri] = Haritalar.metin.enumerated().map { BolumVeri(no: $0.offset, metin: $0.element) }
+    /// Kuyu dışındaki bütün yerler: ana yol (0…11) ve isteğe bağlı olanlar (22…)
+    static let yolculuk = hepsi.filter { !KuyuVeri.kuyuMu($0.no) }
+    static func varMi(_ no: Int) -> Bool { hepsi.indices.contains(no) && !KuyuVeri.kuyuMu(no) }
+    /// Yolculuğun neresine denk: isteğe bağlı yerlerin külü ve beklenen gelişimi buradan okunur
+    static func derece(_ no: Int) -> Int { [22: 5, 23: 6, 24: 12][no] ?? no }
     static let turAd: [String: DusmanTur] = { var s: [String: DusmanTur] = [:]; for t in DusmanTur.allCases { s["\(t)"] = t }; return s }()
 
     init(no: Int, metin: String) {
@@ -57,6 +62,11 @@ struct BolumVeri {
             case "d": doldur(.diken, s[0], s[1], s[2], 1)
             case "z": doldur(.buz, s[0], s[1], s[2], 1)
             case "k": doldur(.kirilir, s[0], s[1], s[2], s[3]); nesneler.append(Nesne(tur: .kirik, no: s[4], x: s[0] * KARO + s[2] * KARO / 2, y: s[1] * KARO, g: s[2], h: s[3], sure: s[0], faz: s[1]))
+            case "engel":
+                doldur(.kirilir, s[1], s[2], s[3], s[4]); var n = Nesne(tur: .engel, no: s[0], x: s[1] * KARO + s[3] * KARO / 2, y: s[2] * KARO, g: s[3], h: s[4], sure: s[1], faz: s[2])
+                if let t = SilahAd.allCases.first(where: { "\($0)" == q[6] }), GizliVeri.kapi[t] != nil { n.silah = t.rawValue } else { hatalar.append("engelin silahı yok: \(satir)") }
+                if s.count > 7 { n.hedef = orta(s[6]); n.hedefKapi = px16(s[7]) }; nesneler.append(n)
+            case "halka", "yuva": nesneler.append(Nesne(tur: ilk == "halka" ? .halka : .yuva, no: nesneler.count, x: orta(s[0]), y: px16(s[1])))
             case "kapi":
                 let hd = q[5].split(separator: ".").map { Int($0) ?? 0 }; var n = Nesne(tur: .kapi, no: s[0], x: orta(s[1]), y: px16(s[2]), yon: s[3]); n.hedef = hd[0]; n.hedefKapi = hd[1]
                 for p in q.dropFirst(6) { if p.hasPrefix("muhur=") { n.muhur = Int(p.dropFirst(6)) ?? 0 } else if p.hasPrefix("boss=") { n.bossNo = Int(p.dropFirst(5)) ?? 0 } }; nesneler.append(n)

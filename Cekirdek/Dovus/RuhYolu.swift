@@ -27,6 +27,7 @@ extension Dunya {
     }
     /// Yetenek için eksik Ruh'un can karşılığı; ödenemiyorsa nil
     func kanBedel(_ bedel: Int) -> Int? {
+        if sustu { return nil }
         guard o.ruh < bedel else { return 0 }
         guard nit.etki.contains(.kanlaOde) else { return nil }
         let b = max(1, (bedel - o.ruh + 99) / 100 * nit.can * RuhVeri.kanBedel / nit.buyut(100, .kanlaOde)); return o.can > b ? b : nil
@@ -103,6 +104,7 @@ extension Dunya {
 
     // MARK: kare adımı
     func ruhYoluAdim() {
+        if o.yemin < GizliVeri.yeminSure, nit.tilsim.contains(.sessizYemin) { o.yemin += 1; if o.yemin == GizliVeri.yeminSure, dovuste { ses("ruh", perde: 70) } }
         if o.adakBekle > 0 { o.adakBekle -= 1 }
         if o.adakSure > 0 { o.adakSure -= 1; if o.adakSure == 0 { o.adakBorc = 0 } }
         if o.ruh < OyuncuVeri.ruhEnCok { o.yangin = max(0, o.yangin - 3) } else if o.yangin < RuhVeri.yangin, nit.etki.contains(.buyukYangin), dovuste { o.yangin += 1; if o.yangin == RuhVeri.yangin { ses("yangin", perde: 120); efekt("halka", o.x, o.y + px(24), 1, 3) } }

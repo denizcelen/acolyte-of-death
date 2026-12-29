@@ -10,9 +10,9 @@ enum Oz: Int, CaseIterable { case kor, buz, kan, can
     static let aciklar = ["Yanık: zamanla hasar, yanan ölünce ateş sıçrar", "Don: yavaşlar, ağır vuruş kırar ve buz saçar", "Kanama: her vuruşta fazla hasar, ölünce kanı yerde kalır", "Sarsıntı: dengesi çabuk kırılır, ölünce Ruh bırakır"]
     var renk: UInt32 { [0xffc850, 0xc3d2e8, 0xc494f0, 0xffe08c][rawValue] }
 }
-enum TilsimAd: Int, CaseIterable { case catlakCan, kulKesesi, kanTasi, tuy, pasliHalka, korTanesi, ayKirigi, oluGoz, ruzgarDugumu, agirZincir, sisSisesi, aclik, yankiTasi, kemikZar, buzKalp, ilkKan, golgePelerin, olumYemini
-    static let adlar = ["ÇATLAK ÇAN", "KÜL KESESİ", "KAN TAŞI", "KARGA TÜYÜ", "PASLI HALKA", "KOR TANESİ", "AY KIRIĞI", "ÖLÜ GÖZ", "RÜZGAR DÜĞÜMÜ", "AĞIR ZİNCİR", "SİS ŞİŞESİ", "AÇLIK", "YANKI TAŞI", "KEMİK ZAR", "BUZ KALP", "İLK KAN", "GÖLGE PELERİN", "ÖLÜM YEMİNİ"]
-    static let aciklar = ["Karşılama penceresi 2 kare uzar.", "Biçtiklerinden %25 fazla kül.", "Son Vuruş 10 can verir.", "Daha yükseğe zıplarsın.", "Siper hasarın %85'ini keser.", "Yanık iki kat acıtır.", "Crit hasarı +%25.", "Canın %35'in altındayken hasar +%30.", "Kaçınma %30 daha çabuk dolar.", "Ağır vuruşun hasarı ve dengesi +%15.", "İksir iki kat çabuk içilir.", "Her 12 vuruşta 3 can.", "Yetenek %35 ihtimalle Ruh harcamaz.", "Öldürünce %15 ihtimalle bir Ruh.", "Kıl payı yakındakileri dondurur.", "Dokunulmamış düşmana ilk vuruş +%50.", "Kaçınma 3 kare daha uzun korur.", "Hasar +%25, can −%25."]
+enum TilsimAd: Int, CaseIterable { case catlakCan, kulKesesi, kanTasi, tuy, pasliHalka, korTanesi, ayKirigi, oluGoz, ruzgarDugumu, agirZincir, sisSisesi, aclik, yankiTasi, kemikZar, buzKalp, ilkKan, golgePelerin, olumYemini, yalanDisi, sessizYemin
+    static let adlar = ["ÇATLAK ÇAN", "KÜL KESESİ", "KAN TAŞI", "KARGA TÜYÜ", "PASLI HALKA", "KOR TANESİ", "AY KIRIĞI", "ÖLÜ GÖZ", "RÜZGAR DÜĞÜMÜ", "AĞIR ZİNCİR", "SİS ŞİŞESİ", "AÇLIK", "YANKI TAŞI", "KEMİK ZAR", "BUZ KALP", "İLK KAN", "GÖLGE PELERİN", "ÖLÜM YEMİNİ", "YALAN DİŞİ", "SESSİZLİK YEMİNİ"]
+    static let aciklar = ["Karşılama penceresi 2 kare uzar.", "Biçtiklerinden %25 fazla kül.", "Son Vuruş 10 can verir.", "Daha yükseğe zıplarsın.", "Siper hasarın %85'ini keser.", "Yanık iki kat acıtır.", "Crit hasarı +%25.", "Canın %35'in altındayken hasar +%30.", "Kaçınma %30 daha çabuk dolar.", "Ağır vuruşun hasarı ve dengesi +%15.", "İksir iki kat çabuk içilir.", "Her 12 vuruşta 3 can.", "Yetenek %35 ihtimalle Ruh harcamaz.", "Öldürünce %15 ihtimalle bir Ruh.", "Kıl payı yakındakileri dondurur.", "Dokunulmamış düşmana ilk vuruş +%50.", "Kaçınma 3 kare daha uzun korur.", "Hasar +%25, can −%25.", "Sana vuran, verdiği hasarın bir buçuk katını yer.", "Yetenek kullanmadıkça hasarın artar, 12 saniyede +%30."]
 }
 /// Kalıcı gelişim. Yeni alan eklenince eski kayıt da açılır (KeyedDecodingContainer.al).
 struct Kahraman: Codable, Equatable {
@@ -34,7 +34,7 @@ struct Kahraman: Codable, Equatable {
     var basladi = false
     var tur = 0, bitti = false                              // kaçıncı yolculuk; kral yenildi mi
     var kuyuRekor = 0, kuyuEsik = 0                         // Dipsiz Kuyu: geçilen en derin dalga, ödülü alınan son eşik
-    var bossOlum = [Int](repeating: 0, count: 12)           // bölüm başına boss'a yenilgi (5. yenilgide Sakin kip bir kez hatırlatılır)
+    var bossOlum = [Int](repeating: 0, count: BolumVeri.hepsi.count)           // bölüm başına boss'a yenilgi (5. yenilgide Sakin kip bir kez hatırlatılır)
     var imza: [String] = []                                 // tanıtılan düşman imzaları
     var duzen = 1                                           // yol ağacının düzeni: 0 olan eski kayıt harcadıklarını geri alır
     var iadeSoz: [Int] = []                                 // geri verilen [puan, taş]; oyuncuya bir kez söylenince silinir

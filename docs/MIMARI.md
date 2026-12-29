@@ -9,7 +9,7 @@ Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci
 
 | Klasör | İçinde |
 |---|---|
-| `Cekirdek/Dovus` | `TestAdim` (test odasının kuralları ve ölçümü) · `KuyuKayit` · `Dunya` (kare döngüsü) · `Oyuncu` · `Dusman` · `Vurus` · `Kurallar` (silahların kuralı ve ağacı) · `RuhYolu` (adak, çağıran, biriktiren) · `BossKural` (boss'ların tek fikirleri ve sahnesi) · `Mermiler` · `Etki` (durum, gölge vuruş, ahenk) · `Bolum` (karo, tuzak, arena, ödül) · `Harita` |
+| `Cekirdek/Dovus` | `TestAdim` (test odasının kuralları ve ölçümü) · `KuyuKayit` · `Dunya` (kare döngüsü) · `Oyuncu` · `Dusman` · `Vurus` · `Kurallar` (silahların kuralı ve ağacı) · `RuhYolu` (adak, çağıran, biriktiren) · `BossKural` (boss'ların tek fikirleri ve sahnesi) · `Gizli` (silah kapıları, halka, yuva) · `Mermiler` · `Etki` (durum, gölge vuruş, ahenk) · `Bolum` (karo, tuzak, arena, ödül) · `Harita` |
 | `Cekirdek/Veri` | bütün sayılar: hareket, silah, düşman, boss, his, ağaç (`AgacVeri`, `RuhVeri`, kuyu kümeleri `KumeVeri`), kahraman, haritalar |
 | `Cekirdek/Arayuz` | `Oyun` (ekran akışı, kayıt) · `DunyaCiz` (sahne, ışık) · `KuralCiz` (iz, dikiş, tempo, ısı…) · `BossCiz` (su, çan, karanlık, taç, anı…) · `Gosterge` · `Ekranlar` · `Kol` (Xbox) · `TestOdasi` (panel, akış) · `Deneme` (kare aracının sahneleri) |
 | `App` | `OyunView` (SpriteKit) · `Yonetici` (döngü, ses, titreşim) · `KolOkuyucu` (GameController) · `SesCalar` · `Titrestirici` |
@@ -53,16 +53,16 @@ Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci
 |---|---|
 | `veri` | süreler, görseller, boss imzaları, haritalar, ödüllerin bir kez bulunması |
 | `agac` | yol ağacı, yol puanı bütçesi, eski kaydın iadesi, kuyu kümeleri, Ruh yolunun üç biçimi |
-| `harita` | her durağa gerçek fizikle gidilir |
+| `harita` | her durağa gerçek fizikle gidilir; ana yol silah istemez, her silah kapısının ardında bir şey var; mühürler, kapıların karşılığı, iki son |
 | `tekrar` `iskence` | belirlenimcilik; rastgele düğme |
 | `maymun` | bütün oyun: rastgele dokunuş, kol, kapatıp açma (`KEZ=110` uzun hâli) |
 | `acemi [0-2]` | düşük isabetli bot ilk iki bölümde kaç kez düşer (tek başına çalıştırılır) |
 | `kuyu` | Dipsiz Kuyu: kurallar, kabuğuyla uçtan uca, altı bot iniş dağılımı |
 | `oda` | test odası: listeler veriden türer, kurallar tutar, yolculuğa yazmaz; yarım kalan kuyu inişi |
 | `dovus` `zorluk` `adil` | §9 ölçütleri, her saldırıdan kaçılabilirlik |
-| `boss` | 11 boss dövüşü, 11 silah × 4 tohum, süre ve kazanma; yetenekli ve yeteneksiz |
+| `boss` | 12 boss dövüşü, 11 silah × 4 tohum, süre ve kazanma; yetenekli ve yeteneksiz; Yeni Yolculuk + hareketleri |
 | `ekran` `kol` `kayit` | bütün menü hâlleri, Xbox tuşları, bozuk ve eski kayıt |
-| `sefer [usta] 1,2,3` | bot bütün oyunu oynar |
+| `sefer [usta] 1,2,3` | bot bütün oyunu oynar (süre hedefi 60–75 dk); iki usta sefer ek alanlardan geçip gerçek sona varır |
 
 ## Mac derlemesi
 `main`'e `[ipa]`'lı push iki Mac türünde (Apple ve Intel) birden sıraya girer, ilk biten yayımlar. Dört iPhone boyunda (SE 3, ada, büyük, çentik) ilk açılış, dövüş ve düğme düzeni çekilir; açılışın zaman çizgisi `gunluk.txt`'de. Uzun sürdüğü için ara sonuç hemen yayıma gider (`ara-arm64.txt`, `ara-x86_64.txt`, çekimler, `AcolyteOfDeath-aday.ipa`); telefona giden `AcolyteOfDeath.ipa` yalnız `SONUC: PASS`'ten sonra değişir. Dönmeyen benzetimci çağrısı süresinde kesilir, o telefon atlanır. İlk kareyi çizmeyen telefon `DENENEMEDİ` satırında yazar. İletiye `[ipa] [deneme]` yazılırsa aynı kod yeniden denenir, yayımdaki IPA değişmez. Derleme sürerken `main`'e bir şey gönderme: süreni iptal eder.

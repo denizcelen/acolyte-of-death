@@ -32,13 +32,15 @@ enum AgDepo {
 }
 final class Seferci {
     struct Olcu { var kare = 0, olum = 0, boss = 0, arena = 0, geri = 0, ziyaret = 0, bossKare = 0, kim: [String: Int] = [:] }
+    /// Tam rota isteğe bağlı üç yere de uğrar ve son mührün ardına geçer
+    static let tamRota = [(1, 2), (2, 2), (3, 2), (4, 2), (0, 3), (5, 3), (23, 1), (5, 2), (6, 2), (0, 8), (22, 1), (0, 4), (7, 2), (8, 2), (0, 7), (9, 2), (10, 2), (11, 3), (24, 2)]
     static let rota = [(1, 2), (2, 2), (3, 2), (4, 2), (0, 3), (5, 2), (6, 2), (0, 4), (7, 2), (8, 2), (0, 7), (9, 2), (10, 2), (11, 2)]
-    let O: Oyun, aglar: [String: Gezgin], tohum: Int, iz = ProcessInfo.processInfo.environment["IZ"] != nil
+    let O: Oyun, aglar: [String: Gezgin], tohum: Int, gezi: [(Int, Int)], iz = ProcessInfo.processInfo.environment["IZ"] != nil
     var s: Savasci, r: Rastgele, ayak = 0, olcu: [Int: Olcu] = [:], bitti = false, takildi = "", toplam = 0, notlar: [String] = []
     var G: Gezgin!, gAd = "", yol: [(Int, Gezgin.Kenar)] = [], hamle: Hamle? = nil, hk = 0, havada = false, ceza: [Int: Int] = [:], yasak = Set<String>()
     var amac = "", amacKare = 0, bekledi = 0, oldu = false, bolumKare = 0, sonDunya: ObjectIdentifier? = nil, savrul = 0, bosArena = 0, yolsuz = 0
-    init(_ aglar: [String: Gezgin], tohum: Int, dogru: Int, zorluk: Zorluk = .cirak) {
-        self.aglar = aglar; self.tohum = tohum; s = Savasci(dogru: dogru, tohum: UInt64(tohum)); r = Rastgele(UInt64(tohum) &* 7919 &+ 3)
+    init(_ aglar: [String: Gezgin], tohum: Int, dogru: Int, zorluk: Zorluk = .cirak, tam: Bool = false) {
+        gezi = tam ? Seferci.tamRota : Seferci.rota; self.aglar = aglar; self.tohum = tohum; s = Savasci(dogru: dogru, tohum: UInt64(tohum)); r = Rastgele(UInt64(tohum) &* 7919 &+ 3)
         var a = Ayarlar(); a.oyun.zorluk = zorluk; O = Oyun(ayar: a, tohum: UInt64(tohum) &* 131 &+ 9); O.yeniYolculuk()
     }
     var no: Int { O.w.sahne - 100 }
@@ -65,7 +67,7 @@ final class Seferci {
         return r
     }
     func yeniYer() {
-        if Seferci.rota[ayak].0 != no, ayak + 1 < Seferci.rota.count, Seferci.rota[ayak + 1].0 == no { ayak += 1 }
+        if gezi[ayak].0 != no, ayak + 1 < gezi.count, gezi[ayak + 1].0 == no { ayak += 1 }
         if gAd.split(separator: "_").first.map({ Int($0)! }) != no { bolumKare = 0; yasak = []; olcu[no, default: Olcu()].ziyaret += 1 }
         gAd = ""; yol = []; hamle = nil; ceza = [:]; amac = ""
     }
@@ -134,7 +136,7 @@ final class Seferci {
             case .kirik where q.durum == 0: l.append(("kirik\(n)", G.dugum.indices.filter { abs(piksel(G.dugum[$0].x) - q.x) < 34 + q.g * 8 && abs(piksel(G.dugum[$0].y) - q.y) < 18 }, true))
             case .sunak: if !k.sunaklar.contains("\(no).\(q.no)") || (w.o.iksir == 0 && w.o.can * 2 < w.nit.can) || (k.seviye < Kahraman.enCokSeviye && k.kul > Kahraman.bedel(k.seviye) * 2) { l.append(("sunak\(n)", cevre(q.x, q.y), true)) }
             case .kul: l.append(("kul\(n)", cevre(q.x, q.y, 20), true))
-            case .kapi where Seferci.rota[ayak].0 == no ? q.no == Seferci.rota[ayak].1 : q.hedef == Seferci.rota[ayak].0: l.append(("kapi\(n)", cevre(q.x, q.y, 34), false))
+            case .kapi where gezi[ayak].0 == no ? q.no == gezi[ayak].1 : q.hedef == gezi[ayak].0: l.append(("kapi\(n)", cevre(q.x, q.y, 34), false))
             default: break
             }
         }
@@ -208,11 +210,11 @@ final class Seferci {
     }
 }
 extension Harita { func dikenMi(_ x: Int, _ y: Int) -> Bool { deger(.diken, x, y + px(1), px(3), px(8)) } }
-func seferDenetle(_ kok: String, tohumlar: [Int], dogru: Int, ayrinti: Bool) -> [Seferci] {
+func seferDenetle(_ kok: String, tohumlar: [Int], dogru: Int, ayrinti: Bool, tam: Bool = false) -> [Seferci] {
     if let m = try? String(contentsOfFile: kok + "/Kaynak/gorsel.txt", encoding: .utf8) { var y: [String: String] = [:]; for q in m.split(separator: "\n") { let p = q.split(separator: " "); if p.count > 1 { y[String(p[0])] = String(p[1]) } }; Seferci.atlasi = y }
     let t0 = Date(), A = AgDepo.hepsi(kok); print("   ağlar \(String(format: "%.1f", Date().timeIntervalSince(t0))) sn")
     var r = [Seferci?](repeating: nil, count: tohumlar.count); let k = NSLock()
-    DispatchQueue.concurrentPerform(iterations: tohumlar.count) { i in let s = Seferci(A, tohum: tohumlar[i], dogru: dogru); s.oyna(); k.lock(); r[i] = s; k.unlock() }
+    DispatchQueue.concurrentPerform(iterations: tohumlar.count) { i in let s = Seferci(A, tohum: tohumlar[i], dogru: dogru, tam: tam); s.oyna(); k.lock(); r[i] = s; k.unlock() }
     let l = r.map { $0! }
     for s in l { print("   tohum \(s.tohum): \(s.bitti ? "bitti" : "KALDI · " + s.takildi) · \(s.toplam / 3600) dk · seviye \(s.O.kah.seviye) · ölüm \(s.O.kah.olum) · silah \(s.O.kah.takili) +\(s.O.kah.silahSeviye[s.O.kah.takili[0]])"); if ayrinti { for n in s.notlar { print("      ", n) } } }
     for v in BolumVeri.hepsi { let m = l.compactMap { $0.olcu[v.no] }; if m.isEmpty { continue }; func ort(_ f: (Seferci.Olcu) -> Int) -> String { String(format: "%.1f", Double(m.map(f).reduce(0, +)) / Double(m.count)) }; var kim: [String: Int] = [:]; for q in m { for (a, b) in q.kim { kim[a, default: 0] += b } }

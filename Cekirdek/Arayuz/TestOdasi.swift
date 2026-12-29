@@ -20,7 +20,7 @@ extension Oyun {
     func testIstek() {
         w.kahDegisti = false; guard let i = w.istek else { return }; w.istek = nil
         switch i {
-        case .gecis(let b, let k): if b < KuyuVeri.ilkBolum { karart { [self] in bolumeGir(b, kapi: k, tasi: true) } }
+        case .gecis(let b, let k): if BolumVeri.varMi(b) { karart { [self] in bolumeGir(b, kapi: k, tasi: true) } }
         case .dinlen(let s): dinlen(s)
         case .sonSahne: karart { [self] in testBasla() }
         case .lutuf, .kuyuKat: break
@@ -41,7 +41,7 @@ extension Oyun {
     /// Listeden çıkan seçimler kurulumdan da düşer
     private func testSuz() {
         let t = Set(testGruplar.flatMap(\.turler)), b = testBosslar; degis { $0.test.turler = $0.test.turler.filter { BolumVeri.turAd[$0].map(t.contains) == true }; if $0.test.turler.isEmpty { $0.test.turler = ["kukla"] }; $0.test.grup = 0; $0.test.kural.saldiri = -1; $0.test.kural.saldiriTur = ""; if let i = b.first, !b.map(\.kod).contains($0.test.boss) { $0.test.boss = i.kod; $0.test.evre = 1 } }
-        if !testGordu(ayar.test.bolum) { degis { $0.test.bolum = $0.kah.gezilen.keys.compactMap(Int.init).filter { $0 < KuyuVeri.ilkBolum }.min() ?? 0; $0.test.yer = 0 } }
+        if !testGordu(ayar.test.bolum) { degis { $0.test.bolum = $0.kah.gezilen.keys.compactMap(Int.init).filter(BolumVeri.varMi).min() ?? 0; $0.test.yer = 0 } }
         testElde()
     }
     /// Test kahramanının elindekiler: her şey (yeni eklenen silah da kendiliğinden) ya da yalnız yolculukta bulunanlar
@@ -105,7 +105,8 @@ extension Oyun {
         u.yazi(q.ad, 262, 40, "k"); u.yazi(q.bolum.map { BolumVeri.hepsi[$0].ad } ?? "DÜZ ODA", 262, 54, "s")
         u.yazi("EVRE", 262, 76, "s"); for e in 1...q.evreler { u.dugme("\(e)", 300 + (e - 1) * 31, 72, 28, 20, sec: min(t.evre, q.evreler) == e) { [self] in degis { $0.test.evre = e } } }
         u.yazi("YALNIZ BU SALDIRI", 262, 102, "s"); testSaldiriSec(u, 262, 116, 168, q.turler)
-        u.metin("Kendi arenasında başlar. Son evreler azalmış canla gelir.", 262, 172, 168, "s", ara: 12)
+        u.dugme("YOLCULUK +: \(t.kural.ileri ? "AÇIK" : "KAPALI")", 262, 164, 168, 20, sec: t.kural.ileri) { [self] in degis { $0.test.kural.ileri.toggle() } }
+        u.metin(t.kural.ileri ? "Boss bir hareket daha bilir." : "Kendi arenasında başlar. Son evreler azalmış canla gelir.", 262, 188, 168, "s", ara: 12)
     }
     /// Yalnız seçilen saldırı: ileri geri düğmeleri, işareti ve cevabı
     private func testSaldiriSec(_ u: Ui, _ x: Int, _ y: Int, _ en: Int, _ turler: [DusmanTur]) {
@@ -162,7 +163,7 @@ extension Oyun {
     }
     private func testBolum(_ u: Ui) {
         let t = ayar.test, boss = BolumVeri.hepsi[t.bolum].arenalar.contains(where: \.boss)
-        for v in BolumVeri.hepsi.prefix(KuyuVeri.ilkBolum) { let i = v.no, g = testGordu(i); u.dugme(g ? v.ad : "GÖRÜLMEDİ", 14 + i % 2 * 137, 38 + i / 2 * 26, 134, 23, sec: t.bolum == i, acik: g) { [self] in degis { $0.test.bolum = i; if $0.test.yer == 2, !v.arenalar.contains(where: \.boss) { $0.test.yer = 0 } } } }
+        for (n, v) in BolumVeri.yolculuk.enumerated() { let i = v.no, g = testGordu(i); u.dugme(g ? v.ad : "GÖRÜLMEDİ", 14 + n % 2 * 137, 37 + n / 2 * 22, 134, 20, sec: t.bolum == i, acik: g) { [self] in degis { $0.test.bolum = i; if $0.test.yer == 2, !v.arenalar.contains(where: \.boss) { $0.test.yer = 0 } } } }
         u.yazi("NEREDEN", 296, 40, "s"); for (i, a) in TestVeri.yerAd.enumerated() { u.dugme(a, 296, 54 + i * 26, 134, 23, sec: t.yer == i, acik: i < 2 || boss) { [self] in degis { $0.test.yer = i } } }
         u.metin("Seçtiğin silah ve gelişimle. Kapılar açık, yolculuğun değişmez.", 296, 138, 134, "s", ara: 12)
     }

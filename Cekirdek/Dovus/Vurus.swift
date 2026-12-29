@@ -76,12 +76,14 @@ extension Dunya {
         if k.karsilik { kat(nit.karsilik); if etiket.isEmpty { etiket = "KARŞILIK" } }
         if ad.yetenek { kat(nit.yetenek) }
         if nit.tilsim.contains(.oluGoz) && o.can * 100 < nit.can * 35 { kat(100 + nit.buyut(30, Kume.adak)) }
+        if nit.tilsim.contains(.sessizYemin) { kat(100 + nit.buyut(GizliVeri.yeminEn, .biriktiren) * o.yemin / GizliVeri.yeminSure) }
         if nit.tilsim.contains(.ilkKan) && q.can == q.enCok { kat(100 + nit.buyut(50, .sirt)) }
         if q.durum[2] > 0 { kat(100 + 7 * q.kanYigin) }
         var kirilma = false
         if q.durum[1] > 0 && (h.sinif == .agir || h.sinif == .sonVurus) { kat(150); kirilma = true; d[i].durum[1] = 0; etiket = "KIRILMA" }
         if q.durum[3] > 0 { denge = denge * 150 / 100 }
         if crit { kat(nit.crit); olcum.crit += 1; if etiket == "PUSU" && nit.etki.contains(.sessizAdim) { kat(300 * 100 / nit.crit) } }
+        if q.uyku, q.tur == .yalan { kat(ImzaVeri.yalanPusu); etiket = "YALANI BİTTİ" }
         if v.kabuk > 0 && q.hal != .sersem && !q.im.silahsiz { kat(100 - v.kabuk) }
         if q.im.zirh > 0 && q.hal != .sersem { kat(100 - ImzaVeri.zirhKes) }
         if q.im.donuk { kat(100 - ImzaVeri.heykelHasar); denge = denge * ImzaVeri.heykelDenge / 100 }
@@ -261,7 +263,7 @@ extension Dunya {
         let e = [14, 22, 32, 0, 40][s.rawValue] * [100, 55, 25, 10, 5, 5][min(5, ayni)] / 100
         ruhEkle(e * nit.ruh / 100)
     }
-    func ruhEkle(_ e: Int) { let once = o.ruh / 100; tasir(o.ruh + e - OyuncuVeri.ruhEnCok); o.ruh = min(OyuncuVeri.ruhEnCok, o.ruh + e); if o.ruh / 100 > once { ses("ruh", perde: 90 + 6 * (o.ruh / 100)) } }
+    func ruhEkle(_ e: Int) { if sustu { return }; let once = o.ruh / 100; tasir(o.ruh + e - OyuncuVeri.ruhEnCok); o.ruh = min(OyuncuVeri.ruhEnCok, o.ruh + e); if o.ruh / 100 > once { ses("ruh", perde: 90 + 6 * (o.ruh / 100)) } }
 
     // MARK: düşmanın vuruşu. true = sonuçlandı (değdi, karşılandı ya da kaçıldı)
     func saldiriDeger(_ k: Kutu, isaret: Isaret, hasar: Int, agir: Bool, x: Int, sahip: Int?, mermi: Int? = nil, ozel: OzelEtki? = nil) -> Bool {

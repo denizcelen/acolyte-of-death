@@ -10,7 +10,7 @@ Sayılar başlangıç değeridir. **Her tür oyuncuya tek bir soru sorar**; soru
 - Bir imza ilk görüldüğünde adı ve cevabı bir kez yazılır (`Kahraman.imza`). Aynı arenada en çok bir **yeni** imza oynanır, ikincisi bekler. Bir yakın bir uzak saldırgan kuralı sürer.
 - **Yerli kuralı** (`ImzaVeri.yerli`): bir tür en çok iki bölümün yerlisi; her bölümde düşmanların en az üçte biri yerli (bölüm 10 karışık). On bölgesel tür yalnız kendi bölümünde ve kuyuda çıkar.
 
-## Düşmanlar (32 tür + kukla; sayılar `Veri/DusmanVeri.swift`, `YeniDusmanVeri.swift`, `BolgeDusmanVeri.swift`)
+## Düşmanlar (34 tür + kukla; sayılar `Veri/DusmanVeri.swift`, `YeniDusmanVeri.swift`, `BolgeDusmanVeri.swift`)
 Hazırlık karesi ve işaret: ◆ karşılanır · ✖ kaç · ▼ zıpla · ◯ hazırlığını boz · ⛓ tutar (kaç ya da silah değiştir). Düşmanın silah izi aynı dili konuşur: kemik beyazı ◆, turuncu ✖, lila ▼.
 | Yurdu | Düşman · can (HV) | Sorusu | Saldırılar |
 |---|---|---|---|
@@ -75,6 +75,12 @@ Hazırlık karesi ve işaret: ◆ karşılanır · ✖ kaç · ▼ zıpla · ◯
 | 10 | **Yansıma** 10 | Hareketini ters yapar; duvara, çukura, kapana sürülürse çatlar | vuruş 28◆ | Onu kendi hatana sürebilir misin? |
 | 11 | **Soytarı** 10 | Üç bıçak çevirir; karşıladığın sana geçer, sonraki vuruşunla geri gider | atış 34◆ · yaylım 44◆ · tekme 26◆ | Bıçakları çalabiliyor musun? |
 
+**İsteğe bağlı iki alanın yerlileri** (yalnız orada, kuyuda da yok):
+| Bölüm | Düşman · can (HV) | İmza | Saldırılar | Sorusu |
+|---|---|---|---|---|
+| 22 | **Yalan Sandık** 13 | Sandık gibi bekler; kapağı nefes alır | ısırma 34✖ · yutma 46⛓ · tükürme 36◆ | Bu sandık gerçek mi? |
+| 23 | **Suskun** 13 | Çevresine halka serer ◯: içinde yetenek çalışmaz, Ruh dolmaz | avuç 32◆ · etek 36▼ · susturma 74◯ | Yeteneksiz dövüşebiliyor musun? |
+
 ### Seçkinler
 **Yolculukta** bölüm 4'ten başlayarak bölüm başına bir **adlı seçkin** (`seckin` satırı, `Haritalar.swift`): canı huyunun üstüne ×1,3, ödülü dövme taşı + kül; bir kez biçilir, geri gelmez. 4 **Kopuk Halka** (zincirci, öfkeli) · 5 **Kırağı** (buz şövalyesi, zırhlı) · 6 **Kara Zıpkın** (zıpkıncı, ruh emen) · 7 **Sol El** (cellat, öfkeli) · 8 **Kırk Kemik** (yığın, lanetli) · 9 **Suskun Nöbet** (muhafız, zırhlı) · 10 **Yarım Yüz** (düellocu, ruh emen) · 11 **İlk Çırak** (çırak, öfkeli).
 
@@ -96,7 +102,26 @@ Saldırılar `Veri/BossVeri.swift`, kuralın sayıları ve ekran satırları `Ve
 | **Ayna** (bölüm 10) | **Anılar:** can değil doğru cevap bitirir | yedi anı, her biri iki doğru cevap ister; yanlış cevapta anı sıranın sonuna geçer | eski boss'ların birer hareketi: ◆ ✖ ▼ ◯ ⛓ |
 | **Ölümsüz Kral** 490 | **Üç taç:** canı eşikte durur, taç kopmadan inmez | ◆ taç vuruşunu karşıla → ◯ taç hazırlığını boz → son taç yalnız Büyük Hasat ile kopar (canı bitince her isabet Ruh doldurur) | üçlü 32◆ · indirme 48✖ · süpürme 40▼ · mızraklar 42▼ · kaybolma 60◆ · yağmur 46◆ · sahte 64◆ · hüküm 60✖ |
 
-- **İmza hareket paylaşılmaz:** kaybolma yalnız Kont'un, yer dalgası yalnız Örs Kardeşler'in, sahte hazırlık yalnız Gölge'nin. Kral hepsini ödünç alır, Ayna hatırlar. Denetim: `DusmanSatir.imzalar`, `test veri`.
+| **Taçsız** (24, gerçek son) 480 | **Dört mühür:** her çeyrekte bir mühür kırılır, onu taşıyan boss'un kuralı geri gelir | çan: her vuruş tempoda → su: basamağa ya da buza çık → gölge: karanlıkta sesi dinle → fırtına: ekranı aşan atılışını karşıla | mühre göre: üçlü ◆ · halka ▼ · buz ✖ · dua ◯ · kaybolma ◆ · indirme ✖ · şimşek ✖ · hüküm ✖ |
+
+### Yeni Yolculuk + (29 Ara)
+Her boss yalnız burada gelen bir hareket öğrenir (`BossVeri` `.kos(.yeni)`; arka arkaya gelenler `.sur("ad")`). Test odasında BOSS sekmesindeki "YOLCULUK +" ile açılır.
+| Boss | Yeni hareket |
+|---|---|
+| Mezar Bekçisi | fenerini yere vurur ▼, kalkarken savurur ◆ |
+| Ölmeyen Kont | sisten çıkıp karşılanan vuruşun ardından hemen atılır ✖ |
+| Örs Kardeşler | abi örsü iki kez indirir ✖✖; kardeş zinciri artık bırakmaz ⛓ |
+| Ocak Anası | kolu gider ve döner ▼▼ |
+| Zangoç | aralarında yarım vuruş olan üç halka ▼ |
+| Başrahip | ruh topunun ardından buz: önce karşıla, sonra çekil |
+| Celladın Gölgesi | uzun bekletip indirir ✖, ardından balta ◆ |
+| Fırtına Atlısı | geçer, döner, bir daha sürer ◆◆ |
+| Eski Çırak | silahını senden erken değiştirir ve değiştirince koşarak vurur ◆ |
+| Ayna | sekizinci anı: Eski Çırak |
+| Ölümsüz Kral | arkanda belirir ve tutar ⛓ |
+| Taçsız | iki hüküm art arda ✖✖; sahte vuruşun ardından kaybolur; son mühürde su da yükselir |
+
+- **İmza hareket paylaşılmaz:** kaybolma yalnız Kont'un, yer dalgası yalnız Örs Kardeşler'in, sahte hazırlık yalnız Gölge'nin. Kral hepsini ödünç alır, Ayna hatırlar, Taçsız mühürlerin sahiplerinden alır. Denetim: `DusmanSatir.imzalar`, `test veri`.
 - **Öğretme:** ilk 15 saniyede kuralı gösteren saldırı önce gelir ve vuruşlar az acıtır; her evre başında tek satır yazı.
 - **Yenilgi:** basınca ya da kendiliğinden boss kapısının önünde, en çok 3 saniyede yeniden. Üçüncü yenilgide ipucu, beşincide Sakin kip hatırlatması.
 - **Sahne** (su, baca, raf, çan, karanlık) `BossSahne`'de: bölüm, kuyu ve test odasında aynı yoldan kurulur, dövüş bitince kalkar. Ayna Dipsiz Kuyu'nun listesinde değil.

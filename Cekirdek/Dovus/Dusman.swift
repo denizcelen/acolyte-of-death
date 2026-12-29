@@ -279,6 +279,7 @@ extension Dunya {
         }
         if d[i].hal == .saldiri && k >= s.boy {
             if let z = s.zincir, d[i].degdi, o.hal != .olu, testSaldiri(i) == nil { d[i].sIdx = z; saldiriBasla(i); return }
+            if let z = s.ardil, o.hal != .olu, let n = v.saldirilar.firstIndex(where: { $0.gorsel == z && $0.kosul == .yok && $0.evre.contains(d[i].evre) }) { d[i].sIdx = n; saldiriBasla(i); return }
             d[i].ofke = false; d[i].bekleme = v.boss ? max(4, s.bekleme - 4 * d[i].evre) + rast.arasi(0, 26 - 5 * d[i].evre) : s.bekleme + rast.arasi(0, 40); gec(i, .dolan)
         }
     }

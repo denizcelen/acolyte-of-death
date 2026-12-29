@@ -38,8 +38,10 @@ struct Oyuncu {
     var duvar = 0, duvarSayac = 0, duvarKilit = 0, ciftHak = true, gecZemin = 0, kayY = 0, bakis = 0
     var guvenX = 0, guvenY = 0, guvenYon = 1
     var kilit = 0, kilitYon = 0      // kapıdan yürürken girdi kapalı
-    var yavas = 0                    // düşman büyüsü
+    var yavas = 0, sus = 0           // düşman büyüsü; sus: Suskun ağzını kapattı
+    var yemin = 0                    // SESSİZLİK YEMİNİ: yeteneksiz geçen süre
     var tutan = 0, tutHasar = 0      // ⛓ tutan düşman; kurtulamazsa yiyeceği hasar
+    var halka = 0, halkaKare = 0     // zincirin çektiği ruh halkası (Gizli.swift)
     // ağaç
     var kalkan = false, ardKarsila = 0, borc = 0, borcSure = 0, duzunVar = true, zirhHak = true
     // Ruh yolu (RuhYolu.swift): adak bekleyişi, geri gelecek can ve süresi · taşan Ruh, tutulan yangın, Hasat'ın gücü (yüzde)
@@ -143,6 +145,7 @@ extension Dunya {
         // fener: savunurken, kaçarken verilen emir hareketi kesmez
         if o.silah == .fener, n == .hafif || n == .agir || n == .kaldir, [.kacin, .karsila, .siper].contains(o.hal) { o.saldiriN = nil; hayaletEmir(n); return }
         guard olur(n) else { return }
+        if o.silah == .zincir, n == .kaldir || n == .hafif && !o.yerde, halkaTut() { return }
         if o.silah == .tabut, o.hal == .siper, o.sakli > 0, n == .hafif || n == .agir { tabutSal(); return }
         switch n {
         case .zipla: ziplaDene()
@@ -185,8 +188,8 @@ extension Dunya {
         let s = o.silah, h = SilahVeri.tablo[s.rawValue][ad.rawValue]
         if ad == .yet2 && !nit.yet2[s.rawValue] { o.saldiriN = nil; ses("bos"); return }
         if !o.yerde && (s == .tokmak && ad == .yet1 || s == .mizrak && ad == .yet2) { return }      // yere basınca çıkar (saklanır)
-        guard let kan = kanBedel(h.bedel) else { o.saldiriN = nil; if o.saldiriYas < 2 { ses("bos"); efekt("parilti", o.x, o.y + px(52), 1, 1) }; return }
-        o.saldiriN = nil
+        guard let kan = kanBedel(h.bedel) else { o.saldiriN = nil; if o.saldiriYas < 2 { ses("bos"); efekt("parilti", o.x, o.y + px(52), 1, 1); if sustu { soz("SUSKUN", o.x, o.y + px(58)) } }; return }
+        o.saldiriN = nil; o.yemin = 0
         let is_ = isi(s, ad), tutsak = o.hal == .tutulu, bedava = nit.tilsim.contains(.yankiTasi) && rast.yuzde(nit.buyut(35, .biriktiren))
         let dogru = tutsak || is_ == .kurtul && kacilacakVar([.kac, .tut]) || s == .tokmak && ad == .yet2 && kacilacakVar([.zipla])
         let odenen = bedava ? 0 : min(o.ruh, h.bedel); if !bedava { o.ruh -= odenen; if kan > 0 { canVer(kan); ses("adak"); parcaSac(o.x, o.y + px(26), 10, .lila, 0, guc: 2) } }      // kanla ödenen kısım geri gelmez
@@ -315,7 +318,7 @@ extension Dunya {
     /// Yer, köşe hakkı, duvar, çift sıçrama; aşağı basılıysa platformdan in
     func ziplaDene() {
         if o.yerde, o.gy < 0, platformda || harita?.altindaki(o.x, o.y, px(6)) == .tek { o.saldiriN = nil; o.gecZemin = 12; o.y -= 256; o.zem = zeminAl(o.x, o.y, px(7), tek: false); o.hal = .hava; o.kare = 0; o.vy = -300; return }
-        if sirikla() { return }
+        if yuvaZipla() || sirikla() { return }
         if o.yerde || o.koseSayac > 0 { o.saldiriN = nil; zipla(); return }
         if o.duvarSayac > 0, nit.duvar {
             o.saldiriN = nil; let y = o.duvar != 0 ? -o.duvar : -o.yon; izKopar(); o.hal = .hava; o.kare = 0; o.vy = OyuncuVeri.duvarZipla; o.vx = y * OyuncuVeri.duvarItis; o.yon = y; o.duvarKilit = 9; o.duvarSayac = 0; o.duvar = 0; o.havaZincir = 0; o.ciftHak = true
@@ -346,7 +349,7 @@ extension Dunya {
     // MARK: kare adımı
     func oyuncuAdim() {
         if o.hakDolum > 0 { o.hakDolum -= 1; if o.hakDolum == 0 { o.hak += 1; if o.hak < nit.kacinHak { o.hakDolum = nit.kacinDolum } } } else if o.hak < nit.kacinHak { o.hakDolum = nit.kacinDolum }
-        for k in [\Oyuncu.dokunulmaz, \.critHazir, \.gecisCrit, \.gecisBekle, \.karsilik, \.koseSayac, \.konma, \.duvarSayac, \.duvarKilit, \.gecZemin, \.yavas, \.borcSure, \.ardKarsila] where o[keyPath: k] > 0 { o[keyPath: k] -= 1 }
+        for k in [\Oyuncu.dokunulmaz, \.critHazir, \.gecisCrit, \.gecisBekle, \.karsilik, \.koseSayac, \.konma, \.duvarSayac, \.duvarKilit, \.gecZemin, \.yavas, \.sus, \.borcSure, \.ardKarsila] where o[keyPath: k] > 0 { o[keyPath: k] -= 1 }
         if o.kayY != 0 { o.kayY = o.kayY > 0 ? max(0, o.kayY - 700) : min(0, o.kayY + 700) }
         if o.kilit > 0 { o.kilit -= 1; o.gx = o.kilitYon }
         if o.zincirSayac > 0 { o.zincirSayac -= 1; if o.zincirSayac == 0 { o.zincir = 0 } }
@@ -391,7 +394,7 @@ extension Dunya {
         case .dinlen: o.vx = 0; o.kare += 1
         case .tutulu: tutAdim()
         }
-        fizik()
+        halkaAdim(); fizik()
         if o.canSayac > 0 { o.canSayac -= 1 } else if o.gecikenCan > o.can { o.gecikenCan = max(o.can, o.gecikenCan - 2) }
     }
     func fizik() {

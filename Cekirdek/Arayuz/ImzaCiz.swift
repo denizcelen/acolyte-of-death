@@ -10,7 +10,7 @@ extension Dunya {
         case .madenci where q.im.asili && [.dolan, .yaklas].contains(q.hal): return "madenci_asili_\(q.yururken ? q.yuruKare / 9 % 2 : 0)"
         case .nobetci where q.im.donuk: return "nobetci_heykel_0"
         case .ipteki where q.im.asili && [.dolan, .yaklas].contains(q.hal): return "ipteki_asili_\((kare + q.no * 17) / 22 % 2)"
-        case .kazmaci, .tazi: return nil
+        case .yalan where q.uyku: return "sandik_\((kare + q.no * 37) % ImzaVeri.yalanNefes < 14 ? 1 : 0)"      // kapağı arada nefes alır
         default: return nil
         }
     }
@@ -67,6 +67,10 @@ extension Dunya {
             }
             if q.tur == .agitci, q.hal == .saldiri, q.s.ozel == .dirilt, q.kare < q.s.hazirlik, let a = imz.olenler.first(where: { $0.no == q.im.hedef }) {      // hangi ölü kalkacak
                 let ax = ex(a.x), ay = ey(a.y), g = 14 * q.kare / max(1, q.s.hazirlik); noktalar(&l, X, Y - 34, ax, ay - 6, 0x9060c8, 0xf0d8ff, kavis: 18); l.append(.kutu(ax - g, ay - 1, g * 2, 2, 0xc494f0)); for i in 0..<3 { let h = (kare + i * 13) % 34; l.append(.kutu(ax - 9 + i * 8, ay - 3 - h, 2, 4, 0xe2fffa, saydam: 90 - h * 2)) }
+            }
+            if susturur(q) {      // susturan halka: içinde Ruh işareti sönük
+                let r = ImzaVeri.susUzak, dolu = q.hal == .saldiri && q.s.ozel == .sus && q.kare < q.s.hazirlik ? 64 * q.kare / max(1, q.s.hazirlik) : 0
+                for n in 0..<64 { let a = n * 2 + kare / 8 % 2, x = X + Dunya.dalga(a + 32) * r / 256, y = Y - 26 + Dunya.dalga(a) * r * 6 / 2560 - 0, on = n < dolu; l.append(.kutu(x, y, on ? 3 : 2, on ? 3 : 1, on ? 0xf0d8ff : 0x9060c8, saydam: on ? 95 : 55)) }
             }
             if q.tur == .usak, q.hal == .saldiri, q.s.ozel == .kanIc, q.kare < q.s.hazirlik, let a = d.first(where: { $0.no == q.im.hedef && $0.canli }) { noktalar(&l, ex(a.x), ey(a.y) - a.v.govde.y1 / 2, X + q.yon * 6, Y - 32, 0x9a2b5e, 0xf0a8d0, kavis: 12) }
             if q.tur == .yigincik, q.im.sayac > ImzaVeri.birlesBas / 2, let a = d.first(where: { $0.no == q.im.hedef && $0.canli }), q.no < a.no { noktalar(&l, X, Y - 14, ex(a.x), ey(a.y) - 14, 0x9c93a4, 0xf7f0dc, kavis: 10) }

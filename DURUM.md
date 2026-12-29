@@ -1,5 +1,7 @@
 # 📍 DURUM (en yeni üstte; kısa tut)
-**Büyük güncelleme (`docs/PLAN.md`): Aşama 5 (yol ağacı) yazıldı, Deniz'in onayı bekleniyor.** Sıradaki: Aşama 6 (haritalar), onaydan sonra. Aşama 1–5'in **hiçbir şeyi denenmedi**: yalnız kod derlendi, yeni görsellerin sayfasına bakıldı. Test, bot ölçümü, kare çekimi, IPA ve APK yok (Deniz: yedi aşama bitince bir kez).
+**Büyük güncelleme (`docs/PLAN.md`): Aşama 6 (haritalar) yazıldı, Deniz'in onayı bekleniyor.** Sıradaki: Aşama 7 (toparlama), onaydan sonra. Aşama 1–6'nın **hiçbir şeyi denenmedi**: yalnız kod derlendi, yeni görsellerin sayfasına bakıldı. Test, bot ölçümü, kare çekimi, IPA ve APK yok (Deniz: yedi aşama bitince bir kez).
+- **Aşama 6 · haritalar:** 11 bölümün ana yolu uzadı (yeni karşılaşma, yerlinin öğretildiği oda, platform bölümü, gizli yer; sunak ile boss arası aynı). **15 silah kapısı:** on yeni silahın her biri eski bölümlerde en az bir gizli yer açar, hiçbiri ana yolda gerekmez. **İki isteğe bağlı alan:** Kemiklik (Sığınak'ın altı; Yalan Sandık, tılsım Yalan Dişi) ve Sessiz Kule (Donuk Avlu'nun sonu; Suskun, tılsım Sessizlik Yemini). **Dört mühür:** üçü sarayı, dördü Kral'ın ardını açar; orada yeni boss **Taçsız** (dört evre, dört eski boss'un kuralı) ve gerçek son. **Yeni Yolculuk +:** her boss'a yalnız orada gelen bir hareket; test odasında da açılır. `docs/BOLUMLER.md`, `docs/DUSMANLAR.md`
+- **Aşama 6'da ölçülmeyen:** yolların süresi (hedef %15–25 uzun; harita dosyasında oda uzunlukları bölüme göre %7–30, çoğunda %16–22 arttı, gizli yerler dahil; botun süresi ölçülmedi), her yere fizikle ulaşılması, silah kapılarının açılması, Taçsız'ın canı ve süresi, yeni hareketlerin zorluğu, iki yeni düşman, 4 yeni ses (kulakla dinlenmedi), `sefer` tohum 5 (bölüm 10 baştan değişti, düzelip düzelmediği bilinmiyor). **Yazıldı, çalıştırılmadı:** `harita` (silahlı gezgin, mühürler, iki son), `boss` (Taçsız, Yolculuk +), `imza`, `oda`, `adil`, `sefer` (60–75 dk ve gerçek sona giden tam sefer).
 - **Aşama 5 · yol ağacı:** 54 düğüm → **36, hepsi davranış**; her birinin simgesi ve dokunmadan okunan sözü var. Yüzdeler niteliklere, durum etkileri özlere, silah yankısı +3 dövmeye geçti. Seviye 40'ta 24 yol puanı (13 seviyeden, 11 boss'tan). **Ruh yolu baştan:** Adak, Çağıran, Biriktiren. Eski kayıt harcadığı puanı, taşı ve külü geri alır, bir kez söylenir. Kuyuda güçler on kümede toplanır, ikincisi bütün kümeyi %35 büyütür. `docs/GELISIM.md`, `docs/BOLUMLER.md`
 - **Aşama 5'te ölçülmeyen:** nitelik yüzdeleri, adağın bedeli, hayaletlerin hasarı, kabuğun yumuşatması, yangının süresi, kümenin %35'i ve kuyu derinliğine etkisi; 5 yeni ses (kulakla dinlenmedi). **Yazıldı, çalıştırılmadı:** `test/calistir.sh agac` (ağaç, puan bütçesi, iade, kümeler, üç biçim).
 - **Aşama 4 · düşmanlar:** eldeki 22 türün her birine tek imza ve tek cevap (çukur, kapan, gölge, patlama ve şimşek düşmana da işler). **On yeni tür**, her biri yalnız kendi bölümünde: Kan Uşağı, Körükçü, Asılı Madenci, Donmuş Nöbetçi, Dipteki, İpteki, Yıldırımcı, Sancaktar, Yansıma, Soytarı. Bölüm 4–11'de birer **adlı seçkin**. Kuyu havuzlarına hepsi girdi. İlk görülen imzanın adı ve cevabı bir kez yazılır. `docs/DUSMANLAR.md`
@@ -26,9 +28,9 @@
 - [ ] Deniz ve deneyenler: geri bildirim (vuruş hissi, düğmeler, zorluk, ses, Xbox kolu). Açılış ekranının sol üstündeki sürüm numarası hangi derleme olduğunu söyler.
 
 ## Ne var
-- **Dünya:** Sığınak + 11 bağlı bölüm, 7 görünüş, sunak (dinlen, seviye, ağaç, donanım, dövme, geçiş), kestirme, geri alınan kül, mühürlü saray kapısı, yeni yolculuk. `docs/BOLUMLER.md`
+- **Dünya:** Sığınak + 11 bağlı bölüm, iki isteğe bağlı alan, gerçek sonun arenası, 7 görünüş, sunak (dinlen, seviye, ağaç, donanım, dövme, geçiş), kestirme, geri alınan kül, mühürlü saray kapısı, yeni yolculuk. `docs/BOLUMLER.md`
 - **Dövüş:** 11 silah × 16 hareket (2 özel yetenek dahil), her silahın kendi kuralı ve ağacı, geçiş vuruşu, Ruh İptali, Büyük Hasat, Son Vuruş, karşılık, ahenk, 4 öz ve durum birleşimleri, duvar ve çift zıplama. `docs/DOVUS.md`
-- **Düşman:** 32 tür (10'u bölgesel), 8 adlı seçkin, 11 boss dövüşü (12 boss). `docs/DUSMANLAR.md` · **Gelişim:** 40 seviye, 36 düğüm, 18 tılsım. `docs/GELISIM.md`
+- **Düşman:** 34 tür (12'si tek yere ait), 10 adlı seçkin, 12 boss dövüşü (13 boss). `docs/DUSMANLAR.md` · **Gelişim:** 40 seviye, 36 düğüm, 20 tılsım. `docs/GELISIM.md`
 - **Işık:** bütün ışıklar tek listeden; kenar ışığı, ışıktan kaçan gölge, sis, karanlık katmanı. `docs/MIMARI.md`
 - **Dipsiz Kuyu:** sonu olmayan dalga kipi; 5 kat ve 5 boss çukuru, 78 lütuf (on kümede), seçkin düşman, rekor ve eşik ödülleri. Açılış ekranından da girilir. `docs/BOLUMLER.md`
 - **Kol:** Xbox düzeni ×2, bütün menüler kolla, titreşim, kopunca duraklar.
@@ -60,6 +62,11 @@
 - Telefon araması ya da başka uygulamayla kesilince sesin geri gelmesi.
 
 ## Kararlar
+- 29 Ara · Dördüncü mühür ayrı bir eşya değil, dört kol boss'unun hepsi: hangi üçünü önce yeneceğin yine sana kalır, gerçek son da kimseyi aynı yere bir daha göndermez.
+- 29 Ara · Kemiklik ve Sessiz Kule'nin düşmanları kuyuda çıkmaz: iki alanın ödülü görülmemiş bir soru olsun.
+- 29 Ara · Silah kapısında yanlış silah tıkırdar, ne istediği yazıyla söylenir: gizli yer aranır, kural aranmaz.
+- 29 Ara · Yeni Yolculuk +'nın hareketleri kuyuda 25. derinlikten sonra da gelir: ikinci yolculuğa başlamayan da görür.
+- 29 Ara · Taçsız dört eski boss'un kuralını taşır, yeni kural öğretmez: son sınav öğrendiklerin olsun.
 - 29 Ara · Adak yalnız yerde boştayken ve yeni basışta olur: İptal için basılıp geç kalan düğme can harcatmasın.
 - 29 Ara · Hayalet biçilen düşmanın kendisidir (kendi görüntüsü, kendi yakın saldırısı); boss hayalet olmaz, görüntüsü olmayanın yerine senin gölgen kalkar. Yeni çizim gerekmedi.
 - 29 Ara · Eski kayıtta silahların dövmesi de sıfırlanır ve taşı, külü geri verilir: plan "dövme taşı eksiksiz geri" diyordu, silah ağacı zaten baştan yazıldı.

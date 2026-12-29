@@ -40,6 +40,7 @@ final class Oyun {
     var kabukIstek: KabukIstek? = nil, gelenKayit: Ayarlar? = nil, kayitNot = ""
     // menü durumu
     var odak: Int? = nil, secSilah = 0, secYuva = 0, bakBicim = 0, bakGel = 0, secYol = 0, secDugum = "", secTilsim: Int? = nil, secBolum = 0, basiliBolge: Kutu? = nil
+    var gercekSon = false                // son ekranı: dördüncü mührün ardı
     /// Dövüş katmanı açık mı: canlı düşman varken müzik kalınlaşır.
     var dovusSuruyor: Bool { ekran == .oyun && w.o.hal != .olu && (w.arena != nil || w.d.contains { $0.canli && !$0.uyku && $0.tur != .kukla && abs($0.x - w.o.x) < px(300) && abs($0.y - w.o.y) < px(120) }) }
     /// Çalan parça: sakin katman ve varsa dövüş katmanı
@@ -158,13 +159,15 @@ final class Oyun {
             case .gecis(KuyuVeri.ilkBolum, _): kahKaydet(); ac(.kuyu)
             case .lutuf: dok.birak(); yigin = [.oyun, .lutuf]
             case .kuyuKat: karart { [self] in kuyuIn() }
-            case .gecis(let b, let k): kahKaydet(); karart { [self] in if b >= BolumVeri.hepsi.count { yigin = [.son] } else { bolumeGir(b, kapi: k, tasi: true) } }
+            case .gecis(let b, let k): kahKaydet(); karart { [self] in if b >= BolumVeri.hepsi.count { sonaGel(gercek: k == 2) } else { bolumeGir(b, kapi: k, tasi: true) } }
             case .dinlen(let s): dinlen(s)
-            case .sonSahne: karart { [self] in kahYaz { $0.bitti = true }; yigin = [.son] }
+            case .sonSahne: karart { [self] in sonaGel(gercek: false) }
             }
         }
         if w.kahDegisti { kahKaydet() }
     }
+    /// Kral'ın ardındaki kapı (99.1) ya da Taçsız'ın ardındaki (99.2). Gerçek son yıldızlı bayrakla sonraki yolculuklarda da bilinir
+    func sonaGel(gercek: Bool) { gercekSon = gercek; kahYaz { $0.bitti = true; if gercek, !$0.bayrak.contains("*gercek") { $0.bayrak.append("*gercek") } }; yigin = [.son] }
     func kahKaydet() { w.kahDegisti = false; if deneme == nil { ayar.kah = w.kah; ayarDegisti = true } }
     /// Sunakta otur: can, iksir dolar; burası yeni başlangıç olur
     func dinlen(_ s: Int) {

@@ -1,6 +1,7 @@
 // Boss'ların tek fikri: her dövüşün kuralı, ekrandaki öğretme satırı ve sayıları. Saldırılar: BossVeri.swift · davranış: Dovus/BossKural.swift · çizim: Arayuz/BossCiz.swift
 /// Bir saldırı ne zaman seçilebilir
 enum Kosul { case yok, miras, tac1, tac2      // boss
+    case yeni                                 // boss: yalnız Yeni Yolculuk +'da bildiği hareket
     case imza, kural                          // düşman: koşulu tutunca seçilir (imzaUygun) · yalnız kuralın kendisi başlatır
 }
 struct BossOgreti {
@@ -27,6 +28,7 @@ enum BossKuralVeri {
         .eskiCirak: .init(fikir: "SEN", evre: ["SENİN SİLAHLARINLA GELDİ", "EN ÇOK YAPTIĞINI OKUR VE KARŞILIK VERİR", "OYUNUNU DEĞİŞTİR: ŞAŞIRSIN"], ipucu: "Üstünde yazan hareketi okudu. Bir süre başka türlü vur: şaşırır ve açılır.", ilk: "uclu"),
         .ayna: .init(fikir: "ANILAR", evre: ["CAN DEĞİL CEVAP: İŞARETİN DEDİĞİNİ YAP", "HER ANIYA TEK DOĞRU CEVAP", "SON İKİ ANI"], ipucu: "Vurmak işe yaramaz. Her anı bir soru sorar: işarete doğru karşılık verince ayna bir parça kırılır.", ilk: "savur"),
         .kral: .init(fikir: "ÜÇ TAÇ", evre: ["ÖLMEZ: İLK TACI {i_karsila} KARŞILAYARAK KOPAR", "İKİNCİ TACI {i_boz} HAZIRLIĞINI BOZARAK KOPAR", "SON TAÇ BÜYÜK HASAT İLE KOPAR"], ipucu: "Canı durunca taç hareketi gelir: birincide karşıla, ikincide hazırlığını boz, üçüncüde Ruhunu doldurup Büyük Hasat yap.", ilk: "uclu"),
+        .tacsiz: .init(fikir: "DÖRT MÜHÜR", evre: ["ÇANIN MÜHRÜ: HER VURUŞ TEMPODA", "SUYUN MÜHRÜ: BASAMAĞA YA DA BUZA ÇIK", "GÖLGENİN MÜHRÜ: SESİ DİNLE", "FIRTINANIN MÜHRÜ: ATILIŞINI {i_karsila} KARŞILA"], ipucu: "Kırılan her mühür eski bir boss'un kuralını geri getirir. Kuralı tanı: cevabını zaten biliyorsun.", ilk: "uclu"),
     ]
     static func ogret(_ t: DusmanTur) -> BossOgreti { ogreti[t == .orsKardes ? .orsAbi : t]! }
 
@@ -57,8 +59,12 @@ enum BossKuralVeri {
     static let aniAra = 40, aniBak = 40, aniUzak = 96, aniCevap = 2
     // 11 · Ölümsüz Kral: son taçta her isabetin verdiği Ruh
     static let sonTacRuh = 45
+    // 24 · Taçsız: birinci mührün temposu, karşılanan atılışın götürdüğü can ve denge (yüzde)
+    static let muhurTempo = 44, atilisCan = 5, atilisDenge = 30
+    // Yeni Yolculuk +: kuyuda bu dalgadan sonra da açılır; Eski Çırak'ın kısalan silah arası
+    static let ileriKuyu = 25, ileriSilahAra = 260
 }
-/// Bir boss'a özgü sayılan hareketler: ikisi aynı imzayı taşıyamaz (Kral ödünç alır, Ayna hatırlar). test/bossbak.swift denetler
+/// Bir boss'a özgü sayılan hareketler: ikisi aynı imzayı taşıyamaz (Kral ödünç alır, Ayna hatırlar, Taçsız mühürlerin kuralıyla dövüşür). test/bossbak.swift denetler
 extension DusmanSatir {
     var imzalar: Set<String> {
         var s = Set<String>()

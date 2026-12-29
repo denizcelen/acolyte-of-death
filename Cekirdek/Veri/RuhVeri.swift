@@ -20,7 +20,7 @@ enum KumeVeri {
     static let artis = 35
     /// Seçenekler, başlanmış bir kümeden bu olasılıkla gelir (yüzde)
     static let cekim = 55
-    static let tilsim: [TilsimAd: Kume] = [.catlakCan: .karsilama, .kulKesesi: .biriktiren, .kanTasi: .cagiran, .tuy: .hava, .pasliHalka: .siper, .korTanesi: .oz, .ayKirigi: .sirt, .oluGoz: .adak, .ruzgarDugumu: .kacis, .agirZincir: .agir, .sisSisesi: .siper, .aclik: .adak, .yankiTasi: .biriktiren, .kemikZar: .cagiran, .buzKalp: .kacis, .ilkKan: .sirt, .golgePelerin: .kacis, .olumYemini: .adak]
+    static let tilsim: [TilsimAd: Kume] = [.catlakCan: .karsilama, .kulKesesi: .biriktiren, .kanTasi: .cagiran, .tuy: .hava, .pasliHalka: .siper, .korTanesi: .oz, .ayKirigi: .sirt, .oluGoz: .adak, .ruzgarDugumu: .kacis, .agirZincir: .agir, .sisSisesi: .siper, .aclik: .adak, .yankiTasi: .biriktiren, .kemikZar: .cagiran, .buzKalp: .kacis, .ilkKan: .sirt, .golgePelerin: .kacis, .olumYemini: .adak, .yalanDisi: .adak, .sessizYemin: .biriktiren]
     static let guc: [Lutuf.Guc: Kume] = [.agiz: .agir, .kemik: .siper, .ruh: .biriktiren, .goz: .sirt, .ayak: .kacis, .ayin: .adak, .tokat: .karsilama]
     /// Kuyuya inerken: ağacında o sütundan düğümü ya da takılı tılsımı olan küme bir önde başlar
     static func basla(_ k: Kahraman) -> [Int] {

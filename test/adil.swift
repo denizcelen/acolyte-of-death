@@ -11,6 +11,7 @@ private func kur(_ t: DusmanTur, _ s: Int, _ u: Int) -> Dunya {
 }
 private func ilerle(_ w: Dunya, _ g: Girdi, _ sn: Int, _ say: inout Int, _ dogum: inout [Int: Int]) {
     w.bs?.su = 0; w.bs?.bacaSay = 0; w.bs?.yangin = 0; w.adim(g)      // yalnız saldırı ölçülür: boss sahnesinin suyu, bacası, yangını durur
+    if let q = w.d.first, q.hal == .saldiri, q.sIdx != sn, q.v.saldirilar[sn].ardil != nil { w.d[0].hal = .dolan; w.d[0].kare = 0 }      // ardından gelen hareket kendi başına ölçülür
     for i in w.d.indices where w.d[i].hal != .saldiri || w.d[i].sIdx != sn { w.d[i].bekleme = 999 }
     for m in w.mermiler.indices where !w.mermiler[m].bizim && w.mermiler[m].no == 0 { say += 1; w.mermiler[m].no = 1000 + say; dogum[1000 + say] = w.d.first?.kare ?? 0 }
 }

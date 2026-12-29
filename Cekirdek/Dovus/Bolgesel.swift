@@ -1,4 +1,4 @@
-// Bölgeye özgü on düşmanın kuralları. Saldırıları: Veri/BolgeDusmanVeri.swift · sayılar: Veri/ImzaVeri.swift · ortak imza akışı: Imza.swift · çizim: Arayuz/ImzaCiz.swift
+// Bölgeye özgü on iki düşmanın kuralları. Saldırıları: Veri/BolgeDusmanVeri.swift · sayılar: Veri/ImzaVeri.swift · ortak imza akışı: Imza.swift · çizim: Arayuz/ImzaCiz.swift
 extension Dunya {
     /// Seni görmemiş hâli kendine özgü olanlar. true: olağan uyku işlemez
     func bolgeUyku(_ i: Int) -> Bool {
@@ -10,6 +10,7 @@ extension Dunya {
         case .nobetci: d[i].vx = 0; d[i].im.donuk = true; if o.hal != .olu, abs(dy) < 60, u < 70 || u < 210 && (q.x - o.x) * o.yon < 0 { uyandir(i) }      // heykel sanıp geçersen arkandan yürür
         case .dipteki: d[i].vx = 0; if o.hal != .olu, abs(dy) < 40, u < 110 { uyandir(i) }
         case .yansima: d[i].vx = 0; if o.hal != .olu, abs(dy) < 60, u < 190 { uyandir(i) }
+        case .yalan: d[i].vx = 0; if o.hal != .olu, abs(dy) < 36, u < ImzaVeri.yalanUzak { uyandir(i); d[i].bekleme = 0; ses("sandik", perde: 78, x: q.x); parcaSac(q.x, q.y + px(16), 10, .ahsap, 0, guc: 2, yukari: 2); soz("YALAN", q.x, q.y + px(40)) }      // sandık sanıp yanına gelirsen açılır
         default: return false
         }
         return true
@@ -56,6 +57,7 @@ extension Dunya {
             let x = sinirla(o.x, max(px(solSinir + 24), q.x - px(ImzaVeri.cubukUzak)), min(px(sagSinir - 24), q.x + px(ImzaVeri.cubukUzak))), y = zeminAl(x, max(o.zem, q.y) + px(18), px(4), canli: false)
             alanEkle(x, y, 9, .cubuk, ImzaVeri.cubukSure, sahip: q.no); ses("ok_at", perde: 70, x: q.x)
         case .simsek: break      // hazırlıkta çağrılır (simsekCagir)
+        case .sus: o.sus = ImzaVeri.susSure; o.ruh = max(0, o.ruh - ImzaVeri.susRuh); ses("sus", x: q.x); efekt("halka", q.x, q.y + px(40), 1, 4); parcaSac(o.x, o.y + px(28), 14, .ruh, q.x > o.x ? 1 : -1, guc: 4, yukari: 1); soz("SUSTUN", o.x, o.y + px(58)); titre(.orta)
         case .sancak: alanEkle(q.x + q.yon * px(16), q.y, 12, .sancak, ImzaVeri.sancakSure, sahip: q.no, can: ImzaVeri.sancakCan); ses("sancak", x: q.x); sars(2, 0, -1); efekt("toz_buyuk", q.x + q.yon * px(16), q.y, 1, 3)
         default: break
         }
@@ -65,6 +67,11 @@ extension Dunya {
         let q = d[i], v = MermiSatir.dizi[Mermi.Tur.yildirim.rawValue]; var l = alanlar.filter { $0.tur == .cubuk && $0.sahip == q.no }.map { ($0.x, $0.y) }; if l.isEmpty { l = [(o.x, zeminAl(o.x, o.y + px(4), px(4), canli: false))] }
         for (n, (x, y)) in l.enumerated() { var m = Mermi(tur: .yildirim, x: x, y: y, vx: 0, vy: 0, yon: 1, hasar: q.s.hasar, omur: v.bekle + v.etkin + 8 + n * 9, sahip: q.no); m.bekle = v.bekle + n * 9; mermiler.append(m) }; ses("yer_isaret", x: q.x)
     }
+
+    // MARK: Suskun
+    /// Halkasında Ruh dolmaz, yetenek çalışmaz; dengesi kırılınca halka da söner
+    func susturur(_ q: Dusman) -> Bool { q.tur == .suskun && q.canli && !q.uyku && ![.sersem, .yerde, .havada, .dogus].contains(q.hal) }
+    var sustu: Bool { o.sus > 0 || d.contains { susturur($0) && abs($0.x - o.x) < px(ImzaVeri.susUzak) && abs($0.y - o.y) < px(80) } }
 
     // MARK: Kan Uşağı
     /// İçeceği yaralı dost: en yakını

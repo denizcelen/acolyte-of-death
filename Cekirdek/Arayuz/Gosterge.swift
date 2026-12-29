@@ -30,6 +30,7 @@ extension Oyun {
         for (n, y) in w.yoldaslar.enumerated() { l.append(.kutu(90 + n * 9, 33, 7, 5, 0x0d0b18)); l.append(.kutu(91 + n * 9, 34, 5, 3, y.omur < 120 && sayac / 6 % 2 == 0 ? 0x2a6a76 : 0x60e8e8)) }
         if o.siperDenge < 100 { l.append(.kutu(11, 20, g * o.siperDenge / 100, 2, 0xffc850)) }
         for i in 0..<5 { let dolu = o.ruh >= (i + 1) * 100; l.append(.gorsel("ruh_\(dolu ? 1 : 0)", 17 + i * 14, 31 + (o.ruh >= 500 && (sayac / 6 + i) % 5 == 0 ? -1 : 0))); if !dolu && o.ruh > i * 100 { let k = (o.ruh - i * 100) / 14; l.append(.kutu(14 + i * 14, 36 - k, 7, k, 0x2aa6b4)) } }
+        if w.sustu { l.append(.kutu(9, 30, 74, 1, 0x120d26)); l.append(.kutu(9, 31, 74, 2, sayac / 10 % 2 == 0 ? 0xc494f0 : 0x9060c8)); l.append(.kutu(9, 33, 74, 1, 0x120d26)) }      // Suskun: Ruh'un üstü çizik
         for i in 0..<w.nit.kacinHak { l.append(.kutu(90 + i * 9, 27, 7, 3, 0x0d0b18)); l.append(.kutu(90 + i * 9, 27, i < o.hak ? 7 : (i == o.hak ? 7 * (w.nit.kacinDolum - o.hakDolum) / max(1, w.nit.kacinDolum) : 0), 3, i < o.hak ? 0xf7f0dc : 0x7e8cb0)) }
         if kolda { kolGosterge(&l) }
     }

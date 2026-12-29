@@ -68,6 +68,7 @@ extension Dunya {
         case .cirak: guard let y = imz.sonYetenek else { return false }; return q - ImzaVeri.taklitBas == ImzaVeri.taklit[y.silah]![y.ad == .yet2 ? 1 : 0]
         case .usak: return kanAdayi(i) != nil
         case .yildirimci: return alanSay(.cubuk, a.no) < ImzaVeri.cubukSay
+        case .suskun: return o.sus == 0 && o.ruh >= ImzaVeri.susRuh && abs(a.y - o.y) < px(70)
         case .sancaktar: return alanSay(.sancak, a.no) == 0 && d.indices.contains { yakinMi(i, $0, ImzaVeri.sancakUzak) }
         default: return true
         }
@@ -119,8 +120,9 @@ extension Dunya {
     }
     /// Vuruşu gerçekten değdi (karşılanmadı, kaçılmadı)
     func imzaIsabet(_ i: Int) {
+        if nit.tilsim.contains(.yalanDisi), d[i].canli { canDus(i, max(1, o.borc * GizliVeri.disYuzde / 100), etiket: "DİŞ"); parcaSac(d[i].x, d[i].y + px(24), 6, .kemik, 0, guc: 2) }
         guard d[i].tur == .karga, d[i].im.calinan == 0, d[i].im.kopya == 0, imzaOlur(.karga) else { return }
-        let v = min(kah.kul, max(ImzaVeri.kargaEnAz, kah.kul / 8), ImzaVeri.kargaEnCok * ((bolum?.v.no ?? 0) + 1)); guard v > 0 || test != nil else { return }
+        let v = min(kah.kul, max(ImzaVeri.kargaEnAz, kah.kul / 8), ImzaVeri.kargaEnCok * (BolumVeri.derece(bolum?.v.no ?? 0) + 1)); guard v > 0 || test != nil else { return }
         kah.kul -= v; kahDegisti = true; d[i].im.calinan = max(1, v); d[i].im.alt = 0; d[i].im.yon = d[i].x >= o.x ? 1 : -1; imzaGoster(.karga); soz("KÜLÜN GİTTİ", o.x, o.y + px(58)); ses("karga", x: d[i].x); ses("kul", perde: 70)
     }
 

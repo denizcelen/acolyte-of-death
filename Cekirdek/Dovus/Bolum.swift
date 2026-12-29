@@ -27,7 +27,7 @@ extension Dunya {
             switch q.tur {
             case .sandik: if kah.bayrak.contains(b.bayrak("sandik", q.no)) { b.nesneler[n].durum = 2 }
             case .kisayol: if kah.bayrak.contains(b.bayrak("kisayol", q.no)) { b.nesneler[n].durum = 2; for y in 0..<4 { b.harita.koy(q.g, q.h + y, .bos) } }
-            case .kirik: if kah.bayrak.contains(b.bayrak("kirik", q.no)) { b.nesneler[n].durum = 2; for y in 0..<q.h { for x in 0..<q.g { b.harita.koy(q.sure + x, q.faz + y, .bos) } } }
+            case .kirik, .engel: if kah.bayrak.contains(b.bayrak(q.tur == .engel ? "engel" : "kirik", q.no)) { b.nesneler[n].durum = 2; for y in 0..<q.h { for x in 0..<q.g { b.harita.koy(q.sure + x, q.faz + y, .bos) } } }
             default: break
             }
         }
@@ -38,7 +38,7 @@ extension Dunya {
             d[i].enCok = d[i].enCok * ImzaVeri.seckinCan / 100; d[i].can = d[i].enCok; d[i].gecikenCan = d[i].enCok
         }
         for a in b.arenalar where a.boss && a.durum == 0 { for (t, x, y) in a.dalgalar[0] { let i = dusmanEkle(t, x, y: y, uyku: true); d[i].yon = -1 } }
-        if kah.dusenBolum == b.v.no, kah.dusenKul > 0 { var n = Nesne(tur: .kul, x: kah.dusenX, y: kah.dusenY); n.deger = kah.dusenKul; b.nesneler.append(n) }
+        if kah.dusenBolum == b.v.no, kah.dusenKul > 0 { var n = Nesne(tur: .kul, x: kah.dusenX, y: kah.dusenY); n.deger = kah.dusenKul; if b.harita.carpar(px(n.x), px(n.y) + 1, px(7), px(20)) || b.harita.zemin(px(n.x), px(n.y) + px(4), px(6)) < px(n.y - 40), let s = b.nesneler.first(where: { $0.tur == .sunak }) { n.x = s.x + 40; n.y = s.y }; b.nesneler.append(n) }      // harita büyüdüyse eski yer taşın içinde kalabilir: girişe taşınır
         var yer = (48, 48, 1)
         if let s = sunak, let q = b.nesneler.first(where: { $0.tur == .sunak && $0.no == s }) ?? b.nesneler.first(where: { $0.tur == .sunak }) { yer = (q.x + 22, q.y, -1) }
         else if let q = b.nesneler.first(where: { $0.tur == .kapi && $0.no == kapi }) ?? b.nesneler.first(where: { $0.tur == .kapi }) { yer = (q.x - q.yon * 10, q.y, q.yon == 0 ? 1 : -q.yon); o.kilit = q.yon == 0 ? 8 : 20; o.kilitYon = -q.yon }
@@ -136,13 +136,14 @@ extension Dunya {
                     tuzakVur(Kutu(q.x - 7, piksel(y) - 20, q.x + 7, piksel(y)), 16, .kac)
                     if y - px(18) <= zeminAl(px(q.x), y, px(3)) || y < -px(40) { b.nesneler[n].durum = 2; b.nesneler[n].kare = 0; parcaSac(px(q.x), y - px(8), 12, .tas, 0, guc: 2, yukari: 2); ses("tas_kir", x: px(q.x)); sars(1, 0, -1) }
                 }
+            case .engel, .halka, .yuva: if let s = gizliAdim(b, n, q) { yazi = s }
             case .fener, .hac, .kirik, .mesale: break
             }
         }
         if yazi.isEmpty { b.yaziKare = max(0, b.yaziKare - 2) } else { if b.yazi != yazi { b.yazi = yazi; b.yaziKare = 0 }; b.yaziKare = min(12, b.yaziKare + 1) }
         if o.kullan, let n = b.yakin, o.hal == .yer, istek == nil { kullan(b, n) }
     }
-    func kapali(_ q: Nesne) -> Bool { test != nil ? q.hedef >= KuyuVeri.ilkBolum : q.muhur > muhurSay || q.bossNo > 0 && !kah.bayrak.contains("\(q.bossNo):boss1") }
+    func kapali(_ q: Nesne) -> Bool { test != nil ? !BolumVeri.varMi(q.hedef) : q.muhur > muhurSay || q.bossNo > 0 && !kah.bayrak.contains("\(q.bossNo):boss1") }
     func kapaliYaz(_ b: Bolum, _ q: Nesne) {
         guard b.bildirimler.isEmpty else { return }
         b.bildirimler.append(Bildirim(ad: "KAPI KAPALI", alt: test != nil ? "Test odasından buraya geçilmez." : q.muhur > 0 ? "\(q.muhur) mühür ister, sende \(muhurSay) var." : "Bu yol öte yandan açılır.", ikon: q.muhur > 0 ? "muhur" : "")); ses("bos")
@@ -185,7 +186,7 @@ extension Dunya {
         let q = s.split(separator: ":").map(String.init), a = q[0], v = q.count > 1 ? q[1] : "", say = Int(v) ?? 1
         // yeni yolculukta zaten elde olan eşya küle döner
         let elde = a == "silah" && kah.silahlar.contains { "\(SilahAd(rawValue: $0)!)" == v } || a == "oz" && kah.ozler.contains { "\(Oz(rawValue: $0)!)" == v } || a == "tilsim" && kah.tilsimlar.contains { "\(TilsimAd(rawValue: $0)!)" == v } || a == "beceri" && kah.beceri.contains(v)
-        if elde || a == "iksir" && kah.iksir >= 6 { kulSac(o.x, o.y + px(20), 80 + 40 * (bolum?.v.no ?? 0)); ses("odul"); return }
+        if elde || a == "iksir" && kah.iksir >= 6 { kulSac(o.x, o.y + px(20), 80 + 40 * BolumVeri.derece(bolum?.v.no ?? 0)); ses("odul"); return }
         var ad = "", alt = "", ikon = ""
         switch a {
         case "silah":
@@ -200,7 +201,7 @@ extension Dunya {
         case "kul": kulSac(o.x, o.y + px(20), say); return
         case "iksir": kah.iksir = min(6, kah.iksir + 1); o.iksir += 1; ad = "İKSİR ŞİŞESİ"; alt = "Bir iksir daha taşırsın."; ikon = "iksir"
         case "beceri": guard !kah.beceri.contains(v) else { return }; kah.beceri.append(v); ad = v == "duvar" ? "DUVAR TIRNAĞI" : "RUH KANADI"; alt = v == "duvar" ? "Duvara tutun, zıplayınca duvardan sıçra." : "Havada bir kez daha zıpla."; ikon = "beceri_" + v
-        case "muhur": let b = "\(bolum?.v.no ?? 0):muhur1"; if !kah.bayrak.contains(b) { kah.bayrak.append(b) }; ad = "MÜHÜR"; alt = "Saray kapısı 3 mühür ister. Sende \(muhurSay) var."; ikon = "muhur"
+        case "muhur": let b = "\(bolum?.v.no ?? 0):muhur1"; if !kah.bayrak.contains(b) { kah.bayrak.append(b) }; ad = "MÜHÜR"; alt = muhurSay < 3 ? "Saray kapısı 3 mühür ister. Sende \(muhurSay) var." : (muhurSay == 3 ? "Saray kapısı açıldı. Bir mühür daha var." : "Dört mühür: tahtın ardındaki kapı da açılır."); ikon = "muhur"
         case "puan":      // yol puanı dolduysa taşa döner
             let t = kah.puanEkle(say); if t == say { ad = say > 1 ? "\(say) DÖVME TAŞI" : "DÖVME TAŞI"; alt = "Yol puanın tam: taşa döndü."; ikon = "tas" } else { ad = "YOL PUANI"; alt = "Sunakta yol ağacına harca."; ikon = "puan" }
         default: return
@@ -218,7 +219,7 @@ extension Dunya {
             case .fener, .hac:
                 guard abs(q.x - k.ortaX) < 200, Kutu(q.x - 8, q.y, q.x + 8, q.y + 34).kesisir(k) else { continue }
                 b.nesneler[n].durum = 1; b.nesneler[n].kare = 0; let y = o.x <= px(q.x) ? 1 : -1; o.donma = max(o.donma, ayar.his.dondur(2)); titre(.hafif)
-                if q.tur == .fener { parcaSac(px(q.x), px(q.y + 18), 9, .ruh, y, guc: 2); ses("fener_kir", x: px(q.x)); ruhEkle(25); if rast.yuzde(60) { kulSac(px(q.x), px(q.y + 14), 3 + b.v.no * 2) } } else { parcaSac(px(q.x), px(q.y + 14), 10, .tas, y, guc: 2); ses("tas_kir", x: px(q.x)); if rast.yuzde(35) { kulSac(px(q.x), px(q.y + 14), 2 + b.v.no) } }
+                if q.tur == .fener { parcaSac(px(q.x), px(q.y + 18), 9, .ruh, y, guc: 2); ses("fener_kir", x: px(q.x)); ruhEkle(25); if rast.yuzde(60) { kulSac(px(q.x), px(q.y + 14), 3 + BolumVeri.derece(b.v.no) * 2) } } else { parcaSac(px(q.x), px(q.y + 14), 10, .tas, y, guc: 2); ses("tas_kir", x: px(q.x)); if rast.yuzde(35) { kulSac(px(q.x), px(q.y + 14), 2 + BolumVeri.derece(b.v.no)) } }
                 efekt("kiv_hafif", px(q.x), px(q.y + 16), y, 2)
             case .kirik:
                 guard Kutu(q.sure * KARO, q.faz * KARO, (q.sure + q.g) * KARO, (q.faz + q.h) * KARO).kesisir(k), q.vuran != o.hareketNo else { continue }
@@ -227,6 +228,7 @@ extension Dunya {
                     b.nesneler[n].durum = 1; b.nesneler[n].kare = 0; for y in 0..<q.h { for x in 0..<q.g { b.harita.koy(q.sure + x, q.faz + y, .bos); parcaSac(px((q.sure + x) * KARO + 8), px((q.faz + y) * KARO + 8), 5, .tas, 0, guc: 3) } }
                     kah.bayrak.append(b.bayrak("kirik", q.no)); kahDegisti = true; ses("duvar"); ses("gizli"); sars(3, 1, 0); titre(.guclu)
                 }
+            case .engel: engelVurus(b, n, k)
             default: continue
             }
         }

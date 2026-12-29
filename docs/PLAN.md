@@ -21,7 +21,7 @@
 ### Aşama 5 · Yol ağacı
 - [x] 36 davranış düğümü · [x] Adak, Çağıran, Biriktiren · [x] eski kayda puan ve taş iadesi · [x] kuyu güçleri kümelenir (hepsi 29 Ara; derlendi, denenmedi; ölçütler son turda)
 ### Aşama 6 · Haritalar
-- [ ] yollar %20 uzar · [ ] silah kapıları · [ ] iki isteğe bağlı alan · [ ] dört mühür · [ ] Yeni Yolculuk +
+- [x] yollar %20 uzar · [x] silah kapıları · [x] iki isteğe bağlı alan · [x] dört mühür · [x] Yeni Yolculuk + (hepsi 29 Ara; derlendi, denenmedi; ölçütler son turda, `sefer` tohum 5 de orada bakılacak)
 ### Aşama 7 · Toparlama
 - [ ] denge tabloları · [ ] acemi ölçümü · [ ] soğuk göz · [ ] tek seferlik tam test · [ ] IPA ve APK (Deniz isteyince)
 

@@ -8,7 +8,7 @@ Tek karakter, altı koldan. Kural: gelişimin çoğu sayı değil **yeni davran�
 | **Yol ağacı** (Kemik · Gölge · Ruh, 3 × 12 düğüm) | seviye (13) ve boss (11) puanı: en çok 24 | 36 davranış, yüzde yok; her yolda 3 büyük düğümden biri, en çok 30'u açılabilir: hepsine puan yetmez |
 | **Silah ağacı** (11 silah, +5) | sunakta kül + dövme taşı (silah başına 9) | +1 kuralı güçlenir · +2 ikinci yetenek · **+3 iki biçimden biri** · +4 yeteneklerden birinin geliştirmesi · **+5 Büyük Hasat değişir**; ayrıca basamak başına hasar +%6 |
 | **Öz** (Kor · Buz · Kan · Çan) | boss ve hazine | silaha takılır: Yanık · Don · Kanama · Sarsıntı; birleşimleri `DOVUS.md` §7 |
-| **Tılsım** (18 tür, 2 takılı) | hazine ve arena | kuralı değiştirir: uzun karşılama penceresi, Son Vuruş can verir, iksir iki kat hızlı, az canda sert vuruş… |
+| **Tılsım** (20 tür, 2 takılı) | hazine ve arena | kuralı değiştirir: uzun karşılama penceresi, Son Vuruş can verir, iksir iki kat hızlı, az canda sert vuruş… |
 
 ## Yol ağacı: dokuz sütun
 Her sütun aşağıdan yukarı açılır, en üstteki büyüktür. Sayılar `Veri/RuhVeri.swift` ve `Dovus/` içinde, sözler `Veri/AgacVeri.swift`. Her düğümün simgesi (`arac/uret/dugumler.py`) ve dokunmadan okunan iki satırlık sözü var.

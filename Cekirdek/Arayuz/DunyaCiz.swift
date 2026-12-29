@@ -126,7 +126,7 @@ extension Dunya {
             if q.hal == .olu && q.kare > (q.v.boss ? 110 : 40) && q.kare % 4 < 2 { continue }
             let t = q.donma > 0 && q.hal != .saldiri || q.irkil > 0 ? (kare % 2 == 0 ? 1 : -1) : 0        // duraksamada yalnız vurulan titrer
             var c = Cizim.gorsel(dusmanGorsel(q), ex(q.x) + t, ey(q.y), ters: q.yon < 0, parla: q.parla > 0)
-            let kor = q.huy == nil && q.canli && koruyan(q) != nil; if let h = kor ? .koruyan : q.huy, q.canli { for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { var k = Cizim.gorsel(c.ad, c.x + dx, c.y + dy, ters: c.ters, saydam: (kor ? 34 : 62) + kare / 7 % 4 * 9); k.siluet = true; k.ton = h.renk; l.append(k) } }      // seçkinin ve korunanın çevresi parlar
+            let kor = q.huy == nil && q.canli && koruyan(q) != nil; if let h = kor ? .koruyan : q.huy, q.canli, !(q.uyku && q.tur == .yalan) { for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { var k = Cizim.gorsel(c.ad, c.x + dx, c.y + dy, ters: c.ters, saydam: (kor ? 34 : 62) + kare / 7 % 4 * 9); k.siluet = true; k.ton = h.renk; l.append(k) } }      // seçkinin ve korunanın çevresi parlar
             if q.durum[1] > 0 { c = c.tonla(0x8cc0ff, 75) } else if q.durum[0] > 0 { c = c.tonla(0xffa060, 30 + kare / 5 % 3 * 12) } else if q.durum[2] > 0 { c = c.tonla(0xe090e0, 32) } else if q.durum[3] > 0 { c = c.tonla(0xffe08c, 40) } else if q.hal == .kukre { c = c.tonla(0xffc080, 40) } else if q.v.boss { c = bossTon(q, c) } else { c = imzaTon(q, c) }
             kisi(c, q.govde.y1); if q.canli { isaretlerCiz(q, &l, ex(q.x), ey(q.y)) }; savurusCiz(q, &l, ex(q.x), ey(q.y)); bossEtki(q, &l, ex(q.x), ey(q.y))
             if q.koruma > 0 { l.append(.gorsel("kalkanruh_\(kare / 6 % 3)", ex(q.x), ey(q.y) - q.v.govde.y1 / 2, saydam: 45 + q.koruma * 12)) }
@@ -229,6 +229,8 @@ extension Dunya {
             case .sunak: ekle(2, X, Y - 30, 38 + t, 0x70f0f0)
             case .fener where q.durum == 0: ekle(1, X, Y - 24, 30 + t * 2, 0x70e8f0)
             case .mesale: ekle(1, X, Y - 10, 34 + t * 2, tm.isik)
+            case .halka: ekle(1, X, Y, 30 + t * 2, 0x70f0f0)
+            case .yuva: ekle(0, X, Y - 6, 30 + t, 0x70f0f0)
             case .kapi where q.hedef == KuyuVeri.ilkBolum: ekle(1, X, Y - 26, 42 + t * 2, 0x70e0f0)
             case .kapi: ekle(1, X + q.yon * 8, Y - 30, 26, kapali(q) ? 0xc090ff : 0x9ad0ff)
             case .kul: ekle(1, X, Y - 10, 34 + t * 2, 0x70f0f0)
@@ -283,6 +285,14 @@ extension Dunya {
             case .sarkit: if q.durum < 2 { l.append(.gorsel("sarkit_0", X + (q.durum == 1 && q.kare <= 22 ? kare % 4 / 2 : 0), Y + piksel(q.deger))) }
             case .kul: l.append(.gorsel("kulyigin_\(kare / 9 % 4)", X, Y))
             case .kirik: if q.durum == 0 { for y in 0..<q.h { for x in 0..<q.g { l.append(.gorsel("kirikduvar_\(min(2, q.deger))", (q.sure + x) * KARO - kx, zy - (q.faz + y + 1) * KARO)) } } }
+            case .engel:
+                let v = GizliVeri.kapi[SilahAd(rawValue: q.silah) ?? .tirpan], asama = q.silah == SilahAd.fener.rawValue ? kare / 12 % 2 : (q.deger * 2 >= (v?.gerek ?? 1) ? 1 : 0)
+                if q.durum == 0 { for y in 0..<q.h { for x in 0..<q.g { l.append(.gorsel("engel_\(q.silah)_\(asama)", (q.sure + x) * KARO - kx, zy - (q.faz + y + 1) * KARO)) } } }
+                if q.hedef > 0 { l.append(.gorsel("nisan_\(q.durum > 0 ? 2 : (kare % 150 < 8 ? 1 : 0))", q.hedef - kx, zy - q.hedefKapi - 12)) }
+            case .halka:
+                if o.halkaKare > 0, o.halka == n { let ax = piksel(o.x) + o.yon * 6 - kx, ay = zy - piksel(o.y) - 30, m = max(1, max(abs(X - ax), abs(Y - ay)) / 6); for i in 0...m { l.append(.kutu(ax + (X - ax) * i / m - 1, ay + (Y - ay) * i / m - 1, 3, i % 2 == 0 ? 3 : 1, i % 2 == 0 ? 0xc8d4e8 : 0x6a7290)) } }
+                l.append(.gorsel("ruhhalka_\(kare / 8 % 4)", X, Y - (kare / 20 % 2)))
+            case .yuva: l.append(.gorsel("yuva_\(kare / 24 % 2)", X, Y + 1))
             }
             if b.yakin == n, o.hal != .dinlen { let u = Y - (q.tur == .sunak || q.tur == .kapi ? 70 : 46) - (kare / 14 % 2); l.append(.gorsel("kullan_0", X, u)) }
         }

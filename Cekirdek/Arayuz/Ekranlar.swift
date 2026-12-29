@@ -94,9 +94,10 @@ extension Oyun {
         u.dugme("VAZGEÇ", 104, 138, 112, ilk: true) { [self] in geri() }; u.dugme("BAŞTAN BAŞLA", 228, 138, 112) { [self] in cal("basla", .orta); yeniYolculuk() }
     }
     private func sonEkrani(_ u: Ui) {
-        let k = ayar.kah; u.panel(72, 26, 300, 198, "ÖLÜMSÜZLÜK BİÇİLDİ"); u.gorsel("ayrac_0", 222, 50)
+        let k = ayar.kah; u.panel(72, 26, 300, 198, gercekSon ? "DÖRT MÜHÜR KIRILDI" : "ÖLÜMSÜZLÜK BİÇİLDİ"); u.gorsel("ayrac_0", 222, 50)
         for (i, (a, b)) in [("SÜRE", Oyun.sureYaz(k.sure)), ("BİÇİLEN", "\(k.oldurme)"), ("BİÇİLDİĞİN", "\(k.olum)"), ("SEVİYE", "\(k.seviye)"), ("EN YÜKSEK AHENK", k.enIyiAhenk > 0 ? EtkiVeri.ahenkAd[min(5, k.enIyiAhenk)] : "-"), ("BULUNAN TILSIM", "\(k.tilsimlar.count)/\(TilsimAd.allCases.count)")].enumerated() { u.yazi(a, 100, 64 + i * 16, "s"); u.yazi(b, 344, 64 + i * 16, "k", sag: true) }
-        u.metin("Yeni yolculukta her şeyin sende kalır, ölüler sertleşir.", 222, 164, 270, orta: true)
+        let m = w.muhurSay; if !gercekSon { u.metin(m < 4 ? "Mühür \(m)/4: tahtın ardındaki kapı dördünü de ister." : "Dört mühür sende: tahtın ardındaki kapı açık.", 222, 160, 290, "k", orta: true) } else { u.metin("Taç yok, mühür yok. Gerçek sona vardın.", 222, 160, 290, "r", orta: true) }
+        u.metin("Her şeyin kalır, boss'lar yeni hareket öğrenir.", 222, 175, 290, "s", orta: true)
         u.dugme("YENİ YOLCULUK +", 90, 194, 128, ilk: true) { [self] in cal("basla", .orta); yeniTur() }; u.dugme("SIĞINAĞA DÖN", 228, 194, 128) { [self] in cal("menu"); karart { [self] in bolumeGir(0, sunak: 0, tasi: false) } }
     }
 
@@ -242,7 +243,7 @@ extension Oyun {
         u.metin("Üstteki yuvayı, sonra silahı seç.", 104, 46, 118, "s", ara: 12)
         for i in 0..<Kahraman.silahSayi { let v = k.silahlar.contains(i); u.simge("silah_\(i)", 20 + i % 6 * 34, 84 + i / 6 * 34, 30, sec: secTilsim == nil && secSilah == i, var_: v, isaret: k.takili.contains(i), ilk: i == 0) { [self] in secTilsim = nil; secSilah = i; silahTak(i) } }
         for i in 0..<2 { let v = i < k.takiliTilsim.count; u.simge("tilsim_\(v ? k.takiliTilsim[i] : 0)", 236 + i * 40, 42, 34, var_: v) { [self] in let t = k.takiliTilsim[i]; kahYaz { $0.takiliTilsim.removeAll { $0 == t } }; secTilsim = t; cal("geri") } }
-        for i in 0..<TilsimAd.allCases.count { let v = k.tilsimlar.contains(i); u.simge("tilsim_\(i)", 236 + i % 6 * 32, 82 + i / 6 * 31, 28, sec: secTilsim == i, var_: v, isaret: k.takiliTilsim.contains(i)) { [self] in secTilsim = i; kahYaz { if let j = $0.takiliTilsim.firstIndex(of: i) { $0.takiliTilsim.remove(at: j) } else { $0.takiliTilsim.append(i); if $0.takiliTilsim.count > 2 { $0.takiliTilsim.removeFirst() } } }; cal("tak", .orta) } }
+        for i in 0..<TilsimAd.allCases.count { let v = k.tilsimlar.contains(i); u.simge("tilsim_\(i)", 236 + i % 7 * 27, 82 + i / 7 * 30, 26, sec: secTilsim == i, var_: v, isaret: k.takiliTilsim.contains(i)) { [self] in secTilsim = i; kahYaz { if let j = $0.takiliTilsim.firstIndex(of: i) { $0.takiliTilsim.remove(at: j) } else { $0.takiliTilsim.append(i); if $0.takiliTilsim.count > 2 { $0.takiliTilsim.removeFirst() } } }; cal("tak", .orta) } }
         u.kutu(20, 176, 405, 36, 0x1b1636, saydam: 70); u.cerceve(20, 176, 405, 36, 0x352e58)
         if let t = secTilsim, k.tilsimlar.contains(t) { u.yazi(TilsimAd.adlar[t], 28, 179, "k"); u.metin(TilsimAd.aciklar[t], 28, 194, 390) }
         else { let s = k.silahlar.contains(secSilah) ? secSilah : k.takili[0], v = SilahVeri.bilgi[s]; u.yazi(v.ad + " · " + KuralVeri.hepsi[s].ad, 28, 179, "k"); u.yazi("CRIT: " + Yazi.buyuk(v.critAcik), 418, 179, "s", sag: true); u.yazi(Yazi.buyuk(v.acik), 28, 194, "a") }
@@ -255,22 +256,22 @@ extension Oyun {
     }
 
     // MARK: harita ve yolculuk
-    /// Dünya haritasındaki yerler (bölüm no sırasıyla)
-    static let dunyaYer = [(212, 126), (138, 126), (78, 148), (78, 186), (146, 186), (282, 98), (350, 98), (150, 84), (222, 62), (282, 152), (346, 172), (398, 138)]
-    static let dunyaYol = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 0), (0, 5), (5, 6), (6, 0), (0, 7), (7, 8), (8, 0), (0, 9), (9, 10), (10, 11)]
+    /// Dünya haritasındaki yerler: bölüm no → yer
+    static let dunyaYer = [0: (212, 126), 1: (138, 126), 2: (78, 148), 3: (78, 186), 4: (146, 186), 5: (282, 98), 6: (350, 98), 7: (150, 84), 8: (222, 62), 9: (282, 152), 10: (346, 172), 11: (398, 138), 22: (214, 164), 23: (300, 62), 24: (398, 182)]
+    static let dunyaYol = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 0), (0, 5), (5, 6), (6, 0), (0, 7), (7, 8), (8, 0), (0, 9), (9, 10), (10, 11), (0, 22), (5, 23), (11, 24)]
     private func gorulen(_ n: Int) -> Bool { kah.gezilen["\(n)"] != nil }
     private func yolculukEkrani(_ u: Ui) {
-        let k = kah; u.panel(8, 6, 429, 238, "YOLCULUK"); func yer(_ i: Int) -> (Int, Int) { (Oyun.dunyaYer[i].0 + 8, Oyun.dunyaYer[i].1 - 24) }
+        let k = kah; u.panel(8, 6, 429, 238, "YOLCULUK"); func yer(_ i: Int) -> (Int, Int) { let p = Oyun.dunyaYer[i] ?? (0, 0); return (p.0 + 8, p.1 - 24) }
         for (a, b) in Oyun.dunyaYol where gorulen(a) || gorulen(b) { let p = yer(a), q = yer(b), n = max(abs(p.0 - q.0), abs(p.1 - q.1)) / 6; for i in 1..<max(2, n) { u.kutu(p.0 + (q.0 - p.0) * i / n, p.1 + (q.1 - p.1) * i / n, 2, 2, gorulen(a) && gorulen(b) ? 0x8a80b0 : 0x352e58) } }
-        for v in BolumVeri.hepsi.prefix(Oyun.dunyaYer.count) { let i = v.no, (x, y) = yer(i), g = gorulen(i); guard g || Oyun.dunyaYol.contains(where: { ($0.0 == i && gorulen($0.1)) || ($0.1 == i && gorulen($0.0)) }) else { continue }
+        for v in BolumVeri.yolculuk { let i = v.no, (x, y) = yer(i), g = gorulen(i); guard g || Oyun.dunyaYol.contains(where: { ($0.0 == i && gorulen($0.1)) || ($0.1 == i && gorulen($0.0)) }) else { continue }
             let var_ = k.sunaklar.contains { $0.hasPrefix("\(i).") }, sec = secBolum == i
             u.kutu(x - 12, y - 9, 24, 18, sec ? 0x1f4a5c : 0x1b1636); u.cerceve(x - 12, y - 9, 24, 18, sec ? 0x9af6ee : (var_ ? 0xffc850 : 0x453d70)); u.gorsel(g ? (k.bayrak.contains("\(i):boss1") ? "harita_boss" : (i == 0 ? "harita_sunak" : "harita_kapi")) : "harita_kapi", x - 3, y - 3, saydam: g ? 100 : 30)
             if k.bolum == i { u.gorsel("harita_sen", x - 3, y - 18 - sayac / 16 % 2) }
             u.bolge(x - 14, y - 11, 28, 22, ilk: sec) { [self] in secBolum = i; cal("tak") }
         }
-        let i = min(secBolum, Oyun.dunyaYer.count - 1); u.kutu(16, 192, 413, 46, 0x1b1636, saydam: 80); u.cerceve(16, 192, 413, 46, 0x352e58); u.yazi(gorulen(i) ? BolumVeri.hepsi[i].ad : "BİLİNMEYEN YER", 26, 196, "k")
+        let i = BolumVeri.varMi(secBolum) ? secBolum : 0; u.kutu(16, 192, 413, 46, 0x1b1636, saydam: 80); u.cerceve(16, 192, 413, 46, 0x352e58); u.yazi(gorulen(i) ? BolumVeri.hepsi[i].ad : "BİLİNMEYEN YER", 26, 196, "k")
         let s = k.sunaklar.filter { $0.hasPrefix("\(i).") }; if s.isEmpty { u.yazi("BURADA YAKTIĞIN SUNAK YOK", 26, 214, "s") }
-        for (j, a) in s.enumerated() { let n = Int(a.split(separator: ".")[1]) ?? 0; u.dugme(i == 0 ? "SUNAK" : (n == 0 ? "GİRİŞ SUNAĞI" : (i == 10 && n == 1 ? "ORTA SUNAK" : "BOSS SUNAĞI")), 26 + j * 112, 211, 106, 22) { [self] in cal("kapi", .orta); karart { [self] in kahYaz { $0.bolum = i; $0.sunak = n }; bolumeGir(i, sunak: n, tasi: false) } } }
+        for (j, a) in s.enumerated() { let n = Int(a.split(separator: ".")[1]) ?? 0; u.dugme(i == 0 || i >= KuyuVeri.ilkBolum ? "SUNAK" : (n == 0 ? "GİRİŞ SUNAĞI" : (i == 10 && n == 1 ? "ORTA SUNAK" : "BOSS SUNAĞI")), 26 + j * 112, 211, 106, 22) { [self] in cal("kapi", .orta); karart { [self] in kahYaz { $0.bolum = i; $0.sunak = n }; bolumeGir(i, sunak: n, tasi: false) } } }
         geriDugme(u, 356, 212)
     }
     private func haritaEkrani(_ u: Ui) {

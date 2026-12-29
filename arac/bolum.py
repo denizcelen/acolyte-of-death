@@ -18,6 +18,7 @@ def oku(metin):
         elif a in 'ob': doldur(BOS if a == 'o' else DOLU, *n[:4])
         elif a in 'pdz': doldur(dict(p=TEK, d=DIKEN, z=BUZ)[a], *n[:3], 1)
         elif a == 'k': doldur(KIRIK, *n[:4])
+        elif a == 'engel': doldur(KIRIK, *n[1:5])
         elif a == 'kisayol': doldur(GECIT, n[1], n[2], 1, 4)
         elif a == 'i': B['i'].append((*n[:4], n[4] if len(n) > 4 else 0))
         elif a == 's': B['s'].append((q[1], n[1], n[2], n[3] if len(n) > 3 else 1))
