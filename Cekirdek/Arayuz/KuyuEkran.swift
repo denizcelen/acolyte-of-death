@@ -2,7 +2,7 @@
 extension Oyun {
     /// Lütuf ekranı, dövüş biterken basılan düğmeyle yanlışlıkla seçilmesin diye biraz sonra açılır
     static let lutufKilit = 26
-    static func odulYaz(_ s: String) -> String { s.split(separator: " ").map { p in let q = p.split(separator: ":"), n = q.count > 1 ? Int(q[1]) ?? 1 : 1, ad = ["tas": "DÖVME TAŞI", "puan": "YOL PUANI", "kul": "KÜL"][String(q[0])] ?? ""; return n > 1 ? "\(n) \(ad)" : ad }.joined(separator: ", ") }
+    static func odulYaz(_ s: String) -> String { s.split(separator: " ").map { p in let q = p.split(separator: ":"), n = q.count > 1 ? Int(q[1]) ?? 1 : 1, ad = q[0] == "silah" ? SilahAd.allCases.first { "\($0)" == String(q[1]) }.map { SilahVeri.bilgi[$0.rawValue].ad } ?? "" : ["tas": "DÖVME TAŞI", "puan": "YOL PUANI", "kul": "KÜL"][String(q[0])] ?? ""; return n > 1 ? "\(n) \(ad)" : ad }.joined(separator: ", ") }
 
     // MARK: giriş
     func kuyuEkrani(_ u: Ui) {

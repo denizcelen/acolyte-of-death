@@ -420,4 +420,53 @@ ys = yv | dict(k=(8, 18), eg=8, don=0, el=(17, 42), sil=86, ag=-1, pel=-160, kiv
 c1 = Q(k=(-6, 16), eg=-14, don=-4, el=(-13, 35), sil=140, el2=(12, 30), on=(9, 0), ar=(-14, 0), pel=-78, kiv=12, atki=-104, bas=8, ay=(12, -10)); cv = Q(k=(10, 15), eg=36, don=5, bos=1, el=(36, 29), sil=0, el2=(-6, 22), on=(23, 0), ar=(-14, 0), pel=178, kiv=1, atki=177, bas=-18, ay=(0, -40))
 R['yet2'] = [Q(k=(0, 19), eg=2, el=(13, 32), sil=20, el2=(0, 22), on=(8, 0), ar=(-7, 0), pel=-104, atki=-140), Q(k=(-1, 18), eg=-4, el=(10, 34), sil=-130, el2=(-2, 23), on=(8, 0), ar=(-9, 0), pel=-96, atki=-126), c1, c1 | dict(k=(-8, 15), eg=-18, el=(-17, 33), sil=152, par=1.1, pel=-70, atki=-92), cv, cv | dict(k=(9, 16), eg=26, don=3, el=(33, 34), el2=(-3, 21), pel=-176, kiv=-10, atki=168),
              Q(k=(3, 18), eg=0, el=(15, 40), sil=70, ag=1, el2=(-2, 22), on=(16, 0), ar=(-8, 0), pel=-120, kiv=-12, atki=-140, bas=6, par=.4), None]; R['yet2'][7] = ara(R['yet2'][6], B, .6) | dict(par=0, el2=-11)
-POZ = dict(tirpan=R, hancer=H, tokmak=T, mizrak=M, zincir=Z, yay=Y, yumruk=F)
+# ------------------------------------------------------------ CENAZE ÇANI: tokmağın gövdesi, sapın ucunda ağzı vuran yüze bakan tunç çan. Ağıt: baş üstünde sallanır
+C = {k: list(v) for k, v in T.items()}; B = T['bekle'][0]
+_ca = lambda s, **k: Q(**(dict(k=(0, 20), eg=-4, el=(8, 45), sil=s, el2=-9, kay=0, isik=2, on=(8, 0), ar=(-8, 0), pel=-98, kiv=6, atki=-118, bas=10) | k))
+C['yet2'] = [ara(B, _ca(70), .55), _ca(56, k=(-1, 18), isik=1), _ca(128, k=(0, 21)), _ca(100, k=(1, 22)), _ca(48, k=(1, 21), pel=-120, atki=-140), _ca(118, pel=-88, atki=-104), _ca(66, isik=1), None]; C['yet2'][7] = ara(C['yet2'][6], B, .6)
+C['hasat'] = [T['hasat'][0], T['hasat'][1], T['hasat'][2], T['hasat'][3], T['hasat'][4], T['hasat'][5], T['hasat'][6], T['hasat'][7]]
+# ------------------------------------------------------------ KEMİK TESTERE: duruş ve savuruşlar tokmaktan, dişler dönerken önde sabit durur. dis: dişin kayması, isik 2: kızgın
+S_ = {k: [dict(p) for p in v] for k, v in T.items()}
+for v in S_.values():
+    for i, p in enumerate(v): p['dis'] = i * 1.7 % 5; p['isik'] = 1
+_sg = Q(k=(4, 15), eg=22, el=(19, 27), sil=2, el2=-9, kay=0, on=(16, 0), ar=(-12, 0), pel=-156, kiv=-6, atki=-172, bas=-10, ay=(0, -20))      # önde dayalı
+def don(b, i, **k): a, y, x = ((0, 0, 0), (-1.5, 1, 1), (1, -1, 0), (-.5, .5, 1))[i % 4]; return b | dict(sil=b['sil'] + a, el=(b['el'][0] + x, b['el'][1] + y), dis=i * 1.7 % 5, pel=b['pel'] + (4 if i % 2 else -4), atki=b['atki'] + (7 if i % 2 else -7)) | k
+_sc = Q(k=(-3, 16), eg=6, el=(4, 27), sil=12, el2=-9, kay=0, on=(9, 0), ar=(-11, 0), pel=-106, atki=-140, bas=0)
+S_['hafif3'] = [ara(B, _sc, .6), _sc] + [don(_sg | dict(k=(8, 15), el=(23, 27), on=(20, 0), eg=30, bas=-14, pel=-172), i) for i in range(4)] + [ara(_sg, B, .35), ara(_sg, B, .75)]
+S_['agir'] = [ara(B, _sc, .7), _sc | dict(sil=20, dis=2)] + [don(_sg, i, isik=2) for i in range(4)] + [_sg | dict(el=(15, 25), sil=-18), ara(_sg, B, .7)]
+_sb = Q(k=(9, 13), eg=46, el=(27, 20), sil=1, el2=-9, kay=0, isik=2, on=(23, 1), ar=(-16, 2), pel=177, kiv=1, atki=177, atk2=5, bas=-28, ay=(6, -52))
+S_['yet1'] = [ara(B, _sc, .7), _sc | dict(k=(-5, 13), eg=16)] + [don(_sb, i, on=(23, 1) if i % 2 else (14, 4), ar=(-16, 2) if i % 2 else (-9, 0)) for i in range(4)] + [_sg | dict(k=(8, 14)), ara(_sg, B, .7)]
+S_['hasat'] = [T['agir2'][0] | dict(isik=2), T['agir2'][1] | dict(isik=2, dis=2)] + [T['agir2'][2 + i] | dict(isik=2, dis=i * 1.7) for i in range(4)] + [T['agir2'][6] | dict(isik=2), T['agir2'][7]]
+_so = Q(k=(4, 13), eg=40, el=(20, 23), sil=-58, el2=-9, kay=-2, isik=2, on=(14, 0), ar=(-11, 0), pel=140, kiv=14, atki=132, bas=-14, ay=(0, -24))
+S_['yet2'] = [ara(B, _ca(98), .5), _ca(100, el=(4, 44)), _ca(102, el=(4, 46), k=(0, 22)), _ca(84, el=(12, 45)), _so, _so | dict(k=(4, 12), eg=44, pel=176, atki=168), _so | dict(isik=0, pel=-165, atki=-172), None]; S_['yet2'][7] = ara(S_['yet2'][6], B, .6)
+# ------------------------------------------------------------ TABUT KALKANI: ön kolda kapak; gövde ve ayaklar boksörden. gom: yere dikilen tabutun ne kadarı çıktı (1 hepsi, içinde)
+K = {k: [dict(p) for p in v] for k, v in F.items()}; B = F['bekle'][0] | dict(el=(15, 25), sil=8, el2=(4, 20), sil2=20)
+K['bekle'] = [p | dict(el=(15 + .4 * d, 25 - 1.1 * d), sil=8, el2=(4, 20 - d), sil2=20) for p, d in zip(F['bekle'], NEFES)]
+K['kos'] = [p | dict(el=(13 + 1.5 * math.sin(i * math.pi / 4), 25 + abs(math.cos(i * math.pi / 4))), sil=12, el2=(-8 - 5 * math.sin(i * math.pi / 4), 23), sil2=190) for i, p in enumerate(F['kos'])]
+K['karsila'] = [ara(B, KA, .5) | dict(el=(18, 27), sil=6, el2=(9, 22)), KA | dict(el=(20, 27), sil=4, el2=(12, 22)), KA | dict(k=(5, 16), eg=20, el=(28, 28), sil=4, el2=(16, 23), on=(16, 0), pel=-155, atki=172)]
+K['siper'] = [KA | dict(k=(-1, 13), eg=14, el=(18, 23), sil=2, el2=(11, 19)), KA | dict(k=(-5, 12), eg=4, el=(13, 22), sil=0, el2=(6, 18), on=(8, 0), ar=(-14, 0), pel=-78, atki=-60, bas=10)]
+f3 = F['hafif3']; K['hafif3'] = [f3[0], f3[1], f3[1] | dict(k=(-3, 23)), ara(f3[1], f3[2], .4), f3[2], f3[3], f3[4], f3[5]]
+kp = Q(k=(-4, 16), eg=-8, don=-3, el=(10, 27), sil=2, el2=(-8, 24), sil2=170, on=(9, 0), ar=(-13, 0), pel=-86, kiv=8, atki=-112, bas=6); kv = Q(k=(6, 16), eg=16, don=3, el=(27, 28), sil=0, el2=(-5, 26), sil2=150, on=(18, 0), ar=(-11, 0), pel=-168, atki=174, bas=-6, ac=1)
+K['yet1'] = [ara(B, kp, .6), kp, kp | dict(k=(-6, 14), eg=-12, ac=.4), kv | dict(k=(3, 16), el=(23, 28), ac=.8), kv, kv | dict(k=(3, 15), eg=6, pel=-150), ara(kv, B, .4) | dict(ac=.4), ara(kv, B, .8)]
+gm = Q(k=(-1, 14), eg=10, el=(9, 24), sil=60, el2=(8, 20), sil2=60, on=(5, 0), ar=(-6, 0), pel=-96, kiv=2, atki=-100, bas=12)
+K['yet2'] = [ara(B, gm, .6) | dict(gom=.3), gm | dict(gom=.75)] + [gm | dict(gom=1, par=i % 2) for i in range(4)] + [gm | dict(gom=.55), ara(gm, B, .6)]
+# ------------------------------------------------------------ RUH FENERİ: tırpanın gövdesi, elde kısa değnek, ucunda sarkan fener; saldır düğmeleri işaret jesti. sal: fenerin salınımı
+import oyuncu as _o
+L_ = {k: [Q() | p for p in v] for k, v in _o.A.items()}; B = L_['bekle'][0]
+for a in ('duvar', 'dinlen'): L_[a] = [dict(p) for p in R[a]]
+for a, v in L_.items():
+    for i, p in enumerate(v): p['sal'] = {'kos': -5 + 3 * math.sin(i * math.pi / 4), 'kacin': -7, 'zipla': 2}.get(a, 1.4 * math.sin(i * 1.1))
+def ist(a, e, u, **k): return Q(**(dict(k=(4, 19), eg=14, el=e, sil=a, el2=(-9, 27), on=(14, 0), ar=(-9, 0), pel=-150, kiv=-6, atki=172, bas=-4, isik=2, sal=u, ay=(0, -18)) | k))      # işaret: değnek hedefe uzanır
+def topl(a, e, **k): return Q(**(dict(k=(-3, 20), eg=-8, el=e, sil=a, el2=(-6, 23), on=(7, 0), ar=(-8, 0), pel=-88, kiv=8, atki=-124, bas=6, sal=-4) | k))
+i1, i2, i3 = ist(24, (21, 33), 5), ist(62, (19, 40), -4, eg=4), ist(2, (24, 27), 7, k=(7, 16), eg=26, bas=-10)
+L_['hafif1'] = [topl(104, (4, 31)), topl(120, (1, 33)), i1, i1 | dict(sal=-3)] + bit(i1, B); L_['hafif2'] = [topl(-20, (6, 21), eg=12), topl(-34, (4, 20), eg=16), i2, i2 | dict(sal=3)] + bit(i2, B); L_['hafif3'] = [topl(120, (0, 42)), topl(136, (-3, 44)), i3, i3 | dict(sal=-4)] + bit(i3, B)
+a1 = topl(92, (6, 45), bas=12, isik=1); a2 = ist(14, (26, 31), 8, k=(9, 17), eg=24, on=(20, 0), ar=(-12, 0), isik=3); L_['agir'] = [ara(B, a1, .6), a1, a1 | dict(isik=2, sal=2), a1 | dict(isik=3, k=(-1, 22)), a2, a2 | dict(sal=-4)] + bit(a2, B)
+L_['agir2'] = [topl(150, (-6, 36)), topl(172, (-9, 32)), topl(178, (-10, 31)), topl(110, (6, 44)), i3 | dict(isik=3), i3 | dict(sal=-4)] + bit(i3, B)
+L_['hava1'] = [topl(110, (4, 34), **HAVA), i1 | HAVA | dict(k=(3, 22)), i1 | HAVA | dict(k=(3, 22), sal=-3), None]; L_['hava1'][3] = ara(L_['hava1'][2], L_['zipla'][1], .5); L_['hava2'] = [topl(-24, (6, 24), **HAVA), i2 | HAVA | dict(k=(3, 22)), i2 | HAVA | dict(k=(3, 22), sal=3), None]; L_['hava2'][3] = ara(L_['hava2'][2], L_['zipla'][1], .5)
+h3 = L_['hava3']; L_['hava3'] = [h3[0], h3[2], h3[3], h3[4]]; q = L_['infaz']; L_['infaz'] = [q[0], q[1], q[2], ara(q[2], q[3], .45), q[3], q[4], q[5], q[6]]
+L_['gecis'] = [dict(p, sal=4) for p in R['gecis']]
+for a in ('kaldir', 'cakma', 'kosuv', 'infaz', 'hasat', 'hava3', 'gecis', 'kacin'):
+    for p in L_[a]: p['sav'] = .72
+ym = topl(90, (7, 46), bas=14, isik=3, k=(0, 21)); L_['yet1'] = [ara(B, ym, .7), ym | dict(coz=.25), ym | dict(coz=.55), ym | dict(coz=.85), ym | dict(coz=.7), ym | dict(coz=.4), ym | dict(coz=.12, isik=2), ara(ym, B, .7)]
+pr = topl(84, (9, 48), bas=16, isik=4, k=(1, 23), eg=-10, el2=(-14, 38)); L_['yet2'] = [ara(B, a1, .6), a1, a1 | dict(k=(-2, 15), eg=10, el=(8, 30), isik=1), a1 | dict(k=(-1, 17), el=(8, 36), isik=2), pr, pr | dict(sal=4), pr | dict(isik=2, k=(0, 21)), ara(pr, B, .7)]
+POZ = dict(tirpan=R, hancer=H, tokmak=T, mizrak=M, zincir=Z, yay=Y, yumruk=F, can=C, tabut=K, fener=L_, testere=S_)

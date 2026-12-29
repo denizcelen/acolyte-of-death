@@ -85,6 +85,11 @@ func kayitDenetle() {
 func aktarDenetle() {
     print("KAYIT AKTARMA")
     var r = Rastgele(41), hata = 0
+    do {      // büyük güncellemeden önceki kayıt: silah dizileri yedi uzunlukta, yeni alanlar yok, Zangoç yenilmiş
+        var e = Kahraman(); e.silahlar = [0, 1, 2]; e.bayrak = ["5:boss1", "7:sandik1"]; e.kuyuEsik = 20; e.silahSeviye[1] = 4
+        var j = try! JSONSerialization.jsonObject(with: JSONEncoder().encode(e)) as! [String: Any]; j["bicim"] = nil; j["gelisim"] = nil; j["silahSeviye"] = Array(e.silahSeviye.prefix(7)); j["oz"] = Array(e.oz.prefix(7))
+        let y = try? JSONDecoder().decode(Kahraman.self, from: JSONSerialization.data(withJSONObject: j)); ol(y != nil && y!.silahSeviye.count == Kahraman.silahSayi && y!.silahSeviye[1] == 4 && y!.bicim == e.bicim && y!.silahlar == [0, 1, 2, 7, 8, 10], "eski kayıt açılır, geçilen yerlerin yeni silahları gelir: \(y?.silahlar ?? [])")
+    }
     for n in [1, 2, 3, 4, 5, 61, 62, 63, 5000] { let b = (0..<n).map { _ in UInt8(r.arasi(0, 255)) }; if KayitMetni.oku(KayitMetni.yaz(b)) != b { hata += 1 } }; ol(hata == 0, "her boyda bayt aynen döner")
     func ac(_ b: [UInt8]) -> Ayarlar? { try? JSONDecoder().decode(Ayarlar.self, from: Data(b)) }; func bayt(_ a: Ayarlar) -> [UInt8] { [UInt8](try! JSONEncoder().encode(a)) }
     let E = Oyun.deneme(sahne: 100, ["zengin"]); E.ayar.oyun.zorluk = .usta; E.ayar.enIyiTur = 5; E.ayar.ipucu = ["yuru": IpucuVeri.bitti]; E.ayar.duzen.saydamlik = 88; E.ayar.oyun.his.muzik = 25

@@ -10,7 +10,7 @@ enum EtkiVeri {
     static let ahenkRuh = 8, ahenkKul = 10                  // her basamakta yüzde
 }
 /// Hareketi gölge olarak yeniden oynatır
-struct Yanki { var silah: SilahAd, ad: HareketAd, x: Int, y: Int, yon: Int, bekle: Int, kare = 0, yuzde: Int, no: Int, hedefli: Bool, vurulan: [Int] = [] }
+struct Yanki { var silah: SilahAd, ad: HareketAd, x: Int, y: Int, yon: Int, bekle: Int, kare = 0, yuzde: Int, no: Int, hedefli: Bool, vurulan: [Int] = [], kaynak: SilahAd? = nil }
 struct Patlama { var x: Int, y: Int, r: Int, hasar: Int, denge: Int, bekle: Int, ruh: Bool, buz = false, dusmanca = false, tas = false, golge: String? = nil, yon = 1, kare = 0 }
 struct Alan { enum Tur: Int { case iz, kan, kor }; var x: Int, y: Int, yar: Int, tur: Tur, omur: Int, kare = 0 }
 
@@ -38,7 +38,7 @@ extension Dunya {
             let k = h.kutu.tasi(piksel(y.x), piksel(y.y), y.yon)
             for i in d.indices where d[i].canli && !d[i].gizli && !yankilar[n].vurulan.contains(d[i].no) && k.kesisir(d[i].govdeK) {
                 yankilar[n].vurulan.append(d[i].no)
-                vur(i, Kaynak(h: h, ad: y.ad, silah: y.silah, yon: y.yon, x: y.x, y: y.y, yuzde: y.yuzde, dogrudan: false, no: y.no))
+                vur(i, Kaynak(h: h, ad: y.ad, silah: y.kaynak ?? y.silah, yon: y.yon, x: y.x, y: y.y, yuzde: y.yuzde, dogrudan: false, no: y.no))
             }
         }
         yankilar.removeAll { $0.bekle == 0 && $0.kare >= SilahVeri.tablo[$0.silah.rawValue][$0.ad.rawValue].hazirlik + SilahVeri.tablo[$0.silah.rawValue][$0.ad.rawValue].etkin + 8 }

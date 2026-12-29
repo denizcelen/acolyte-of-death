@@ -25,6 +25,7 @@ struct Dusman {
     var dalisX = 0, dalisY = 0, uyandi = 0
     var alan = 0                        // bağlı olduğu kilitli dövüş alanı (sıra no + 1), 0 yok
     var huy: SeckinHuy? = nil           // seçkin düşman
+    var iz = 0, izSayac = 0, dikis = 0, dikisSayac = 0, ok = 0, carpPatlar = false      // silah kurallarının bıraktığı
     var v: DusmanSatir { DusmanVeri.dizi[tur.rawValue] }
     var s: DusmanSaldiri { v.saldirilar[sIdx] }
     var gizli: Bool { gorunmez || hal == .dogus || hal == .kukre }      // vurulamaz
@@ -170,6 +171,7 @@ extension Dunya {
             d[i].denge += 24; canDus(i, hs, etiket: "ÇARPMA"); d[i].donma = max(d[i].donma, ayar.his.dondur(6)); d[i].parla = 2
             if d[i].canli, d[i].denge >= d[i].v.dengeEnCok, d[i].hal != .sersem { dengeKir(i, yone) }
         }
+        if d[i].carpPatlar { d[i].carpPatlar = false; patlamaEkle(x, y, 58, 26, gecikme: 1, ruh: true, denge: 36) }
         if let j = j { d[i].vx = d[i].vx / 4; alanVurusu(j, hasar: h, denge: 30, sinif: .agir, yone: yone) }
     }
     func saldiriBasla(_ i: Int) { d[i].degdi = false; d[i].gorunmez = false; d[i].bozDenge = 0; gec(i, .saldiri); d[i].vx = 0; olcum.saldiri += 1; ses("uyari_" + d[i].s.isaret.rawValue, x: d[i].x) }

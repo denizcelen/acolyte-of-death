@@ -2,8 +2,8 @@
 import Foundation
 struct KuyuSonuc { var derinlik = 0, kare = 0, kul = 0, kusursuz = 0, lutuf = 0, dalgaSure: [Int] = [], olduren = "", takildi = false }
 /// Kabuğun yaptığı işi (lütuf ekranı, kat geçişi) bot yapar
-func kuyuIn(_ kah: Kahraman, ilk: Int = 1, tohum: Int, dogru: Int, enCok: Int = 60 * 60 * 30, bak: ((Dunya) -> Void)? = nil) -> KuyuSonuc {
-    var r = Rastgele(UInt64(tohum) &* 7919), s = Savasci(dogru: dogru, tohum: UInt64(tohum * 31 + 5)), son = KuyuSonuc(), sonGecis = 0
+func kuyuIn(_ kah: Kahraman, ilk: Int = 1, tohum: Int, dogru: Int, enCok: Int = 60 * 60 * 30, hepKac: Bool = false, bak: ((Dunya) -> Void)? = nil) -> KuyuSonuc {
+    var r = Rastgele(UInt64(tohum) &* 7919), s = Savasci(dogru: dogru, tohum: UInt64(tohum * 31 + 5)), son = KuyuSonuc(), sonGecis = 0; s.hepKac = hepKac
     func dunya(_ k: Kuyu, _ e: Dunya?) -> Dunya {
         let w = Dunya(tohum: UInt64(tohum * 977 + k.derinlik), sahne: 100 + KuyuVeri.bolum(k.derinlik), kah: e?.kah ?? kah); w.kuyu = k; w.nitKur(); w.o.can = w.nit.can; w.o.hak = w.nit.kacinHak
         if let e { w.o.can = max(1, min(e.o.can, w.nit.can)); w.o.ruh = e.o.ruh; w.o.iksir = e.o.iksir; w.o.silahlar = e.o.silahlar; w.o.elde = e.o.elde }
@@ -39,7 +39,7 @@ func kuyuKural() {
     print("KUYU: kurallar")
     var kotu: [String] = [], cesit = Set<Lutuf>(), dalga = Set<DusmanTur>(), seckin = 0
     for t in 1...60 {
-        let w = Dunya(tohum: UInt64(t), sahne: 100 + KuyuVeri.ilkBolum, kah: t % 4 == 0 ? Kahraman() : beklenen(1 + t % 11, t % 7)); w.kuyu = Kuyu(ilk: 1, rekor: 0); w.nitKur(); w.bolumKur()
+        let w = Dunya(tohum: UInt64(t), sahne: 100 + KuyuVeri.ilkBolum, kah: t % 4 == 0 ? Kahraman() : beklenen(1 + t % 11, t % Kahraman.silahSayi)); w.kuyu = Kuyu(ilk: 1, rekor: 0); w.nitKur(); w.bolumKur()
         for d in 1...100 {
             if !KuyuVeri.bossMu(d) { let s = w.kuyuDalga(d, .suru), e = w.kuyuDalga(d, .duello); if s.flatMap({ $0 }).count != KuyuVeri.suruSayi(d) || s.contains(where: { $0.isEmpty || $0.count > KuyuVeri.suruParca }) { kotu.append("sürü \(d)") }; if e.count != 1 || e[0].count != 1 || e[0][0].huy == nil { kotu.append("düello \(d)") } }
             let l = w.kuyuDalga(d), n = l.map(\.count).max() ?? 0; if l.isEmpty || l.contains(where: \.isEmpty) { kotu.append("boş dalga \(d)") }; if n > max(2, KuyuVeri.ayniAnda(d)) { kotu.append("\(d): aynı anda \(n)") }
@@ -112,4 +112,7 @@ func kuyuDenetle(_ kez: Int = 12) {
     ol(ort[0][0] >= 30 && ort[0][0] <= 90, "yeni başlayan orta bot ilk bir iki kata iner: \(Double(ort[0][0]) / 10)")
     ol(ort[1][0] > ort[0][0] && ort[2][0] > ort[1][0], "gelişen daha derine iner")
     ol(ort[0][1] > ort[0][0] && ort[2][1] > ort[2][0], "iyi oynayan daha derine iner")
+    // karşılama kaçmaktan değerli mi: işarete bakmadan hep kaçan kusursuz bot, işareti okuyanın en çok %65'i kadar iner
+    var der = [0, 0]; DispatchQueue.concurrentPerform(iterations: 2) { z in let n = (1...kez).map { kuyuIn(beklenen(5, 1), tohum: $0 + 700, dogru: 100, hepKac: z == 1).derinlik }.reduce(0, +); kilit.lock(); der[z] = n; kilit.unlock() }
+    ol(yuzde(der[1], der[0]) <= 65, "hep kaçan bot, işareti okuyanın %\(yuzde(der[1], der[0])) derinliğine iner (en çok %65)")
 }

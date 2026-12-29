@@ -9,11 +9,11 @@
 
 ## İlerleme
 ### Aşama 1 · Test odası, kuyu kaydı, iki yeni işaret
-- [x] 1.1 Test odası (29 Ara; derlendi, denenmedi; silahta biçim A/B ve yetenek geliştirmesi Aşama 2'de eklenir): düşman · boss ve evre · silah · gelişim ve hazır ayarlar · kurallar · ölçüm · bölüme git · yeniden · yalnız karşılaştıkların
+- [x] 1.1 Test odası (29 Ara; derlendi, denenmedi; biçim A/B ve yetenek geliştirmesi Aşama 2'de eklendi): düşman · boss ve evre · silah · gelişim ve hazır ayarlar · kurallar · ölçüm · bölüme git · yeniden · yalnız karşılaştıkların
 - [x] 1.2 Kuyu inişi kaydı, İNİŞE DEVAM ET (29 Ara; derlendi, denenmedi)
 - [x] 1.3 ◯ boz ve ⛓ tut (29 Ara; derlendi, denenmedi)
 ### Aşama 2 · Silahlar
-- [ ] 7 silahın kuralı ve yetenek işleri · [ ] 4 yeni silah · [ ] silah ağacı (+1…+5, biçim A/B) · [ ] Ruh iadesi · [ ] karşılama ve kaçış dengesi
+- [x] 7 silahın kuralı ve yetenek işleri · [x] 4 yeni silah (test odası, harita, kuyu) · [x] silah ağacı (+1…+5, biçim A/B) · [x] Ruh iadesi · [x] karşılama ve kaçış dengesi (hepsi 29 Ara; derlendi, denenmedi; ölçütler son turda)
 ### Aşama 3 · Boss'lar
 - [ ] 10 boss'un tek fikri · [ ] Ayna (yeni) · [ ] ortak hareketlerin çıkarılması · [ ] can, süre, ipucu, 3 saniyede yeniden dövüş
 ### Aşama 4 · Düşmanlar

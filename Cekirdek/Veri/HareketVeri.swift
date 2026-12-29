@@ -32,6 +32,7 @@ struct Hareket {
     var iz: String? = nil                // silah izi (yoksa görselin adı)
     var bedel = 0                        // Ruh (100 = bir göz)
     var boy: Int { hazirlik + etkin + toparlanma }
+    var emir = false                     // fener: kutusuz jest, hayalete emir
 }
 /// Oyuncunun attığı şey: kare, tür, hız
 struct OkAt { var kare: Int, tur: Mermi.Tur, vx: Int, vy = 0, hasar: Int, dy = 28 }

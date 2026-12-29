@@ -39,7 +39,7 @@ final class Oyun {
     // kayıt aktarma (KayitAktar.swift)
     var kabukIstek: KabukIstek? = nil, gelenKayit: Ayarlar? = nil, kayitNot = ""
     // menü durumu
-    var odak: Int? = nil, secSilah = 0, secYuva = 0, secYol = 0, secDugum = "", secTilsim: Int? = nil, secBolum = 0, basiliBolge: Kutu? = nil
+    var odak: Int? = nil, secSilah = 0, secYuva = 0, bakBicim = 0, bakGel = 0, secYol = 0, secDugum = "", secTilsim: Int? = nil, secBolum = 0, basiliBolge: Kutu? = nil
     /// Dövüş katmanı açık mı: canlı düşman varken müzik kalınlaşır.
     var dovusSuruyor: Bool { ekran == .oyun && w.o.hal != .olu && (w.arena != nil || w.d.contains { $0.canli && !$0.uyku && $0.tur != .kukla && abs($0.x - w.o.x) < px(300) && abs($0.y - w.o.y) < px(120) }) }
     /// Çalan parça: sakin katman ve varsa dövüş katmanı

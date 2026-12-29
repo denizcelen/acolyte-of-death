@@ -13,6 +13,7 @@ struct Olcum {
     var karsilamaDeneme = 0, karsilama = 0, kilPayi = 0, infaz = 0, saldiri = 0, crit = 0
     var enUzunHava = 0, verilen = 0, gecis = 0, yetenek = 0, durum = 0
     var bozma = 0, tutulma = 0, kurtulma = 0      // ◯ kırılan · ⛓ yakalanma, silah değiştirerek kurtulma
+    var kural = 0, iade = 0, yutma = 0            // silahın kuralı kaç kez iş gördü · Ruh iadesi · tokmağın yuttuğu
 }
 struct OyunAyar: Equatable, Codable {
     var his = HisAyar()
@@ -52,6 +53,7 @@ final class Dunya {
     var arena: Kutu? = nil, arenaNo = 0            // kilitli dövüş alanı (piksel) ve sırası + 1
     var kuyu: Kuyu? = nil                          // Dipsiz Kuyu'da süren iniş
     var kuyuDurak = false                          // kabuk inişi kayda yazsın (KuyuKayit.swift)
+    var hayalet: Hayalet? = nil                    // fenerin hayaleti
     var yankilar: [Yanki] = [], patlamalar: [Patlama] = [], alanlar: [Alan] = []
     var ahenk = 0, ahenkBekle = 0, enAhenk = 0     // çeşitli ve kesintisiz dövüş ölçeri
     var karartma = 0                               // karanlık dalgada ek karanlık, yavaşça iner kalkar
@@ -105,7 +107,9 @@ final class Dunya {
         if yavasHepsi > 0 { yavasHepsi -= 1; hepsi = kare % 2 == 0 }
         if yavasDusman > 0 { yavasDusman -= 1; dus = kare % 3 == 0 }
         if sahneKare > 0 { sahneKare -= 1 }
+        if o.silah == .can { ritimAdim() }             // tempo gerçek zamanda akar: duraksama da yavaşlama da bozmaz
         if hepsi {
+            kuralAdim()
             if o.donma > 0 { o.donma -= 1 } else { oyuncuAdim(); izAdim() }
         }
         if hepsi && dus { jetonDagit() }
@@ -212,7 +216,7 @@ final class Dunya {
         return (sarsX * g * i, sarsY * g * i)
     }
     func efekt(_ ad: String, _ x: Int, _ y: Int, _ yon: Int, _ tut: Int) { if efektler.count < 90 { efektler.append(Efekt(ad: ad, x: x, y: y, yon: yon, tut: tut, son: Dunya.efektBoy[ad] ?? 4)) } }
-    static let efektBoy = ["halka": 5, "halka_yer": 5, "toz": 5, "toz_buyuk": 5, "dalga": 5, "dalga_kac": 5, "dalga_zipla": 5, "halka_kac": 5, "parilti": 5, "patlama": 6, "patlama_ruh": 6, "patlama_buz": 6]
+    static let efektBoy = ["halka": 5, "halka_yer": 5, "toz": 5, "toz_buyuk": 5, "dalga": 5, "dalga_kac": 5, "dalga_zipla": 5, "halka_kac": 5, "parilti": 5, "patlama": 6, "patlama_ruh": 6, "patlama_buz": 6, "iz_hafif1": 5, "iz_hafif3": 5]
     func golge() { golgeler.append(Golge(gorsel: oyuncuGorsel(), x: o.x, y: o.y, yon: o.yon)) }
     func izKopar() { if var i = iz, i.bagli { i.bagli = false; i.x = o.x; i.y = o.y; i.yon = o.yon; iz = i } }
     func izAdim() {
@@ -244,8 +248,8 @@ final class Dunya {
     var ozet: UInt64 {
         var h: UInt64 = 0xcbf2_9ce4_8422_2325
         func e(_ v: Int) { h = (h ^ UInt64(bitPattern: Int64(v))) &* 0x100_0000_01b3 }
-        for v in [kare, o.x, o.y, o.vx, o.vy, o.yon, o.hal.rawValue, o.kare, o.can, o.ruh, o.donma, o.zincir, o.hak, o.elde, o.gecisBekle, kamX, kamY, yavasDusman, jetonBekle, sahne, dalga, ahenk, kah.kul, yankilar.count, patlamalar.count, alanlar.count, Int(truncatingIfNeeded: rast.durum)] { e(v) }
-        for q in d { for v in [q.no, q.x, q.y, q.vx, q.vy, q.can, q.hal.rawValue, q.kare, q.denge, q.donma, q.bekleme, q.evre, q.durum[0], q.durum[1], q.durum[2], q.durum[3]] { e(v) } }
+        for v in [kare, o.x, o.y, o.vx, o.vy, o.yon, o.hal.rawValue, o.kare, o.can, o.ruh, o.donma, o.zincir, o.hak, o.elde, o.gecisBekle, kamX, kamY, yavasDusman, jetonBekle, sahne, dalga, ahenk, kah.kul, o.ritim, o.uc, o.nabiz, o.isi, o.sakli, o.bagSayac, hayalet?.x ?? 0, hayalet?.kare ?? 0, yankilar.count, patlamalar.count, alanlar.count, Int(truncatingIfNeeded: rast.durum)] { e(v) }
+        for q in d { for v in [q.no, q.x, q.y, q.vx, q.vy, q.can, q.hal.rawValue, q.kare, q.denge, q.donma, q.bekleme, q.evre, q.iz, q.dikis, q.ok, q.durum[0], q.durum[1], q.durum[2], q.durum[3]] { e(v) } }
         for m in mermiler { e(m.x); e(m.y); e(m.omur) }
         return h
     }

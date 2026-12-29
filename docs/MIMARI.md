@@ -9,9 +9,9 @@ Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci
 
 | Klasör | İçinde |
 |---|---|
-| `Cekirdek/Dovus` | `TestAdim` (test odasının kuralları ve ölçümü) · `KuyuKayit` · `Dunya` (kare döngüsü) · `Oyuncu` · `Dusman` · `Vurus` · `Mermiler` · `Etki` (durum, gölge vuruş, ahenk) · `Bolum` (karo, tuzak, arena, ödül) · `Harita` |
+| `Cekirdek/Dovus` | `TestAdim` (test odasının kuralları ve ölçümü) · `KuyuKayit` · `Dunya` (kare döngüsü) · `Oyuncu` · `Dusman` · `Vurus` · `Kurallar` (silahların kuralı ve ağacı) · `Mermiler` · `Etki` (durum, gölge vuruş, ahenk) · `Bolum` (karo, tuzak, arena, ödül) · `Harita` |
 | `Cekirdek/Veri` | bütün sayılar: hareket, silah, düşman, boss, his, ağaç, kahraman, haritalar |
-| `Cekirdek/Arayuz` | `Oyun` (ekran akışı, kayıt) · `DunyaCiz` (sahne, ışık) · `Gosterge` · `Ekranlar` · `Kol` (Xbox) · `TestOdasi` (panel, akış) · `Deneme` (kare aracının sahneleri) |
+| `Cekirdek/Arayuz` | `Oyun` (ekran akışı, kayıt) · `DunyaCiz` (sahne, ışık) · `KuralCiz` (iz, dikiş, tempo, ısı…) · `Gosterge` · `Ekranlar` · `Kol` (Xbox) · `TestOdasi` (panel, akış) · `Deneme` (kare aracının sahneleri) |
 | `App` | `OyunView` (SpriteKit) · `Yonetici` (döngü, ses, titreşim) · `KolOkuyucu` (GameController) · `SesCalar` · `Titrestirici` |
 
 ## Çizim
@@ -59,7 +59,7 @@ Fizik için SKPhysics kullanılmaz: kendi dikdörtgen çarpışman, belirlenimci
 | `kuyu` | Dipsiz Kuyu: kurallar, kabuğuyla uçtan uca, altı bot iniş dağılımı |
 | `oda` | test odası: listeler veriden türer, kurallar tutar, yolculuğa yazmaz; yarım kalan kuyu inişi |
 | `dovus` `zorluk` `adil` | §9 ölçütleri, her saldırıdan kaçılabilirlik |
-| `boss` | 7 silah × 6 tohum, süre ve kazanma |
+| `boss` | 11 silah × 4 tohum, süre ve kazanma; yetenekli ve yeteneksiz |
 | `ekran` `kol` `kayit` | bütün menü hâlleri, Xbox tuşları, bozuk ve eski kayıt |
 | `sefer [usta] 1,2,3` | bot bütün oyunu oynar |
 

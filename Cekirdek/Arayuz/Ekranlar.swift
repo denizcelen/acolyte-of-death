@@ -167,7 +167,7 @@ extension Oyun {
         var y = 34; func d(_ s: String, _ ikon: String, ilk: Bool = false, acik: Bool = true, _ f: @escaping () -> Void) { u.dugme(s, 30, y, 140, 28, acik: acik, ilk: ilk, ikon: ikon, f); y += 32 }
         d("SEVİYE", "nitelik_0", ilk: true) { [self] in ac(.seviye) }; if k.kul >= b && k.seviye < Kahraman.enCokSeviye { u.yazi("!", 162, 41, "k") }
         d("YOL AĞACI", "puan") { [self] in ac(.agac) }; if k.agacPuan > 0 { u.yazi("\(k.agacPuan)", 164, 73, "k", sag: true) }
-        d("DÖVME", "tas") { [self] in secSilah = kah.takili[0]; ac(.dovme) }; d("DONANIM", "silah_\(k.takili[0])") { [self] in ac(.donanim) }
+        d("SİLAH AĞACI", "tas") { [self] in secSilah = kah.takili[0]; ac(.dovme) }; d("DONANIM", "silah_\(k.takili[0])") { [self] in ac(.donanim) }
         d("YOLCULUK", "beceri_cift") { [self] in secBolum = kah.bolum; ac(.yolculuk) }
         u.dugme("KALK", 30, y + 2, 140, 26) { [self] in kalk() }
         durumPaneli(u, 192, 14, 236, 222)
@@ -204,35 +204,40 @@ extension Oyun {
         geriDugme(u, 362, 216)
     }
     private func dugumAc(_ kod: String) { kahYaz { if $0.agacPuan > 0, !$0.agac.contains(kod) { $0.agac.append(kod); $0.agacPuan -= 1 } }; cal("seviye", .cift) }
+    /// Silah ağacı: solda kural, ilk yetenek, öz; sağda beş basamak. Açılmamış biçim ve geliştirme de okunur, seçim ücretsiz değişir
     private func dovmeEkrani(_ u: Ui) {
-        let k = kah, s = k.silahlar.contains(secSilah) ? secSilah : k.silahlar[0], v = SilahVeri.bilgi[s], sv = k.silahSeviye[s]; ustSerit(u, "DÖVME"); u.gorsel("tas", 20, 9); u.yazi("\(k.tas)", 46, 11, "k")
-        for i in 0..<7 { let var_ = k.silahlar.contains(i); u.simge("silah_\(i)", 20 + i * 32, 34, 29, sec: i == s, var_: var_, ilk: i == s) { [self] in secSilah = i; cal("tak") } }
-        u.yazi(v.ad, 20, 72, "k"); for i in 0..<Kahraman.enCokSilah { u.kutu(20 + i * 14, 88, 11, 4, i < sv ? 0x58e0e0 : 0x352e58) }; u.yazi("HASAR %\(100 + 10 * sv)", 100, 83, "a")
-        u.metin(v.acik + " Crit: " + v.critAcik, 20, 98, 214, "s")
-        for i in 0..<2 { let y = 142 + i * 34, b = SilahVeri.tablo[s][(i == 0 ? HareketAd.yet1 : .yet2).rawValue].bedel / 100, ac = i == 0 || sv >= 2; u.gorsel("yet_\(s)_\(i)", 20, y, saydam: ac ? 100 : 30); u.yazi(v.yetAd[i], 48, y - 3, ac ? "a" : "s"); for j in 0..<b { u.gorsel("ruh_1", 56 + Yazi.en(v.yetAd[i]) + j * 11, y + 3) }; u.metin(ac ? v.yetAcik[i] : "Silah +2 olunca açılır.", 48, y + 9, 196, "s", ara: 11) }
-        // güçlendirme
-        u.kutu(250, 34, 176, 74, 0x1b1636, saydam: 70); u.cerceve(250, 34, 176, 74, 0x352e58)
-        if sv >= Kahraman.enCokSilah { u.metin("Bu silah daha fazla dövülemez.", 338, 58, 160, "s", orta: true) } else {
-            let (kb, tb) = Kahraman.dovBedeli(sv), yeter = k.kul >= kb && k.tas >= tb; u.yazi("+\(sv) > +\(sv + 1)", 338, 39, "a", orta: true); u.yazi("\(kb) KÜL", 262, 56, k.kul >= kb ? "k" : "s"); u.yazi("\(tb) TAŞ", 344, 56, k.tas >= tb ? "k" : "s")
-            u.dugme("DÖV", 258, 76, 160, 26, acik: yeter) { [self] in kahYaz { $0.kul -= kb; $0.tas -= tb; $0.silahSeviye[s] += 1 }; cal("dov", .guclu) }
+        let k = kah, s = k.silahlar.contains(secSilah) ? secSilah : k.silahlar[0], v = SilahVeri.bilgi[s], q = KuralVeri.hepsi[s], sv = k.silahSeviye[s]; ustSerit(u, "SİLAH AĞACI"); u.gorsel("tas", 20, 7); u.yazi("\(k.tas)", 46, 11, "k")
+        for i in 0..<Kahraman.silahSayi { let var_ = k.silahlar.contains(i); u.simge("silah_\(i)", 18 + i * 37, 25, 30, sec: i == s, var_: var_, isaret: k.takili.contains(i), ilk: i == s) { [self] in secSilah = i; bakBicim = 0; bakGel = 0; cal("tak") } }
+        u.yazi(v.ad, 20, 60, "k"); u.yazi("+\(sv)", 186, 60, "r", sag: true); u.metin(q.ad + ": " + q.acik, 20, 74, 168, "a", ara: 11)
+        u.gorsel("yet_\(s)_0", 20, 145); u.yazi(v.yetAd[0], 46, 144, "a"); u.yazi(q.isler[0].ad, 46, 156, "r")
+        u.dugme("ÖZ YOK", 20, 172, 48, 26, sec: k.oz[s] < 0) { [self] in kahYaz { $0.oz[s] = -1 }; cal("tak") }
+        for i in 0..<4 { u.simge("oz_\(i)", 71 + i * 29, 172, 26, sec: k.oz[s] == i, var_: k.ozler.contains(i)) { [self] in kahYaz { $0.oz[s] = i }; cal("tak", .orta) } }
+        if let o = Oz(rawValue: k.oz[s]) { u.yazi(Yazi.buyuk(String(Oz.aciklar[o.rawValue].split(separator: ":")[0])), 20, 202, "s") }
+        geriDugme(u, 20, 216)
+        if sv < Kahraman.enCokSilah { let (kb, tb) = Kahraman.dovBedeli(sv), yeter = k.kul >= kb && k.tas >= tb; u.yazi("\(kb) KÜL", 90, 202, k.kul >= kb ? "k" : "s"); u.yazi("\(tb) TAŞ", 186, 202, k.tas >= tb ? "k" : "s", sag: true); u.dugme("+\(sv + 1) DÖV", 90, 216, 97, 24, acik: yeter) { [self] in kahYaz { $0.kul -= kb; $0.tas -= tb; $0.silahSeviye[s] += 1 }; cal("dov", .guclu) } } else { u.yazi("USTALAŞTIN", 138, 222, "k", orta: true) }
+        // beş basamak
+        for (i, (y, h)) in [(58, 25), (83, 36), (119, 45), (164, 45), (209, 32)].enumerated() { let ac = sv > i, bekler = ac && (i == 2 && k.bicim[s] < 0 || i == 3 && k.gelisim[s] < 0); u.kutu(194, y, 233, h - 2, ac ? 0x1b2a48 : 0x1b1636, saydam: 70); u.cerceve(194, y, 233, h - 2, i == sv || bekler ? 0xffc850 : (ac ? 0x2f6f80 : 0x352e58)); u.yazi("+\(i + 1)", 199, y + 3, ac ? "r" : (i == sv ? "k" : "s")) }
+        func ton(_ i: Int) -> Character { sv > i ? "a" : "s" }
+        u.metin(q.guclu, 219, 59, 206, ton(0), ara: 10)
+        u.gorsel("yet_\(s)_1", 217, 89, saydam: sv > 1 ? 100 : 40); u.yazi(v.yetAd[1] + " · " + q.isler[1].ad, 243, 84, sv > 1 ? "r" : "s"); u.metin(v.yetAcik[1], 243, 95, 183, ton(1), ara: 10)
+        for (n, y, sec, bak, l) in [(2, 119, k.bicim[s], bakBicim, q.bicim.map { ($0.ad, $0.acik) }), (3, 164, k.gelisim[s], bakGel, q.gel.map { ($0.ad, $0.acik) })] {
+            let ac = sv > n, goster = ac && sec >= 0 ? sec : bak
+            for i in 0..<2 { u.dugme(l[i].0, 218 + i * 104, y + 1, 103, 20, sec: ac ? sec == i : bak == i) { [self] in if n == 2 { bakBicim = i; if ac { kahYaz { $0.bicim[s] = i } } } else { bakGel = i; if ac { kahYaz { $0.gelisim[s] = i } } }; cal(ac ? "dov" : "tak", ac ? .orta : .hafif) } }
+            u.metin(l[goster].1, 199, y + 21, 226, ac && sec < 0 ? "k" : ton(n), ara: 10)
         }
-        // öz
-        u.yazi("ÖZ", 250, 116, "r"); u.dugme("YOK", 250, 132, 30, 30, sec: k.oz[s] < 0) { [self] in kahYaz { $0.oz[s] = -1 }; cal("tak") }
-        for i in 0..<4 { u.simge("oz_\(i)", 284 + i * 34, 132, 30, sec: k.oz[s] == i, var_: k.ozler.contains(i)) { [self] in kahYaz { $0.oz[s] = i }; cal("tak", .orta) } }
-        if let o = Oz(rawValue: k.oz[s]) { u.yazi(Oz.adlar[o.rawValue], 250, 168, "k"); u.metin(Oz.aciklar[o.rawValue], 250, 182, 176, "s") } else { u.metin(k.ozler.isEmpty ? "Bosslardan öz bulursun, silaha işleyince vuruşların durum etkisi taşır." : "Öz seç: vuruşların durum etkisi taşır.", 250, 168, 176, "s") }
-        geriDugme(u, 20, 217)
+        u.metin(q.usta, 219, 210, 206, ton(4), ara: 10)
     }
     private func donanimEkrani(_ u: Ui) {
         let k = kah; ustSerit(u, "DONANIM"); u.yazi("SİLAH", 20, 28, "r"); u.yazi("TILSIM", 236, 28, "r")
         let yuva = min(secYuva, 1)
         for i in 0..<2 { let v = i < k.takili.count; u.simge("silah_\(v ? k.takili[i] : 0)", 20 + i * 40, 42, 34, sec: i == yuva, var_: v) { [self] in secYuva = i; cal("tak") }; u.b[u.b.count - 1].acik = true; if !v { u.b[u.b.count - 1].eylem = { [self] in secYuva = i; cal("tak") } } }
-        u.metin("Üstteki yuvayı, sonra silahı seç.", 104, 46, 118, "s")
-        for i in 0..<7 { let v = k.silahlar.contains(i); u.simge("silah_\(i)", 20 + i % 4 * 34, 84 + i / 4 * 34, 30, sec: secTilsim == nil && secSilah == i, var_: v, isaret: k.takili.contains(i), ilk: i == 0) { [self] in secTilsim = nil; secSilah = i; silahTak(i) } }
+        u.metin("Üstteki yuvayı, sonra silahı seç.", 104, 46, 118, "s", ara: 12)
+        for i in 0..<Kahraman.silahSayi { let v = k.silahlar.contains(i); u.simge("silah_\(i)", 20 + i % 6 * 34, 84 + i / 6 * 34, 30, sec: secTilsim == nil && secSilah == i, var_: v, isaret: k.takili.contains(i), ilk: i == 0) { [self] in secTilsim = nil; secSilah = i; silahTak(i) } }
         for i in 0..<2 { let v = i < k.takiliTilsim.count; u.simge("tilsim_\(v ? k.takiliTilsim[i] : 0)", 236 + i * 40, 42, 34, var_: v) { [self] in let t = k.takiliTilsim[i]; kahYaz { $0.takiliTilsim.removeAll { $0 == t } }; secTilsim = t; cal("geri") } }
         for i in 0..<TilsimAd.allCases.count { let v = k.tilsimlar.contains(i); u.simge("tilsim_\(i)", 236 + i % 6 * 32, 82 + i / 6 * 31, 28, sec: secTilsim == i, var_: v, isaret: k.takiliTilsim.contains(i)) { [self] in secTilsim = i; kahYaz { if let j = $0.takiliTilsim.firstIndex(of: i) { $0.takiliTilsim.remove(at: j) } else { $0.takiliTilsim.append(i); if $0.takiliTilsim.count > 2 { $0.takiliTilsim.removeFirst() } } }; cal("tak", .orta) } }
         u.kutu(20, 176, 405, 36, 0x1b1636, saydam: 70); u.cerceve(20, 176, 405, 36, 0x352e58)
         if let t = secTilsim, k.tilsimlar.contains(t) { u.yazi(TilsimAd.adlar[t], 28, 179, "k"); u.metin(TilsimAd.aciklar[t], 28, 194, 390) }
-        else { let s = k.silahlar.contains(secSilah) ? secSilah : k.takili[0], v = SilahVeri.bilgi[s]; u.yazi(v.ad, 28, 179, "k"); u.yazi(Yazi.buyuk(v.acik), 36 + Yazi.en(v.ad), 179, "s"); u.yazi("CRIT: " + Yazi.buyuk(v.critAcik), 28, 194, "a") }
+        else { let s = k.silahlar.contains(secSilah) ? secSilah : k.takili[0], v = SilahVeri.bilgi[s]; u.yazi(v.ad + " · " + KuralVeri.hepsi[s].ad, 28, 179, "k"); u.yazi("CRIT: " + Yazi.buyuk(v.critAcik), 418, 179, "s", sag: true); u.yazi(Yazi.buyuk(v.acik), 28, 194, "a") }
         geriDugme(u, 20, 217)
     }
     /// Seçili yuvaya tak; silah öbür yuvadaysa yer değiştirirler

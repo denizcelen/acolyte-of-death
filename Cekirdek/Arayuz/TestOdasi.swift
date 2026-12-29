@@ -120,12 +120,15 @@ extension Oyun {
         u.yazi("YUVA", 14, 38, "s"); for i in 0..<2 { let v = i < k.takili.count; u.simge("silah_\(v ? k.takili[i] : 0)", 14 + i * 40, 52, 34, sec: i == y) { [self] in secYuva = i; cal("tak") }; if !v { u.kutu(17 + i * 40, 55, 28, 28, 0x1b1636); u.yazi("BOŞ", 31 + i * 40, 62, "s", orta: true) } }
         for a in SilahAd.allCases { let i = a.rawValue; u.simge("silah_\(i)", 108 + i % 6 * 34, 38 + i / 6 * 34, 30, sec: k.takili.contains(i), var_: testSilah(i)) { [self] in testTak(i) } }
         u.dugme("2. YUVAYI BOŞALT", 320, 38, 110, 20, acik: k.takili.count > 1) { [self] in testKah { $0.takili = [$0.takili[0]] }; cal("geri") }
-        u.metin("Tek silahla tutan saldırı gelmez.", 320, 64, 110, "s", ara: 12)
+        u.dugme("SİLAH AĞACI", 320, 61, 110, 20, acik: deneme != nil) { [self] in secSilah = s; bakBicim = 0; bakGel = 0; ac(.dovme) }; u.metin("Tek silahla tutan saldırı gelmez.", 320, 84, 110, "s", ara: 11)
         if bos { u.metin("Bu yuva boş: üstten bir silah seç.", 14, 120, 300, "s"); return }
-        u.yazi(v.ad, 14, 110, "k"); u.metin(v.acik, 14, 123, 416, "s"); u.yazi("SEVİYE", 14, 146, "s"); for i in 0...Kahraman.enCokSilah { u.dugme("+\(i)", 62 + i * 33, 142, 30, 20, sec: sv == i) { [self] in testKah { $0.silahSeviye[s] = i }; cal("tak") } }
-        u.yazi("ÖZ", 14, 176, "s"); u.dugme("YOK", 62, 170, 34, 26, sec: k.oz[s] < 0) { [self] in testKah { $0.oz[s] = -1 }; cal("tak") }
-        for o in Oz.allCases { let i = o.rawValue; u.simge("oz_\(i)", 100 + i * 30, 170, 26, sec: k.oz[s] == i, var_: k.ozler.contains(i)) { [self] in testKah { $0.oz[s] = i }; cal("tak") } }
-        for i in 0..<2 { let ac = i == 0 || sv >= 2; u.gorsel("yet_\(s)_\(i)", 270, 142 + i * 28, saydam: ac ? 100 : 30); u.metin(ac ? v.yetAd[i] : "+2 olunca açılır", 296, 147 + i * 28, 134, ac ? "a" : "s") }
+        let q = KuralVeri.hepsi[s]; u.yazi(v.ad + " · " + q.ad, 14, 107, "k"); u.metin(q.acik, 14, 119, 416, "s", ara: 11)
+        u.yazi("SEVİYE", 14, 147, "s"); for i in 0...Kahraman.enCokSilah { u.dugme("+\(i)", 62 + i * 33, 143, 30, 20, sec: sv == i) { [self] in testKah { $0.silahSeviye[s] = i }; cal("tak") } }
+        u.yazi("ÖZ", 14, 172, "s"); u.dugme("YOK", 62, 166, 34, 24, sec: k.oz[s] < 0) { [self] in testKah { $0.oz[s] = -1 }; cal("tak") }
+        for o in Oz.allCases { let i = o.rawValue; u.simge("oz_\(i)", 100 + i * 30, 166, 24, sec: k.oz[s] == i, var_: k.ozler.contains(i)) { [self] in testKah { $0.oz[s] = i }; cal("tak") } }
+        for i in 0..<2 { let ac = i == 0 || sv >= 2; u.gorsel("yet_\(s)_\(i)", 268, 143 + i * 24, saydam: ac ? 100 : 30); u.yazi(ac ? v.yetAd[i] + " · " + q.isler[i].ad : "+2 OLUNCA AÇILIR", 293, 147 + i * 24, ac ? "a" : "s") }
+        // biçim (+3) ve yetenek geliştirmesi (+4): seçiliye bir daha basınca boşalır
+        for i in 0..<4 { let b = i < 2, n = i % 2, ac = sv >= (b ? 3 : 4), sec = (b ? k.bicim[s] : k.gelisim[s]) == n; u.dugme(b ? q.bicim[n].ad : q.gel[n].ad, 14 + i * 105, 193, 102, 20, sec: ac && sec, acik: ac) { [self] in testKah { if b { $0.bicim[s] = sec ? -1 : n } else { $0.gelisim[s] = sec ? -1 : n } }; cal("tak", .orta) } }
     }
     private func testTak(_ i: Int) { let y = secYuva; testKah { if let j = $0.takili.firstIndex(of: i) { if y < $0.takili.count { $0.takili.swapAt(j, y) } } else if y < $0.takili.count { $0.takili[y] = i } else { $0.takili.append(i) } }; cal("tak", .orta) }
     private func testGelisim(_ u: Ui) {

@@ -1,9 +1,9 @@
-// Yedi silah: her birinin kendi zinciri, crit koşulu, iki özel yeteneği (docs/DOVUS.md §6).
-enum SilahAd: Int, Codable, CaseIterable { case tirpan, hancer, tokmak, mizrak, zincir, yay, yumruk
+// On bir silah: her birinin kendi zinciri, crit koşulu, iki özel yeteneği (docs/DOVUS.md §6). Kuralları: KuralVeri.swift.
+enum SilahAd: Int, Codable, CaseIterable { case tirpan, hancer, tokmak, mizrak, zincir, yay, yumruk, can, tabut, fener, testere
     /// Görsel öneki; tırpan ilk prototipten "oyuncu" adıyla gelir
-    var on: String { ["oyuncu", "hancer", "tokmak", "mizrak", "zincir", "yay", "yumruk"][rawValue] }
+    var on: String { ["oyuncu", "hancer", "tokmak", "mizrak", "zincir", "yay", "yumruk", "can", "tabut", "fener", "testere"][rawValue] }
 }
-enum CritKural { case parlama, arkadan, carpma, uc, cokluk, tamGeris, karsilik }
+enum CritKural { case parlama, arkadan, carpma, uc, cokluk, tamGeris, karsilik, tempo, dolu, ikiArada, sicak }
 /// Vuruşun tok yanı: malzeme sesinin üstüne biner
 enum Agiz: String { case kes, ez, del, yumruk }
 struct Silah {
@@ -17,7 +17,7 @@ enum Kalip { case kisa, uzun, hava, cok }
 
 enum SilahVeri {
     /// Görsel süreleri kalıptan çıkar: kısa = 2 hazırlık + temas + 3 bitiş, uzun = 4 + temas + 3, hava = 1 + temas + 2.
-    static func h(_ g: String, _ k: Kalip, _ haz: Int, _ etk: Int, _ top: Int, _ kutu: Kutu, _ hasar: Int, _ denge: Int, _ s: VurusSinif, _ y: VurusYon, firlat: Int = 0, ilerle: [(Int, Int, Int)] = [], ara: Int = 36, itme: Int? = nil, tekrar: Int = 0, mermi: [OkAt] = [], kendiY: (Int, Int)? = nil, zirh: Bool = false, gecer: Bool = false, dalis: Bool = false, seker: Bool = false, cek: Bool = false, iz: String? = nil, bedel: Int = 0) -> Hareket {
+    static func h(_ g: String, _ k: Kalip, _ haz: Int, _ etk: Int, _ top: Int, _ kutu: Kutu, _ hasar: Int, _ denge: Int, _ s: VurusSinif, _ y: VurusYon, firlat: Int = 0, ilerle: [(Int, Int, Int)] = [], ara: Int = 36, itme: Int? = nil, tekrar: Int = 0, mermi: [OkAt] = [], kendiY: (Int, Int)? = nil, zirh: Bool = false, gecer: Bool = false, dalis: Bool = false, seker: Bool = false, cek: Bool = false, iz: String? = nil, bedel: Int = 0, emir: Bool = false) -> Hareket {
         func bol(_ t: Int, _ n: Int) -> [Int] { (0..<n).map { t * ($0 + 1) / n - t * $0 / n } }
         var tut: [Int], sira: [Int]? = nil
         switch k {
@@ -29,19 +29,23 @@ enum SilahVeri {
         }
         if dalis { tut = [haz / 2, haz - haz / 2, etk, 0, etk > 4 ? 0 : 0] ; tut = [haz / 2, haz - haz / 2, 0, 0, etk, top / 2, top - top / 2]; sira = nil }
         var r = Hareket(gorsel: g, hazirlik: haz, etkin: etk, toparlanma: top, tut: tut, kutu: kutu, hasar: hasar, denge: denge, sinif: s, yon: y, firlat: firlat, ilerle: ilerle, havada: k == .hava, ara: ara)
-        r.sira = sira; r.itme = itme; r.tekrar = tekrar; r.mermi = mermi; r.kendiY = kendiY; r.zirh = zirh; r.gecer = gecer; r.dalis = dalis; r.seker = seker; r.cek = cek; r.iz = iz; r.bedel = bedel
+        r.sira = sira; r.itme = itme; r.tekrar = tekrar; r.mermi = mermi; r.kendiY = kendiY; r.zirh = zirh; r.gecer = gecer; r.dalis = dalis; r.seker = seker; r.cek = cek; r.iz = iz; r.bedel = bedel; r.emir = emir
         return r
     }
     /// Silah dengesi (yüzde hasar): test/calistir.sh boss sürelerini ±%15 içinde tutar
-    static let guc = [98, 128, 86, 100, 104, 95, 104]
+    static let guc = [98, 128, 86, 100, 104, 95, 104, 100, 98, 84, 98]
     static let bilgi: [Silah] = [
-        Silah(ad: "ÇIRAK TIRPANI", acik: "Dengeli. Her mesafede işe yarar.", critAcik: "Ağız parlarken üçüncü vuruşu bas.", crit: .parlama, agiz: .kes, yetAd: ["HİLAL", "RUH ÇARKI"], yetAcik: ["Ruhtan bir ay uçar, önündekileri deler.", "Tırpan döne döne gider ve geri gelir."]),
-        Silah(ad: "ÇİFT HANÇER", acik: "Çok hızlı, kısa. Düşmanın içinden geçer.", critAcik: "Arkadan ya da kıl payından sonra vur.", crit: .arkadan, agiz: .kes, yetAd: ["BİN KESİK", "GÖLGE ADIMI"], yetAcik: ["Önündeki herkesin içinden keserek geçersin.", "En yakın düşmanın arkasında belirip saplarsın."], saldiriAra: 1),
-        Silah(ad: "TOKMAK", acik: "Yavaş ama dengeyi kırar, savurur.", critAcik: "Düşmanı duvara ya da başkasına çarptır.", crit: .carpma, agiz: .ez, yetAd: ["DEPREM", "METEOR"], yetAcik: ["Yer iki yana yarılır.", "Yükselip bütün ağırlığınla inersin."], bozan: .yet1, saldiriAra: 4),
-        Silah(ad: "MIZRAK", acik: "Uzun menzil. Havadan inerken seker.", critAcik: "Tam ucuyla değdir.", crit: .uc, agiz: .del, yetAd: ["YILDIRIM HAMLESİ", "KAZIKLAR"], yetAcik: ["Bir solukta karşıya geçer, yolundakini deler.", "Önünde sırayla kemik kazıklar yükselir."]),
-        Silah(ad: "ZİNCİRLİ TIRPAN", acik: "Uzaktan toplar, kendine çeker.", critAcik: "Tek savuruşta iki düşmana değ.", crit: .cokluk, agiz: .kes, yetAd: ["GİRDAP", "KANCA"], yetAcik: ["Dönerken herkesi içine çekersin.", "Uzaktakileri önüne getirir, sersemletir."], bozan: .yet1, saldiriAra: 3),
-        Silah(ad: "KEMİK YAY", acik: "Uzaktan, güvenli, sabırlı.", critAcik: "Ağır atışı parladığı an bırak.", crit: .tamGeris, agiz: .del, yetAd: ["OK YAĞMURU", "DELİCİ OK"], yetAcik: ["Gökten sırayla ok yağar.", "Her şeyi delip geçen tek ok."], saldiriAra: 3),
-        Silah(ad: "KEMİK YUMRUK", acik: "Karşılama ustasının silahı. Dibine girer.", critAcik: "Karşıladıktan hemen sonra vur.", crit: .karsilik, agiz: .yumruk, yetAd: ["YÜZ YUMRUK", "FIRLATMA"], yetAcik: ["Bitmeyen seri, sonu ağır.", "Yakaladığını ötekilerin üstüne atarsın."], bozan: .yet1, saldiriAra: 1),
+        Silah(ad: "ÇIRAK TIRPANI", acik: "Dengeli. Her mesafede işe yarar.", critAcik: "Ağız parlarken üçüncü vuruşu bas.", crit: .parlama, agiz: .kes, yetAd: ["HİLAL", "RUH ÇARKI"], yetAcik: ["Ruhtan bir ay uçar, deldiğine iz bırakır.", "Gider ve gelir, dönerken izleri toplar."]),
+        Silah(ad: "ÇİFT HANÇER", acik: "Çok hızlı, kısa. Düşmanın içinden geçer.", critAcik: "Arkadan ya da kıl payından sonra vur.", crit: .arkadan, agiz: .kes, yetAd: ["BİN KESİK", "GÖLGE ADIMI"], yetAcik: ["İçlerinden keserek geçersin, her kesik bir dikiş atar.", "En yakının arkasında belirirsin. Tutulunca da kurtarır."], saldiriAra: 1),
+        Silah(ad: "TOKMAK", acik: "Yavaş ama dengeyi kırar, savurur.", critAcik: "Düşmanı duvara ya da başkasına çarptır.", crit: .carpma, agiz: .ez, yetAd: ["DEPREM", "METEOR"], yetAcik: ["Yer iki yana yarılır, hazırlananı bozar.", "Yükselip en yakın düşmanın üstüne inersin."], bozan: .yet1, saldiriAra: 4),
+        Silah(ad: "MIZRAK", acik: "Uzun menzil. Havadan inerken seker.", critAcik: "Tam ucuyla değdir.", crit: .uc, agiz: .del, yetAd: ["YILDIRIM HAMLESİ", "KAZIKLAR"], yetAcik: ["Bir solukta karşıya geçersin, yolundakini deler.", "Önünde kemik kazıklar yükselir ve bir süre durur."]),
+        Silah(ad: "ZİNCİRLİ TIRPAN", acik: "Uzaktan toplar, kendine çeker.", critAcik: "Tek savuruşta iki düşmana değ.", crit: .cokluk, agiz: .kes, yetAd: ["GİRDAP", "KANCA"], yetAcik: ["Herkesi içine çeker, hazırlananı bozar.", "Uzaktakini önüne getirir ve bağlar."], bozan: .yet1, saldiriAra: 3),
+        Silah(ad: "KEMİK YAY", acik: "Uzaktan, güvenli, sabırlı.", critAcik: "Ağır atışı parladığı an bırak.", crit: .tamGeris, agiz: .del, yetAd: ["OK YAĞMURU", "DELİCİ OK"], yetAcik: ["Gökten ok yağar, oklar düşmana saplanır.", "Herkesi delip geçer, her birine iki ok saplar."], saldiriAra: 3),
+        Silah(ad: "KEMİK YUMRUK", acik: "Karşılama ustasının silahı. Dibine girer.", critAcik: "Karşıladıktan hemen sonra vur.", crit: .karsilik, agiz: .yumruk, yetAd: ["YÜZ YUMRUK", "FIRLATMA"], yetAcik: ["Bitmeyen seri, hazırlananı bozar.", "Yakaladığını ötekilerin üstüne atarsın."], bozan: .yet1, saldiriAra: 1),
+        Silah(ad: "CENAZE ÇANI", acik: "Kendi temposu var. Tempoyu tut, dalga yay.", critAcik: "Tempoyu üst üste dört vuruş tut.", crit: .tempo, agiz: .ez, yetAd: ["BÜYÜK ÇINLAMA", "AĞIT"], yetAcik: ["Çevreni sarsan tek büyük vuruş.", "Beş tempo boyunca her vuruşta çevreni sersemletir."], bozan: .yet1, saldiriAra: 2),
+        Silah(ad: "TABUT KALKANI", acik: "Siperde yediğini saklar, geri salar.", critAcik: "Tabut dolmak üzereyken bırak.", crit: .dolu, agiz: .ez, yetAd: ["KAPAK", "GÖMÜ"], yetAcik: ["Açılan kapak önündekileri kendine çeker.", "Tabuta girersin: kısa süre hiçbir şey değmez."], saldiriAra: 3),
+        Silah(ad: "RUH FENERİ", acik: "Hayalet senin yerine vurur. Sen yön verirsin.", critAcik: "Düşmanı hayaletle arana al.", crit: .ikiArada, agiz: .kes, yetAd: ["YER DEĞİŞTİR", "PARLA"], yetAcik: ["Hayaletle yer değiştirirsin.", "Fener çakar, çevrendeki herkesi sarsar."], bozan: .yet2, saldiriAra: 1),
+        Silah(ad: "KEMİK TESTERE", acik: "Basılı tut: keser, ısınır, tam sıcakta patlar.", critAcik: "Tam sıcakta bırak.", crit: .sicak, agiz: .kes, yetAd: ["BİÇME", "SOĞUTMA"], yetAcik: ["Döner dişle keserek ileri sürersin.", "Bütün ısıyı çevrene döker, yeri yakar."], saldiriAra: 2),
     ]
     static let hancer: [HareketAd: Hareket] = [
         .hafif1: h("hafif1", .kisa, 3, 2, 10, Kutu(-4, 8, 42, 50), 6, 5, .hafif, .orta, ilerle: [(1, 4, 620)], ara: 26),
@@ -151,7 +155,83 @@ enum SilahVeri {
         .yet1: h("yet1", .cok, 8, 48, 18, Kutu(-4, 6, 46, 56), 7, 9, .hafif, .orta, ilerle: [(2, 7, 2100), (8, 50, 200)], ara: 24, itme: 0, tekrar: 6, zirh: true, bedel: 100),
         .yet2: h("yet2", .uzun, 10, 4, 22, Kutu(-6, 0, 44, 56), 26, 40, .agir, .yukari, ilerle: [(2, 9, 1700)], ara: 22, itme: 80, bedel: 100),
     ]
-    static let kaynak: [[HareketAd: Hareket]] = [HareketVeri.tirpan, hancer, tokmak, mizrak, zincir, yay, yumruk]
+    // ÇAN: ağır sallanan baş; süreler 34 karelik tempoya göre (vuruş + duraksama bir tempoya sığar)
+    static let can: [HareketAd: Hareket] = [
+        .hafif1: h("hafif1", .kisa, 8, 3, 14, Kutu(-8, 0, 60, 64), 14, 15, .ucuncu, .asagi, ilerle: [(5, 9, 520)], ara: 42, itme: 6),
+        .hafif2: h("hafif2", .kisa, 8, 3, 14, Kutu(-8, 0, 60, 66), 14, 15, .ucuncu, .yukari, ilerle: [(5, 9, 520)], ara: 42, itme: 6),
+        .hafif3: h("hafif3", .uzun, 11, 4, 19, Kutu(-12, -2, 68, 72), 24, 28, .ucuncu, .asagi, ilerle: [(8, 13, 700)], ara: 48),
+        .agir: h("agir", .uzun, 25, 4, 26, Kutu(-14, -2, 78, 80), 42, 62, .agir, .asagi, ilerle: [(21, 27, 850)], ara: 52),
+        .agir2: h("agir2", .uzun, 12, 4, 20, Kutu(-56, 0, 64, 56), 22, 30, .ucuncu, .orta, ilerle: [(8, 14, 520)], ara: 44, itme: 20),
+        .kaldir: h("kaldir", .kisa, 9, 4, 19, Kutu(-6, 0, 56, 84), 16, 18, .ucuncu, .yukari, firlat: 1400, ilerle: [(6, 10, 300)], ara: 38),
+        .hava1: h("hava1", .hava, 6, 3, 12, Kutu(-10, -6, 54, 64), 12, 11, .hafif, .orta, firlat: 600, ara: 38),
+        .hava2: h("hava2", .hava, 6, 3, 12, Kutu(-8, -6, 54, 68), 12, 11, .hafif, .yukari, firlat: 660, ara: 38),
+        .hava3: h("hava3", .hava, 9, 4, 16, Kutu(-12, -16, 60, 68), 20, 22, .ucuncu, .asagi, firlat: -1650, ara: 38),
+        .cakma: h("cakma", .kisa, 8, 4, 22, Kutu(-48, -6, 56, 40), 26, 34, .agir, .asagi, firlat: 620, dalis: true),
+        .kosuv: h("kosuv", .kisa, 7, 5, 18, Kutu(-8, 0, 62, 52), 18, 20, .ucuncu, .orta, ilerle: [(0, 11, 1050)], ara: 42),
+        .infaz: h("infaz", .uzun, 13, 4, 22, Kutu(-20, 0, 84, 64), 60, 0, .sonVurus, .asagi, ilerle: [(9, 14, 900)], ara: 46),
+        .hasat: h("hasat", .uzun, 26, 6, 30, Kutu(-124, 0, 124, 84), 62, 90, .sonVurus, .orta, firlat: 900, zirh: true),
+        .gecis: h("gecis", .kisa, 8, 4, 18, Kutu(-10, 0, 64, 62), 20, 24, .ucuncu, .asagi, ilerle: [(0, 10, 1000)], ara: 44),
+        .yet1: h("yet1", .uzun, 17, 6, 24, Kutu(-112, 0, 112, 76), 30, 46, .agir, .orta, ara: 30, itme: 18, zirh: true, bedel: 100),
+        .yet2: h("yet2", .uzun, 14, 4, 22, Kutu(0, 0, 0, 0), 0, 0, .ucuncu, .orta, ara: 0, bedel: 200),
+    ]
+    // TABUT: önde taşınan ağır kalkan; vuruşları iter, asıl hasarı siperde biriktirdiğidir
+    static let tabut: [HareketAd: Hareket] = [
+        .hafif1: h("hafif1", .kisa, 6, 3, 13, Kutu(-2, 2, 48, 54), 11, 14, .hafif, .orta, ilerle: [(3, 7, 760)], ara: 30),
+        .hafif2: h("hafif2", .kisa, 7, 3, 13, Kutu(-2, 0, 48, 62), 12, 15, .hafif, .yukari, ilerle: [(3, 8, 700)], ara: 30),
+        .hafif3: h("hafif3", .uzun, 12, 4, 21, Kutu(-8, -2, 58, 64), 25, 36, .ucuncu, .asagi, ilerle: [(8, 14, 820)], ara: 36, itme: 22),
+        .agir: h("agir", .uzun, 24, 6, 24, Kutu(-6, 0, 62, 62), 40, 70, .agir, .orta, ilerle: [(18, 30, 1750)], ara: 30, itme: 48, zirh: true),
+        .agir2: h("agir2", .uzun, 9, 5, 21, Kutu(-8, 0, 92, 66), 20, 32, .ucuncu, .orta, ilerle: [(5, 11, 620)], ara: 34, itme: 26),
+        .kaldir: h("kaldir", .kisa, 9, 4, 20, Kutu(-6, 0, 46, 84), 15, 20, .ucuncu, .yukari, firlat: 1420, ara: 30),
+        .hava1: h("hava1", .hava, 5, 3, 11, Kutu(-4, -4, 46, 56), 10, 11, .hafif, .orta, firlat: 600, ara: 30),
+        .hava2: h("hava2", .hava, 5, 3, 11, Kutu(-4, -4, 46, 60), 10, 11, .hafif, .yukari, firlat: 640, ara: 30),
+        .hava3: h("hava3", .hava, 8, 4, 16, Kutu(-12, -16, 50, 54), 18, 24, .ucuncu, .asagi, firlat: -1800, ara: 30),
+        .cakma: h("cakma", .kisa, 8, 5, 22, Kutu(-46, -6, 50, 40), 28, 40, .agir, .asagi, firlat: 620, dalis: true),
+        .kosuv: h("kosuv", .kisa, 5, 8, 17, Kutu(-6, 0, 48, 56), 16, 26, .ucuncu, .orta, ilerle: [(0, 13, 1450)], ara: 26, itme: 30, zirh: true),
+        .infaz: h("infaz", .uzun, 13, 4, 24, Kutu(-20, 0, 78, 64), 60, 0, .sonVurus, .asagi, ilerle: [(9, 14, 900)], ara: 34),
+        .hasat: h("hasat", .uzun, 26, 6, 30, Kutu(-108, -2, 112, 84), 66, 100, .sonVurus, .asagi, firlat: 900, zirh: true),
+        .gecis: h("gecis", .kisa, 7, 5, 17, Kutu(-6, 0, 54, 58), 18, 28, .ucuncu, .orta, ilerle: [(0, 10, 1200)], ara: 30, itme: 24),
+        .yet1: h("yet1", .uzun, 14, 5, 22, Kutu(0, 0, 168, 60), 20, 38, .ucuncu, .orta, ara: 40, cek: true, bedel: 100),
+        .yet2: h("yet2", .cok, 8, 56, 14, Kutu(0, 0, 0, 0), 0, 0, .ucuncu, .orta, ara: 0, tekrar: 14, bedel: 100),
+    ]
+    // FENER: yerdeki ve havadaki vuruşlar emirdir (kutusuz); vuran hayalettir (Kurallar.swift)
+    static let fener: [HareketAd: Hareket] = [
+        .hafif1: h("hafif1", .kisa, 3, 2, 11, Kutu(0, 0, 0, 0), 0, 0, .hafif, .orta, ara: 0, emir: true),
+        .hafif2: h("hafif2", .kisa, 3, 2, 11, Kutu(0, 0, 0, 0), 0, 0, .hafif, .yukari, ara: 0, emir: true),
+        .hafif3: h("hafif3", .kisa, 4, 2, 15, Kutu(0, 0, 0, 0), 0, 0, .ucuncu, .asagi, ara: 0, emir: true),
+        .agir: h("agir", .uzun, 14, 3, 14, Kutu(0, 0, 0, 0), 0, 0, .agir, .orta, ara: 0, emir: true),
+        .agir2: h("agir2", .uzun, 8, 3, 13, Kutu(0, 0, 0, 0), 0, 0, .ucuncu, .orta, ara: 0, emir: true),
+        .kaldir: h("kaldir", .kisa, 6, 3, 15, Kutu(-6, 0, 40, 76), 8, 10, .ucuncu, .yukari, firlat: 1330, ara: 28),
+        .hava1: h("hava1", .hava, 4, 2, 10, Kutu(0, 0, 0, 0), 0, 0, .hafif, .orta, firlat: 420, ara: 0, emir: true),
+        .hava2: h("hava2", .hava, 4, 2, 10, Kutu(0, 0, 0, 0), 0, 0, .hafif, .yukari, firlat: 420, ara: 0, emir: true),
+        .hava3: h("hava3", .hava, 6, 3, 14, Kutu(-10, -14, 44, 54), 12, 14, .ucuncu, .asagi, firlat: -1400, ara: 28),
+        .cakma: h("cakma", .kisa, 7, 4, 18, Kutu(-34, -6, 40, 36), 18, 24, .ucuncu, .asagi, firlat: 520, dalis: true),
+        .kosuv: h("kosuv", .kisa, 5, 5, 15, Kutu(-8, 0, 50, 46), 11, 13, .ucuncu, .orta, ilerle: [(0, 10, 1050)], ara: 34),
+        .infaz: h("infaz", .uzun, 12, 4, 22, Kutu(-20, 0, 76, 60), 60, 0, .sonVurus, .orta, ilerle: [(9, 13, 800)], ara: 38),
+        .hasat: h("hasat", .uzun, 24, 6, 28, Kutu(-104, 0, 104, 84), 46, 60, .sonVurus, .orta, firlat: 700, zirh: true),
+        .gecis: h("gecis", .kisa, 6, 4, 15, Kutu(-8, 0, 52, 54), 12, 16, .ucuncu, .orta, ilerle: [(0, 8, 900)], ara: 34),
+        .yet1: h("yet1", .uzun, 6, 3, 13, Kutu(0, 0, 0, 0), 0, 0, .ucuncu, .orta, ara: 0, bedel: 100),
+        .yet2: h("yet2", .uzun, 16, 5, 22, Kutu(-96, 0, 96, 80), 26, 40, .agir, .orta, ara: 30, itme: 14, bedel: 100),
+    ]
+    // TESTERE: iki elle önde tutulan kemik dişli bıçak; ağır vuruş basılı tutuldukça döner
+    static let testere: [HareketAd: Hareket] = [
+        .hafif1: h("hafif1", .kisa, 6, 3, 12, Kutu(-6, 0, 60, 58), 12, 11, .hafif, .asagi, ilerle: [(3, 7, 560)], ara: 40),
+        .hafif2: h("hafif2", .kisa, 6, 3, 12, Kutu(-6, 0, 60, 62), 12, 11, .hafif, .yukari, ilerle: [(3, 7, 560)], ara: 40),
+        .hafif3: h("hafif3", .cok, 10, 12, 19, Kutu(0, 4, 68, 48), 9, 10, .ucuncu, .orta, ilerle: [(6, 21, 520)], ara: 42, itme: 3, tekrar: 4),
+        .agir: h("agir", .cok, 12, 24, 20, Kutu(0, 4, 68, 50), 9, 9, .hafif, .orta, ilerle: [(12, 35, 170)], ara: 42, itme: 0, tekrar: 6),
+        .agir2: h("agir2", .uzun, 11, 4, 19, Kutu(-34, 0, 70, 68), 23, 28, .ucuncu, .asagi, ilerle: [(7, 13, 640)], ara: 44, itme: 18),
+        .kaldir: h("kaldir", .kisa, 8, 5, 18, Kutu(-4, 0, 54, 86), 14, 16, .ucuncu, .yukari, firlat: 1380, ilerle: [(5, 9, 300)], ara: 38),
+        .hava1: h("hava1", .hava, 5, 3, 11, Kutu(-8, -6, 56, 60), 10, 9, .hafif, .orta, firlat: 610, ara: 38),
+        .hava2: h("hava2", .hava, 5, 3, 11, Kutu(-6, -6, 56, 62), 10, 9, .hafif, .yukari, firlat: 660, ara: 38),
+        .hava3: h("hava3", .hava, 7, 8, 14, Kutu(-8, -20, 56, 50), 8, 9, .ucuncu, .asagi, firlat: -1500, ara: 38, tekrar: 4),
+        .cakma: h("cakma", .kisa, 7, 4, 20, Kutu(-32, -6, 48, 38), 22, 28, .ucuncu, .asagi, firlat: 560, dalis: true),
+        .kosuv: h("kosuv", .kisa, 6, 8, 16, Kutu(-4, 0, 66, 44), 15, 16, .ucuncu, .orta, ilerle: [(0, 13, 1250)], ara: 40),
+        .infaz: h("infaz", .uzun, 13, 4, 22, Kutu(-20, 0, 84, 60), 60, 0, .sonVurus, .asagi, ilerle: [(9, 14, 900)], ara: 48),
+        .hasat: h("hasat", .cok, 22, 32, 24, Kutu(-100, 0, 100, 80), 16, 20, .ucuncu, .orta, firlat: 300, itme: 0, tekrar: 8, zirh: true),
+        .gecis: h("gecis", .kisa, 7, 5, 17, Kutu(-8, 0, 66, 58), 16, 18, .ucuncu, .orta, ilerle: [(0, 10, 1150)], ara: 42),
+        .yet1: h("yet1", .cok, 8, 28, 18, Kutu(-10, 0, 66, 52), 9, 10, .ucuncu, .orta, ilerle: [(8, 35, 1500)], ara: 0, itme: 2, tekrar: 5, zirh: true, gecer: true, bedel: 100),
+        .yet2: h("yet2", .uzun, 14, 5, 20, Kutu(-78, 0, 78, 44), 18, 24, .ucuncu, .orta, ara: 30, itme: 16, bedel: 100),
+    ]
+    static let kaynak: [[HareketAd: Hareket]] = [HareketVeri.tirpan, hancer, tokmak, mizrak, zincir, yay, yumruk, can, tabut, fener, testere]
     /// [silah][hareket]: sözlük araması kare başına onlarca kez yapılmasın
     static let tablo: [[Hareket]] = kaynak.map { k in HareketAd.allCases.map { k[$0]! } }
 }

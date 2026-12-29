@@ -4,6 +4,8 @@ struct Kaynak {
     var crit = false, yon = 1, x = 0, y = 0, yuzde = 100
     var dogrudan = true          // oyuncunun kendi eliyle: duraksama ve asılı kalma ona da işler
     var no = 0, dolu = true, karsilik = false, havadan = false
+    var alan = false, donus = false, ok = 0      // silah kuralı: alan vuruşu kuralı yeniden işletmez · dönen çark · saplanacak ok
+    var etiket = ""
 }
 extension Dunya {
     func kaynak(_ h: Hareket, _ ad: HareketAd) -> Kaynak { Kaynak(h: h, ad: ad, silah: o.silah, crit: o.crit, yon: o.yon, x: o.x, y: o.y, no: o.hareketNo, dolu: ad != .agir || o.agirDolu, karsilik: o.karsilikVurus, havadan: o.y > o.zem) }
@@ -12,13 +14,14 @@ extension Dunya {
     func vuruslariBul() {
         let h = o.h
         guard h.kutu.x1 > h.kutu.x0 else { return }
-        let k = h.kutu.tasi(piksel(o.x), piksel(o.y), o.yon)
+        var kt = h.kutu; if let b = bicim(), !o.ad.yetenek, !o.son { kt.x1 += b.menzil }
+        let k = kt.tasi(piksel(o.x), piksel(o.y), o.yon)
         let l = d.indices.filter { d[$0].canli && !d[$0].gizli && !o.vurulanlar.contains(d[$0].no) && k.kesisir(d[$0].govdeK) }
         for i in l {
             o.vurulanlar.append(d[i].no); var s = kaynak(h, o.ad)
             switch SilahVeri.bilgi[o.silah.rawValue].crit {
             case .arkadan: if d[i].yon == s.yon && !s.crit && !o.ad.hava && d[i].hal != .sersem && d[i].hal != .yerde { s.crit = true }
-            case .uc: let g = d[i].govdeK, u = s.yon > 0 ? k.x1 - g.x0 : g.x1 - k.x0; if u <= 17 && !o.son { s.crit = true }
+            case .uc: let g = d[i].govdeK, u = s.yon > 0 ? k.x1 - g.x0 : g.x1 - k.x0; if u <= 17 && !o.son { s.crit = true; ucDegdi() }
             case .cokluk: if l.count >= 2 { s.crit = true }
             default: break
             }
@@ -34,7 +37,7 @@ extension Dunya {
         let onden = q.yon == -yone
         let degX = k.dogrudan ? (q.x * 3 + k.x) / 4 : q.x, degY = q.y + px(v.govde.y1 * (h.yon == .yukari ? 66 : h.yon == .orta ? 58 : 48) / 100)
         olcum.vurus += 1; if k.dogrudan { o.isabet = true }
-        var crit = k.crit, etiket = ""
+        var crit = k.crit, etiket = k.etiket
         if q.uyku { d[i].uyku = false; d[i].bekleme = 24; crit = true; etiket = "PUSU" }
         // uyum: aynı hareketi üst üste yiyen orta/ağır düşman beşincide siper alır
         let imza = ad.rawValue + k.silah.rawValue * 32
@@ -57,6 +60,7 @@ extension Dunya {
         // hasar: bütün yüzdeler bir arada, tek yuvarlama
         var yuz = nit.hasar * nit.silah[k.silah.rawValue] / 100 * SilahVeri.guc[k.silah.rawValue] * k.yuzde / 100, denge = h.denge * (k.dolu ? 100 : 70) / 100 * nit.denge / 100
         func kat(_ y: Int) { yuz = yuz * y / 100 }
+        let (kh, kd) = kuralYuzde(k); kat(kh); denge = denge * kd / 100
         if !k.dolu { kat(70) }
         if h.sinif == .agir || ad == .agir2 { kat(nit.agir); if nit.tilsim.contains(.agirZincir) { denge = denge * 115 / 100 } }
         if k.havadan { kat(nit.hava) }
@@ -101,12 +105,14 @@ extension Dunya {
         d[i].poz = h.yon; d[i].ardisik += 1
         if (k.silah == .tokmak && itme >= 12 || itme >= 30) && !v.boss && v.sinif != .agir { d[i].carpan = 34; d[i].carpHasar = k.silah == .tokmak ? 30 : 14 }
         if olur { oldur(i, yone, sinif, firlat: h.firlat, silah: k.silah); return }
-        if bozuldu { bozulduEtki(i) }
+        if h.cek, k.silah == .zincir, k.dogrudan { bagla(kanca: i) }
+        if bozuldu { bozulduEtki(i); if bozan, k.silah == o.silah { iadeEt(q.x, q.y + px(v.govde.y1 + 18)) } }
+        if kuralVurdu(i, k, arkadan: !onden) || !d[i].canli || d[i].hal != q.hal { return }      // kural düşmanı aldı (çekti, biçti)
         if kirilir { dengeKir(i, yone); return }
         if ad == .infaz, q.v.boss { d[i].denge = 0; d[i].dengeSayac = 0; if evreDene(i) { return }; d[i].sersemSure = 58; d[i].bekleme = 24; d[i].poz = .asagi; gec(i, .vuruldu); d[i].vx = yone * 1100; return }      // infaz boss'u savurur, denge baştan dolar
         if q.v.boss, evreDene(i) { return }
         let havadaMi = q.hal == .havada
-        if h.cek, !havadaMi, !bozuyor { cek(i, yone); return }
+        if h.cek, !havadaMi, !bozuyor { cek(i, yone, k.silah); return }
         switch q.hal {
         case .havada:
             d[i].havaVurus += 1
@@ -135,23 +141,23 @@ extension Dunya {
             if h.havada && k.dogrudan && !o.yerde { o.vy = max(o.vy, OyuncuVeri.havaAsili) }
         }
     }
-    /// Zincir: hafifi önüne getirir, ağırsa oyuncu ona uçar
-    func cek(_ i: Int, _ yone: Int) {
+    /// Kanca ve tabut kapağı: hafifi önüne getirir. Ağır yerinden oynamaz (zincirde bağlı kalır; yön + saldır ona uçurur)
+    func cek(_ i: Int, _ yone: Int, _ s: SilahAd) {
         let q = d[i]
         if q.v.sinif == .agir || q.v.boss {
-            o.cekKare = 10; o.cekHiz = (q.x - yone * px(q.v.govde.x1 + 30) - o.x) / 10; d[i].irkil = 8
+            d[i].irkil = 8
         } else {
-            let hedef = o.x + yone * px(40); d[i].sersemSure = 46; d[i].poz = .orta; gec(i, .vuruldu); d[i].cekKare = 9; d[i].vx = (hedef - q.x) / 9; d[i].yon = -yone
+            let hedef = o.x + yone * px(40); d[i].sersemSure = s == .zincir && bicimi(.zincir, 1) ? 110 : 46; d[i].poz = .orta; gec(i, .vuruldu); d[i].cekKare = 9; d[i].vx = (hedef - q.x) / 9; d[i].yon = -yone
             if q.v.ucan > 0 { d[i].vy = (o.y + px(20) - q.y) / 9 }
         }
         efekt("kiv_orta", q.x, q.y + px(26), -yone, 3); ses("zincir_cek", x: q.x)
     }
     /// Alan etkisi, patlama, çarpma: silah hareketi olmadan vuruş
-    func alanVurusu(_ i: Int, hasar: Int, denge: Int, sinif: VurusSinif, yone: Int, firlat: Int = 0) {
+    func alanVurusu(_ i: Int, hasar: Int, denge: Int, sinif: VurusSinif, yone: Int, firlat: Int = 0, etiket: String = "", silah: SilahAd? = nil) {
         guard d[i].canli, !d[i].gizli else { return }
         if d[i].uyku { d[i].uyku = false }
         let h = Hareket(gorsel: "", hazirlik: 0, etkin: 1, toparlanma: 0, tut: [], kutu: Kutu(0, 0, 0, 0), hasar: hasar, denge: denge, sinif: sinif, yon: .orta, firlat: firlat)
-        vur(i, Kaynak(h: h, ad: .gecis, silah: o.silah, yon: yone, x: d[i].x - yone * px(20), y: d[i].y, dogrudan: false, no: -kare))
+        var k = Kaynak(h: h, ad: .gecis, silah: silah ?? o.silah, yon: yone, x: d[i].x - yone * px(20), y: d[i].y, dogrudan: false, no: -kare); k.alan = true; k.etiket = etiket; vur(i, k)
     }
     func iyiles(_ v: Int) { guard o.hal != .olu, o.can < nit.can else { return }; o.can = min(nit.can, o.can + v); o.gecikenCan = max(o.gecikenCan, o.can); parcaSac(o.x, o.y + px(24), 5, .ruh, 0, yavas: true) }
 
@@ -247,7 +253,8 @@ extension Dunya {
             guard k.kesisir(o.govde) || k.kesisir(eski) else { return false }
             if o.kare <= OyuncuVeri.kilPayiSon && !o.kilPayiVerildi {
                 if test != nil { olcerTuttu(karsila: false) }
-                o.kilPayiVerildi = true; o.critHazir = 90; olcum.kilPayi += 1; yavasDusman = HisVeri.kilPayiYavas * (nit.etki.contains(.kusursuzKacin) ? 2 : 1); ruhEkle(100); ahenkEkle(40)
+                // ◆ karşılanabilirdi: kaçmak güvenli ama karşılığı az. ✖ ve ▼ tam ödül verir
+                let kolay = isaret == .karsila; o.kilPayiVerildi = true; if !kolay || o.silah == .hancer { o.critHazir = 90 }; olcum.kilPayi += 1; yavasDusman = HisVeri.kilPayiYavas * (nit.etki.contains(.kusursuzKacin) ? 2 : 1) / (kolay ? 2 : 1); ruhEkle(kolay ? KuralVeri.kacRuh : 100); ahenkEkle(kolay ? 10 : 40); if bicimi(.yumruk, 1) { nabizVer(160) }
                 efekt("halka", o.x, o.y + px(24), 1, 2); ses("kil_payi"); titre(.cift)
                 if nit.etki.contains(.patlayanGolge) { patlamaEkle(o.kacinX, o.y + px(22), 60, 20, gecikme: 22, ruh: true, denge: 24, golge: oyuncuGorsel(), yon: o.yon) }
                 if nit.tilsim.contains(.buzKalp) { for i in d.indices where d[i].canli && abs(d[i].x - o.x) < px(110) && abs(d[i].y - o.y) < px(60) { durumBaslat(i, .buz) } }
@@ -261,18 +268,22 @@ extension Dunya {
         if karsilaAcik && isaret == .karsila && o.yon == yone { karsilandi(sahip, mermi, yone); return true }
         if (o.hal == .siper || (o.hal == .karsila && o.karsilaAni == 0)) && o.yon == yone && (isaret == .karsila || isaret == .zipla) && !karsilaAcik {
             if test != nil { olcerYedi(isaret, ters: false, siper: true) }
-            let h = hasar * (100 - nit.siperKesme) / 100
-            o.siperDenge -= hasar * 2; o.vx = nit.etki.contains(.sabitDur) ? 0 : -yone * 700; o.donma = ayar.his.dondur(4); if let i = sahip { d[i].donma = ayar.his.dondur(4) }
-            efekt("kiv_engel", o.x + yone * px(14), o.y + px(26), yone, 2); ses("siper", cesit: 2); titre(.hafif); sars(1, -yone, 0); canAl(h)
+            let tabut = o.silah == .tabut, dayandi = tabut && sakla(hasar), h = dayandi ? 0 : hasar * (100 - nit.siperKesme) / 100
+            if !tabut { o.siperDenge -= hasar * 2 }; o.vx = nit.etki.contains(.sabitDur) ? 0 : -yone * 700; o.donma = ayar.his.dondur(4); if let i = sahip { d[i].donma = ayar.his.dondur(4) }
+            efekt("kiv_engel", o.x + yone * px(14), o.y + px(26), yone, 2); ses("siper", cesit: 2); titre(.hafif); sars(1, -yone, 0); if !dayandi { canAl(h) }
             if o.hal != .olu && o.siperDenge <= 0 { o.siperDenge = 0; o.hal = .sersem; o.kare = 0; efekt("kirik", o.x, o.y + px(26), 1, 3); ses("denge_kir", perde: 80) } else if o.hal != .olu { o.hal = .siper; o.kare = 0 }
             return true
         }
         if o.kalkan { o.kalkan = false; o.dokunulmaz = 30; efekt("kirik", o.x, o.y + px(26), 1, 3); ses("kalkan_ac"); titre(.orta); parcaSac(o.x, o.y + px(26), 12, .kemik, -yone, guc: 2); return true }
         func kaydet() { if hasarTut { hasarKaydi.append((sahip.map { "\(d[$0].tur).\(d[$0].s.gorsel)#\(d[$0].kare)" } ?? mermi.map { "mermi.\(mermiler[$0].tur)#\(mermiler[$0].kare)@\(mermiler[$0].no)" } ?? "alan") + " \(isaret) | \(o.hal)\(o.hal == .hareket ? ".\(o.ad)" : "")#\(o.kare) hak\(o.hak) yön\(o.yon == yone ? "✓" : "✗")") } }
+        if o.yut, o.hal == .hareket {      // tam tıkta kurulan tokmak bir vuruşu yutar
+            o.yut = false; o.dokunulmaz = 10; o.donma = ayar.his.dondur(4); if let i = sahip { d[i].donma = ayar.his.dondur(7) }; olcum.yutma += 1
+            efekt("kiv_engel", o.x + yone * px(12), o.y + px(28), yone, 3); efekt("halka", o.x, o.y + px(26), 1, 2); sayiEkle(0, o.x, o.y + px(56), crit: true, "YUTULDU"); ses("siper", perde: 70); ses("bas"); titre(.guclu); sars(2, -yone, 0); return true
+        }
         if test != nil { olcerYedi(isaret, ters: o.yon != yone) }
         if isaret == .tut, let i = sahip { kaydet(); tutul(i, hasar); return true }
         // zırhlı hareket: acıtır ama bozmaz
-        let zirhli = o.hal == .hareket && o.kare < o.h.hazirlik + o.h.etkin && !agir && (o.h.zirh || (o.zirhHak && (o.ad == .agir || o.ad == .agir2) && nit.etki.contains(.zirhliAgir)))
+        let zirhli = o.hal == .hareket && o.kare < o.h.hazirlik + o.h.etkin && !agir && (o.h.zirh || bicim()?.zirh == true && !o.ad.yetenek || (o.zirhHak && (o.ad == .agir || o.ad == .agir2) && nit.etki.contains(.zirhliAgir)))
         if let i = sahip { d[i].donma = ayar.his.dondur(5); if !d[i].ekranda { olcum.gorulmeden += 1 } }
         ahenk = ahenk / 2; o.parla = 2
         if zirhli {
@@ -303,7 +314,7 @@ extension Dunya {
     func karsilandi(_ sahip: Int?, _ mermi: Int?, _ yone: Int) {
         let ilk = o.karsilaAni == 0      // peş peşe gelenlerin ilki tam ödül verir
         if ilk, test != nil { olcerTuttu(karsila: true) }
-        olcum.karsilama += 1; o.karsilaAni = 16; o.dogruKarsila = true; o.kare = 0; o.siperDenge = OyuncuVeri.siperDenge; o.dokunulmaz = max(o.dokunulmaz, 6); ruhEkle(ilk ? 100 : 25); o.vx = 0; o.karsilik = OyuncuVeri.karsilikSure; ahenkEkle(ilk ? 45 : 10)
+        olcum.karsilama += 1; o.karsilaAni = 16; o.dogruKarsila = true; o.kare = 0; o.siperDenge = OyuncuVeri.siperDenge; o.dokunulmaz = max(o.dokunulmaz, 6); ruhEkle(ilk ? 100 : 25); nabizVer(ilk ? KuralVeri.nabizVer : 40); o.vx = 0; o.karsilik = OyuncuVeri.karsilikSure; ahenkEkle(ilk ? 45 : 10)
         let r = HisVeri.tablo[.karsilama]!
         o.donma = ayar.his.dondur(r.vuran); sars(r.sarsinti, -yone, 0)
         let cx = o.x + yone * px(16), cy = o.y + px(30)

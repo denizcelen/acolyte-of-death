@@ -107,7 +107,7 @@ enum DusmanVeri {
 struct Mermi {
     enum Tur: Int, CaseIterable { case ok, yerOku
         case ruhTopu, alev, kor, kanMizragi, buz, dalga, halka, zipkin, tas, simsek, bicak, mum      // düşman
-        case okB, okAgir, delici, hilal, cark, yarik, kazik, yagmur                               // oyuncu
+        case okB, okAgir, delici, hilal, cark, yarik, kazik, yagmur, cinlama                      // oyuncu
     }
     var tur: Tur
     var x, y, vx, vy: Int
@@ -118,7 +118,7 @@ struct Mermi {
     var sahip: Int
     var kare = 0, bekle = 0, crit = false, no = 0, sarsinti = false      // sarsinti: ağır düşmanın yere vuruşundan koşan dalga
     var vurulan: [Int] = []
-    var ad = HareketAd.hafif1, silah = SilahAd.tirpan, yuzde = 100, firlat = 0, dolu = true, karsilik = false, havadan = false
+    var ad = HareketAd.hafif1, silah = SilahAd.tirpan, yuzde = 100, firlat = 0, dolu = true, karsilik = false, havadan = false, alan = false      // alan: silah kuralını yeniden işletmez
     var ozel: OzelEtki? = nil
     static let hiz = 1150, geriHiz = 1900, geriHasar = 45
     /// Yay atışı: nişan yere işaretlenir, ok yerden fışkıran dalga olur; zıplanır ya da kaçılır.
@@ -159,7 +159,8 @@ struct MermiSatir {
         .hilal: .init(gorsel: "hilal", kareSay: 3, kareSure: 3, kutu: Kutu(-12, -26, 16, 26), omur: 34, deler: true, sinif: .ucuncu, denge: 24),
         .cark: .init(gorsel: "cark", kareSay: 4, kareSure: 2, kutu: Kutu(-22, -22, 22, 22), omur: 64, deler: true, sinif: .hafif, denge: 9),
         .yarik: .init(gorsel: "yarik", kareSay: 4, kareSure: 3, kutu: Kutu(-14, -4, 14, 34), omur: 26, yerde: true, deler: true, sinif: .ucuncu, denge: 26),
-        .kazik: .init(gorsel: "kazik", kareSay: 4, kareSure: 4, kutu: Kutu(-14, 0, 14, 62), omur: 40, bekle: 4, etkin: 10, yerde: true, deler: true, sinif: .ucuncu, denge: 26),
+        .kazik: .init(gorsel: "kazik", kareSay: 4, kareSure: 4, kutu: Kutu(-14, 0, 14, 62), omur: 100, bekle: 4, etkin: 90, yerde: true, deler: true, sinif: .ucuncu, denge: 26),      // bir buçuk saniye durur
+        .cinlama: .init(gorsel: "cinlama", kareSay: 3, kareSure: 3, kutu: Kutu(-10, -24, 14, 24), omur: 26, deler: true, sinif: .ucuncu, denge: 12),
         .yagmur: .init(gorsel: "okyagan", kutu: Kutu(-7, -12, 7, 12), cekim: 0, omur: 60, sinif: .hafif, denge: 7),
     ]
 }

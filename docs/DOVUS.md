@@ -51,7 +51,7 @@ Hazırlık → etkin → toparlanma. Her hareket veri satırıdır: kare sayıla
 ## 4. Savunma
 | Hareket | Kural | Ödül |
 |---|---|---|
-| **Kaçın** | 24 kare; 3–14 arası dokunulmaz; 2 hak, biri 50 karede dolar | Son 7 karede kaçış = **Kıl payı**: dünya 24 kare yavaşlar, sonraki vuruş crit, +1 Ruh |
+| **Kaçın** | 24 kare; 3–14 arası dokunulmaz; 2 hak, biri 50 karede dolar | Son 7 karede kaçış = **Kıl payı**: dünya 24 kare yavaşlar, sonraki vuruş crit, +1 Ruh. **◆ saldırıda yalnız çeyrek Ruh, crit yok** (hançer hariç): karşılanacak olanı karşılamak daha kârlı |
 | **Karşıla** | 12 kare pencere (200 ms) (K) + 3 kare dokunma gecikmesi payı. Ayar: 18 / 15 / 11 | **Cenaze çanı** (oyunun imza sesi), düşmanın dengesi kırılır, +1 Ruh; mermi geri döner |
 | **Siper** | tutarken hasarın %70'i kesilir, kendi dengen düşer | denge biterse 45 kare sersemlersin |
 Dayanıklılık (stamina) çubuğu **yok**; sınırlayan şey harekete bağlanmaktır, bekleme değil.
@@ -61,9 +61,9 @@ Dayanıklılık (stamina) çubuğu **yok**; sınırlayan şey harekete bağlanma
 
 **Ruh (0–5):** karşılama, kıl payı ve **çeşitli** vuruşla dolar; aynı hareketi üst üste yapmak gittikçe az verir. Harcama:
 - 1 Ruh: **Ruh İptali** = her hareketin herhangi bir karesini kes, 6 kare zaman yavaşlat, komboyu sürdür
-- 1–3 Ruh: yetenek · 5 Ruh: **Büyük Hasat** (silaha özgü final)
+- 1–2 Ruh: yetenek; **doğru işarete kullanılırsa yarısı geri döner** (◯'yi bozan, ✖ ve ⛓'den kurtaran) · 5 Ruh: **Büyük Hasat** (silaha özgü final)
 
-**İki silah:** her an iki silah takılı. Kombo ortasında değiştirmek **Geçiş Vuruşu** yapar ve yeni silahın crit koşulunu hazırlar. En derin oyun burada: 7 silahtan 21 çift.
+**İki silah:** her an iki silah takılı. Kombo ortasında değiştirmek **Geçiş Vuruşu** yapar ve yeni silahın crit koşulunu hazırlar. En derin oyun burada: 11 silahtan 55 çift.
 
 **Ahenk (0–5: Ağıt, Çan, Cenaze, Hasat, Kıyamet):** çeşitli ve kesintisiz dövüş yükseltir, tekrar ve hasar düşürür; her basamak +%8 Ruh, +%10 kül.
 
@@ -71,18 +71,24 @@ Dayanıklılık (stamina) çubuğu **yok**; sınırlayan şey harekete bağlanma
 
 **Hareket becerileri:** Duvar Tırnağı (tutun, sıçra) ve Ruh Kanadı (çift zıplama) dövüşte de çalışır; düşman duvara çarpınca ek hasar ve sersemlik.
 
-## 6. Silahlar: her birinin kendi kuralı
-Öldürme süresi hedefi, denk sıradan düşman (K): yakın ve riskli ~1 sn · normal ~2 sn · uzak ve güvenli ~4 sn.
-| Silah | His | Crit koşulu | 1. yetenek (1 Ruh) | 2. yetenek (1–2 Ruh; +2 dövmede açılır) |
+## 6. Silahlar: her birinin tek kuralı
+Öldürme süresi hedefi, denk sıradan düşman (K): yakın ve riskli ~1 sn · normal ~2 sn · uzak ve güvenli ~4 sn. Metinler ve sayılar `Veri/KuralVeri.swift`, davranış `Dovus/Kurallar.swift`, oyun içi göstergeler `Arayuz/KuralCiz.swift`. Aynı düğmeler silaha göre başka anlam taşır; yeni dokunma düğmesi yok.
+| Silah | Kural | 1. yetenek ve işi | 2. yetenek (+2) ve işi | +3 biçim A · B |
 |---|---|---|---|---|
-| Çırak Tırpanı | dengeli | parlarken üçüncü vuruş (8 kare) | Hilal: delen ruh ayı | Ruh Çarkı: gider, döner |
-| Çift Hançer | çok hızlı, kısa | arkadan ya da kıl payından sonra | Bin Kesik: içlerinden geçer | Gölge Adımı: arkada belirir |
-| Tokmak | yavaş, denge kırar | duvara ya da başkasına çarptırınca | Deprem: yer yarılır | Meteor: yüksekten iner |
-| Mızrak | mesafe | tam ucuyla | Yıldırım Hamlesi | Kazıklar |
-| Zincirli Tırpan | çeker, toplar | tek savuruşta 2+ düşman | Girdap | Kanca |
-| Kemik Yay | uzak, sabırlı | ağır atışı parlayınca bırak | Ok Yağmuru | Delici Ok |
-| Kemik Yumruk | karşılama ustası | karşılamadan sonra | Yüz Yumruk | Fırlatma |
-Her silah: 3'lü hafif zincir, 2 ağır (düz ve zincir içi dönüş), kaldırma, hava zinciri, yere çakma, koşu vuruşu, geçiş vuruşu, Büyük Hasat.
+| Çırak Tırpanı | **İz:** parlarken basılan üçüncü vuruş iz bırakır, ağır vuruş hepsini aynı anda biçer | Hilal · alan | Ruh Çarkı: izleri toplar · toplar | Uzun Sap · Çift Ağız |
+| Çift Hançer | **Dikiş:** arkadan vuruş diker, silah değiştirince hepsi sökülür | Bin Kesik · yaklaşır | Gölge Adımı · kurtarır | İğne · Kasap |
+| Tokmak | **Kuruluş:** basılı tutunca üç tık; tam tıkta bırakan bir vuruş yutar, çok sert iner | Deprem · bozar | Meteor · yaklaşır | Örs · Çekiç |
+| Mızrak | **Uçta kal:** ucuyla vurdukça hızlanır, dibine girilince sıfırlanır; düşmana doğru zıplayınca sırıkla atlar | Yıldırım Hamlesi · kurtarır | Kazıklar: bir süre duran çit · alan | Sırık · Kısa Mızrak |
+| Zincirli Tırpan | **Bağ:** kanca takılı kalır; yön + saldır hafifi savurur, ağıra kendini çeker | Girdap · bozar | Kanca · toplar | Kısa Zincir · Gemi Çapası |
+| Kemik Yay | **Saplanan ok:** oklar düşmanda kalır, tam gerilen ağır atış hepsini patlatır | Ok Yağmuru · alan | Delici Ok · alan | Kurmalı Yay · Avcı Yayı |
+| Kemik Yumruk | **Nabız:** karşılama yumruğu ısıtır; sıcakken zincir bitmez, soğukken zayıf | Yüz Yumruk · bozar | Fırlatma · alan | Demir Eldiven · Çıplak Kemik |
+| Cenaze Çanı (bölüm 5, Zangoç) | **Ritim:** 34 karelik tempo (ses, titreşim, ayaktaki çizgiler); tempoda vuruş dalga yayar | Büyük Çınlama · bozar | Ağıt · alan | Kule Çanı · El Çanı |
+| Tabut Kalkanı (bölüm 7) | **Saklama:** siperde yenen hasar birikir, bırakınca salınır; taşarsa kırılır | Kapak: çeker · toplar | Gömü: tabuta girer · kurtarır | Kurşun Tabut · Boş Tabut |
+| Ruh Feneri (bölüm 9) | **Emir:** hayalet vurur, sen yön ve hedef verirsin; ağır arkasına geçirir | Yer Değiştir · kurtarır | Parla · bozar | İki Ruh · Aç Ruh |
+| Kemik Testere (kuyu, 15. derinlik) | **Isınma:** basılı tuttukça keser, ısınır; tam sıcakta bırakmak patlatır, geç kalan kilitlenir | Biçme · yaklaşır | Soğutma · alan | Kör Diş · Kızgın Diş |
+
+Crit koşulları eskisi gibi `SilahVeri.bilgi`'de. **İşler:** boz · topla · kurtul · yaklaş · alan kapat; menüde yetenek adının yanında yazar.
+Her silah: 3'lü hafif zincir, 2 ağır (düz ve zincir içi dönüş), kaldırma, hava zinciri, yere çakma, koşu vuruşu, geçiş vuruşu, Büyük Hasat. **Silah ağacı** (+1…+5): `GELISIM.md`.
 
 ## 7. Düşman kuralları (türler: `DUSMANLAR.md`)
 - **Okunurluk:** hazırlık ≥26 kare (433 ms), ağır saldırıda ≥42; tepki süresi ~250 ms (K) + dokunma payı. İşaret **şekil + ses**: ◆ karşılanır (ince ses) · ✖ karşılanmaz, kaç (tok ses) · ▼ yere çakma, zıpla · ◯ **boz**: hazırlık boyunca dolan halka; dolmadan 30 denge hasarı (Ağıtçı 24, Ocak Anası 70) ya da bozan yetenek kırar ve düşman açık kalır, dolarsa sert sonuç · ⛓ **tut**: değerse 46 kare tutar, hasarı sonunda verir; silah değiştirmek kurtarır ve Geçiş Vuruşu yapar. Tek silahı olana ⛓ gelmez. Siper ✖, ◯ ve ⛓'yi durdurmaz. Bozan yetenekler: Deprem, Girdap, Yüz Yumruk.
@@ -122,7 +128,8 @@ Bir vuruşun değdiği karede **hepsi birden** olur; biri eksikse vuruş "havaya
 | Yalnız Saldır'a basan bot | 1. bölgeyi bitirir ama 1. boss'ta ölür |
 | 300 ms gecikmeli usta bot | bastığı karşılamaların ≥%80'i tutar; aldığı hasar basan botun ≤%25'i, süresi ≤%60'ı |
 | Sonsuz kombo arayan bot | tam canlı eşdeğer düşmanı yere değmeden öldüremez |
-| 7 silah, denk donanım, usta bot | boss süresi ortalamanın ±%25'i içinde |
+| 11 silah, denk donanım, orta bot | boss süresi ortalamanın ±%20'si içinde; yetenekler kapanınca kazanma ≥15 puan düşer |
+| İşarete bakmadan hep kaçan kusursuz bot | kuyuda, işareti okuyanın en çok %65'i kadar iner |
 | Görülmeden gelen hasar | 0 (ekran dışı ya da hazırlığı kısa) |
 | Tepkisiz vuruş (duraksama, ses, poz ya da parçacığı eksik) | 0 |
 | Zorluk eğrisi (orta bot) | `BOLUMLER.md` "Zorluk" tablosu |

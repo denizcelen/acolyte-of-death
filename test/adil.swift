@@ -142,7 +142,7 @@ func ekranDenetle(_ kok: String) {
         switch e {
         case .agac: for (y, z) in Yol.allCases.enumerated() { for d in AgacVeri.agac[z]! { bak(.deneme(sahne: 101, ["zengin", "ekran=sunak/agac", "yol=\(y)", "dugum=\(d.kod)"] + k), "ağaç \(d.kod)") } }
         case .donanim: for t in 0..<18 { bak(.deneme(sahne: 101, ["zengin", "ekran=sunak/donanim", "tilsim=\(t)"] + k), "tılsım \(t)") }
-        case .dovme: for s in 0..<7 { bak(.deneme(sahne: 101, ["zengin", "ekran=sunak/dovme", "silah=\(s)"] + k), "dövme \(s)") }
+        case .dovme: for s in 0..<Kahraman.silahSayi { bak(.deneme(sahne: 101, ["zengin", "ekran=sunak/dovme", "silah=\(s)"] + k), "dövme \(s)") }
         case .test: for s in 0..<TestVeri.sekmeler.count { bak(.deneme(sahne: 0, ["test", "sekme=\(s)", "ekran=test"] + k), "test \(s)") }; bak(.deneme(sahne: 0, ["test"] + k), "test odası")
         default: break }
     } }

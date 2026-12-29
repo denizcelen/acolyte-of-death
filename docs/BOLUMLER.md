@@ -8,11 +8,11 @@ Yan görünüm, elle çizilmiş, birbirine bağlı **12 bölüm** (Sığınak + 
 | 2 | Kontun Mahzeni | Ölmeyen Kont | Mızrak, **Duvar Tırnağı** | dar koridor, sallanan balta |
 | 3 | Kemik Ocağı | Örs Kardeşler | Zincirli Tırpan, Kor Özü | alev bacası, duvara çarptırma |
 | 4 | Kor Kuyusu | Ocak Anası | Kemik Yumruk, **Ruh Kanadı** | dikey tırmanış |
-| 5 | Donuk Avlu | Zangoç | Yay, Buz ve Çan Özü, mühür | kaygan buz, sarkıt |
+| 5 | Donuk Avlu | Zangoç | Yay, **Cenaze Çanı** (boss), Buz ve Çan Özü, mühür | kaygan buz, sarkıt |
 | 6 | Batık Manastır | Boğulmuş Başrahip | mühür | halka saldırılar, zıplama zamanı |
-| 7 | Darağacı Uçurumu | Celladın Gölgesi | Kan Özü, mühür | yüksek hava dövüşü, düşme |
+| 7 | Darağacı Uçurumu | Celladın Gölgesi | **Tabut Kalkanı** (sandık), Kan Özü, mühür | yüksek hava dövüşü, düşme |
 | 8 | Fırtına Sırtı | Fırtına Atlısı | mühür | rüzgâr |
-| 9 | Saray Kapısı (3 mühür ister) | Eski Çırak | yol puanı, taş | düello eden düşmanlar |
+| 9 | Saray Kapısı (3 mühür ister) | Eski Çırak | **Ruh Feneri** (sandık), yol puanı, taş | düello eden düşmanlar |
 | 10 | Aynalı Salon | dört arena art arda | Ölüm Yemini | bütün bölgelerin düşmanı karışık |
 | 11 | Ölümsüz Taht | Ölümsüz Kral | son | öğrenilen her şey |
 
@@ -23,12 +23,12 @@ Sıra: 0→1→2→3→4→0; Sığınak'tan 5–6 ve 7–8 kolları **istenen s
 - **Sunak** Salt and Sanctuary'deki gibi: iyileştirir, iksiri doldurur, düşmanları geri getirir; seviye, yol ağacı, donanım, dövme ve sunaklar arası geçiş orada.
 - Ölünce son sunak; kül düştüğün yerde kalır, geri alınır. Bir daha ölürsen gider.
 - Yeni tür önce **tek başına**, sonra bildik türle, sonra zor zeminde. İyi karşılaşma iki farklı soru sorar.
-- Her silah, tılsım, öz ve beceri dünyada **tam bir kez** bulunur (`test veri`). İksir 3 → 6 şişe.
+- Her silah, tılsım, öz ve beceri dünyada **tam bir kez** bulunur (`test veri`); Kemik Testere kuyunun 15. derinlik ödülüdür. Yerini çoktan geçmiş eski kayıt yeni silahı açılışta alır (`Kahraman.sonradan`). İksir 3 → 6 şişe.
 - Bir haritayı değiştirince: `python3 arac/bolum.py <no>` · `test/calistir.sh veri harita adil`.
 
 ## Dipsiz Kuyu (sonu olmayan kip; `Veri/KuyuVeri.swift`, `Dovus/Kuyu.swift`)
 Sığınaktaki kuyudan ya da açılış ekranından girilir. Dalga → üç lütuftan biri → dalga; her 5. dalga boss çukuru, sonra yeni kat (Mahzen, Ocak, Boğulmuş, Rüzgarlı, Aynalı; sonra baştan, karışık düşman ve boss'larla).
-- **Lütuf** (77 tane): yol ağacı davranışı, tılsım, öz, silah ya da güç. Yalnız o iniş boyunca sürer. Boss'tan sonra büyük güç. Kül verip üç seçeneği değiştirebilirsin.
+- **Lütuf** (81 tane): yol ağacı davranışı, tılsım, öz, silah ya da güç. Yalnız o iniş boyunca sürer. Boss'tan sonra büyük güç. Kül verip üç seçeneği değiştirebilirsin.
 - **Olay dalgası:** her katın üçüncüsü, derinde bazen dördüncüsü de: **sürü** (çok ve ince; külü iki kat) · **düello** (tek ve sert; ödülü büyük güç) · **karanlık** (yalnız fenerin; ödülü iksir). Üstteki sayaçta altın renkli.
 - **Seçkin** düşman 3. derinlikten sonra, beş huy (`docs/DUSMANLAR.md`). Hiç yara almadan geçilen dalga bir Ruh ve çift kül verir.
 - Düşünce sonuç ekranı gelir; **toplanan kül kalır**. İlk kez inilen 5, 10, 15, 20, 25, 30, 40 ve 50. derinlik kalıcı ödül verir; geçilen katın altından başlanabilir, atlanan kat başına iki lütuf.
@@ -40,7 +40,7 @@ Sığınaktaki kuyudan ya da açılış ekranından girilir. Dalga → üç lüt
 Hedef duygu: "bir daha denersem olur". Varsayılan kip **Çırak**. Orta bot = 350 ms gecikme, doğru savunmayı %65 seçer.
 | Ölçüt (Çırak) | Hedef |
 |---|---|
-| Boss, orta bot kazanma (beklenen gelişimle, 7 silahın ortalaması) | %75–100; son boss en zoru |
+| Boss, orta bot kazanma (beklenen gelişimle, 11 silahın ortalaması) | %75–100; son boss en zoru |
 | Boss, usta bot kazanma | %100: her saldırıdan kaçılabilir |
 | Boss süresi | 40–135 sn |
 | Silahlar arası süre farkı | ±%15 |

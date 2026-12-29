@@ -4,7 +4,10 @@ struct IpucuSatir { let kod: String, metin: String; var dugme: DugmeAd? = nil   
 enum IpucuVeri {
     /// Bir gösterimin süresi, yapılmazsa en çok kaç kez çıkacağı, iki ipucunun arası (kare)
     static let sure = 420, enCok = 2, ara = 260, bitti = 99
-    static let hepsi: [IpucuSatir] = [
+    static let hepsi: [IpucuSatir] = temel + zip(SilahAd.allCases, kural).map { s, m in .init(kod: "kural_\(s)", metin: m, gerek: { $0.w.o.silah == s && $0.kah.oldurme > 3 && $0.w.arena == nil && $0.w.yakindaki(220) { _ in true } }, oldu: { _ in false }) }
+    /// Her silahın kuralı, o silah ele ilk alındığında bir iki kez hatırlatılır (SilahAd sırası)
+    static let kural = ["PARLARKEN {vur}: İZ. {agir} HEPSİNİ BİÇER", "ARKADAN {vur}: DİKİŞ. {degis} SÖKER", "{agir} BASILI TUT, TIK DUYUNCA BIRAK", "UCUYLA {vur}: HER DEĞİŞTE HIZLAN", "BAĞLIYKEN YÖN + {vur}: SAVUR", "TAM GERİLEN {agir}: SAPLI OKLAR PATLAR", "{karsila}: YUMRUK ISINIR, ZİNCİR BİTMEZ", "ÇİZGİLER BULUŞUNCA {vur}: DALGA YAYAR", "{karsila} BASILI: HASARI SAKLA, SONRA SAL", "{vur}: HAYALET VURUR. {agir}: ARKASINA GEÇER", "{agir} BASILI TUT, TAM SICAKTA BIRAK"]
+    private static let temel: [IpucuSatir] = [
         .init(kod: "yuru", metin: "EKRANIN SOL YARISINA BAS, KAYDIR: YÜRÜ", gerek: { !$0.kolda && $0.w.kare > 130 && $0.yuruKare < 20 }, oldu: { $0.yuruKare > 40 }),
         .init(kod: "iksir", metin: "{iksir}: CANINI DOLDURUR, SUNAKTA YENİLENİR", dugme: .iksir, gerek: { let o = $0.w.o; return o.can > 0 && o.can * 100 <= $0.w.nit.can * 45 && o.iksir > 0 && o.hal != .olu }, oldu: { $0.w.o.hal == .iksir }),
         .init(kod: "tut", metin: "{i_tut} YAKALAR: {degis} BAĞI KOPARIR", dugme: .degis, gerek: { O in O.w.o.silahlar.count > 1 && (O.w.o.hal == .tutulu || O.w.yakindaki(200) { $0.hal == .saldiri && $0.kare < $0.s.hazirlik && $0.s.isaret == .tut }) }, oldu: { $0.w.olcum.kurtulma > 0 }),

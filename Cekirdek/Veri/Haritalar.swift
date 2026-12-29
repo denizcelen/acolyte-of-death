@@ -693,7 +693,7 @@ enum Haritalar {
         p 170 41 6
         sunak 1 162 42
         z 184 41 24
-        boss 1 180 214 42 58 : zangoc@204,42 > muhur:1 oz:can puan:1
+        boss 1 180 214 42 58 : zangoc@204,42 > silah:can muhur:1 oz:can puan:1
         o 217 42 12 9
         i 217 42 12 9 2
         kapi 2 225 42 1 6.1
@@ -962,7 +962,7 @@ enum Haritalar {
         i 118 12 38 9 1
         dusman tazi 98 12
         dusman tazi 104 12
-        sandik 1 88 12 tas:2 kul:160
+        sandik 1 88 12 silah:tabut tas:2 kul:160
         o 124 10 7 2
         i 124 10 7 2
         d 124 10 7
@@ -1208,7 +1208,7 @@ enum Haritalar {
         p 156 22 3
         p 161 19 3
         p 156 16 3
-        sandik 1 153 38 tas:2
+        sandik 1 153 38 silah:fener tas:2
         o 106 12 1 4
         kisayol 1 106 12 -1
         o 107 12 49 12

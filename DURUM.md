@@ -1,10 +1,11 @@
 # 📍 DURUM (en yeni üstte; kısa tut)
-**Büyük güncelleme (`docs/PLAN.md`): Aşama 1 yazıldı, Deniz'in onayı bekleniyor.** Sıradaki: Aşama 2 (silahlar), onaydan sonra. Aşağıdakilerin **hiçbiri denenmedi**: yalnız kod derlendi, iki yeni simgenin resmine bakıldı. Test, bot ölçümü, kare çekimi, IPA ve APK yok (Deniz: yedi aşama bitince bir kez).
-- **Test odası** (eski his odası; açılıştan): yedi sekme: düşman (tür, 1–5 sayı, karışık, seçkin, bölümün hepsi) · boss (evresiyle, kendi arenasında) · silah · gelişim ve hazır ayarlar · kurallar · ölçüm · bölüme git. Dövüşte PANEL ve YENİDEN. Yolculuğa yazmaz, son kurulum hatırlanır.
-- **Kuyu inişi kaydı:** dalga başında, dalga bitince, güç seçince. Açılışta İNİŞE DEVAM ET. Düşünce silinir.
-- **İki yeni işaret:** ◯ boz (Ağıtçı, Ocak Anası), ⛓ tut (Zincirci). Görseli, sesi, ipucu var.
-- Denge değişti, ölçülmedi: Ağıtçı artık üç dostu korur ve iyileştirir, Zincirci çekmek yerine tutar, Ocak Anası'nın çağırması uzadı ama kırılabilir.
-- Yeni denetimler yazıldı, çalıştırılmadı: `oda` (test odası ve kuyu kaydı), `adil` içinde işaretler.
+**Büyük güncelleme (`docs/PLAN.md`): Aşama 2 (silahlar) yazıldı, Deniz'in onayı bekleniyor.** Sıradaki: Aşama 3 (boss'lar), onaydan sonra. Aşama 1 ve 2'nin **hiçbir şeyi denenmedi**: yalnız kod derlendi, yeni görsellerin sayfasına bakıldı, iz ile vuruş kutusu ölçüldü. Test, bot ölçümü, kare çekimi, IPA ve APK yok (Deniz: yedi aşama bitince bir kez).
+- **Aşama 2 · silahlar:** 7 silahın her birine tek kural (iz, dikiş, kuruluş, uçta kal, bağ, saplanan ok, nabız) ve yeteneklerine tek iş. **Dört yeni silah:** Cenaze Çanı (bölüm 5, Zangoç), Tabut Kalkanı (bölüm 7 sandığı), Ruh Feneri (bölüm 9 sandığı), Kemik Testere (kuyu 15). Eski kayıt, yerini geçtiyse silahı açılışta alır.
+- **Silah ağacı** dövmenin yerine: +1…+5, biçim A/B ve geliştirme ücretsiz değişir. Test odasında ikisi de seçilir, ağaç oradan da açılır. Her silahın kuralı ilk kez ele alınınca ipucuyla hatırlatılır (11 yeni ipucu).
+- **Ruh iadesi:** doğru işarete kullanılan yetenek yarısını geri verir. **◆'den kaçmak** çeyrek Ruh verir, crit vermez.
+- **Ölçülmeyen denge:** 11 silahın süreleri ve hasarları, silah hasar artışı %10 yerine %6, zincirin ağırı artık çekmemesi, kazıkların bir buçuk saniye durması, soğuk yumruğun zayıflığı. Aşama 1'den: Ağıtçı, Zincirci, Ocak Anası.
+- **Yazıldı, çalıştırılmadı:** silahın kuralıyla oynayan bot, yeteneksiz boss karşılaştırması, silah süresi ±%20, hep kaçan bot, taş hesabı, eski kayıt; Aşama 1'den `oda` ve `adil`.
+- **Aşama 1:** test odası (yedi sekme, yolculuğa yazmaz), kuyu inişi kaydı (İNİŞE DEVAM ET), ◯ boz ve ⛓ tut işaretleri.
 
 **Yayında:** 0.4 · 122 yayımda (yeni ışık, kayıt aktarma). Önceki 0.3 · 117: bütün iPhone boyları, ilk kez oynayana ipuçları, Dipsiz Kuyu ve olay dalgaları.
 **Android tam sürüm A2 (27 Ara, Deniz istedi):** iPhone'daki her işlev tablette: yolculuk, kuyu, kayıt, müzik, ortam sesi, titreşim, Xbox kolu, yeni ışık. Düğmeler tablette köşeye doğru dörtte bir küçülür. `docs/MIMARI.md` "Android"
@@ -19,13 +20,13 @@
 
 ## Ne var
 - **Dünya:** Sığınak + 11 bağlı bölüm, 7 görünüş, sunak (dinlen, seviye, ağaç, donanım, dövme, geçiş), kestirme, geri alınan kül, mühürlü saray kapısı, yeni yolculuk. `docs/BOLUMLER.md`
-- **Dövüş:** 7 silah × 16 hareket (2 özel yetenek dahil), geçiş vuruşu, Ruh İptali, Büyük Hasat, Son Vuruş, karşılık, ahenk, 4 öz ve durum birleşimleri, duvar ve çift zıplama. `docs/DOVUS.md`
+- **Dövüş:** 11 silah × 16 hareket (2 özel yetenek dahil), her silahın kendi kuralı ve ağacı, geçiş vuruşu, Ruh İptali, Büyük Hasat, Son Vuruş, karşılık, ahenk, 4 öz ve durum birleşimleri, duvar ve çift zıplama. `docs/DOVUS.md`
 - **Düşman:** 22 tür, 10 boss dövüşü (11 boss). `docs/DUSMANLAR.md` · **Gelişim:** 40 seviye, 54 düğüm, 18 tılsım. `docs/GELISIM.md`
 - **Işık:** bütün ışıklar tek listeden; kenar ışığı, ışıktan kaçan gölge, sis, karanlık katmanı. `docs/MIMARI.md`
-- **Dipsiz Kuyu:** sonu olmayan dalga kipi; 5 kat ve 5 boss çukuru, 77 lütuf, seçkin düşman, rekor ve eşik ödülleri. Açılış ekranından da girilir. `docs/BOLUMLER.md`
+- **Dipsiz Kuyu:** sonu olmayan dalga kipi; 5 kat ve 5 boss çukuru, 81 lütuf, seçkin düşman, rekor ve eşik ödülleri. Açılış ekranından da girilir. `docs/BOLUMLER.md`
 - **Kol:** Xbox düzeni ×2, bütün menüler kolla, titreşim, kopunca duraklar.
 - **Telefon boyları:** 16:9 (SE, 8) ve uzun ekran (çentik, ada, Pro Max), iOS 16+. `docs/MIMARI.md` "Telefon boyları"
-- **İlk dakikalar:** ilk bölümün tabelaları + 9 ipucu (gerektiği anda çıkar, düğmesi parlar, yapılınca bir daha gelmez).
+- **İlk dakikalar:** ilk bölümün tabelaları + 22 ipucu (gerektiği anda çıkar, düğmesi parlar, yapılınca bir daha gelmez).
 
 ## Denenen ve görülen (25 Ara, bu makinede)
 - Bot bütün oyunu 20 yolculuğun 20'sinde bitirdi (silah ve yol karışık). Her durağa gerçek fizikle gidilebildi.
@@ -52,6 +53,13 @@
 - Telefon araması ya da başka uygulamayla kesilince sesin geri gelmesi.
 
 ## Kararlar
+- 29 Ara · Eski silahların kuralı yeni düğme istemez: hepsi basılı tutma, zamanlama ya da silah değiştirmeden doğar.
+- 29 Ara · Zincirin kancası ağır düşmanı ve boss'u çekmez, bağlar; yön + saldır oyuncuyu ona uçurur: boss'u sürüklemek dövüşü bozuyordu.
+- 29 Ara · Çanın temposu gerçek zamanda akar (vuruş donması onu durdurmaz): kulakla tutulan tempo kaymasın. Ses kapalıyken ayaktaki çizgiler ve titreşim aynı şeyi söyler.
+- 29 Ara · Fenerde kaçmak ve savunmak hayaletin emrini kesmez: "sen kaçarken o vurur" silahın kendisi.
+- 29 Ara · Yıldırım Hamlesi'nin işi "kurtarır": yer yarığından ve ⛓'den de çıkarır, yoksa mızrağın kurtaran yeteneği olmuyordu.
+- 29 Ara · Hançer ◆'den kıl payı kaçınca crit'ini korur: kuralı arkaya geçmek.
+- 29 Ara · Biçimler görünüşü değiştirmez, hızı, hasarı ve davranışı değiştirir: 22 ayrı çizim yerine oynanış.
 - 29 Ara · ◯'nin ilk örnekleri Ağıtçı ve Ocak Anası, ⛓'ninki Zincirci: üçünün de hareketi zaten "hazırlan" ya da "yakala" diyordu; öbür düşmanlar Aşama 3 ve 4'te alır.
 - 29 Ara · ⛓ hasarını tutuşun sonunda verir: silah değiştirip kurtulan hiç can kaybetmez.
 - 29 Ara · Kuyuda dalganın ortasında çıkan aynı dalganın başından sürer ama eksilen can, Ruh ve iksir geri gelmez: kapatıp açmak hile olmasın.

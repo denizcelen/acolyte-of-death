@@ -60,10 +60,10 @@ extension Dunya {
             if m.tur != .okB { sars(1, -yn, 0) }
         case .hilal: ekle(ox + yn * px(26), oy + px(m.dy), yn * m.vx, 0); ses("hilal")
         case .cark: ekle(ox + yn * px(18), oy + px(m.dy), yn * m.vx, 0, omur: 110); ses("cark")
-        case .yarik: ekle(ox + isaretli(m.vx) * yn * px(26), oy, m.vx * yn, 0)
-        case .kazik: for k in 0..<5 { let kx = ox + yn * px(34 + k * 30), ky = zeminAl(kx, oy + px(18), px(4)); if abs(ky - oy) < px(40), harita == nil || !harita!.carpar(kx, ky, px(3), px(20)) { ekle(kx, ky, 0, 0, bekle: 2 + k * 5, omur: 26 + k * 5) } }; ses("kazik")
+        case .yarik: ekle(ox + isaretli(m.vx) * yn * px(26), oy, m.vx * yn, 0, omur: MermiSatir.dizi[m.tur.rawValue].omur * (geli(.tokmak, 0) ? 2 : 1))
+        case .kazik: for yan in geli(.mizrak, 1) && ad == nil ? [1, -1] : [1] { let yn = yn * yan; for k in 0..<5 { let kx = ox + yn * px(34 + k * 30), ky = zeminAl(kx, oy + px(18), px(4)); if abs(ky - oy) < px(40), harita == nil || !harita!.carpar(kx, ky, px(3), px(20)) { ekle(kx, ky, 0, 0, bekle: 2 + k * 5, omur: MermiSatir.dizi[m.tur.rawValue].etkin + 8 + k * 5) } } }; ses("kazik")
         case .yagmur:
-            let cx = hedef?.x ?? ox + yn * px(110), n = a == .hasat ? 18 : 11
+            let cx = hedef?.x ?? ox + yn * px(110), n = a == .hasat ? 18 : (geli(.yay, 0) ? 22 : 11)
             for k in 0..<n { let x = cx + px(rast.arasi(-58, 58)); var ust = oy + px(200); if let hr = harita { let t = zeminAl(cx, oy + px(20), px(4)); var y = t + px(20); while y < oy + px(200), !hr.carpar(x, y, px(3), px(10)) { y += px(16) }; ust = y - px(8) }; ekle(x, ust, 0, -2500, bekle: k * (a == .hasat ? 3 : 4), omur: 60 + k * 4) }
             ses("yay_agir", perde: 120)
         default: break
@@ -147,7 +147,8 @@ extension Dunya {
                 mermiler[m].vurulan.append(d[i].no)
                 var h = Hareket(gorsel: "", hazirlik: 0, etkin: 1, toparlanma: 0, tut: [], kutu: Kutu(0, 0, 0, 0), hasar: q.hasar, denge: v.denge, sinif: v.sinif, yon: q.tur == .yagmur ? .asagi : (v.yerde ? .yukari : .orta), firlat: q.firlat)
                 if q.tur == .cark || q.tur == .yagmur { h.itme = 1 }
-                vur(i, Kaynak(h: h, ad: q.ad, silah: q.silah, crit: q.crit, yon: q.vx == 0 || v.etkin > 0 ? (d[i].x >= o.x ? 1 : -1) : q.yon, x: q.x - q.yon * px(10), y: q.y, yuzde: q.yuzde, dogrudan: false, no: q.no, dolu: q.dolu, karsilik: q.karsilik, havadan: q.havadan))
+                vur(i, Kaynak(h: h, ad: q.ad, silah: q.silah, crit: q.crit, yon: q.vx == 0 || v.etkin > 0 ? (d[i].x >= o.x ? 1 : -1) : q.yon, x: q.x - q.yon * px(10), y: q.y, yuzde: q.yuzde, dogrudan: false, no: q.no, dolu: q.dolu, karsilik: q.karsilik, havadan: q.havadan, alan: q.alan, donus: q.tur == .cark && q.kare >= 22, ok: q.tur == .okB || q.tur == .yagmur || q.tur == .okAgir && !q.dolu ? 1 : (q.tur == .delici ? (geli(.yay, 1) ? 4 : 2) : 0)))
+                if q.tur == .okAgir, q.ad == .agir, q.dolu { okPatlat() }      // tam gerilen atış bütün okları patlatır
                 if o.hal == .hareket && o.ad == q.ad { o.isabet = true }      // ok isabeti de zinciri açar
                 if !v.deler { mermiler[m].omur = 0; return }
             }

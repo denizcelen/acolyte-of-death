@@ -190,6 +190,62 @@ def s_yumruk(T, p, e, h2, zs, z2, S):   # par: ön yumrukta, par2: arka yumrukta
     if p.get('par'): yildiz(T, S(3), 5 + 2.5 * p['par'])
 SILAH |= dict(hancer=Sil((196, 150, 90, 28), s_hancer), tokmak=Sil((230, 170, 110, 34), s_tokmak), mizrak=Sil((270, 180, 120, 44), s_mizrak), zincir=Sil((420, 190, 165, 54), s_zincir), yay=Sil((196, 150, 90, 28), s_yay), yumruk=Sil((196, 150, 90, 28), s_yumruk, el_yumruk))
 
+def s_can(T, p, e, h2, zs, z2, S0):   # cenaze çanı: ekseni sapa dik, ağzı vuran yana bakar; dili ruh. kay: sapın eldeki yeri, isik 2: çınlıyor
+    S = lambda x, y=0.: S0(x + p.get('kay', 0), y); T.kapsul(S(-13), S(27), 1.6, 1.6, 'ahsap', zs); T.kapsul(S(-15), S(-12), 2.2, 1.8, 'altin', zs + .5)
+    for x in (-8, -4, 7): T.kapsul(S(x, -1.2), S(x + 1.6, 1.2), .8, .8, 'deri', zs + 1.4)
+    z = zs + 3; T.kapsul(S(19), S(35), 1.9, 1.9, 'pas', z - 1); T.kapsul(S(27, -10.6), S(27, -7), 2.6, 3, 'altin', z)                              # boyunduruk ve askı
+    g = [(21.4, -7), (24, -9.4), (30, -9.4), (32.6, -7), (33.8, -1), (35.6, 5), (39.4, 11), (39.4, 13.6), (14.6, 13.6), (14.6, 11), (18.4, 5), (20.2, -1)]; w = (.9 if T.ters else -.9, -1.6)
+    T.cokgen([top(S(*q), w) for q in g], 'pas', 0, z - .4); pah(T, [S(*q) for q in g], 'altin', z + 1, .62, 2)
+    for a, b, y, m in ((20, 34, -2.6, 'pas'), (17.8, 36.2, 6.4, 'pas'), (15, 39, 12.4, 'altin')): T.kapsul(S(a, y), S(b, y), 1.1, 1.1, m, z + 3, kay=.1)
+    k = p.get('isik', 1); T.kapsul(S(16.6, 14.4), S(37.4, 14.4), 1.5, 1.5, 'gece', z + 2); T.elips(S(27, 15.4), 2.6 + .5 * (k > 1.5), 2.6 + .5 * (k > 1.5), 'ruh', z + 5, kay=.1 * k)          # ağız ve dil
+    for a, b in (((24.6, 1), (27, 3.6)), ((27, 3.6), (29.4, 1)), ((27, -1), (27, 4))): T.kapsul(S(*a), S(*b), .7, .6, 'ruh' if k > 1.5 else 'gece', z + 5, kay=.2)   # yazı
+    if k > 1.5: T.kapsul(S(16, 13.4), S(38, 13.4), .7, .7, 'ruh', z + 6, kay=.5)
+def s_testere(T, p, e, h2, zs, z2, S0):   # kemik testere: göğüs kafesi gövde, zincir gibi dönen dişler. dis: dişlerin kayması, isik 2: kızgın
+    S = lambda x, y=0.: S0(x + p.get('kay', 0), y); d = p.get('dis', 0) % 5; k = p.get('isik', 1); z = zs + 3; dn = 'kor' if k > 1.5 else 'kemik'
+    T.kapsul(S(-14), S(6), 1.6, 1.6, 'deri', zs); T.kapsul(S(-15.6), S(-13), 2.3, 1.9, 'altin', zs + .5)
+    pah(T, [S(*q) for q in ((1, -3), (4, -6.6), (13, -6.6), (16, -3.6), (16, 3.6), (13, 6.6), (4, 6.6), (1, 3))], 'kemik', z, .7, 2)
+    for x in (5.6, 9, 12.4): T.kapsul(S(x, -4.6), S(x + .8, 4.6), .7, .7, 'gece', z + 2)
+    T.elips(S(9, 0), 2.6, 2.6, 'kor' if k > 1.5 else 'ruh', z + 3, kay=.05); T.kapsul(S(16, -4.4), S(16, 4.4), 1.5, 1.5, 'altin', z + 2)
+    b = [(16, -4), (46, -3.6), (50, 0), (46, 3.6), (16, 4)]; T.cokgen([S(*q) for q in b], 'celik', 2, z + .5); T.cokgen([S(16, 0), S(50, 0), S(46, 3.6), S(16, 4)], 'celik', 1, z + .6, False); T.kapsul(S(19), S(45), .8, .5, 'gece', z + 1.5)
+    if k > 1.5: T.kapsul(S(20), S(47), 1.1, .8, 'kor', z + 2, kay=.2)
+    for i in range(6):
+        for y, g in ((1, d), (-1, 5 - d)):
+            x = 17 + i * 5 + g
+            if x < 45.6: T.cokgen([S(x - 1.9, y * 3.4), S(x + 1.9, y * 3.4), S(x + 1.4 * y, y * 7)], dn, 3 if y < 0 else 2, z + .3, i > 0)
+    T.cokgen([S(47, -2.6), S(47, 2.6), S(53.4, 1.2)], dn, 3, z + .3)
+def tabut_(T, S, z, en=1., boy=1., m='ahsap', ton=2, ic=.72):   # tabut kapağı: baş +y, omuzları geniş altıgen; S(x yana, y yukarı)
+    g = [(-4.6 * en, 20 * boy), (4.6 * en, 20 * boy), (8.6 * en, 10 * boy), (5.4 * en, -18 * boy), (-5.4 * en, -18 * boy), (-8.6 * en, 10 * boy)]; pah(T, [S(*q) for q in g], m, z, ic, ton); return g
+def s_tabut(T, p, e, h2, zs, z2, S0):   # ön kolda tabut kapağı; ac: kapak açılır (içi ruh), gom: dikilen tabut gövdeyi örter
+    a = p['sil']; c = 1 if math.cos(math.radians(a)) > -.35 else -1; F = yer(e, a, c); S = lambda x, y=0.: F(5.4 + x, -y); z = zs + 8; ac = p.get('ac', 0)
+    if p.get('gom'): return gomu(T, p)
+    T.cokgen([S(x - 3.4, y) for x, y in ((-4.6, 20), (4.6, 20), (8.6, 10), (5.4, -18), (-5.4, -18), (-8.6, 10))], 'ahsap', 0, z - 1)                                       # yan yüz
+    if ac:
+        g = tabut_(T, S, z); T.cokgen([S(x * .72, y * .84) for x, y in g], 'gece', 1, z + 1); n = 7
+        for i in range(n): u, w = i / n, (i + 1) / n; f = lambda q: S(4.6 * (1 - q) * math.cos(9 * q), 2 + 11 * (1 - q) * math.sin(9 * q)); T.kapsul(f(u), f(w), 1.2 - u * .6, 1.2 - w * .6, 'ruh', z + 2, kay=.2 - u * .3)
+        q = yon(8 + 74 * ac); K = lambda x, y=0.: S(8.4 + (x + 8.6) * q[0] * .55, y + (x + 8.6) * q[1] * .5); tabut_(T, K, z + 4, 1, 1, 'ahsap', 1)
+    else:
+        tabut_(T, S, z)
+    if ac < .7:
+        for a_, b_ in (((0, 14.6), (0, -8)), ((-3.6, 6.8), (3.6, 6.8))): T.kapsul(S(*a_), S(*b_), 1.3, 1.1, 'altin', z + 3)                                                                                  # haç
+        for y in (15.4, -14.6): T.kapsul(S(-4.6, y), S(4.6, y), .9, .9, 'celik', z + 2.4)
+        for y in (2, -5, -11): T.kapsul(S(-6.6 + (y < -4), y), S(-5.8 + (y < -4), y - 3), .7, .7, 'ruh', z + 3, kay=.1)                                                                      # aralıktan sızan ruh
+def gomu(T, p):   # Gömü: yerden yükselen kapalı tabut gövdeyi örter
+    if p['gom']:
+        q = p['gom']; y0 = -64 * (1 - q); S = lambda x, y=0.: (x, y0 + 31 + y * 1.0); Z = 110; T.cokgen([(-13, y0 + 64), (9, y0 + 64), (17, y0 + 45), (10, y0 - 1), (-14, y0 - 1), (-21, y0 + 45)], 'ahsap', 0, Z - 1); g = [(-10, 33), (10, 33), (18, 14), (11, -32), (-11, -32), (-18, 14)]; pah(T, [S(*w) for w in g], 'ahsap', Z, .8, 2)
+        for x in (-6, 1, 7): T.kapsul(S(x, 24), S(x * .8, -24), .45, .45, 'deri', Z + 1)
+        for a_, b_ in (((0, 23), (0, -10)), ((-6.4, 11), (6.4, 11))): T.kapsul(S(*a_), S(*b_), 1.9, 1.7, 'altin', Z + 3)
+        for y in (26, -26): T.kapsul(S(-10, y), S(10, y), 1.4, 1.4, 'celik', Z + 2)
+        k = 'ruh'; [T.kapsul(S(*a_), S(*b_), 1.1 + .4 * p.get('par', 0), .8, k, Z + 4, kay=.1 + .2 * p.get('par', 0)) for a_, b_ in (((-15.6, 10), (-13.4, -2)), ((-12.6, -8), (-11.4, -20)), ((15.6, 8), (13.8, -4)), ((12.4, -12), (11.4, -22)))]
+def fener_(T, q, a, z, k):   # sarkan fener: q asıldığı uç, a sarkma yönü, k ışık (1 sönük … 4 çakar)
+    S = yer(q, a); T.kapsul(S(0), S(3.4), .7, .7, 'celik', z); T.cokgen([S(3, -1.6), S(3, 1.6), S(6, 4.6), S(6, -4.6)], 'altin', 2, z + 1); T.elips(S(10.4), 4.2, 4.6, 'gece', z); T.elips(S(10.6), 2.4 + .5 * min(k, 3), 2.8 + .5 * min(k, 3), 'ruh', z + 2, kay=.12 * k)
+    for y in (-4, 0, 4): T.kapsul(S(6, y * .9), S(15, y), .7, .7, 'altin', z + 5 + (y == 0))
+    T.kapsul(S(15.4, -4.4), S(15.4, 4.4), 1.1, 1.1, 'altin', z + 5); T.elips(S(17.6), 1.2, 1.2, 'kemik', z + 5)
+    if k > 2.5: yildiz(T, S(10.4), 3 + 2.4 * k)
+def s_fener(T, p, e, h2, zs, z2, S):   # kısa değnek, ucunda ruh feneri; sal: salınım (px), sav: savrulurken fener değneğin doğrultusuna yatar
+    if p.get('bos'): return
+    T.kapsul(S(-14), S(19), 1.3, 1.2, 'ahsap', zs); T.kapsul(S(-16), S(-13), 1.9, 1.5, 'altin', zs + .5); T.kapsul(S(17), S(20.6), 1.8, 1.5, 'altin', zs + 1); T.kapsul(S(5, -1), S(6.6, 1), .8, .8, 'deri', zs + 1)
+    v = p.get('sav', 0); u = yon(p['sil']); g = (p.get('sal', 0) * .09, -1); d = (g[0] * (1 - v) + u[0] * v, g[1] * (1 - v) + u[1] * v); fener_(T, S(20.4), math.degrees(math.atan2(d[1], d[0])), zs + 4, p.get('isik', 1))
+SILAH |= dict(can=Sil((230, 170, 110, 34), s_can), testere=Sil((250, 180, 120, 40), s_testere), tabut=Sil((196, 160, 90, 32), s_tabut), fener=Sil((200, 160, 92, 32), s_fener))
 # --- izler: 5 kare; hepsi aynı renk ailesi (mor, koyu, ruh, açık, beyaz), her silahın kendi çizgisi
 EVRE = ((0, 1, .1), (.12, .92, .3), (.34, .6, .5), (.55, .34, .7), (.72, .16, .9)); GENIS = (330, 230, 140, 75)
 def ton(A, ic, u, kal):   # u: 0 kesen kenar … 1 iç kenar
@@ -399,6 +455,59 @@ def cark(cx, cy, R, n=3, T=9, donus=(0, 40, 80, 110, 130), git=(0, 4, 8, 11, 13)
         ks.append(A)
     return ks
 IZ['tirpan'] = lambda: dict(agir2=yerden(hilal(3, 28, 61, 24, 176, -152, .43, uc=.6)), gecis=yerden(hilal(6, 21, 62, 25, 146, -34, .66)), yet1=ust(dalga((2, 33), 0, 58, 22, 96, 0, 0, oy=.54, tek=True, prc=2.6), dalga((-6, 33), 0, 43, 4, 74, 0, 0, oy=.53, tek=True, prc=5)), yet2=cark(23, 31, 27))
+def halka_(x, y, rx, ry, T): return yerden(cember(x, y, rx, ry, T, evre=((.98, 1), (1, .82), (1.02, .58), (1.04, .34), (1.055, .18))))   # büyük halka: ilk karede kutunun ucunda
+def cinla(x, y, rx, ry, T=4): return cember(x, y, rx, ry, T, evre=((.62, 1), (.8, .9), (.94, .6), (1.02, .36), (1.07, .2)))   # çanın değdiği yerden açılan halka
+IZ['can'] = lambda: dict(
+    hafif1=ust(kut(4, 30, 57, 21, 142, -52, .7), cinla(44, 22, 14, 21)), hafif2=ust(kut(4, 35, 57, 21, -74, 104, .74), cinla(42, 44, 14, 20)), hafif3=ust(kut(8, 33, 61, 26, 152, -44, .8), cinla(50, 14, 17, 24, 5)),
+    agir=ust(kut(10, 36, 69, 32, 150, -38, .78), cinla(56, 20, 21, 34, 6)), agir2=kut(4, 28, 61, 17, 196, -150, .46), kaldir=ust(kut(2, 41, 55, 20, -70, 118, .88), cinla(16, 72, 22, 11)),
+    hava1=kut(4, 28, 51, 21, 146, -60, .82), hava2=kut(4, 31, 51, 21, -78, 108, .86), hava3=ust(kut(6, 26, 55, 25, 150, -66, .88), cinla(32, 2, 22, 13)), cakma=saplama(((14, -4, 11), (4, 8, 4), (24, 8, 4)), 70),
+    kosuv=kut(6, 27, 57, 21, -166, 60, .56), infaz=ust(kut(12, 32, 73, 31, 152, -40, .64), cinla(60, 18, 22, 26, 6)), gecis=ust(kut(8, 32, 57, 25, 150, -44, .68), cinla(46, 16, 16, 20)),
+    hasat=ust(halka_(0, 41, 125, 44, 13), halka_(0, 41, 92, 34, 8), halka_(0, 41, 57, 24, 5)), yet1=ust(halka_(0, 37, 113, 40, 12), halka_(0, 37, 78, 30, 6)))
+def disli(ks, cx, cy, sy, R, n=24, d=4.5):   # testere: savuruşun dış kenarı diş diş
+    for f, A in enumerate(ks): X, Y = A.X - cx, (A.Y - cy) / sy; w = (np.degrees(np.arctan2(Y, X)) / (360 / n) + f * .3) % 1; A.a[np.hypot(X, Y) > R - d * w] = 0
+    return ks
+def kemir(cx, cy, R, T, a0, a1, sy, **k): return disli(cift(cx, cy, R, T, a0, a1, sy, ara=9, **k), cx, cy, sy, R)
+def talas(x0, x1, y0, y1, n=11, sey=3):   # dişin söktüğü: ileri akan kesikler, yukarı saçılan kıvılcım ve kemik tozu
+    ks = []; rg = np.random.RandomState(sey); L = [(rg.rand(), rg.rand(), rg.rand()) for _ in range(n)]; ym = (y0 + y1) / 2 - 3
+    for f, kal in enumerate((1, .92, .7, .45, .22)):
+        A = Alan(*GENIS)
+        for i, (a, b, c) in enumerate(L):
+            if i >= n * (1.1 - .13 * f): continue
+            u = (a + f * .21) % 1; x = x0 + 8 + (x1 - x0 - 26) * u; e = x + (14 + 14 * b) * kal; y = ym + (c - .5) * 9; h = (c - .42) * (y1 - y0) * (.35 + .65 * u)
+            for g, w, m in ((1.9, 0, KOYU), (1.3, .5, RUH), (.7, 1, ACIK if i % 3 else BEYAZ)): A.cizgi((x + w, y), (min(e, x1) - w, y + h), g * kal * .5, g * kal, m)
+        for g, m in ((2.8, KOYU), (2., RUH), (1.1, ACIK)): A.cizgi((x0 + 4, ym), (x1 - 2 - 5 * f, ym), g * .5 * kal, g * kal, m)
+        for y in (y0 + 2, y1 - 2): x = x0 + 14 + (x1 - x0 - 24) * ((f * .37 + (y > ym) * .4) % 1); A.cizgi((x, y), (x + 5, y + (2 if y > ym else -1)), .4, 1.2 * kal, RUH)
+        ks.append(A)
+    return ks
+IZ['testere'] = lambda: dict(
+    hafif1=kemir(4, 28, 57, 19, 142, -52, .7), hafif2=kemir(4, 32, 57, 19, -74, 104, .76), hafif3=talas(0, 68, 4, 48), agir=talas(0, 68, 4, 50, 13, 5), agir2=kemir(6, 32, 65, 21, 178, -88, .72), kaldir=kemir(2, 42, 53, 19, -70, 118, .9),
+    hava1=kemir(4, 27, 53, 18, 146, -60, .78), hava2=kemir(4, 28, 53, 18, -78, 108, .82), hava3=ust(kemir(4, 14, 52, 17, 60, -96, .78), talas(4, 54, -18, 26, 8, 7)), cakma=saplama(((10, -4, 9), (-2, 8, 4), (22, 8, 4)), 66), kosuv=ust(kemir(6, 23, 61, 15, -160, 44, .42), talas(8, 66, 6, 40, 7, 9)),
+    infaz=kemir(12, 30, 73, 28, 152, -40, .62), gecis=kemir(8, 29, 59, 21, 150, -44, .68), hasat=ust(yerden(disli(firtina(0, 40, 97, .4, 3, 104, 25), 0, 40, .4, 99, 40, 5)), talas(20, 98, 14, 74, 7, 4)), yet1=talas(-10, 66, 0, 52, 15, 8),
+    yet2=ust(halka_(0, 21, 79, 26, 12), sivriler([(x, 13 + 9 * abs(math.sin(x * .7)), 4, x * .12) for x in range(-66, 67, 12)])))
+def levha(x, y, R, T, a=0, oy=1., iz=24, n=3, **k): return dalga((x, y), a, R, T, 62, iz, 0, n, oy=oy, **k)   # tabut: düz, geniş cephe
+IZ['tabut'] = lambda: dict(
+    hafif1=levha(22, 28, 26, 8, oy=1.06), hafif2=ust(kut(4, 32, 44, 13, -80, 80, .8), levha(12, 36, 26, 7, 24)), hafif3=ust(kut(4, 30, 54, 20, 140, -46, .8), levha(24, 18, 25, 8, -34)), agir=ust(levha(20, 31, 42, 13, oy=.84, iz=46, n=5), levha(6, 31, 34, 5, oy=.8, iz=0)),
+    agir2=arkadan(ust(levha(42, 32, 50, 14, oy=.76, iz=60, n=5), levha(20, 32, 36, 6, oy=.8, iz=0)), 2), kaldir=ust(kut(0, 42, 45, 16, -74, 122, .92), levha(14, 56, 24, 8, 84, iz=40)), hava1=levha(20, 26, 28, 8, -8, oy=1.04), hava2=ust(kut(2, 28, 43, 13, -84, 82, .8), levha(12, 34, 26, 7, 28)),
+    hava3=ust(kut(2, 20, 47, 17, 130, -70, .84), levha(18, 8, 25, 8, -54)), cakma=[ust([a], [b])[0] for a, b in zip(saplama(((8, -4, 10), (-4, 10, 4), (20, 10, 4)), 60), dalga((6, 14), -90, 18, 8, 66, 0, 0, evre=((0, 1), (1, .85))))],
+    kosuv=levha(18, 28, 29, 10, oy=1.02, iz=34), infaz=arkadan(ust(levha(28, 32, 46, 15, oy=.72, iz=70, n=7), kut(10, 32, 67, 18, 146, -36, .6)), 4), gecis=levha(22, 29, 31, 10, oy=1., iz=36),
+    hasat=ust(yerden(levha(26, 40, 78, 18, oy=.62, iz=0)), yerden(dalga((-24, 40), 180, 76, 18, 62, 0, 0, oy=.62)), sivriler([(x, 12 + 20 * (1 - abs(x) / 120), 5, x * .08) for x in range(-98, 107, 17)])),
+    yet1=cek_(0, 168, 30, 27))
+def cek_(x0, x1, y, h):   # Kapak: uzaktan tabuta akan ruh huzmesi; çizgiler uçtan içe çekilir
+    ks = []
+    for f, kal in enumerate((1, .94, .72, .46, .24)):
+        A = Alan(400, 230, 140, 75)
+        for i in range(11):
+            v = (i - 5) / 5; q = [(x0 + 14 + (x1 - x0 - 16) * t, y + v * h * (.16 + .84 * t ** .8)) for t in np.linspace(max(0, .1 * (i % 3)), 1 - .11 * f * (1 + i % 2 * .5), 7)]
+            for w, m in ((2.4, KOYU), (1.5, RUH), (.7, ACIK)):
+                if i % 2 and w > 2: continue
+                for j in range(6): A.cizgi(q[j], q[j + 1], w * kal * (.5 + j * .1), w * kal * (.6 + j * .1), m)
+        for i in range(4):
+            u = (1 - (f * .17 + i * .25)) % 1; X = x0 + 20 + (x1 - x0 - 26) * u; H = h * (.16 + .84 * u ** .8); d = np.abs(A.X - X - 7 * (1 - ((A.Y - y) / max(H, 1)) ** 2)); ic = (d < 1.5 * kal + .3) & (np.abs(A.Y - y) < H); A.boya(ic, ACIK if i % 2 else RUH)
+        ks.append(A)
+    return ks
+IZ['fener'] = lambda: dict(
+    kaldir=hilal(0, 38, 39, 13, -70, 118, .95), hava3=hilal(2, 20, 41, 14, 132, -72, .82), cakma=saplama(((4, -4, 8), (-6, 8, 3), (14, 8, 3)), 56), kosuv=hilal(4, 23, 45, 13, -160, 60, .5), infaz=hilal(10, 30, 65, 20, 152, -40, .66), gecis=hilal(6, 27, 45, 14, 146, -40, .66),
+    hasat=ust(halka_(0, 41, 105, 44, 11), isinlar([(x, 0, 40 + 40 * (1 - abs(x) / 110), 3.4, 90 + x * .16) for x in (-84, -56, -28, 0, 28, 56, 84)])), yet2=ust(halka_(0, 40, 97, 41, 10), cark(0, 40, 40, 6, 3, donus=(0, 12, 24, 34, 40), git=(0, 0, 0, 0, 0))))
 # --- kareler ve atlaslar
 def dagit(a, o, sey=5):   # gölgeye karışma: öbek öbek silinir (gözler kalır), silinenler kül olup yukarı uçar
     h, w = a.shape[:2]; rg = np.random.RandomState(sey); n = rg.rand((h + 1) // 2, (w + 1) // 2).repeat(2, 0).repeat(2, 1)[:h, :w]; d = a[..., 3] > 0; goz = np.zeros((h, w), bool)
@@ -461,7 +570,27 @@ def simgeler():
         for q in (k[0], k[5]): T.kapsul(q, (-3.6, -3.6), .7, .7, 'ruh', 0, kay=.1)
         T.kapsul((4.6, 6.8), (6.8, 4.6), 2.5, 2.5, 'altin', 3); _ok(T, (-8.6, -8.6), (9.8, 9.8), 6, .9, 3.4)
     def yumruk(T): _on_yumruk(T, 0, .8, 1.06)
-    for i, f in enumerate((tirpan, hancer, tokmak, mizrak, zincir, yay, yumruk)): yap(f'silah_{i}', f)
+    def _can(T, x=0, y=0, o=1., z=0):   # önden çan
+        q = lambda a, b: (x + a * o, y + b * o); T.kapsul(q(0, 7), q(0, 9.4), 1.9 * o, 1.7 * o, 'altin', z); T.cokgen([q(*w) for w in ((-3, 7.4), (3, 7.4), (5, 4.4), (5.6, -1), (8.8, -5.4), (8.8, -7), (-8.8, -7), (-8.8, -5.4), (-5.6, -1), (-5, 4.4))], 'altin', 2, z + 1); T.cokgen([q(*w) for w in ((1.4, 7.4), (3, 7.4), (5, 4.4), (5.6, -1), (8.8, -5.4), (8.8, -7), (3, -7), (2.6, 0))], 'altin', 1, z + 1.1, False); T.cokgen([q(*w) for w in ((-3.4, 6), (-1.8, 6), (-2.6, -1), (-4.6, -1))], 'altin', 3, z + 1.2, False)
+        for a, b in ((5.2, 3.2), (6.8, -3.4)): T.kapsul(q(-a, b), q(a, b), .8 * o, .8 * o, 'pas', z + 3)
+        T.kapsul(q(-6.6, -7.6), q(6.6, -7.6), 1 * o, 1 * o, 'gece', z + 2); T.elips(q(0, -8.6), 1.9 * o, 1.9 * o, 'ruh', z + 5)
+    def can(T): _can(T, 0, .6, 1.)
+    def _tabut(T, x=0, y=0, o=1., m='ahsap', ha=True):
+        pah(T, [(x + a * o, y + b * o) for a, b in ((-4.4, 10), (4.4, 10), (7.4, 4.6), (4.8, -10), (-4.8, -10), (-7.4, 4.6))], m, 1, .74, 2)
+        if ha: T.kapsul((x, y + 6.6 * o), (x, y - 4 * o), 1.2 * o, 1.1 * o, 'altin', 5); T.kapsul((x - 3.2 * o, y + 3 * o), (x + 3.2 * o, y + 3 * o), 1.1 * o, 1.1 * o, 'altin', 5); [T.kapsul((x - 4 * o, y + b * o), (x + 4 * o, y + b * o), .8, .8, 'celik', 4) for b in (8, -7.6)]
+    def tabut(T): _tabut(T)
+    def _fener(T, x=0, y=0, k=1.):
+        T.kapsul((x, y + 6.6), (x, y + 9.4), 1, 1, 'celik', 0); T.cokgen([(x - 2, y + 7), (x + 2, y + 7), (x + 6.4, y + 3.4), (x - 6.4, y + 3.4)], 'altin', 2, 2); T.elips((x, y - 1.4), 5.4, 5.6, 'gece', 0); T.elips((x, y - 1.4), 3 * k, 3.6 * k, 'ruh', 3, kay=.12)
+        for a in (-5.4, 5.4): T.kapsul((x + a, y + 3), (x + a, y - 6.4), .8, .8, 'altin', 8)
+        T.kapsul((x - 6, y - 7), (x + 6, y - 7), 1.3, 1.3, 'altin', 9)
+    def fener(T): _fener(T)
+    def testere(T):
+        S = yer((-8.4, -8.4), 45); T.kapsul(S(-1.6), S(4), 1.3, 1.3, 'deri', 0); pah(T, [S(*q) for q in ((2, -3.6), (8, -3.6), (9.4, -2), (9.4, 2), (8, 3.6), (2, 3.6))], 'kemik', 4, .66, 2); T.elips(S(5.6), 1.7, 1.7, 'ruh', 7)
+        T.cokgen([S(9, -2.6), S(23, -2.4), S(25.6, 0), S(23, 2.4), S(9, 2.6)], 'celik', 2, 3); T.cokgen([S(9, 0), S(25.6, 0), S(23, 2.4), S(9, 2.6)], 'celik', 1, 3.1, False)
+        for i in range(4):
+            for y in (1, -1): T.cokgen([S(10.4 + i * 3.6, y * 2), S(13.2 + i * 3.6, y * 2), S(12.8 + i * 3.6, y * 5)], 'kemik', 3, 2, i > 0)
+        T.kapsul(S(9.2, -2.8), S(9.2, 2.8), 1.1, 1.1, 'altin', 8)
+    for i, f in enumerate((tirpan, hancer, tokmak, mizrak, zincir, yay, yumruk, can, tabut, fener, testere)): yap(f'silah_{i}', f)
     def hilal_(T):   # ileri uçan ruh hilali
         d = [(-2, 9.6), (5, 7.6), (9, 2.6), (9, -2.6), (5, -7.6), (-2, -9.6)]; c = [(2.4, -5.4), (4, 0), (2.4, 5.4)]; T.cokgen(d + c, 'ruh', 2, 1); T.cokgen([(4.6, 7.6), (9, 2.6), (9, -2.6), (4.6, -7.6), (7, -2.4), (7, 2.4)], 'kemik', 3, 1.1, False)
         for y, x in ((4.4, -4), (0, -8.6), (-4.4, -4)): T.kapsul((x, y), (.6, y), .6, 1.1, 'ruh', 0, kay=-.2)
@@ -515,7 +644,35 @@ def simgeler():
         for x in (3, 6): T.nokta(x, 4, 'gece', 1, 40, 2, 3)
         for x in (4, 6): T.nokta(x, 0, 'gece', 1, 40, 1, 2)
         for a, b in (((-9, 2.8), (-7.6, 6.6)), ((-7.6, 6.6), (-4.6, 9)), ((-4.6, 9), (-1.4, 9.4)), ((9.2, -.6), (8.4, -5)), ((5.4, -2.6), (4.2, -6.6))): T.kapsul(a, b, .7, 1.1, 'ruh', 0, kay=.1)
-    for i, f in enumerate(((hilal_, cark_), (bin_kesik, golge), (deprem, meteor), (yildirim, kazik), (girdap, kanca_), (yagmur, delici), (yuz, firlat))):
+    def _yay(T, x, y, r, a, b, w=1., m='ruh', n=6, z=0): [T.kapsul(top((x, y), yon(a + (b - a) * i / n, r)), top((x, y), yon(a + (b - a) * (i + 1) / n, r)), w, w, m, z, kay=.1) for i in range(n)]
+    def cinlama(T):   # çan ve iki yana açılan halkalar
+        _can(T, 0, .4, .62, 6)
+        for r in (6.8, 9.8): _yay(T, 0, 0, r, -42, 42, 1.); _yay(T, 0, 0, r, 138, 222, 1.)
+    def agit(T):   # üst üste vuruş çizgileri: ağıt
+        _can(T, 0, 3.4, .56, 6)
+        for i, h in enumerate((3.4, 5.4, 7.4, 5.4, 3.4)): x = -7.6 + 3.8 * i; T.kapsul((x, -9.4), (x, -9.4 + h), 1., 1., 'ruh' if i != 2 else 'kemik', 0, kay=.2)
+    def kapak(T):   # açık tabut, içe akan ruh
+        _tabut(T, -3.6, 0, .92, ha=False); T.cokgen([(-3.6 + a * .62, b * .74) for a, b in ((-4.4, 10), (4.4, 10), (7.4, 4.6), (4.8, -10), (-4.8, -10), (-7.4, 4.6))], 'gece', 1, 4)
+        for y, x in ((5, 9.4), (0, 10), (-5, 9.4)): T.kapsul((x, y * 1.4), (-2.6, y * .4), 1.3, .5, 'ruh', 8, kay=.1)
+        for y in (2, -2): T.cokgen([(1.6, y), (4.8, y + 1.8), (4.8, y - 1.8)], 'kemik', 3, 12)
+    def gomu_(T):   # toprağa dikilmiş tabut
+        _tabut(T, 0, 1.6, .86); T.kapsul((-8.6, -8), (8.6, -8), 2, 2, 'tas', 9, kay=-.1)
+        for x, y in ((-5, -6.4), (3.6, -6.2), (7.6, -6.8)): T.elips((x, y), 1.8, 1.4, 'tas', 11)
+    def yer_degis(T):   # iki siluet, karşılıklı oklar
+        for x, m, g in ((-5.4, 'cuppe', 1), (5.4, 'ruh', 0)): T.elips((x, 3.4), 3.4, 3.6, m, 2); T.kapsul((x, 1), (x, -3.4), 2.6, 3.6, m, 1); g and T.elips((x + .8, 3), 2, 2.4, 'gece', 9)
+        for y, s_ in ((9, 1), (-9, -1)): T.kapsul((-6.4 * s_, y), (4 * s_, y), .9, .9, 'kemik', 5); T.cokgen([(3.4 * s_, y + 2.4), (7.6 * s_, y), (3.4 * s_, y - 2.4)], 'kemik', 3, 6)
+    def parla(T):   # çakan fener
+        for i in range(8): r = 9.8 if i % 2 == 0 else 7.6; T.kapsul((0, 0), yon(45 * i, r), 2.2, .4, 'ruh', 0, kay=.1)
+        T.elips((0, 0), 5, 5, 'altin', 4); T.elips((0, 0), 3.6, 3.6, 'ruh', 9, kay=.5)
+    def bicme(T):   # ileri süren dişli
+        for i in range(8): S = yer((3, 0), 45 * i, 1); T.cokgen([S(4, -2), S(4, 2), S(8, 1.8)], 'kemik', 3, 1, i > 0)
+        T.elips((3, 0), 5, 5, 'celik', 2); T.elips((3, 0), 2, 2, 'ruh', 8)
+        for y, x in ((5.4, -7.4), (0, -9.8), (-5.4, -7.4)): T.kapsul((x, y), (-3.4, y), .4, 1., 'ruh', 0)
+    def sogutma(T):   # yere dökülen ısı
+        T.kapsul((0, 9.4), (0, 1), 2, 2.6, 'celik', 2); T.kapsul((0, 8.6), (0, 0), 1, 1.3, 'kor', 6, kay=.2)
+        for x, h, m in ((-7.6, 5, 'kor'), (-4, 3, 'kor'), (4, 3, 'kor'), (7.6, 5, 'kor')): T.cokgen([(x - 2, -8), (x + (.8 if x > 0 else -.8), -8 + h), (x + 2, -8)], m, 2, 3)
+        T.kapsul((-8.6, -8.4), (8.6, -8.4), 1.4, 1.4, 'kor', 1, kay=-.1); T.elips((0, -5), 2.6, 2.4, 'kor', 5, kay=.3)
+    for i, f in enumerate(((hilal_, cark_), (bin_kesik, golge), (deprem, meteor), (yildirim, kazik), (girdap, kanca_), (yagmur, delici), (yuz, firlat), (cinlama, agit), (kapak, gomu_), (yer_degis, parla), (bicme, sogutma))):
         for j in (0, 1): yap(f'yet_{i}_{j}', f[j])
     return r
 ATLAS = {f'silah_{a}': (lambda a=a: atlas(a)) for a in POZ if a != 'tirpan'} | {'tirpan2': lambda: atlas('tirpan'), 'simge': simgeler}

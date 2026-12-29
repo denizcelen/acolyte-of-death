@@ -34,7 +34,7 @@ enum KuyuVeri {
     static let bekle = 54, temiz = 44, inis = 50  // kare
     static func yenileBedel(_ kez: Int, _ d: Int) -> Int { (10 + 4 * d) << min(5, kez) }
     /// İlk kez inilen derinliğin kalıcı ödülü
-    static let esik: [(Int, String)] = [(5, "tas:1"), (10, "tas:2"), (15, "puan:1"), (20, "tas:3"), (25, "puan:1"), (30, "tas:3"), (40, "puan:2"), (50, "puan:3")]
+    static let esik: [(Int, String)] = [(5, "tas:1"), (10, "tas:2"), (15, "silah:testere puan:1"), (20, "tas:3"), (25, "puan:1"), (30, "tas:3"), (40, "puan:2"), (50, "puan:3")]
     /// Derinden başlama: o katın boss'u ve bir sonraki kat geçilmişse açılır; atlanan kat başına iki lütuf
     static func baslar(_ rekor: Int) -> [Int] { [1] + stride(from: 6, through: max(1, rekor - 4), by: kat).filter { $0 > 1 } }
 }

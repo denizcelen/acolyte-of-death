@@ -126,11 +126,11 @@ extension Dunya {
             var c = Cizim.gorsel(dusmanGorsel(q), ex(q.x) + t, ey(q.y), ters: q.yon < 0, parla: q.parla > 0)
             let kor = q.huy == nil && q.canli && koruyan(q) != nil; if let h = kor ? .koruyan : q.huy, q.canli { for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] { var k = Cizim.gorsel(c.ad, c.x + dx, c.y + dy, ters: c.ters, saydam: (kor ? 34 : 62) + kare / 7 % 4 * 9); k.siluet = true; k.ton = h.renk; l.append(k) } }      // seçkinin ve korunanın çevresi parlar
             if q.durum[1] > 0 { c = c.tonla(0x8cc0ff, 75) } else if q.durum[0] > 0 { c = c.tonla(0xffa060, 30 + kare / 5 % 3 * 12) } else if q.durum[2] > 0 { c = c.tonla(0xe090e0, 32) } else if q.durum[3] > 0 { c = c.tonla(0xffe08c, 40) } else if q.hal == .kukre { c = c.tonla(0xffc080, 40) }
-            kisi(c, q.v.govde.y1); savurusCiz(q, &l, ex(q.x), ey(q.y)); bossEtki(q, &l, ex(q.x), ey(q.y))
+            kisi(c, q.v.govde.y1); if q.canli { isaretlerCiz(q, &l, ex(q.x), ey(q.y)) }; savurusCiz(q, &l, ex(q.x), ey(q.y)); bossEtki(q, &l, ex(q.x), ey(q.y))
             if q.koruma > 0 { l.append(.gorsel("kalkanruh_\(kare / 6 % 3)", ex(q.x), ey(q.y) - q.v.govde.y1 / 2, saydam: 45 + q.koruma * 12)) }
             if q.hal == .saldiri, q.s.ozel == .bekle, q.kare < q.s.hazirlik, q.kare > 8 { let y = ey(q.y) - 30, X = ex(q.x) + q.yon * 14, en = 300; l.append(.kutu(q.yon > 0 ? X : X - en, y, en, 1, 0xffc850, saydam: q.s.hazirlik - q.kare < 10 ? 90 : 35)) }      // nişan çizgisi
         }
-        mermiCiz(&l, ex, ey)
+        mermiCiz(&l, ex, ey); hayaletCiz(&l, ex, ey)
         // oyuncu ve silah izi
         let yanip = o.dokunulmaz > 0 && o.karsilaAni == 0 && o.hal != .karsila && o.hal != .yarali && kare % 6 < 2, oy = ey(o.y - o.kayY)
         var oc = Cizim.gorsel(oyuncuGorsel(), ex(o.x), oy, ters: o.yon < 0, parla: o.parla > 0, saydam: yanip ? 45 : 100); if o.yavas > 0 { oc = oc.tonla(0x9cc8ff, 55) }
@@ -140,6 +140,7 @@ extension Dunya {
         if o.hal == .hareket && o.h.dalis && o.cakmaDus { l.append(.gorsel("iz_\(o.silah == .tirpan ? "" : o.silah.on + "_")cakma_\(kare / 2 % 2)", ex(o.x), oy + 4, ters: o.yon < 0)) }
         if o.hal == .hareket && o.ad == .hafif2 && o.parlamaSayac >= OyuncuVeri.parlamaBasla && o.parlamaSayac < OyuncuVeri.parlamaBasla + 10 { l.append(.gorsel("parilti_\(min(4, (o.parlamaSayac - 3) / 2))", ex(o.x) + o.yon * 14, oy - 64)) }
         if o.critHazir > 0 || o.gecisCrit > 0, kare % 8 < 4 { l.append(.gorsel("parilti_\(kare / 8 % 2)", ex(o.x) + o.yon * 10, oy - 50)) }
+        gostergeCiz(&l, ex(o.x), oy); baglarCiz(&l, ex, ey, oy)
         if o.karsilik > 0 { let a = o.karsilik * 14 / OyuncuVeri.karsilikSure; l.append(.kutu(ex(o.x) - a, oy + 4, a * 2, 1, 0xfff0b0)) }
         if o.hal == .tutulu, let q = d.first(where: { $0.no == o.tutan }) {      // ⛓: bağ, kalan süre ve işaret
             let X = ex(o.x), Y = oy - 28, dx = ex(q.x) + q.yon * 8 - X, dy = ey(q.y) - q.v.govde.y1 * 6 / 10 - Y, n = max(2, abs(dx) / 6)
@@ -338,7 +339,7 @@ extension Dunya {
             let v = m.v, X = ex(m.x), Y = ey(m.y); guard X > -60, X < EKRAN_G + 60 else { continue }
             if m.bekle > 0 { if v.etkin == 0, !m.bizim || m.tur != .yagmur { l.append(.gorsel("\(v.gorsel)_0", X + (m.bekle < 8 ? kare % 2 : 0), Y, saydam: min(100, 30 + (v.bekle - min(v.bekle, m.bekle)) * 4))) }; continue }
             if m.tur == .ok { l.append(.gorsel(m.bizim ? "ok_geri_0" : "ok_0", X, Y, ters: m.yon < 0)); if m.bizim { l.append(.kutu(X - m.yon * 34, Y, 22, 1, 0x58e0e0)) }; continue }
-            let f = v.etkin > 0 ? min(v.kareSay - 1, m.vx / max(1, v.kareSure)) : m.kare / v.kareSure % v.kareSay
+            let duran = m.tur == .kazik && m.vx < v.etkin - 12, f = v.etkin > 0 ? min(v.kareSay - (duran ? 2 : 1), m.vx / max(1, v.kareSure)) : m.kare / v.kareSure % v.kareSay   // kazık çiti ayakta dururken çatlak karesine geçmez
             var c = Cizim.gorsel("\(m.sarsinti ? "yersars" : v.gorsel)_\(f)", X, Y, ters: m.yon < 0); if m.bizim && m.sahip != 0 { c = c.tonla(0x60f0e8, 80) }
             if v.etkin > 0 && m.vx > v.etkin { c.saydam = 50 }
             l.append(c)

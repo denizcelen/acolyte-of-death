@@ -207,6 +207,13 @@ def _(i):   # uçan tırpan ağzı: önü keskin, sırtı alev gibi sökülür
     for r in np.where(n2 > .74)[0]: A.a[r, (d[r] > kal[r] + sok[r] * .2) & (d[r] < kal[r] + sok[r])] = 0; w = int(4 + 9 * n2[r]); x = int(50 + on[r, 0] - kal[r, 0] - sok[r, 0]); 0 < v[r, 0] < .9 and A.a[r, max(0, x - w):max(0, x - 2)].__setitem__(slice(None), RT[0])
     p = np.pad(ic, 1); A.boya((p[1:-1, :-2] | p[:-2, 1:-1] | p[2:, 1:-1]) & ~ic & (d < 1.01) & (A.a[..., 3] == 0), MORK)
     A.boya(ic, RT[0]); A.boya(ic & (u < .8), RT[1]); A.boya(ic & (u < .54), RT[2]); A.boya(ic & (u < .28), RT[3]); return A
+@cizim('mermi', 'cinlama', 3)
+def _(i):   # çanın dalgası: ileri bakan üç yay; her karede biri parlar
+    A = Alan(64, 64, 32, 32)
+    for k, (cx, r, w, sy) in enumerate(((-26, 47, 3.6, .62), (-26, 38, 2.8, .6), (-26, 30, 2., .58))):
+        X, Y = A.X - cx, A.Y / sy; h = np.hypot(X, Y); q = np.abs(np.degrees(np.arctan2(Y, X))); v = np.clip(q / 50, 0, 1); kal = w * (1 - v ** 2.4) ** .6 * (1.25 if k == i else 1); ic = (q < 50) & (h < r) & (h > r - np.maximum(kal, .9)); u = (r - h) / np.maximum(kal, .9)
+        A.boya(ic, RT[0]); A.boya(ic & (u < .72), RT[1]); A.boya(ic & (u < .4), RT[3] if k == i else RT[2])
+    return A
 @cizim('mermi', 'cark', 4)
 def _(i):   # savrulan tırpan: her kare çeyrek tur, ardında ruh halkası
     A = Alan(64, 64, 32, 32); q = 60 - 90 * i; h = np.hypot(A.X, A.Y); th = (np.degrees(np.arctan2(A.Y, A.X)) - q - 2) % 360; p = th / 318

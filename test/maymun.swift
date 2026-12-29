@@ -6,7 +6,7 @@ func maymunDenetle(_ kok: String, _ kez: Int = 24, _ dakika: Int = 6) {
     let kilit = NSLock(), atlas = y, iz = ProcessInfo.processInfo.environment["IZ"] != nil; var kotu: [String: Int] = [:], gezilen: [Ekran: Int] = [:], sahneler = Set<Int>(), enCizim = 0, enYer = ""
     DispatchQueue.concurrentPerform(iterations: kez) { z in
         var r = Rastgele(UInt64(z * 101 + 7)), a = Ayarlar(), hata: [String: Int] = [:], gez: [Ekran: Int] = [:], sh = Set<Int>(), enC = 0, enS = ""
-        if z % 4 != 0 { a.kah = beklenen(1 + z % 11, z % 7); a.kah.basladi = true; a.kah.bolum = 1 + z % 11; a.kah.sunak = 0; a.kah.kul = 5000; a.kah.kuyuRekor = [0, 12, 27][z % 3] }
+        if z % 4 != 0 { a.kah = beklenen(1 + z % 11, z % Kahraman.silahSayi); a.kah.basladi = true; a.kah.bolum = 1 + z % 11; a.kah.sunak = 0; a.kah.kul = 5000; a.kah.kuyuRekor = [0, 12, 27][z % 3] }
         a.kolDuzen = z % 2; a.oyun.zorluk = Zorluk.allCases[z % Zorluk.allCases.count]
         var O = Oyun(ayar: a, tohum: UInt64(z + 1)); if z % 4 == 2 { O.kuyuyaGir(KuyuVeri.baslar(27)[z % 5]) }; if z % 4 == 3 { O.git(0) }
         var kol = KolDurum(), parmak: [Int: (Int, Int)] = [:], ayni = 0, once: [Ekran] = [], kipKol = z % 3 == 1
